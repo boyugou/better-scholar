@@ -64,7 +64,7 @@ covered by this project's Apache-2.0 licence.
 | | |
 |---|---|
 | Source | ICORE 2026 conference rankings, CORE (Computing Research and Education Association of Australasia) — public portal export <https://portal.core.edu.au/conf-ranks/> |
-| CSV sha-256 | `607cb795bfadb47dbeab7db6ab91f96e5a5aef0c76fef1ec0d221926d7402242` (987 rows) |
+| CSV sha-256 | `757faf33cc31fd29a7c56fddf8a149cebd68e798afcc15fa55bb580c6cd4b2d6` (987 rows) |
 | Kept | the letter ranks A\* (62), A (108), B (249), C (381) = 800 conferences; "National", "Unranked", "Australasian …" categories are dropped |
 
 ```bash
@@ -82,8 +82,12 @@ badge — the rest of the extension does not depend on it.
 
 `node scripts/check-data-fresh.mjs` downloads both source files again and compares their sha-256 with the ones above, and looks for a
 newer edition (another file behind the CCF page's link, a newer edition in the CORE portal's list). `.github/workflows/data-fresh.yml` runs it
-every Monday; a failed run (GitHub mails it) means a changed file, a new edition, or a source that answers 404 / 410 (moved, removed) — regenerate as described here. A source that cannot be reached or refuses (no answer, a 5xx, a 403 as bot checks answer, a challenge page instead of the file) fails the run too, with the words "no verdict": a check that stays green without ever reaching its sources would hide a stale list. GitHub pauses scheduled workflows in a public repository after 60 days without any activity (a commit, or *Enable workflow* on the Actions tab, starts them again). On 2026-10-13 both files were
+every Monday; a failed run (GitHub mails it) means changed ranks, a new edition, or a source that answers 404 / 410 (moved, removed) — regenerate as described here. A source that cannot be reached or refuses (no answer, a 5xx, a 403 as bot checks answer, a challenge page instead of the file) fails the run too, with the words "no verdict": a check that stays green without ever reaching its sources would hide a stale list. GitHub pauses scheduled workflows in a public repository after 60 days without any activity (a commit, or *Enable workflow* on the Actions tab, starts them again). On 2026-10-13 both files were
 byte-identical to the ones the data was built from, and no newer edition was listed.
+
+The ICORE export is a live file: the portal rewrites rows now and then (between 2026-11-16 and 2026-11-23 its bytes changed and not one
+of the 800 kept conferences did). So when its sha-256 differs, the check reads it and compares the names, acronyms and ranks of the kept
+conferences: the same is current, and a difference fails the run with the conferences that changed.
 
 ## Paper awards — `awards-2026.json`
 

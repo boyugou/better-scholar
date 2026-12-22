@@ -4,7 +4,7 @@
   "edition": "ICORE2026",
   "portal": "https://portal.core.edu.au/conf-ranks/",
   "exportUrl": "https://portal.core.edu.au/conf-ranks/?search=&by=all&source=ICORE2026&sort=atitle&page=1&do=Export",
-  "csvSha256": "607cb795bfadb47dbeab7db6ab91f96e5a5aef0c76fef1ec0d221926d7402242",
+  "csvSha256": "757faf33cc31fd29a7c56fddf8a149cebd68e798afcc15fa55bb580c6cd4b2d6",
   "csvRows": 987,
   "keptRanks": [
    "A*",

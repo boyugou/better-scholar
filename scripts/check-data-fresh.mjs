@@ -6,7 +6,8 @@
 // Reads the two source addresses and checksums the data was built from (data/ccf-2026.json, data/core-2026.json),
 // downloads both files again, and looks for a newer edition:
 //   CCF   the PDF behind the catalogue's page: same file (sha-256)? and is the page still offering that very file, not a new one
-//   CORE  the ICORE export: same file (sha-256)? and does the portal's list of editions hold a newer one than the bundled one
+//   CORE  the ICORE export: same file (sha-256), or else the same names, acronyms and ranks of the conferences the extension uses (the portal rewrites rows
+//         it does not use: that is no reason to fail)? and does the portal's list of editions hold a newer one than the bundled one
 // It only reads (two downloads and two pages); it changes nothing.
 //
 // Exit status: 0 current · 1 out of date, or a source that says the file is gone (404, 410: moved or removed; what changed and the commands to run are
@@ -17,10 +18,11 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { coreChanges, parseCore } from "./core/parse-core.mjs";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
-const meta = (f) => JSON.parse(readFileSync(join(repo, "data", f), "utf8")).meta;
-const ccf = meta("ccf-2026.json"), core = meta("core-2026.json");
+const data = (f) => JSON.parse(readFileSync(join(repo, "data", f), "utf8"));
+const ccf = data("ccf-2026.json").meta, { meta: core, venues: coreVenues } = data("core-2026.json");
 const problems = [], unreachable = [], notes = [];
 
 const sha = (buf) => createHash("sha256").update(buf).digest("hex");
@@ -63,8 +65,12 @@ try {
 try {
   const csv = await get(core.exportUrl);
   if (/^\s*<(!doctype|html)/i.test(csv.subarray(0, 200).toString("utf8"))) unreachable.push(`CORE export: ${core.exportUrl} answered with a web page, not the export (a challenge or an error page?): no verdict`);
-  else if (sha(csv) !== core.csvSha256) problems.push(`CORE: the ${core.edition} export has changed (sha-256 ${sha(csv)}, the data was built from ${core.csvSha256}). Rebuild: see "CORE" in data/README.md.`);
-  else notes.push(`CORE: the ${core.edition} export is the one the data was built from.`);
+  else if (sha(csv) !== core.csvSha256) {
+    const { venues } = parseCore(csv.toString("utf8")), changes = coreChanges(coreVenues, venues);
+    if (!venues.length) unreachable.push(`CORE export: ${core.exportUrl} answered with something that holds no ranked conference (${csv.length} bytes): no verdict`);
+    else if (changes.length) problems.push([`CORE: the ${core.edition} export changed ${changes.length} of the ranks the extension uses. Rebuild: see "CORE" in data/README.md.`, ...changes.slice(0, 20), ...(changes.length > 20 ? [`… and ${changes.length - 20} more`] : [])].join("\n       "));
+    else notes.push(`CORE: the ${core.edition} export is another file now (sha-256 ${sha(csv)}), but the ${venues.length} conferences the extension uses have the same names, acronyms and ranks in it.`);
+  } else notes.push(`CORE: the ${core.edition} export is the one the data was built from.`);
 } catch (e) { report("CORE export", e); }
 try {
   const page = (await get(core.portal)).toString("utf8");
