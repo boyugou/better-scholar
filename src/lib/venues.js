@@ -85,7 +85,8 @@
   // Squash to a key where "S&P" and "SP" collide on purpose and spacing is irrelevant.
   const squash = (s) => fold(s).toLowerCase().replace(/[^a-z0-9]+/g, "");
   // "nsdi11" -> "nsdi", "sp05" -> "sp"; leaves "3dv" and "p2p" alone.
-  const stripDigits = (k) => (/^[a-z0-9]*[a-z]\d+$/.test(k) ? k.replace(/\d+$/, "") : k);
+  // (a number glued to an acronym is an edition or a year: "FM8501: A Verified Microprocessor" is a book on a processor, not the conference FM)
+  const stripDigits = (k) => (/^[a-z0-9]*[a-z](?:\d{1,3}|(?:19|20)\d{2})$/.test(k) ? k.replace(/\d+$/, "") : k);
   // A name as it is spelled, less what no venue's name rests on: years, ordinals, "Proceedings of the", "annual", the little words and what is in parentheses. Unlike the canonical
   // tokens it keeps "international", "ACM" and the event word: "Conference on Supercomputing" and "International Conference on Supercomputing" boil down to one key, not to one name.
   const literalKey = (text) => fold(text).toLowerCase().replace(/\([^()]*\)/g, " ").split(/[^a-z0-9]+/)
@@ -579,7 +580,7 @@
     // (a two-letter acronym needs the apostrophe or no space before the number: "CHI '09:", "SC18:" — "DS 30: Proceedings of DESIGN 2002" is the Design Society's report series)
     // ("ICSE2019:" — the expression takes the century into the acronym, "ICSE20"; "C&C2019:" would pass the guard that tells it from "CC" with it)
     const acmAcr = acmDl && (acmDl[2] === "" && acmDl[1].length > 3 && /(?:19|20)$/.test(acmDl[1]) ? acmDl[1].slice(0, -2) : acmDl[1]);
-    if (acmDl && /[A-Z]/.test(acmAcr) && !(acmAcr.length <= 2 && /\s/.test(acmDl[2]) && !/['’]/.test(acmDl[2]))) for (const k of keys(acmAcr)) out.push({ key: k, kind: "lead", event: true, raw: acmAcr });
+    if (acmDl && /[A-Z]/.test(acmAcr) && !/^[A-Za-z]+(?!19|20)\d{4}\s*:/.test(head) && !(acmAcr.length <= 2 && /\s/.test(acmDl[2]) && !/['’]/.test(acmDl[2]))) for (const k of keys(acmAcr)) out.push({ key: k, kind: "lead", event: true, raw: acmAcr });
     // a one-word venue equal to an acronym: "Ndss", "Osdi 8 (4), 7, 2008", "ICLR" (with its year glued on, "ICLR2020", the lead rule above has read it; a title-cased one — "Ijcai15", "Nips2016" — is not the shape of an acronym there, and stays here)
     const words = p.plain.split(/\s+/).filter(Boolean);
     if (!placed && words.length === 1 && (/^[A-Za-z][A-Za-z0-9&'’-]{3,14}$/.test(words[0]) || (glued(words[0]) && /^[A-Za-z][A-Za-z0-9&'’-]{3,14}$/.test(unglue(words[0])))) && !(glued(words[0]) && ((a) => /[A-Z].*[A-Z]/.test(a) || a === a.toUpperCase() || /^[A-Z][a-z]+[A-Z]/.test(a))(unglue(words[0]))) && !(ENGLISH_ACRONYMS.has(unglue(words[0]).toLowerCase()) && words[0] !== words[0].toUpperCase())) for (const k of keys(words[0])) out.push({ key: k, kind: "lead", event: glued(words[0]), weak: glued(words[0]), raw: unglue(words[0]) });

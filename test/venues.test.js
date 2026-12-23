@@ -2379,6 +2379,11 @@ test("Springer's volume titles: the acronym is the venue's only when the subject
     ["Network and Parallel Computing: IFIP International Conference, NPC 2007, Dalian, China, September 18-21, 2007. Proceedings", "NPC"], ["High Performance Computing and Communications: Second International Conference, HPCC 2006, Munich, Germany, September 13-15, 2006. Proceedings", "HPCC"],
     ["Computer Science Logic: 17th International Workshop CSL 2003, 12th Annual Conference of the EACSL, 8th Kurt Gödel Colloquium, KGC 2003, Vienna, Austria, August 25-30, 2003. Proceedings", "CSL"]
   ]) assert.equal(read(s), abbr, s);
+  // namesakes among the IEEE's volumes, and a number glued to letters that is no year
+  for (const s of ["ISPA 2005. Proceedings of the 4th International Symposium on Image and Signal Processing and Analysis, 2005.", "Proceedings Computer Animation '96", "Proceedings of Computer Animation 2002 (CA 2002)", "2022 IEEE 2nd International Conference on Computer Systems (ICCS)",
+    "2012 13th Symposium on Computer Systems", "2020 IEEE Systems Security Symposium (SSS)", "2014 IEEE Symposium on Intelligent Embedded Systems (IES)", "FM8501: A Verified Microprocessor", "International Joint Conference: CISIS’15 and ICEUTE’15",
+    "Advances in Computing and Information — ICCI '91: International Conference on Computing and Information Ottawa, Canada, May 27–29, 1991 Proceedings"]) assert.equal(read(s), "", s);
+  for (const [s, abbr] of [["Proceedings of the sixth conference on Computer systems", "EuroSys"], ["Proceedings of the 2005 ACM SIGGRAPH/Eurographics symposium on Computer animation", "SCA"], ["Symposium on Computer Animation", "SCA"], ["CHI2019", "CHI"], ["ICIP98", "ICIP"]]) assert.equal(read(s), abbr, s);
   // workshops held at the conference stay tracks of it
   for (const s of ["Financial Cryptography and Data Security: FC 2019 International Workshops, VOTING and WTSC, St. Kitts, St. Kitts and Nevis, February 18–22, 2019, Revised Selected Papers", "Computer Safety, Reliability, and Security: SAFECOMP 2019 Workshops, ASSURE, DECSoS, SASSUR, STRIVE, and WAISE, Turku, Finland, September 10, 2019, Proceedings"])
     assert.ok(resolver.resolve(s).refused && !read(s), s);

@@ -102,7 +102,7 @@ for (const p of pages) {
 // ---- the IEEE's papers have numbers that go through a volume without a gap in most volumes: a run of them, whole, is a range
 if (read("ieee-docs")) for (const [title, docs] of Object.entries(read("ieee-docs"))) {
   const t = text(title);
-  if (!ranked(t) || docs.length < 5) continue;
+  if (!ranked(t) || docs.length < 5 || /^ACE '90/.test(t)) continue;          // (the annual convention of the IEEE in India, 1990)
   // (a gap of more than sixty numbers starts another run; a run of under five papers is left out)
   let run = [docs[0]];
   const close = () => { if (run.length >= 5) out.ieee.push([run[0], run[run.length - 1], t]); };
