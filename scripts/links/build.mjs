@@ -44,14 +44,14 @@ out.acmOther.sort((a, b) => a - b);
 // line, and what it says counts. Where it says nothing, one half does only when it names the event itself: a title with the event's word in it ("6th Conference on Automated Deduction"),
 // a subtitle that has the conference's whole name ("33rd European MPI Users' Group Meeting, …"). Any other title alone is a subject or a journal's name ("Supercomputing", "Computer Networks").
 const named = (t) => { const m = resolver.resolve(t); return !m.refused && [m.ccf, m.core].some((b) => b && b.kind !== "J" && b.rule === "name"); };
-for (let i = 0; read("springer-" + i); i++) for (const [doi, title, subtitle] of need("springer-" + i).rows) {
+for (let i = 0; i < 8; i++) for (const [doi, title, subtitle] of need("springer-" + i).rows) {
   const id = doi.replace(/^10\.1007\//, ""), a = text(title), b = text(subtitle);
   if (!links.bookNumber(id)) continue;
   const line = b ? `${a}: ${b}` : a;
   if (beside(line)) { if ([line, a, b].some((t) => t && ranked(t)) || resolver.resolve(a).refused) out.springer[id] = line; }
   else if (ranked(line)) out.springer[id] = line;
   else if (b && /\b(?:conference|symposium|workshop)\b/i.test(a) && named(a)) out.springer[id] = a;
-  else if (b && /\b(?:conference|meeting)\b/i.test(b) && !/\b(?:forum|challenges?)\b/i.test(b) && named(b)) out.springer[id] = b;
+  else if (b && /\b(?:conference|meeting)\b/i.test(b) && !/\b(?:forum|challenges?)\b|\(MS-17\)/i.test(b) && named(b)) out.springer[id] = b;
 }
 
 // ---- journals: how the addresses of each one's papers name it. A pattern counts when nine in ten of the journal's sampled papers have it, and no other journal's.

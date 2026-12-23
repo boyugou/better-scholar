@@ -65,12 +65,15 @@ async function all(name, filter, select, take) {
     }
     put();
     if (years[y]) console.error(name, y, years[y], "·", seen, "of", head["total-results"], "·", rows.size, "rows");
+    // (an empty year is often the one before the first: is there anything older? A few records have no year at all, so the total is not always reached)
+    if (years[y] === 0) { const older = await get(`works?filter=${filter},until-pub-date:${y - 1}&rows=0`); await sleep(500); if (older && older["total-results"] === 0) break; }
   }
   if (short.length) console.error(name, "SHORT, run it again:", short.join("; "));
 }
 
+// (a name with commas cannot stand in a filter: Lecture Notes of the Institute for Computer Sciences, Social Informatics and Telecommunications Engineering, by its ISSN)
 const SERIES = ["Lecture Notes in Computer Science", "Communications in Computer and Information Science", "IFIP Advances in Information and Communication Technology",
-  "IFIP — The International Federation for Information Processing", "Lecture Notes in Business Information Processing", "Lecture Notes of the Institute for Computer Sciences, Social Informatics and Telecommunications Engineering",
+  "IFIP — The International Federation for Information Processing", "Lecture Notes in Business Information Processing", "issn:1867-8211",
   "Advances in Intelligent Systems and Computing", "Lecture Notes in Networks and Systems"];
 
 const resolverOf = () => {
@@ -84,7 +87,7 @@ const SOURCES = {
   // (one row for each issue, from its first paper that comes by)
   "acm-journals": () => all("acm-journals", "prefix:10.1145,type:journal-article", "DOI,container-title", (w) => { const id = (/^10\.1145\/(\d+)\.\d/.exec(w.DOI) || [])[1], t = first(w["container-title"]); return id && t ? [+id, t] : null; }),
   async springer() {
-    for (const [i, s] of SERIES.entries()) await all("springer-" + i, `prefix:10.1007,type:book,container-title:${encodeURIComponent(s)}`, "DOI,title,subtitle", (w) => [w.DOI, first(w.title), first(w.subtitle)]);
+    for (const [i, s] of SERIES.entries()) await all("springer-" + i, `prefix:10.1007,type:book,${s.startsWith("issn:") ? s : "container-title:" + encodeURIComponent(s)}`, "DOI,title,subtitle", (w) => [w.DOI, first(w.title), first(w.subtitle)]);
   },
   async journals() {
     const out = load("journals", {});
@@ -104,11 +107,20 @@ const SOURCES = {
     let n = 0;
     for (const t of titles) {
       if (out[t]) continue;
-      const m = await get(`works?filter=prefix:10.1109,type:proceedings-article,container-title:${encodeURIComponent(t.replace(/,/g, " "))}&rows=1000&select=DOI,resource,container-title`);
-      if (!m) { console.error("skip", t); continue; }
-      out[t] = m.items.filter((w) => first(w["container-title"]) === t).map((w) => +(/document\/(\d+)/.exec(address(w)) || [])[1]).filter(Boolean).sort((a, b) => a - b);
+      // (a large conference has more papers than one answer holds: page after page, until the total is there)
+      const docs = [];
+      let cursor = "*", got = 0, total = 0, whole = true;
+      do {
+        const m = await get(`works?filter=prefix:10.1109,type:proceedings-article,container-title:${encodeURIComponent(t.replace(/,/g, " "))}&rows=1000&select=DOI,resource,container-title&cursor=${encodeURIComponent(cursor)}`);
+        if (!m) { whole = false; break; }
+        if (!m.items.length) break;
+        for (const w of m.items) if (first(w["container-title"]) === t) docs.push(+(/document\/(\d+)/.exec(address(w)) || [])[1]);
+        got += m.items.length; total = m["total-results"]; cursor = m["next-cursor"];
+        await sleep(400);
+      } while (got < total && got < 20000);
+      if (!whole) { console.error("skip", t); continue; }
+      out[t] = [...new Set(docs.filter(Boolean))].sort((a, b) => a - b);
       if (++n % 25 === 0) { save("ieee-docs", out); console.error("ieee-docs", Object.keys(out).length, "of", titles.length); }
-      await sleep(500);
     }
     save("ieee-docs", out);
   },
