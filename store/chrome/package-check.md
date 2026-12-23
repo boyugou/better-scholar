@@ -42,17 +42,17 @@ gives another file hash from the same commit; the digest of the contents is what
 <!-- record:start (written by scripts/package-record.mjs) -->
 ## B. Record: better-scholar-chrome-2.42.0.zip
 
-Built from `src/` as of commit `46860de1`, version 2.42.0; written by `scripts/package-record.mjs` on 2026-12-22. When `src/` changes, build again and
+Built from `src/` as of commit `f0a2746a`, version 2.42.0; written by `scripts/package-record.mjs` on 2026-12-22. When `src/` changes, build again and
 replace this record (part A).
 
 | | |
 |---|---|
 | File | `dist/better-scholar-chrome-2.42.0.zip` |
-| Size | 1,074,425 bytes |
-| SHA-256 of the file | `04a053cf7e9f46de971802c3fddd236648e4f115dca1ce28657d4684c1c16b51` |
-| Digest of the contents | `63607fc67c85f119cf205fad11363768cab0c2a6b1c9029ea05c1c38ab5fb1d2` |
+| Size | 1,074,483 bytes |
+| SHA-256 of the file | `c0e5412a34ab06baec728567befa1e01c55c0c771a557f531ef4a519318a6c93` |
+| Digest of the contents | `a09fa63a01c08a434ae89ac85aec52317f7de0fba3b33fa7f0f4396b938ccee0` |
 | Entries | 110: 73 files and 37 folders |
-| Uncompressed | 3,698,096 bytes |
+| Uncompressed | 3,698,218 bytes |
 | `unzip -t` | no errors |
 | Against `src/` | the same files, byte for byte |
 | Content script 1 | 28 JS files on 187 patterns |
@@ -66,11 +66,11 @@ By folder:
 | `_locales/` | 30 | 1,308,567 (35%) |
 | `lib/` | 14 | 397,187 (11%) |
 | `content/` | 12 | 269,373 (7%) |
-| `options/` | 4 | 178,766 (5%) |
+| `options/` | 4 | 178,888 (5%) |
 | `popup/` | 3 | 30,516 (1%) |
 | `(root)` | 2 | 19,924 (1%) |
 | `icons/` | 4 | 9,092 (0%) |
-| Total | 73 | 3,698,096 |
+| Total | 73 | 3,698,218 |
 
 The files, with their sizes in bytes (the 30 files `_locales/<code>/messages.json` are 37,397 to 61,840 bytes each):
 
@@ -114,7 +114,7 @@ The files, with their sizes in bytes (the 30 files `_locales/<code>/messages.jso
    14784  options/editor.js
    57842  options/options.css
     2323  options/options.html
-  103817  options/options.js
+  103939  options/options.js
    14143  popup/popup.css
      901  popup/popup.html
    15472  popup/popup.js
