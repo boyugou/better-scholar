@@ -6,6 +6,7 @@
 //   springer   every volume of the book series that carry conference proceedings: its DOI (10.1007/<ISBN>) and its title
 //   ieee       every proceedings volume of the IEEE: its DOI and its title
 //   journals   each journal of the CCF list: ISSNs, DOIs and landing addresses of articles Crossref finds under its official name
+//   acm-papers  each paper of the ACM's journals that has a number of its own: its journal, volume and issue, and how often it is cited
 //   ieee-papers  each IEEE volume of a ranked venue: the numbers of its papers (ieeexplore.ieee.org/document/<number>) and how often each is cited
 //   ieee-journals  each paper of the IEEE's ranked journals: its number there, its year and how often it is cited
 //   sample     random papers with their address and venue, never used to build the table: what scripts/links/check.mjs measures it on
@@ -89,6 +90,11 @@ const SOURCES = {
   ieee: () => all("ieee", "prefix:10.1109,type:proceedings", "DOI,title", (w) => [w.DOI, first(w.title)]),
   // (one row for each issue, from its first paper that comes by)
   "acm-journals": () => all("acm-journals", "prefix:10.1145,type:journal-article", "DOI,container-title", (w) => { const id = (/^10\.1145\/(\d+)\.\d/.exec(w.DOI) || [])[1], t = first(w["container-title"]); return id && t ? [+id, t] : null; }),
+  // (since about 2017 a paper of the ACM's journals has a number of its own instead of its issue's: 10.1145/3447582. The issue of the Proceedings of the ACM on … names the conference)
+  "acm-papers": () => all("acm-papers", "prefix:10.1145,type:journal-article", "DOI,container-title,volume,issue,is-referenced-by-count", (w) => {
+    const id = (/^10\.1145\/(\d+)$/.exec(w.DOI) || [])[1], t = first(w["container-title"]);
+    return id && t ? [+id, t, w.volume || "", w.issue || "", w["is-referenced-by-count"] || 0] : null;
+  }),
   async springer() {
     for (const [i, s] of SERIES.entries()) await all("springer-" + i, `prefix:10.1007,type:book,${s.startsWith("issn:") ? s : "container-title:" + encodeURIComponent(s)}`, "DOI,title,subtitle", (w) => [w.DOI, first(w.title), first(w.subtitle)]);
   },

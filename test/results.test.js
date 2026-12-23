@@ -63,12 +63,19 @@ test("a cut name gives no rank by itself; the address or the citation does; wher
   assert.deepEqual(decide("Proceedings of the\u00a0…, 2020 - x.org", "", ""), ["", "cited", false], "a citation without a venue is an answer too");
 });
 
-test("the packed table: numbers with their venue, ranges, and the numbers that ISBNs and ISSNs make", () => {
+test("the packed table: numbers with their venue, rows of numbers, and the numbers that ISBNs and ISSNs make", () => {
   const rows = [[3318464, 5], [28395, 2], [28396, 2], [3447582, 0], [978, 40]];
   assert.deepEqual([...links.unpack(links.pack(rows))], rows.slice().sort((a, b) => a[0] - b[0]));
   assert.deepEqual([...links.unpack("")], []);
-  const ranges = [[9000000, 9000120, 3], [100, 104, 1], [105, 200, 2]];
-  assert.deepEqual(links.unpackRanges(links.packRanges(ranges)), ranges.slice().sort((a, b) => a[0] - b[0]));
+  const papers = [[0, 0, 700], [100, 104, 1], [105, 200, 2], [201, 201, 1], [9000000, 9000120, 3], [9000122, 9000122, 700], [11900000, 11900001, 2]], back = links.unpackRows(links.packRows(papers));
+  assert.deepEqual(back.from.map((f, i) => [f, back.to[i], back.venue[i]]), papers);
+  assert.deepEqual(links.unpackRows(""), { from: [], to: [], venue: [] });
+  assert.throws(() => links.packRows([[5, 9, 1], [9, 12, 2]]), /out of order/);
+  // (a paper's own number says its venue, the numbers beside it say nothing)
+  const place = (abbr) => table.venues.findIndex(([a]) => a >= 0 && ccf[a].abbr === abbr) + 1, small = links.createIndex({ ...table, ieee: links.packRows([[100, 104, place("SIGMOD")], [106, 106, place("AI")]]), acmPapers: links.packRows([[3447582, 3447582, place("AI")]]) }, resolver, { ccf, core });
+  const say = (u) => { const m = small.find(u); return m && ranks(m); };
+  assert.deepEqual([99, 100, 104, 105, 106, 107].map((n) => say(`https://ieeexplore.ieee.org/abstract/document/${n}/`)), [null, "CCF A SIGMOD · CORE A* SIGMOD", "CCF A SIGMOD · CORE A* SIGMOD", null, "CCF A AI", null]);
+  assert.deepEqual([say("https://dl.acm.org/doi/abs/10.1145/3447582"), say("https://dl.acm.org/doi/abs/10.1145/3447583")], ["CCF A AI", null]);
   assert.equal(links.bookNumber("978-3-030-58452-8"), 9783030584528);
   assert.equal(links.bookNumber("11681878"), 11681878);
   assert.ok(links.bookNumber("3-540-45748-X") > 1e14 && links.bookNumber("3-540-45748-X") !== links.bookNumber("3-540-45748-8"));

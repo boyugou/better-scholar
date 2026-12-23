@@ -14002,6 +14002,13 @@
 "10.1044/jslhr": "Journal of Speech, Language, and Hearing Research",
 "10.1049/cmu": "IET Communications",
 "10.1049/cvi": "IET Computer Vision",
+"10.1049/iet-com": "IET Communications",
+"10.1049/iet-cvi": "IET Computer Vision",
+"10.1049/iet-ifs": "IET Information Security",
+"10.1049/iet-ipr": "IET Image Processing",
+"10.1049/iet-its": "IET Intelligent Transport Systems",
+"10.1049/iet-sen": "IET Software",
+"10.1049/iet-spr": "IET Signal Processing",
 "10.1049/ipr": "IET Image Processing",
 "10.1049/ise": "IET Information Security",
 "10.1049/itr": "IET Intelligent Transport Systems",
@@ -14897,7 +14904,10 @@
 "acl:W99-06": "1999 Joint SIGDAT Conference on Empirical Methods in Natural Language Processing and Very Large Corpora",
 "acl:W99-07": "Conference on Computational Natural Language Learning (CoNLL), 1999"
 },
-"ieee": [
+"ieee": {
 
-]
+},
+"acmPapers": {
+
+}
 }

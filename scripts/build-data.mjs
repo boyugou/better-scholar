@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readRows } from "./links/rows.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
@@ -81,13 +82,14 @@ const resolver = require(join(root, "src", "lib", "venues.js")).createResolver({
     return n;
   };
   const table = (rows, id) => links.pack(Object.entries(rows).map(([k, title]) => [id(k), place(title)]).filter(([k]) => k));
+  const rows = (kind) => links.packRows(Object.entries(kind).flatMap(([title, text]) => { const v = place(title); return v ? readRows(text).map(([from, to]) => [from, to, v]) : []; }).sort((a, b) => a[0] - b[0]));
   const codes = {};
   for (const [k, title] of Object.entries(linkFile.codes)) codes[k] = place(title);
   const payload = {
     meta: { read: linkFile.meta.read },
     acm: links.pack([...Object.entries(linkFile.acm).map(([k, title]) => [+k, place(title)]), ...linkFile.acmOther.map((k) => [k, 0])]),
     springer: table(linkFile.springer, links.bookNumber), springerJournals: table(linkFile.springerJournals, Number), issn: table(linkFile.issn, links.issnNumber), pmlr: table(linkFile.pmlr, Number),
-    ieee: links.packRanges(linkFile.ieee.map(([from, to, title]) => [from, to, place(title)]).filter((r) => r[2])), codes, venues
+    ieee: rows(linkFile.ieee), acmPapers: rows(linkFile.acmPapers), codes, venues
   };
   emit("links.js", "links", payload, "data/links-2026.json");
 }

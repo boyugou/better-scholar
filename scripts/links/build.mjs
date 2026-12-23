@@ -12,6 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { writeRows } from "./rows.mjs";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const require = createRequire(import.meta.url);
@@ -25,7 +26,7 @@ const ranked = (t) => { const m = resolver.resolve(t); return !!(m.ccf || m.core
 const journal = (t) => { const m = resolver.resolve(t); return !!(m.ccf && m.ccf.kind === "J"); };
 const beside = (t) => { const m = resolver.resolve(t); return !!(m.refused || m.secondary); };
 
-const out = { meta: { read: new Date().toISOString().slice(0, 10), sources: ["api.crossref.org", "aclanthology.org", "proceedings.mlr.press"] }, acm: {}, acmOther: [], springer: {}, springerJournals: {}, issn: {}, pmlr: {}, codes: {}, ieee: [] };
+const out = { meta: { read: new Date().toISOString().slice(0, 10), sources: ["api.crossref.org", "aclanthology.org", "proceedings.mlr.press"] }, acm: {}, acmOther: [], springer: {}, springerJournals: {}, issn: {}, pmlr: {}, codes: {}, ieee: {}, acmPapers: {} };
 
 // ---- the ACM's volumes. A few titles name a listed venue and are something else: read by a person, with the reason
 const NOT = {
@@ -96,7 +97,7 @@ for (const [doi, title, subtitle] of springer) {
     if (own.length < 3) continue;
     const seen = new Map();
     for (const [doi, , issn] of own) {
-      const d = doi.toLowerCase(), m = /^10\.(?:1007|1186|1140|1057)\/s(\d{5})-/.exec(d), c = /^(10\.\d{4,9}\/(?:j\.|journal\.)?[a-z]{2,})[-.\d_]/.exec(d);          // (one letter is a publisher's, not a journal's: 10.1016/s0004-3702(97)…, 10.1111/j.1467-8659.…, which the ISSN after it tells)
+      const d = doi.toLowerCase(), m = /^10\.(?:1007|1186|1140|1057)\/s(\d{5})-/.exec(d), c = /^(10\.\d{4,9}\/(?:j\.|journal\.)?[a-z]{2,}(?:-[a-z]+)?)[-.\d_]/.exec(d);          // (one letter is a publisher's, not a journal's: 10.1016/s0004-3702(97)…, 10.1111/j.1467-8659.…, which the ISSN after it tells)
       if (m) seen.set("springerJournals|" + m[1], (seen.get("springerJournals|" + m[1]) || 0) + 1);
       else if (c && !/^10\.(?:1109|1145|1007|1137)\/|palgrave|^10\.1038\/sj\.|^10\.3724\/sp\.|^10\.1186\/preaccept|^10\.1371\/image|^10\.3390\//.test(d)) seen.set("codes|" + c[1], (seen.get("codes|" + c[1]) || 0) + 1);
       for (const s of issn) seen.set("issn|" + s.toUpperCase(), (seen.get("issn|" + s.toUpperCase()) || 0) + 1);
@@ -137,17 +138,28 @@ for (const p of pages) {
   }
 }
 
-// ---- the IEEE's papers: the numbers of each volume and journal, exactly, a row of numbers without a gap as one range. Not one number more: volumes that came to the site in the same weeks share their
-// numbers among them, so that a range with gaps up to 60 gave 14 of 66 papers of the sample another conference's rank, with gaps of 2 still 3, and without any none.
-for (const source of ["ieee-papers", "ieee-journals"]) for (const [title, papers] of Object.entries(read(source) || {})) {
-  const t = text(title);
-  if (!ranked(t) || /^ACE '90/.test(t)) continue;          // (the annual convention of the IEEE in India, 1990)
-  let run = null;
-  for (const [n] of papers) { if (run && n === run[1] + 1) run[1] = n; else out.ieee.push(run = [n, n, t]); }
+// ---- papers by numbers of their own: the IEEE's, and those of the ACM's journals since about 2017. Exactly these numbers and not one more: volumes that came to the site in the same weeks have
+// theirs among each other, so that ranges with gaps of up to 60 gave 14 of 66 papers of the sample another conference's rank, with gaps of 2 still 3, and without any none.
+{
+  // (a number that two volumes of different venues claim is left out)
+  const papers = (kind, volumes) => {
+    const of = new Map(), twice = new Set();
+    for (const [line, numbers] of volumes) if (ranked(line)) for (const n of numbers) { const before = of.get(n); if (before && before !== line && answer(before) !== answer(line)) twice.add(n); else if (!before) of.set(n, line); }
+    const by = new Map();
+    for (const [n, line] of of) if (!twice.has(n)) { if (!by.has(line)) by.set(line, []); by.get(line).push(n); }
+    out[kind] = Object.fromEntries([...by].map(([line, numbers]) => [line, writeRows(numbers)]));
+    console.error(kind, by.size, "volumes", of.size - twice.size, "papers;", twice.size, "claimed twice");
+  };
+  papers("ieee", ["ieee-papers", "ieee-journals"].flatMap((source) => Object.entries(read(source) || {}).map(([t, rows]) => [text(t), rows.map((r) => r[0])])).filter(([t]) => !/^ACE '90/.test(t)));          // (the annual convention of the IEEE in India, 1990)
+  // (the issue of the Proceedings of the ACM on … says which conference a paper is of: "Proceedings of the ACM on Programming Languages 5 (POPL)")
+  const lines = new Map();
+  for (const [n, t, volume, issue] of (read("acm-papers") || { rows: [] }).rows) {
+    const line = /^Proceedings of the ACM on\b/i.test(t) && volume && issue ? `${text(t)} ${volume} (${text(issue)})` : text(t);
+    if (!lines.has(line)) lines.set(line, []);
+    lines.get(line).push(n);
+  }
+  papers("acmPapers", lines);
 }
-out.ieee.sort((a, b) => a[0] - b[0]);
-// (two volumes whose ranges cross: neither says for certain which one a paper is in)
-{ const bad = new Set(); let top = null; for (const r of out.ieee) { if (top && r[0] <= top[1] && r[2] !== top[2]) { bad.add(r); bad.add(top); } if (!top || r[1] > top[1]) top = r; } console.error(bad.size, "crossing IEEE ranges left out"); out.ieee = out.ieee.filter((r) => !bad.has(r)); }
 
 if (process.argv.includes("--odd")) {
   const COMMON = /^(?:proceedings?|the|annual|international|national|conference|symposium|workshop|meeting|acm|ieee|ifip|usenix|on|of|and|in|for|with|held|jointly|joint|sig[a-z]*|part|volume|vol|edition|revised|selected|papers|full|research|technical|advances|european|asian|asia|pacific|world|congress|\w*(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|teenth|tieth|ty)|st|nd|rd|th|january|february|march|april|may|june|july|august|september|october|november|december|usa|china|uk)$/;
@@ -159,7 +171,7 @@ if (process.argv.includes("--odd")) {
   process.exit(0);
 }
 const sorted = (o) => Object.fromEntries(Object.entries(o).sort((a, b) => a[0].localeCompare(b[0], "en", { numeric: true })));
-for (const k of ["acm", "springer", "springerJournals", "issn", "pmlr", "codes"]) out[k] = sorted(out[k]);
+for (const k of ["acm", "springer", "springerJournals", "issn", "pmlr", "codes", "ieee", "acmPapers"]) out[k] = sorted(out[k]);
 // (one volume a line, so that a change can be read)
 const body = Object.entries(out).map(([k, v]) => `${JSON.stringify(k)}: ` + (k === "meta" || k === "acmOther" ? JSON.stringify(v) : Array.isArray(v) ? `[\n${v.map((r) => JSON.stringify(r)).join(",\n")}\n]` : `{\n${Object.entries(v).map(([a, b]) => `${JSON.stringify(a)}: ${JSON.stringify(b)}`).join(",\n")}\n}`)).join(",\n");
 fs.writeFileSync(path.join(root, "data", "links-2026.json"), `{\n${body}\n}\n`);

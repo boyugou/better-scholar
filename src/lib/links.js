@@ -36,23 +36,40 @@
     }
     return out;
   }
-  // Ranges of paper numbers: "<gap>-<length>:<venue>", ascending and without overlap
-  function packRanges(ranges) {
-    let last = 0;
-    return ranges.slice().sort((a, b) => a[0] - b[0]).map(([from, to, v]) => {
-      const s = (from - last).toString(36) + "-" + (to - from).toString(36) + ":" + v.toString(36);
+  // Numbers of single papers (the IEEE's, the ACM's journals'), in rows without a gap: [first, last, venue], ascending and without overlap. There are very many, and the volumes that came out in the same
+  // weeks have theirs among each other, so each row is a few characters: the gap before it and whether it is longer than one, how much longer, and the venue by how lately it was
+  // used (0: not used yet, and then the venue itself). A number is written in characters of five bits, the lowest first; the sixth bit says that more follow.
+  const SIGNS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  function packRows(rows) {
+    let out = "", last = -1;
+    const lately = [];
+    const put = (n) => { while (n > 31) { out += SIGNS[32 + n % 32]; n = Math.floor(n / 32); } out += SIGNS[n]; };
+    for (const [from, to, venue] of rows) {
+      if (from <= last || to < from) throw new Error("rows out of order at " + from);
+      put((from - last - 1) * 2 + (to > from ? 1 : 0));
+      if (to > from) put(to - from - 1);
+      const at = lately.indexOf(venue);
+      put(at + 1);
+      if (at < 0) put(venue); else lately.splice(at, 1);
+      lately.unshift(venue);
       last = to;
-      return s;
-    }).join(",");
+    }
+    return out;
   }
-  function unpackRanges(text) {
-    let last = 0;
-    return (text ? text.split(",") : []).map((s) => {
-      const [, gap, length, v] = /^(\w+)-(\w+):(\w+)$/.exec(s);
-      const from = last + parseInt(gap, 36);
-      last = from + parseInt(length, 36);
-      return [from, last, parseInt(v, 36)];
-    });
+  function unpackRows(text) {
+    const from = [], to = [], venue = [], lately = [], value = new Uint8Array(128);
+    for (let i = 0; i < 64; i++) value[SIGNS.charCodeAt(i)] = i;
+    let at = 0, last = -1;
+    const get = () => { let n = 0, unit = 1, v; do { v = value[text.charCodeAt(at++)]; n += (v & 31) * unit; unit *= 32; } while (v > 31); return n; };
+    const end = text ? text.length : 0;
+    while (at < end) {
+      const gap = get(), first = last + 1 + Math.floor(gap / 2);
+      last = gap % 2 ? first + get() + 1 : first;
+      const i = get(), v = i ? lately.splice(i - 1, 1)[0] : get();
+      lately.unshift(v);
+      from.push(first); to.push(last); venue.push(v);
+    }
+    return { from, to, venue };
   }
 
   // The number a Springer volume is filed under: the ISBN in its DOI (10.1007/978-3-030-58452-8, 10.1007/3-540-45748-8), or the number older volumes have (10.1007/11681878).
@@ -104,19 +121,20 @@
   function createIndex(data, resolver, lists) {
     const tables = {};
     const table = (kind) => tables[kind] || (tables[kind] = unpack(data && data[kind]));
-    let ranges = null;
     const venueAt = (i) => {
       if (i === undefined) return null;
       if (i === 0) return { track: true };
       const [ccf, core] = data.venues[i - 1], a = ccf < 0 ? null : lists.ccf[ccf], b = core < 0 ? null : lists.core[core];
       return resolver.rows(a && a.name, b && b.name, "link", a && a.kind);
     };
-    const paperNumber = (n) => {
-      ranges = ranges || unpackRanges(data && data.ieee);
-      let lo = 0, hi = ranges.length - 1;
+    // a paper by its own number at the IEEE's site, or in a DOI of the ACM's
+    const rows = {};
+    const paperAt = (kind, n) => {
+      const r = rows[kind] || (rows[kind] = unpackRows(data && data[kind]));
+      let lo = 0, hi = r.from.length - 1;
       while (lo <= hi) {
-        const mid = (lo + hi) >> 1, r = ranges[mid];
-        if (n < r[0]) hi = mid - 1; else if (n > r[1]) lo = mid + 1; else return venueAt(r[2]);
+        const mid = (lo + hi) >> 1;
+        if (n < r.from[mid]) hi = mid - 1; else if (n > r.to[mid]) lo = mid + 1; else return venueAt(r.venue[mid]);
       }
       return null;
     };
@@ -128,13 +146,14 @@
     function byDoi(doi) {
       let m;
       if ((m = /^10\.1145\/(\d+)\.\d/.exec(doi))) return venueAt(table("acm").get(+m[1]));
+      if ((m = /^10\.1145\/(\d+)$/.exec(doi))) return paperAt("acmPapers", +m[1]);
       if ((m = /^10\.(?:1007|1186|1140|1057)\/s(\d{5})-/i.exec(doi))) return journalAt("springerJournals", +m[1]);
       if ((m = /^10\.1007\/(97[89][\d-]{10,14}|[\d-]{9,13}[\dX]|\d{8})(?:_|$)/i.exec(doi))) return venueAt(table("springer").get(bookNumber(m[1])));
       if (/^10\.14778\//.test(doi)) return code("10.14778");
       // (Taylor & Francis, Cambridge, World Scientific, Wiley's and Elsevier's older ones write a journal's ISSN: 10.1080/10447318.2020.…, 10.1017/S1351324900…, 10.1111/j.1467-8659.2009.…, 10.1016/s0004-3702(97)…)
       if ((m = /^10\.1080\/(\d{7}[\dX])\./i.exec(doi) || /^10\.(?:1017|1142|1016|1111|1002)\/(?:S|j\.)(\d{4}-?\d{3}[\dX])/i.exec(doi))) return venueAt(table("issn").get(issnNumber(m[1])));
-      // (most others a code of letters: 10.1111/cgf.13210, 10.1002/cpe.4112, 10.1016/j.artint.2018.…, PLOS's 10.1371/journal.pcbi.…)
-      if ((m = /^(10\.\d{4,9}\/(?:j\.|journal\.)?[a-z]+)[-.\d_]/i.exec(doi))) return code(lower(m[1]));
+      // (most others a code of letters: 10.1111/cgf.13210, 10.1049/iet-cvi.2018.…, 10.1002/cpe.4112, 10.1016/j.artint.2018.…, PLOS's 10.1371/journal.pcbi.…)
+      if ((m = /^(10\.\d{4,9}\/(?:j\.|journal\.)?[a-z]+(?:-[a-z]+)?)[-.\d_]/i.exec(doi))) return code(lower(m[1]));
       return null;
     }
 
@@ -155,7 +174,7 @@
         return m.ccf || m.core ? resolver.rows(m.ccf && m.ccf.name, m.core && m.core.name, "link", m.ccf && m.ccf.kind) : null;
       }
       let m;
-      if (host === "ieeexplore.ieee.org" && (m = /\/document\/(\d+)/.exec(path))) return paperNumber(+m[1]);
+      if (host === "ieeexplore.ieee.org" && (m = /\/document\/(\d+)/.exec(path))) return paperAt("ieee", +m[1]);
       if (host === "aclanthology.org" && (m = /^\/(?:anthology\/)?(?:(\d{4}\.[a-z0-9]+-[a-z0-9]+)\.\d+|(W\d{2}-\d{2})\d{2}|([A-Z]\d{2}-\d)\d{3})/.exec(path))) return code("acl:" + (m[1] || m[2] || m[3]));          // (the old numbers of workshops, W14-5001, have two digits for the volume)
       if (host === "proceedings.mlr.press" && (m = /^\/v(\d+)\//.exec(path))) return venueAt(table("pmlr").get(+m[1]));
       if (/(?:^|\.)sciencedirect\.com$/.test(host) && (m = /\/pii\/S(\d{7}[\dX])/i.exec(path))) return journalAt("issn", issnNumber(m[1]));
@@ -165,5 +184,5 @@
     return { find };
   }
 
-  return { createIndex, pack, unpack, packRanges, unpackRanges, bookNumber, issnNumber, SITES };
+  return { createIndex, pack, unpack, packRows, unpackRows, bookNumber, issnNumber, SITES };
 });
