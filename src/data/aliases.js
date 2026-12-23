@@ -564,6 +564,7 @@
     { ccf: "GMOD", kind: "J", names: ["Graphical Models and Image Processing", "CVGIP: Graphical Models and Image Processing"] },
     { ccf: "TR", kind: "J", names: ["IEEE Transactions on Robotics and Automation", "IEEE Trans. Robotics and Automation"] },
     { ccf: "FCS", kind: "J", names: ["Frontiers of Computer Science in China"] },
+    { ccf: "INFORMS", kind: "J", names: ["ORSA Journal on Computing"] },          // (until 1995)
     { ccf: "JETTA", kind: "J", names: ["Journal of Electronic Testing"] },          // (what its publisher prints)
     { ccf: "SPE", kind: "J", names: ["SP & E"] },          // (spaced, it began like the acronym of S&P)
     // the parts of the IEEE's Systems, Man and Cybernetics journal (until 2012): Part A is today's Systems, Part B today's Cybernetics (Part B (Cybernetics), with the subtitle in a parenthesis, says too little)

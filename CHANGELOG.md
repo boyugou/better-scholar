@@ -4,7 +4,7 @@
 
 - **Ranks on Scholar's search results.** The rank and award chips now follow the source line of each result of a search, of *Cited by* and of *Related articles*. Scholar cuts most venue
   names there, and a cut name alone gives no rank: it is too often the start of another venue's name. The paper's link tells the venue of many of these results: the extension has the numbers of the
-  ranked volumes of the ACM, Springer, the ACL Anthology and PMLR and of the issues of the ACM's journals, and it opens no link. A journal of Springer's or Elsevier's that is on neither list shows nothing. For the others there is a **Find rank** button, and **Find ranks** over the list: they read the full name from Scholar's own
+  ranked volumes of the ACM, Springer, the ACL Anthology and PMLR and of the issues of the ACM's journals, and it opens no link. Where the address is that of a journal on neither list, there is nothing to show and nothing to ask. For the others there is a **Find rank** button, and **Find ranks** over the list: they read the full name from Scholar's own
   citation of the paper (what *Cite* shows), about one a second and only when pressed. *Settings → Other Scholar pages* has a switch for the chips and one for the buttons.
 - **Ranks in Scholar Metrics and on a paper's own page.** Each venue in Scholar's rankings by h5-index has its rank chip beside it, the list behind a venue's h5-index shows the venue's rank and its papers' awards, and the
   page of one paper has the chips after its journal or conference, in every language of Scholar. Nothing is requested for it; *Settings → Other Scholar pages* has a switch. The journal *Language Resources and Evaluation* is no longer taken for the LREC conference.

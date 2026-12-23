@@ -90,6 +90,7 @@
   const USENIX = { osdi: "USENIX Symposium on Operating Systems Design and Implementation", nsdi: "USENIX Symposium on Networked Systems Design and Implementation", atc: "USENIX Annual Technical Conference", usenixatc: "USENIX Annual Technical Conference",
     fast: "USENIX Conference on File and Storage Technologies", usenixsecurity: "USENIX Security Symposium", lisa: "Large Installation System Administration Conference", soups: "Symposium On Usable Privacy and Security" };
   const OJS_AAAI = { AAAI: "Proceedings of the AAAI Conference on Artificial Intelligence", ICAPS: "International Conference on Automated Planning and Scheduling", ICWSM: "International AAAI Conference on Web and Social Media", HCOMP: "AAAI Conference on Human Computation and Crowdsourcing" };
+  const OPEN = { edbt: "International Conference on Extending Database Technology", icdt: "International Conference on Database Theory" };
   const LIPICS = { CCC: "Computational Complexity Conference", ICALP: "International Colloquium on Automata, Languages and Programming", STACS: "Symposium on Theoretical Aspects of Computer Science", ESA: "European Symposium on Algorithms", SOCG: "International Symposium on Computational Geometry",
     CONCUR: "International Conference on Concurrency Theory", ECOOP: "European Conference on Object-Oriented Programming", DISC: "International Symposium on Distributed Computing", SAT: "International Conference on Theory and Applications of Satisfiability Testing", CP: "International Conference on Principles and Practice of Constraint Programming",
     MFCS: "International Symposium on Mathematical Foundations of Computer Science", ISAAC: "International Symposium on Algorithms and Computation", CSL: "Annual Conference on Computer Science Logic", ICDT: "International Conference on Database Theory", ITP: "International Conference on Interactive Theorem Proving",
@@ -108,6 +109,8 @@
     [/(?:^|\.)vldb\.org$/, (p) => (/^\/pvldb\/(?:vol)?\d+\//.test(p) ? "Proceedings of the VLDB Endowment" : undefined)],
     [/(?:^|\.)jmlr\.org$/, (p) => (/^\/papers\/(?:v|volume)\d+\//.test(p) ? "Journal of Machine Learning Research" : undefined)],
     [/^direct\.mit\.edu$/, (p) => (/^\/tacl\/article/.test(p) ? "Transactions of the Association for Computational Linguistics" : /^\/coli\/article/.test(p) ? "Computational Linguistics" : /^\/neco\/article/.test(p) ? "Neural Computation" : undefined)],
+    // (EDBT's and ICDT's own site: "paper-65.pdf" is a paper, "tutorial-1.pdf" and "demo-6.pdf" are not)
+    [/(?:^|\.)openproceedings\.org$/, (p) => { const m = /^\/\d{4}\/conf\/(edbt|icdt)\/([^/]+)$/i.exec(p); return m ? (/tutorial|demo|poster|keynote/i.test(m[2]) ? null : OPEN[lower(m[1])]) : undefined; }],
     [/^journals\.plos\.org$/, (p) => (/^\/ploscompbiol\/article/.test(p) ? "PLOS Computational Biology" : undefined)],
     [/^drops\.dagstuhl\.de$/, (p) => { const m = /\/LIPIcs\.([A-Za-z]+)\.\d{4}\.\d+/i.exec(p); return m ? LIPICS[m[1].toUpperCase()] : undefined; }],
     [/^tches\.iacr\.org$/, (p) => (/^\/index\.php\/TCHES\/article\//.test(p) ? "IACR Transactions on Cryptographic Hardware and Embedded Systems" : undefined)],
@@ -138,8 +141,10 @@
       }
       return null;
     };
-    // (Springer's and Elsevier's journals are all in the table where a list has them, so one that is not there is on neither: `unlisted`)
+    // (Springer's journals, and those of the publishers whose addresses have the ISSN, are all in the table where a list has them, so one that is not there is on neither: `unlisted`)
     const journalAt = (kind, n) => venueAt(table(kind).get(n)) || (data && data[kind] ? { unlisted: true } : null);
+    // (its last sign is computed from the others)
+    const isIssn = (s) => { const d = [...s.replace("-", "").toUpperCase()].map((c) => (c === "X" ? 10 : +c)); return d.reduce((sum, v, i) => sum + v * (8 - i), 0) % 11 === 0; };
     const code = (s) => (data && data.codes && Object.hasOwn(data.codes, s) ? venueAt(data.codes[s]) : null);
 
     // a DOI, wherever it stands in the address: the publisher's prefix and the volume or the journal its suffix begins with
@@ -151,7 +156,7 @@
       if ((m = /^10\.1007\/(97[89][\d-]{10,14}|[\d-]{9,13}[\dX]|\d{8})(?:_|$)/i.exec(doi))) return venueAt(table("springer").get(bookNumber(m[1])));
       if (/^10\.14778\//.test(doi)) return code("10.14778");
       // (Taylor & Francis, Cambridge, World Scientific, Wiley's and Elsevier's older ones write a journal's ISSN: 10.1080/10447318.2020.…, 10.1017/S1351324900…, 10.1111/j.1467-8659.2009.…, 10.1016/s0004-3702(97)…)
-      if ((m = /^10\.1080\/(\d{7}[\dX])\./i.exec(doi) || /^10\.(?:1017|1142|1016|1111|1002)\/(?:S|j\.)(\d{4}-?\d{3}[\dX])/i.exec(doi))) return venueAt(table("issn").get(issnNumber(m[1])));
+      if ((m = /^10\.1080\/(\d{7}[\dX])\./i.exec(doi) || /^10\.(?:1017|1142|1016|1111|1002)\/(?:S|j\.)(\d{4}-?\d{3}[\dX])/i.exec(doi) || /^10\.1016\/(\d{4}-\d{3}[\dX])\(/i.exec(doi))) return isIssn(m[1]) ? journalAt("issn", issnNumber(m[1])) : null;
       // (most others a code of letters: 10.1111/cgf.13210, 10.1049/iet-cvi.2018.…, 10.1002/cpe.4112, 10.1016/j.artint.2018.…, PLOS's 10.1371/journal.pcbi.…)
       if ((m = /^(10\.\d{4,9}\/(?:j\.|journal\.)?[a-z]+(?:-[a-z]+)?)[-.\d_]/i.exec(doi))) return code(lower(m[1]));
       return null;
@@ -177,7 +182,7 @@
       if (host === "ieeexplore.ieee.org" && (m = /\/document\/(\d+)/.exec(path))) return paperAt("ieee", +m[1]);
       if (host === "aclanthology.org" && (m = /^\/(?:anthology\/)?(?:(\d{4}\.[a-z0-9]+-[a-z0-9]+)\.\d+|(W\d{2}-\d{2})\d{2}|([A-Z]\d{2}-\d)\d{3})/.exec(path))) return code("acl:" + (m[1] || m[2] || m[3]));          // (the old numbers of workshops, W14-5001, have two digits for the volume)
       if (host === "proceedings.mlr.press" && (m = /^\/v(\d+)\//.exec(path))) return venueAt(table("pmlr").get(+m[1]));
-      if (/(?:^|\.)sciencedirect\.com$/.test(host) && (m = /\/pii\/S(\d{7}[\dX])/i.exec(path))) return journalAt("issn", issnNumber(m[1]));
+      if (/(?:^|\.)sciencedirect\.com$/.test(host) && (m = /\/pii\/S?(\d{7}[\dX])\d/i.exec(path))) return isIssn(m[1]) ? journalAt("issn", issnNumber(m[1])) : null;
       if ((m = /(?:^|\/)(10\.\d{4,9}\/[^\s?#]+)/.exec(path))) return byDoi(m[1]);
       return null;
     }

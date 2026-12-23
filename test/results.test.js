@@ -122,6 +122,15 @@ test("a journal of Springer's or Elsevier's that is not in the table is on neith
   assert.equal(at("https://www.sciencedirect.com/science/article/pii/S0164121219302444"), "CCF B JSS");
   assert.equal(at("https://journals.sagepub.com/doi/abs/10.3233/JCS-200108"), "CCF B JCS");
   for (const u of ["https://link.springer.com/article/10.1186/s43067-023-00123-z", "https://www.sciencedirect.com/science/article/pii/S1568494625003"]) assert.equal(at(u), "unlisted", u);
+  // (the numbers of Elsevier's papers before 1995 have no S; an ISSN's last sign is computed, so other digits are no ISSN)
+  assert.equal(at("https://www.sciencedirect.com/science/article/pii/0004370281900242"), "CCF A AI");
+  assert.equal(at("https://doi.org/10.1016/0004-3702(81)90024-2"), "CCF A AI");
+  assert.equal(at("https://www.tandfonline.com/doi/abs/10.1080/10447318.2020.1741118"), "CCF B IJHCI");
+  assert.equal(at("https://www.tandfonline.com/doi/abs/10.1080/07421222.2001.11045669"), "unlisted");
+  assert.equal(at("https://www.sciencedirect.com/science/article/pii/S0004370318305988"), null);
+  // (EDBT's own site says what is no paper)
+  assert.equal(at("https://openproceedings.org/2022/conf/edbt/paper-65.pdf"), "CCF B EDBT · CORE B EDBT");
+  assert.equal(at("https://openproceedings.org/2022/conf/edbt/tutorial-1.pdf"), "track");
   // (a chapter of a book that is not in the table may be a conference's all the same, and other publishers' codes are not all known)
   for (const u of ["https://link.springer.com/chapter/10.1007/978-981-16-6054-2_3", "https://onlinelibrary.wiley.com/doi/10.1002/xyz.1234"]) assert.equal(at(u), null, u);
   const read = (l, u) => results.decide(results.parseSource("A Author\u00a0- " + l), index.find(u), null, resolver);
