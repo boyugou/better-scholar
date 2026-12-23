@@ -98,6 +98,9 @@ conferences: the same is current, and a difference fails the run with the confer
 | Kept | `acm`, `springer`, `pmlr`, `codes` (`acl:<volume>` and the letters of a journal's DOIs), `issn`, `springerJournals`: volumes whose title `lib/venues.js` ranks, and the workshops and companions of listed venues, which keep a rank away. `acmOther`: the ACM's other volumes, by number. `ieee`: runs of paper numbers of one volume |
 | Written by | `scripts/links/build.mjs`; `scripts/build-data.mjs` reads every title with the matcher and packs the result into `src/data/links.js` |
 
+A Springer volume is read by its title and subtitle. Where the record has the title alone ("Information Security and Privacy"), the volume gets the venue of the other volumes of that title, if they are all of one venue; a bare title is never
+taken for a journal, and one that several events or their workshops share is left out.
+
 A volume that is missing only means that the result shows a *Find rank* button. How to renew the file: [CONTRIBUTING.md](../CONTRIBUTING.md#the-addresses-of-papers).
 
 ## Paper awards — `awards-2026.json`
