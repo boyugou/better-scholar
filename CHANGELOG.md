@@ -5,7 +5,9 @@
 - **Ranks on Scholar's search results.** The rank and award chips now follow the source line of each result of a search, of *Cited by* and of *Related articles*. Scholar cuts most venue
   names there, and a cut name alone gives no rank: it is too often the start of another venue's name. The paper's link tells the venue of many of these results: the extension has the numbers of the
   ranked volumes of the ACM, Springer, the ACL Anthology and PMLR, and it opens no link. For the others there is a **Find rank** button, and **Find ranks** over the list: they read the full name from Scholar's own
-  citation of the paper (what *Cite* shows), about one a second and only when pressed. *Settings → Search results* has a switch for the chips and one for the buttons.
+  citation of the paper (what *Cite* shows), about one a second and only when pressed. *Settings → Other Scholar pages* has a switch for the chips and one for the buttons.
+- **Ranks in Scholar Metrics and on a paper's own page.** Each venue in Scholar's rankings by h5-index has its rank chip beside it, the list behind a venue's h5-index shows the venue's rank and its papers' awards, and the
+  page of one paper has the chips after its journal or conference, in every language of Scholar. Nothing is requested for it; *Settings → Other Scholar pages* has a switch. The journal *Language Resources and Evaluation* is no longer taken for the LREC conference.
 - **Matching: volumes beside the main one.** ICSE's own volumes for software engineering in practice, in society and for education (ICSE-SEIP, SEIS, SEET), OOPSLA's Addendum, CHI's Conference Summary, a conference's PhD symposium,
   an industry or shared-task volume, INLG's generation challenges and SIGGRAPH's programs other than its papers (Mobile, Dailies, XR, Visual Proceedings …) no longer get the conference's rank. FPGA World is not FPGA.
 - **Matching: two journals that are a conference's proceedings.** *IACR Transactions on Cryptographic Hardware and Embedded Systems* is CHES (since 2018), *IACR Transactions on Symmetric Cryptology* is Fast Software Encryption (since 2017).

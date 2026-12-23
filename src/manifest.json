@@ -239,6 +239,7 @@
         "lib/formats.js",
         "lib/analysis.js",
         "lib/agent.js",
+        "lib/pages.js",
         "data/aliases.js",
         "data/ccf.js",
         "data/core.js",
@@ -252,7 +253,8 @@
         "content/panel.js",
         "content/image.js",
         "content/bridge.js",
-        "content/main.js"
+        "content/main.js",
+        "content/pages.js"
       ],
       "run_at": "document_idle"
     },

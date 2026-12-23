@@ -1131,10 +1131,10 @@
     "message": "Le piccole etichette dopo la conferenza o la rivista di un articolo: i suoi ranking, e premi o presentazioni."
   },
   "optResultsTitle": {
-    "message": "Risultati di ricerca"
+    "message": "Altre pagine di Scholar"
   },
   "optResultsHint": {
-    "message": "Le stesse etichette nelle pagine dei risultati di Scholar: una ricerca, “Citato da” e “Articoli correlati”."
+    "message": "Le stesse etichette fuori da un profilo: una ricerca, “Citato da”, “Articoli correlati”, Scholar Metrics e la pagina di un articolo."
   },
   "optResultsShow": {
     "message": "Etichette sui risultati di ricerca"
@@ -1147,6 +1147,12 @@
   },
   "optResultsAskHint": {
     "message": "Legge il nome completo dalla citazione che Scholar dà dell'articolo (ciò che mostra “Cita”): una richiesta a Scholar per ogni clic, nessuna senza."
+  },
+  "optResultsPages": {
+    "message": "Etichette in Scholar Metrics e nella pagina di un articolo"
+  },
+  "optResultsPagesHint": {
+    "message": "Dopo ogni rivista e conferenza nelle classifiche di Scholar per indice h5 e dopo la rivista o la conferenza nella pagina di un articolo."
   },
   "resultsAsk": {
     "message": "Trova ranking"

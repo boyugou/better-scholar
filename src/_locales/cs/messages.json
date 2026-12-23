@@ -1131,10 +1131,10 @@
     "message": "Malé štítky za místem publikace práce: její ranky a ocenění nebo přednesy."
   },
   "optResultsTitle": {
-    "message": "Výsledky vyhledávání"
+    "message": "Další stránky Scholaru"
   },
   "optResultsHint": {
-    "message": "Stejné štítky na stránkách výsledků Scholaru: vyhledávání, „Citováno“ a „Související články“."
+    "message": "Stejné štítky mimo profil: vyhledávání, „Citováno“, „Související články“, Scholar Metrics a stránka jednoho článku."
   },
   "optResultsShow": {
     "message": "Štítky u výsledků vyhledávání"
@@ -1147,6 +1147,12 @@
   },
   "optResultsAskHint": {
     "message": "Přečte celý název z citace práce, kterou uvádí sám Scholar (to, co ukáže „Citovat“): jeden požadavek na Scholar za kliknutí, bez kliknutí žádný."
+  },
+  "optResultsPages": {
+    "message": "Štítky ve Scholar Metrics a na stránce článku"
+  },
+  "optResultsPagesHint": {
+    "message": "Za každým časopisem a konferencí v žebříčcích Scholaru podle h5-indexu a za časopisem nebo konferencí na stránce jednoho článku."
   },
   "resultsAsk": {
     "message": "Najít rank"

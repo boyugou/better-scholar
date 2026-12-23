@@ -24,7 +24,7 @@ process.chdir(root);
 
 // What the extension draws on a page, and what the checks themselves are made of
 const DRAWN = /^src\/(?!_locales\/)/, WORDS = /^src\/_locales\//, HARNESS = /^test\/e2e\/(?!demo\.mjs|results)/, FIXTURES = /^test\/fixtures\/profiles\//;
-const RESULTS = /^src\/(content\/results|lib\/(results|links)|data\/links)|^test\/(e2e\/results|fixtures\/results)/;          // (the search results page: its own script and check)
+const RESULTS = /^src\/(content\/(results|pages)|lib\/(results|links|pages)|data\/links)|^test\/(e2e\/results|fixtures\/(results|metrics))/;          // (the search results page: its own script and check)
 const PROFILE = (f) => (DRAWN.test(f) && !RESULTS.test(f)) || HARNESS.test(f) || FIXTURES.test(f);
 const SETTINGS = (f) => /^src\/(options|lib|content)\//.test(f) && !RESULTS.test(f);
 

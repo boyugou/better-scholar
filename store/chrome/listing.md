@@ -23,7 +23,7 @@ CCF and CORE venue ranks on Google Scholar profiles and search results; on a pro
 
 ## 页签 2：Store listing
 
-### Description（必填，3746 字符，纯文本，原样粘贴）
+### Description（必填，3902 字符，纯文本，原样粘贴）
 
 ```text
 Better Scholar adds two things to Google Scholar profile pages: the profile owner's authorship role in each paper, and the rank of the venue it appeared in. A panel counts them in one table.
@@ -33,6 +33,7 @@ Better Scholar adds two things to Google Scholar profile pages: the profile owne
 • Summary: a role × rank table (click a cell to list those papers), citation totals and h-index of the highlighted papers, and a chart by year.
 • Awards and talks: chips for awards on a bundled list (11,875 paper awards, nearly all at major conferences) and for the Oral, Spotlight and Highlight labels authors write in the title or venue.
 • Search results: the same rank and award chips on Scholar's result pages. Scholar cuts most venue names there; the extension then takes the venue from the paper's link, or offers "Find rank", which reads the full name from Scholar's own citation, only when you press it.
+• Scholar Metrics and a paper's own page: the same chips after each venue in Scholar's h5-index rankings, and after the journal or conference of one paper.
 • Changes: press the star on a profile to track it, and on a later day see the citations gained and the papers added since. The counts stay on your device.
 • Search: press / and type, for example role:first ccf:a cites:>100; up to three searches of your own can be buttons under the box.
 • Copy and export: the summary or the papers shown, as plain text, a table, APA, BibTeX, Markdown, JSON or CSV, and, when switched on, IEEE, ACM, GB/T 7714 or the table as a picture; the table and the papers also paste into Word or Docs as a real table, APA, IEEE and ACM with real italics, and the papers, APA, IEEE, ACM and GB/T 7714 with the profile owner's name in bold. The toolbar button and page events for scripts or AI agents give the same data.
@@ -123,12 +124,12 @@ Better Scholar shows the CCF and CORE rank of each paper's venue on Google Schol
 storage keeps the user's settings and working data; nothing in it is sent to the developer. chrome.storage.sync: the settings (what to show, order, colours, chip looks, the user's own names for titles and buttons, language), extra spellings of a profile owner's name that the user adds, and the user's own venue mappings, so they follow the user's Chrome profile. chrome.storage.local, on this device only: how the panel was left (folded, which ranking); for a profile whose star the user pressed (or imported from an exported file), the citation counts seen there, to show what changed, until the user stops it; the author lists, venue text and page ranges read with "Read full lists" (at most 3,000 papers, kept 90 days, viewable and clearable on the settings page); an optional Semantic Scholar API key the user may enter; a venue text (at most 300 characters) that the user asked the settings page to check; and a flag that lets the popup say an open profile needs a reload after an update.
 ```
 
-### Host permission justification（必填，952 字符）
+### Host permission justification（必填，986 字符）
 
 页面上方的橙色提示（“可能需要深入审核”）是正常的，不用处理。
 
 ```text
-Site access comes only from three content scripts, all limited to Google Scholar. (1) The main script matches https://scholar.google.<domain>/citations*, the path of Scholar's author pages, and draws only on a profile page. (2) content/results.js matches https://scholar.google.<domain>/scholar?*, Scholar's result pages, and adds the same rank chips to the results. (3) A small script, content/lang-redirect.js, matches https://scholar.google.<domain>/* at document start. It acts only on /scholar and /citations, and only if the user chose a language under "Open Scholar in" (off by default): it reopens the page with that hl= value and reads no page content. All list the same 187 domains because Scholar is served under Google's country domains (scholar.google.co.uk and so on) and a match pattern cannot wildcard a top-level domain. The list is generated from Google's own list (https://www.google.com/supported_domains). No other site is matched.
+Site access comes only from three content scripts, all limited to Google Scholar. (1) The main script matches https://scholar.google.<domain>/citations*, the path of Scholar's author pages, and draws only on profiles, Scholar Metrics and a paper's own page. (2) content/results.js matches https://scholar.google.<domain>/scholar?*, Scholar's result pages, and adds the same rank chips to the results. (3) A small script, content/lang-redirect.js, matches https://scholar.google.<domain>/* at document start. It acts only on /scholar and /citations, and only if the user chose a language under "Open Scholar in" (off by default): it reopens the page with that hl= value and reads no page content. All list the same 187 domains because Scholar is served under Google's country domains (scholar.google.co.uk and so on) and a match pattern cannot wildcard a top-level domain. The list is generated from Google's own list (https://www.google.com/supported_domains). No other site is matched.
 ```
 
 ### Are you using remote code?（如果页面有这一项）

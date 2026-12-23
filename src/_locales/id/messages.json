@@ -1131,10 +1131,10 @@
     "message": "Label kecil setelah venue makalah: peringkatnya, serta penghargaan atau presentasi."
   },
   "optResultsTitle": {
-    "message": "Hasil penelusuran"
+    "message": "Halaman Scholar lainnya"
   },
   "optResultsHint": {
-    "message": "Label yang sama di halaman hasil Scholar: penelusuran, “Dirujuk” dan “Artikel terkait”."
+    "message": "Label yang sama di luar profil: penelusuran, “Dirujuk”, “Artikel terkait”, Scholar Metrics, dan halaman satu artikel."
   },
   "optResultsShow": {
     "message": "Label pada hasil penelusuran"
@@ -1147,6 +1147,12 @@
   },
   "optResultsAskHint": {
     "message": "Membaca nama lengkap dari kutipan makalah milik Scholar sendiri (yang ditampilkan “Kutip”): satu permintaan ke Scholar per klik, tidak ada tanpa klik."
+  },
+  "optResultsPages": {
+    "message": "Label di Scholar Metrics dan di halaman artikel"
+  },
+  "optResultsPagesHint": {
+    "message": "Setelah setiap jurnal dan konferensi dalam peringkat Scholar menurut indeks h5, dan setelah jurnal atau konferensi di halaman satu artikel."
   },
   "resultsAsk": {
     "message": "Cari peringkat"

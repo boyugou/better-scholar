@@ -1131,10 +1131,10 @@
     "message": "논문 게재처 뒤에 붙는 작은 라벨: 등급, 그리고 수상이나 발표."
   },
   "optResultsTitle": {
-    "message": "검색 결과"
+    "message": "Scholar의 다른 페이지"
   },
   "optResultsHint": {
-    "message": "Scholar의 결과 페이지(검색, ‘인용’, ‘관련 학술자료’)에도 같은 라벨을 붙입니다."
+    "message": "프로필 밖의 페이지(검색, ‘인용’, ‘관련 학술자료’, Scholar Metrics, 논문 페이지)에도 같은 라벨을 붙입니다."
   },
   "optResultsShow": {
     "message": "검색 결과에 라벨 표시"
@@ -1147,6 +1147,12 @@
   },
   "optResultsAskHint": {
     "message": "Scholar의 인용 정보(‘인용’을 누르면 보이는 내용)에서 전체 이름을 읽습니다. 한 번 누를 때마다 Scholar에 한 번만 요청하며, 누르지 않으면 요청하지 않습니다."
+  },
+  "optResultsPages": {
+    "message": "Scholar Metrics와 논문 페이지에 라벨 표시"
+  },
+  "optResultsPagesHint": {
+    "message": "Scholar의 h5-index 순위에서는 각 학술지와 학회 뒤에, 논문 페이지에서는 게재된 학술지나 학회 뒤에 붙습니다."
   },
   "resultsAsk": {
     "message": "등급 찾기"

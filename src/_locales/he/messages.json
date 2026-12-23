@@ -1131,10 +1131,10 @@
     "message": "התגיות הקטנות אחרי הבמה של המאמר: הדירוגים שלו, וכן פרסים או הרצאות."
   },
   "optResultsTitle": {
-    "message": "תוצאות חיפוש"
+    "message": "דפים אחרים של Scholar"
   },
   "optResultsHint": {
-    "message": "אותן תגיות בדפי התוצאות של Scholar: חיפוש, ”צוטט על ידי“ ו”מאמרים קשורים“."
+    "message": "אותן תגיות מחוץ לפרופיל: חיפוש, ”צוטט על ידי“, ”מאמרים קשורים“, Scholar Metrics והדף של מאמר יחיד."
   },
   "optResultsShow": {
     "message": "תגיות בתוצאות חיפוש"
@@ -1147,6 +1147,12 @@
   },
   "optResultsAskHint": {
     "message": "קורא את השם המלא מהציטוט ש-Scholar עצמו נותן למאמר (מה ש”צטט“ מציג): בקשה אחת ל-Scholar לכל לחיצה, ואף אחת בלי לחיצה."
+  },
+  "optResultsPages": {
+    "message": "תגיות ב-Scholar Metrics ובדף של מאמר"
+  },
+  "optResultsPagesHint": {
+    "message": "אחרי כל כתב עת וכנס בדירוגים של Scholar לפי מדד h5, ואחרי כתב העת או הכנס בדף של מאמר יחיד."
   },
   "resultsAsk": {
     "message": "מצא דירוג"

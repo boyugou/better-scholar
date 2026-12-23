@@ -1131,10 +1131,10 @@
     "message": "論文の掲載先の後ろに付く小さなラベル：そのランク、および受賞と発表形式。"
   },
   "optResultsTitle": {
-    "message": "検索結果"
+    "message": "Scholar のその他のページ"
   },
   "optResultsHint": {
-    "message": "Scholar の結果ページ（検索、「引用元」、「関連記事」）にも同じラベルを付けます。"
+    "message": "プロフィール以外のページ（検索、「引用元」、「関連記事」、Scholar Metrics、論文のページ）にも同じラベルを付けます。"
   },
   "optResultsShow": {
     "message": "検索結果にラベルを表示"
@@ -1147,6 +1147,12 @@
   },
   "optResultsAskHint": {
     "message": "Scholar 自身の引用情報（「引用」で表示される内容）から完全な名前を読み取ります。1 回押すごとに Scholar へのリクエストは 1 件で、押さなければ何も送りません。"
+  },
+  "optResultsPages": {
+    "message": "Scholar Metrics と論文のページにラベルを表示"
+  },
+  "optResultsPagesHint": {
+    "message": "Scholar の h5 指標のランキングでは各ジャーナルや会議の後に、論文のページではその掲載誌や会議の後に付きます。"
   },
   "resultsAsk": {
     "message": "ランクを調べる"

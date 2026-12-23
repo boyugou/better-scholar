@@ -53,6 +53,7 @@ code on real Scholar data, and why there is no build step.
 | `lib/palette.js` | The chips' colours from one colour per family (`ccf`, `core`, `award`, `talk`): `vars(family, hex)` → the custom properties (`--rr-ccf-1-ink`, …; the tiers fade, the text on a solid fill is white or near black by contrast), `on`, `mix`, `contrast`. `styles.css` reads them with the built-in colours as the fallback of each. Also the row bar's shade of a role colour: `bar(hex)` darkens a colour too light to stand out from the white page until it is 3:1 (`dom.js` sets it as `--rr-b-<role>`; the built-in amber of Second is `#c38500` in its bar). |
 | `lib/agent.js` | The calls of the page events and the popup: `METHODS` (`ping`, `summary`, `papers`, `export`, `filter`, `clearFilters`, each with its parameters and result), `validate(method, params)`, `EVENTS` (`better-scholar:request`, `better-scholar:response`, the marker `data-rr-ready`), `FORMATS` (= `COPY_BUTTONS`), and `guide({ current, version })`: the Markdown guide for AI agents, written from `SETTINGS`, `PRESETS`, `METHODS` and `OPERATORS`. |
 | `lib/links.js` | What the address of a paper says about its venue: `createIndex(data, resolver, lists).find(url)` → the rows of a listed venue, `{ track: true }` for a volume that is none, or null; the packed form of the table (`pack`, `packRanges`) and the sites whose paths name a venue (`SITES`). |
+| `lib/pages.js` | The pages that name a venue whole: `articleVenue` (the venue of a paper's own page, from the order of its fields), `namedVenue` (the rank of a venue named by itself, as Scholar Metrics does). |
 | `lib/results.js` | One result of a Scholar search: `parseSource` (authors, venue, year, publisher, cut or not), `citedVenue` (Scholar's MLA citation as a venue line), `citesTitle` (is this citation that paper's?), `decide` (line, address and citation together; see [Search results](#search-results)). |
 | `lib/i18n.js` | The 30 interface languages, Scholar's `hl=` value for each, and Chrome's message format (`format`). |
 | `content/dom.js` | `h()` (elements and text nodes, never `innerHTML`), `t` / `tn` (a name the person gave the thing first, then the chosen language's strings from the service worker, then `chrome.i18n`; `setLabels`, `tDefault` for what a machine reads), `useLanguage()`, the role colours as CSS custom properties `--rr-c-<role>` on `<html>` (`applyColors`), the row style (`applyRowStyle`), the chips' look and colours (`applyChips`), `copyText`, `downloadFile`, `issueUrl`, and the copy buttons' labels (`COPY_LABEL`). |
@@ -65,6 +66,7 @@ code on real Scholar data, and why there is no build step.
 | `content/image.js` | "Copy as image": draws the panel's role × rank table on an `OffscreenCanvas` (the role colours, mirrored for a right-to-left language) and returns a PNG; `main.js` puts it on the clipboard with the summary text, and the `export` call returns it as a data: address. |
 | `content/bridge.js` | Carries the calls of `lib/agent.js` on two transports — the extension's own messages (`{ type: "rr:call", method, params }`, the popup) and page events — after `validate`; answers `{ id, ok: true, result }` or `{ id, ok: false, error }`; sets `data-rr-ready="true"` on `<html>`. What a call does is in `main.js`. |
 | `content/main.js` | Wires it together: settings, filters, decoration, duplicate merging, observers, the keys (`/`, `Escape`), the calls (`methods`, handed to `bridge.install`). Also applies the language (`B.dom.useLanguage()` before anything is drawn; a changed language or Scholar language reloads the page) and the role colours. |
+| `content/pages.js` | Scholar Metrics (the rankings, the papers behind an h5-index) and a paper's own page: the chips after each venue. |
 | `content/results.js` | Scholar's result pages: the chips after each source line, the *Find rank* buttons, the queue that reads citations (see [Search results](#search-results)). |
 | `content/lang-redirect.js` | The setting *Open Scholar in*: a tiny content script of its own (run at document start on `scholar.google.*/*`, checks the path itself: `/scholar` and `/citations` only — search, profiles, author search, paper details — never downloads or redirects) that reopens a page with the chosen `hl=`, once per tab and language. It reads one setting and nothing else. |
 | `options/*` | The settings page (below): `options.js` builds it from `CARDS`, `editor.js` makes the preview a place to edit. |
@@ -79,15 +81,15 @@ The main content script runs at `document_idle` on `https://scholar.google.<doma
 
 ```
 lib/i18n.js → lib/names.js → lib/venues.js → lib/metrics.js → lib/history.js → lib/marks.js → lib/awards.js → lib/duplicates.js →
-lib/query.js → lib/prefs.js → lib/palette.js → lib/formats.js → lib/analysis.js → lib/agent.js →
+lib/query.js → lib/prefs.js → lib/palette.js → lib/formats.js → lib/analysis.js → lib/agent.js → lib/pages.js →
 data/aliases.js → data/ccf.js → data/core.js → data/awards.js →
 content/dom.js → content/chips.js → content/store.js → content/scholar.js → content/semantic.js → content/detail.js →
-content/panel.js → content/image.js → content/bridge.js → content/main.js
+content/panel.js → content/image.js → content/bridge.js → content/main.js → content/pages.js
 ```
 
 `prefs` needs `i18n` and `query`; `history` needs `metrics`; `awards` needs `names`; `duplicates` needs `names` and `awards`; `analysis` needs `names`,
-`marks` and `query`; `agent` needs `prefs`, `i18n` and `query`; the `content/` files need `dom`; `main.js` comes last
-and calls `bridge.install`. The second content script — `lib/i18n.js`, `content/lang-redirect.js` — runs at
+`marks` and `query`; `agent` needs `prefs`, `i18n` and `query`; the `content/` files need `dom`; `main.js` comes after them
+and calls `bridge.install`; `content/pages.js` runs where `main.js` does not, on the pages of [Scholar Metrics and of one paper](#scholar-metrics-and-a-papers-own-page). The second content script — `lib/i18n.js`, `content/lang-redirect.js` — runs at
 `document_start` on every page of the same domains. The third runs at `document_idle` on the result pages (`/scholar?*`): the files above that the chips need, `lib/links.js`, `lib/results.js`,
 `data/links.js` and `content/results.js`. The popup loads `lib/i18n.js`, `lib/query.js`, `lib/prefs.js`, `lib/marks.js`,
 `lib/metrics.js`, `lib/history.js`, `content/dom.js`, `content/store.js`, `popup/popup.js`; the settings page loads `lib/i18n.js`, `lib/query.js`, `lib/prefs.js`,
@@ -469,6 +471,16 @@ answered already. After a citation was read, a venue on neither list says *Not r
 What was read is kept in the tab's `sessionStorage` (`rr-cited`). The chips, their look and the lists follow the settings of the profile rows (`rows.*`, `chips.*`); `results.show` and `results.ask` are the two switches of
 this part.
 
+## Scholar Metrics and a paper's own page
+
+`content/pages.js` runs on four views of `/citations`: `top_venues` and `search_venues` (rankings by h5-index), `list_hcore` (the papers behind one venue's h5-index) and `view_citation` (one paper). These pages print a venue's
+name whole, so the line alone decides, nothing is asked of any site, and one switch (`results.pages`) covers them.
+
+- **A ranking** names venues, not the places of papers. The matcher reads both alike, with one difference (`namedVenue`): the *Proceedings of the ACM on Programming Languages* is a row of the CCF list, but a paper in it is
+  POPL's or OOPSLA's, so a paper's line without the issue says nothing and the ranking's says CCF C. `test/fixtures/metrics.json` pins the 450 names that 24 fields of *Engineering & Computer Science* showed on 2026-12-23, 249 of them with a rank.
+- **A paper's page** has a table of fields whose names are in the page's language. `articleVenue` goes by their order, which is the same in all: authors, date, venue, volume, issue, pages, publisher. A page without a venue has its publisher in
+  that place, and no publisher's name is a venue of the lists (tested).
+
 ## Tracked profiles
 
 The star in the title bar (`panel.header.track`) starts a record of the profile, and deletes it when it is pressed again; a line under the title bar
@@ -668,6 +680,7 @@ Six buttons put a second flavour on the clipboard: *Copy as table* (`summaryHtml
 | `test/demo-build.test.js` | the web demo's builder: the files it copies and the order of the page's scripts, and what it refuses (an inline script, a remote file, a folder that holds the repository) |
 | `test/loader.test.js`, `test/robustness.test.js`, `test/markup-check.test.js` | the *Show more* loader; hostile input; the list of Scholar selectors that `scripts/check-scholar-markup.js` checks |
 | `test/e2e/run.mjs` | the real extension in Chromium against a local Scholar stand-in: placement, matrix = library result, filters, search, the h-index and i10 buttons, the whole list loading by itself, *Load all*, *Read full lists*, Semantic Scholar, clipboard and downloads, persistence, popup, settings page (every setting has its control), presets and the configuration editor, the agent guide, the page events, i18n |
+| `test/pages.test.js` | a paper's own page and Scholar Metrics: the order of the fields, publishers, and the 450 names of `test/fixtures/metrics.json` with their reviewed readings |
 | `test/results.test.js` | result pages: source lines, citations, addresses, and real results of nine searches (`test/fixtures/results.json`) with their reviewed readings |
 | `test/e2e/results.mjs` | the real extension in Chromium on a page of search results: chips by line, address and citation, one request for each press, the queue, a CAPTCHA, Scholar's own *Cite* window, the settings |
 | `test/e2e/demo.mjs` | the web demo (`scripts/build-demo.mjs`) in a plain Chromium page, no extension: the build's contents, the cards and the real panel, in a same-origin frame as on the website, a switch changes the preview and survives a reload, a second tab follows, presets, the configuration editor, the clipboard, a download and a dialog, `?lang=` (hyphen and underscore forms, right to left), no `localStorage`, no console error and no request to another origin |

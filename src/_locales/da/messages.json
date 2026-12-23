@@ -1131,10 +1131,10 @@
     "message": "De små mærker efter en artikels publikationssted: dens rang samt priser eller oplæg."
   },
   "optResultsTitle": {
-    "message": "Søgeresultater"
+    "message": "Andre sider på Scholar"
   },
   "optResultsHint": {
-    "message": "De samme mærker på Scholars resultatsider: en søgning, “Citeret af” og “Relaterede artikler”."
+    "message": "De samme mærker uden for en profil: en søgning, “Citeret af”, “Relaterede artikler”, Scholar Metrics og en artikels egen side."
   },
   "optResultsShow": {
     "message": "Mærker på søgeresultater"
@@ -1147,6 +1147,12 @@
   },
   "optResultsAskHint": {
     "message": "Læser hele navnet i Scholars egen henvisning til artiklen (det, “Citér” viser): én anmodning til Scholar pr. klik, ingen uden klik."
+  },
+  "optResultsPages": {
+    "message": "Mærker i Scholar Metrics og på en artikels side"
+  },
+  "optResultsPagesHint": {
+    "message": "Efter hvert tidsskrift og hver konference i Scholars ranglister efter h5-indeks og efter tidsskriftet eller konferencen på en artikels egen side."
   },
   "resultsAsk": {
     "message": "Find rang"

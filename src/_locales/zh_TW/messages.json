@@ -1131,10 +1131,10 @@
     "message": "論文發表處後的小標籤：等級，以及獲獎或報告形式。"
   },
   "optResultsTitle": {
-    "message": "搜尋結果"
+    "message": "Scholar 的其他頁面"
   },
   "optResultsHint": {
-    "message": "在 Scholar 的結果頁上顯示同樣的標籤：搜尋、「被引用次數」和「相關文章」。"
+    "message": "在個人檔案以外也顯示同樣的標籤：搜尋、「被引用次數」、「相關文章」、Scholar Metrics 和單篇論文的頁面。"
   },
   "optResultsShow": {
     "message": "在搜尋結果上顯示標籤"
@@ -1147,6 +1147,12 @@
   },
   "optResultsAskHint": {
     "message": "從 Scholar 自己的引用資訊（即「引用」顯示的內容）讀取完整名稱：每按一次向 Scholar 請求一次，不按就不請求。"
+  },
+  "optResultsPages": {
+    "message": "在 Scholar Metrics 和論文頁面上顯示標籤"
+  },
+  "optResultsPagesHint": {
+    "message": "在 Scholar 依 h5 指數排列的榜單裡，標籤接在每個期刊或會議之後；在單篇論文的頁面上，接在所發表的期刊或會議之後。"
   },
   "resultsAsk": {
     "message": "查等級"

@@ -1131,10 +1131,10 @@
     "message": "As pequenas etiquetas a seguir ao veículo de cada artigo: o ranking, e prémios ou apresentações."
   },
   "optResultsTitle": {
-    "message": "Resultados da pesquisa"
+    "message": "Outras páginas do Scholar"
   },
   "optResultsHint": {
-    "message": "As mesmas etiquetas nas páginas de resultados do Scholar: uma pesquisa, “Citado por” e “Artigos relacionados”."
+    "message": "As mesmas etiquetas fora de um perfil: uma pesquisa, “Citado por”, “Artigos relacionados”, Scholar Metrics e a página de um artigo."
   },
   "optResultsShow": {
     "message": "Etiquetas nos resultados da pesquisa"
@@ -1147,6 +1147,12 @@
   },
   "optResultsAskHint": {
     "message": "Lê o nome completo na citação que o Scholar dá do artigo (o que “Citar” mostra): um pedido ao Scholar por clique, nenhum sem clique."
+  },
+  "optResultsPages": {
+    "message": "Etiquetas no Scholar Metrics e na página de um artigo"
+  },
+  "optResultsPagesHint": {
+    "message": "A seguir a cada revista e conferência nas classificações do Scholar por índice h5, e a seguir à revista ou à conferência na página de um artigo."
   },
   "resultsAsk": {
     "message": "Procurar ranking"

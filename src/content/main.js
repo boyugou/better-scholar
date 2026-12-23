@@ -1,6 +1,6 @@
 // Content-script entry: wires the Scholar page, the analysis libraries and the panel.
 // Runs on Google Scholar profile pages only (the manifest matches /citations*, and
-// isProfile() double-checks — author-search and citation pages are left alone).
+// isProfile() double-checks; Scholar Metrics and a paper's own page are content/pages.js's).
 (async function () {
   "use strict";
   const B = globalThis.RolesRanks;
@@ -266,19 +266,9 @@
     }
     for (const r of analysis.ROLE_KEYS) tr.classList.toggle("rr-r-" + r, row.highlighted && a.role === r);
     if (venueEl) {
-      venueEl.querySelectorAll(":scope > .rr-chips").forEach((n) => {
-        const before = n.previousSibling;
-        if (before && before.rrSpace) before.remove();                                       // (the space put before the chips)
-        n.remove();
-      });
       const chips = chip.paperChips(prefs, a.venue, a.marks);
       if (change && history.isFresh(change)) chips.push(chip.newChip(changes.since));
-      if (chips.length) {
-        // the chips of a row stay together (they wrap to the next line as one) and start at the text's edge there: a real space before them, no margin
-        const space = document.createTextNode(" ");
-        space.rrSpace = true;
-        venueEl.append(space, h("span", { class: "rr-chips" }, chips.flatMap((c, i) => (i ? [" ", c] : [c]))));
-      }
+      chip.place(venueEl, chips);
     }
     markName(row);
   }

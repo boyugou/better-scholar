@@ -18,9 +18,10 @@ The file names in parentheses point at the code that does each thing, in the ext
 
 - **The main script** runs on Google Scholar profile pages: addresses `https://scholar.google.<domain>/citations…` on the Scholar
   domains listed in `manifest.json`. It does nothing unless the page shows a profile's name and paper list (`content/main.js`,
-  `content/scholar.js`).
+  `content/scholar.js`). On two other kinds of page at these addresses, the rankings of Scholar Metrics and the page of one paper, it
+  draws the rank and award chips after the venues that the page names, and nothing with that switch off (`content/pages.js`).
 - **The script for result pages** runs on `https://scholar.google.<domain>/scholar?…`, the pages with a list of results (a search, *Cited by*,
-  *Related articles*). It draws the rank chips there, and nothing with *Settings → Search results* off (`content/results.js`).
+  *Related articles*). It draws the rank chips there, and nothing with *Settings → Other Scholar pages → Chips on search results* off (`content/results.js`).
 - **A small script** runs when a page of the same Scholar domains starts to load. It acts only on the paths `/scholar`
   (search results) and `/citations` (profiles, author search, paper pages). It reads one setting, *Open Scholar in*. If you
   chose a language there, it opens the page again with that language's `hl=` value. It reads the page's address, and nothing of
@@ -33,6 +34,9 @@ On a profile page, it reads the profile's name. For each paper in the list it re
 the year, the citation count and the link to the paper's own Scholar page (`content/scholar.js`). It also reads the page's layout:
 where the side column is, and whether Scholar's *Show more* button is enabled. It reads nothing else from the page. From other
 sites it reads only the answers described under *What it sends*.
+
+On Scholar Metrics it reads the names of the venues, and in the list behind a venue's h5-index each paper's title, authors, venue line and year. On a paper's
+own page it reads the title and the table of fields (authors, date, journal or conference, volume, issue), not the description. It stores and sends nothing of either (`content/pages.js`).
 
 On a result page, it reads each result's title, the line with the authors, the venue and the year, the address that the title links to, and Scholar's id of the
 result. The address is compared with a table in the package and is not opened (`lib/links.js`). When you open Scholar's own *Cite* window, it reads the

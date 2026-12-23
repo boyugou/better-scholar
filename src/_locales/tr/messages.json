@@ -1131,10 +1131,10 @@
     "message": "Makalenin yayın yerinden sonra gelen küçük etiketler: sıralaması, ödüller veya sunumlar."
   },
   "optResultsTitle": {
-    "message": "Arama sonuçları"
+    "message": "Scholar'ın diğer sayfaları"
   },
   "optResultsHint": {
-    "message": "Aynı etiketler Scholar'ın sonuç sayfalarında: arama, “Alıntılanma sayısı” ve “İlgili makaleler”."
+    "message": "Aynı etiketler profil dışında: arama, “Alıntılanma sayısı”, “İlgili makaleler”, Scholar Metrics ve bir makalenin kendi sayfası."
   },
   "optResultsShow": {
     "message": "Arama sonuçlarında etiketler"
@@ -1147,6 +1147,12 @@
   },
   "optResultsAskHint": {
     "message": "Tam adı Scholar'ın kendi alıntı bilgisinden okur (“Alıntı yap”ın gösterdiği): her basışta Scholar'a bir istek, basılmadan hiç istek yok."
+  },
+  "optResultsPages": {
+    "message": "Scholar Metrics'te ve makale sayfasında etiketler"
+  },
+  "optResultsPagesHint": {
+    "message": "Scholar'ın h5 endeksi sıralamalarında her dergi ve konferansın ardından, bir makalenin kendi sayfasında da dergi veya konferansın ardından."
   },
   "resultsAsk": {
     "message": "Sıralamayı bul"

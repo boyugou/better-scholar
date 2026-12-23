@@ -12,7 +12,7 @@ npm run test:e2e                      # the end-to-end checks: the real extensio
                                       # (E2E_PART=1 to 4 are its independent parts: run them at the same time to wait about a third as long)
 npm run check                         # the checks that the changes since origin/main touch, side by side as far as the machine has room (see "Working on it for a long time")
 npm run check:all                     # everything CI runs on Linux, the same way; exit 0 when all pass
-node test/e2e/results.mjs             # Scholar's result pages: a page of search results, a few seconds
+node test/e2e/results.mjs             # Scholar's result pages, Scholar Metrics and a paper's own page, a few seconds
 npm run build:demo                    # dist/demo/: the settings page as a static folder for the website (see docs/ARCHITECTURE.md, The web demo)
 npm run test:demo                     # the web demo's checks: that folder in a plain Chromium page, no extension
 npm run test:update                   # rewrite the venue snapshot, after reviewing its diff (see below)

@@ -1131,10 +1131,10 @@
     "message": "Nhãn nhỏ sau venue của bài báo: hạng, và giải thưởng hoặc báo cáo."
   },
   "optResultsTitle": {
-    "message": "Kết quả tìm kiếm"
+    "message": "Các trang Scholar khác"
   },
   "optResultsHint": {
-    "message": "Cùng các nhãn đó trên trang kết quả của Scholar: tìm kiếm, “Trích dẫn” và “Bài viết có liên quan”."
+    "message": "Cùng các nhãn đó ngoài trang hồ sơ: tìm kiếm, “Trích dẫn”, “Bài viết có liên quan”, Scholar Metrics và trang riêng của một bài báo."
   },
   "optResultsShow": {
     "message": "Nhãn trên kết quả tìm kiếm"
@@ -1147,6 +1147,12 @@
   },
   "optResultsAskHint": {
     "message": "Đọc tên đầy đủ từ trích dẫn do chính Scholar đưa ra (nội dung mà “Trích dẫn” hiển thị): mỗi lần nhấn là một yêu cầu tới Scholar, không nhấn thì không có yêu cầu nào."
+  },
+  "optResultsPages": {
+    "message": "Nhãn trong Scholar Metrics và trên trang của bài báo"
+  },
+  "optResultsPagesHint": {
+    "message": "Sau mỗi tạp chí và hội nghị trong bảng xếp hạng của Scholar theo chỉ số h5, và sau tạp chí hoặc hội nghị trên trang riêng của một bài báo."
   },
   "resultsAsk": {
     "message": "Tìm hạng"

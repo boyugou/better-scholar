@@ -1131,10 +1131,10 @@
     "message": "Las pequeñas etiquetas tras el congreso o la revista de un artículo: sus rangos, y premios o ponencias."
   },
   "optResultsTitle": {
-    "message": "Resultados de búsqueda"
+    "message": "Otras páginas de Scholar"
   },
   "optResultsHint": {
-    "message": "Las mismas etiquetas en las páginas de resultados de Scholar: una búsqueda, «Citado por» y «Artículos relacionados»."
+    "message": "Las mismas etiquetas fuera de un perfil: una búsqueda, «Citado por», «Artículos relacionados», Scholar Metrics y la página de un artículo."
   },
   "optResultsShow": {
     "message": "Etiquetas en los resultados de búsqueda"
@@ -1147,6 +1147,12 @@
   },
   "optResultsAskHint": {
     "message": "Lee el nombre completo en la cita que Scholar da del artículo (lo que muestra «Citar»): una petición a Scholar por clic, ninguna sin clic."
+  },
+  "optResultsPages": {
+    "message": "Etiquetas en Scholar Metrics y en la página de un artículo"
+  },
+  "optResultsPagesHint": {
+    "message": "Tras cada revista y congreso en las clasificaciones de Scholar por índice h5, y tras la revista o el congreso en la página de un artículo."
   },
   "resultsAsk": {
     "message": "Buscar rango"

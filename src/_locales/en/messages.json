@@ -1131,10 +1131,10 @@
     "message": "The small labels after a paper's venue: its ranks, and awards or talks."
   },
   "optResultsTitle": {
-    "message": "Search results"
+    "message": "Other Scholar pages"
   },
   "optResultsHint": {
-    "message": "The same chips on Scholar's result pages: a search, “Cited by” and “Related articles”."
+    "message": "The same chips outside a profile: a search, “Cited by”, “Related articles”, Scholar Metrics and a paper's own page."
   },
   "optResultsShow": {
     "message": "Chips on search results"
@@ -1147,6 +1147,12 @@
   },
   "optResultsAskHint": {
     "message": "Reads the full name from Scholar's own citation of the paper (what “Cite” shows): one request to Scholar for each press, and none without one."
+  },
+  "optResultsPages": {
+    "message": "Chips in Scholar Metrics and on a paper's page"
+  },
+  "optResultsPagesHint": {
+    "message": "After each venue in Scholar's rankings by h5-index, and after the journal or conference on the page of one paper."
   },
   "resultsAsk": {
     "message": "Find rank"

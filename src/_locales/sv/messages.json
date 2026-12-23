@@ -1131,10 +1131,10 @@
     "message": "De små etiketterna efter publiceringsstället: artikelns rank, samt priser eller presentationer."
   },
   "optResultsTitle": {
-    "message": "Sökresultat"
+    "message": "Andra sidor på Scholar"
   },
   "optResultsHint": {
-    "message": "Samma etiketter på Scholars resultatsidor: en sökning, ”Citerat av” och ”Relaterade artiklar”."
+    "message": "Samma etiketter utanför en profil: en sökning, ”Citerat av”, ”Relaterade artiklar”, Scholar Metrics och en artikels egen sida."
   },
   "optResultsShow": {
     "message": "Etiketter på sökresultat"
@@ -1147,6 +1147,12 @@
   },
   "optResultsAskHint": {
     "message": "Läser hela namnet i Scholars egen källhänvisning till artikeln (det som ”Citera” visar): en förfrågan till Scholar per klick, ingen utan klick."
+  },
+  "optResultsPages": {
+    "message": "Etiketter i Scholar Metrics och på en artikels sida"
+  },
+  "optResultsPagesHint": {
+    "message": "Efter varje tidskrift och konferens i Scholars rankningar efter h5-index och efter tidskriften eller konferensen på en artikels egen sida."
   },
   "resultsAsk": {
     "message": "Hitta rank"

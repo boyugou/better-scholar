@@ -1131,10 +1131,10 @@
     "message": "论文发表场所后的小标签：等级，以及获奖或报告形式。"
   },
   "optResultsTitle": {
-    "message": "搜索结果"
+    "message": "Scholar 的其他页面"
   },
   "optResultsHint": {
-    "message": "在 Scholar 的结果页上显示同样的标签：搜索、“被引用次数”和“相关文章”。"
+    "message": "在个人主页以外也显示同样的标签：搜索、“被引用次数”、“相关文章”、统计指标（Scholar Metrics）和单篇论文的页面。"
   },
   "optResultsShow": {
     "message": "在搜索结果上显示标签"
@@ -1147,6 +1147,12 @@
   },
   "optResultsAskHint": {
     "message": "从 Scholar 自己的引用信息（即“引用”显示的内容）读取完整名称：每按一次向 Scholar 请求一次，不按就不请求。"
+  },
+  "optResultsPages": {
+    "message": "在统计指标和论文页面上显示标签"
+  },
+  "optResultsPagesHint": {
+    "message": "在 Scholar 按 h5 指数排列的榜单里，标签跟在每个期刊或会议之后；在单篇论文的页面上，跟在所发表的期刊或会议之后。"
   },
   "resultsAsk": {
     "message": "查等级"

@@ -205,12 +205,14 @@
       color("colors.talk", "Colour of the talk chips (Oral, Spotlight, Highlight), \"#rrggbb\"; \"\" is the built-in slate.", { label: "markTalks", group: "optChipColors" })
     ]),
 
-    // Scholar's result pages: the same chips after the source line of a result
+    // Scholar's other pages: the same chips after the source line of a result, a venue of Scholar Metrics and the venue on a paper's page
     card("results", "optResultsTitle", "optResultsHint", [
       bool("results.show", true, "The rank and award chips on Scholar's result pages too (a search, \"Cited by\", \"Related articles\"), after the line with the authors and the venue. Which chips are drawn, and how, is as on a profile (rows.*, chips.*, colors.*). A venue name that Scholar cut short gets a rank only where the paper's address or the citation tells the whole name.",
         { label: "optResultsShow", hint: "optResultsShowHint" }),
       bool("results.ask", true, "Where Scholar cut the venue's name on a result and the address does not tell it: a \"Find rank\" button that reads the whole name from Scholar's own citation of the paper (one request to Scholar for each press, none without), and one button for all the cut names of the page.",
-        { label: "optResultsAsk", hint: "optResultsAskHint", parent: "results.show" })
+        { label: "optResultsAsk", hint: "optResultsAskHint", parent: "results.show" }),
+      bool("results.pages", true, "The same chips where Scholar names a venue whole: after each venue in the rankings of Scholar Metrics, beside a venue's h5-index, and after the journal or the conference on a paper's own page.",
+        { label: "optResultsPages", hint: "optResultsPagesHint" })
     ]),
 
     // the panel, top to bottom

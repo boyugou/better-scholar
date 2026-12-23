@@ -1131,10 +1131,10 @@
     "message": "Die kleinen Kennzeichen hinter der Venue eines Papers: seine Ränge sowie Auszeichnungen oder Vorträge."
   },
   "optResultsTitle": {
-    "message": "Suchergebnisse"
+    "message": "Andere Scholar-Seiten"
   },
   "optResultsHint": {
-    "message": "Dieselben Kennzeichen auf den Ergebnisseiten von Scholar: Suche, „Zitiert von“ und „Ähnliche Artikel“."
+    "message": "Dieselben Kennzeichen außerhalb eines Profils: Suche, „Zitiert von“, „Ähnliche Artikel“, Scholar Metrics und die Seite eines einzelnen Artikels."
   },
   "optResultsShow": {
     "message": "Kennzeichen bei Suchergebnissen"
@@ -1147,6 +1147,12 @@
   },
   "optResultsAskHint": {
     "message": "Liest den vollständigen Namen aus Scholars eigener Zitierangabe des Papers (was „Zitieren“ zeigt): eine Anfrage an Scholar je Klick, ohne Klick keine."
+  },
+  "optResultsPages": {
+    "message": "Kennzeichen in Scholar Metrics und auf der Seite eines Artikels"
+  },
+  "optResultsPagesHint": {
+    "message": "Nach jeder Zeitschrift und Konferenz in Scholars Ranglisten nach h5-Index und nach der Zeitschrift oder Konferenz auf der Seite eines einzelnen Artikels."
   },
   "resultsAsk": {
     "message": "Rang suchen"

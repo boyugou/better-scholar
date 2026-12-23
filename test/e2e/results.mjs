@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// End-to-end test of Google Scholar's result pages: the real extension in Chromium on a local stand-in for a page of search results, with the source lines, the addresses
-// and the citations Scholar really prints (seen on 2026-12-22).
+// End-to-end test of Google Scholar's pages beside the profile: the real extension in Chromium on local stand-ins for a page of search results, with the source lines, the addresses
+// and the citations Scholar really prints (seen on 2026-12-22), and for Scholar Metrics and a paper's own page (markup of 2026-12-23).
 //
 //   node test/e2e/results.mjs          (or: node scripts/check.mjs results)
 //   node test/e2e/results.mjs --picture assets/search-results.png     no test: the README's picture, of made-up papers (PICTURE below)
@@ -67,6 +67,22 @@ body{margin:0;font:13px/1.24 Arial,sans-serif;color:#222}#gs_ab{padding:12px 32p
 <script>document.addEventListener("click", (e) => { const c = e.target.closest(".gs_or_cit"); if (!c) return; const id = c.closest("[data-cid]").dataset.cid;
 fetch("/window?id=" + id).then((r) => r.text()).then((t) => { document.querySelector("#gs_cit").innerHTML = t; }); });</script></body></html>`;
 
+// ---- Scholar Metrics and a paper's own page -------------------------------------------------------------------------------------------------------
+const shell = (title, head, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title><style>body{margin:0;font:13px/1.24 Arial,sans-serif;color:#222}td,th{padding:8px 16px;text-align:left}.gs_scl{clear:both}.gsc_oci_field{float:left;width:120px;color:#777}.gsc_oci_value{margin-left:136px;padding-bottom:12px}
+.gsc_mlhd_list{list-style:none;padding:0}.gsc_mlhd_list li{display:inline-block;margin-right:16px}</style></head><body><div id="gs_top"><div id="gs_hdr" class="gs_hdr_src"><div id="gs_hdr_md">${head}</div></div><div id="gs_bdy"><div id="gs_bdy_ccl" role="main">${body}</div></div></div></body></html>`;
+const VENUES = ["IEEE/CVF Conference on Computer Vision and Pattern Recognition", "Advanced Materials", "International Conference on Learning Representations", "IEEE/CVF International Conference on Computer Vision Workshops (ICCVW)", "IEEE International Conference on Image Processing (ICIP)", "Proceedings of the ACM on Programming Languages"];
+const ranking = () => shell("Engineering &amp; Computer Science - Google Scholar Metrics", "<h1>Top publications</h1>", `<div class="gsc_mvt_table_wrapper"><table id="gsc_mvt_table" class="gsc_mp_table"><tbody><tr><th class="gsc_mvt_p"></th><th class="gsc_mvt_t">Publication</th><th class="gsc_mvt_n">h5-index</th><th class="gsc_mvt_n">h5-median</th></tr>${VENUES.map((v, i) =>
+  `<tr><td class="gsc_mvt_p">${i + 1}.</td><td class="gsc_mvt_t">${v}</td><td class="gsc_mvt_n"><a href="/citations?view_op=list_hcore" class="gs_ibl gsc_mp_anchor">${450 - i}</a></td><td class="gsc_mvt_n"><span class="gs_ibl gsc_mp_anchor">702</span></td></tr>`).join("")}</tbody></table></div>`);
+const hcore = () => shell("IEEE/CVF Conference on Computer Vision and Pattern Recognition - Google Scholar Metrics", '<h1 dir="ltr">IEEE/CVF Conference on Computer Vision and Pattern Recognition</h1>', `<div id="gsc_mp_desc"><div class="gsc_mp_desc_inner"><div id="gsc_mlhd_stats"><ul class="gsc_mlhd_list"><li>h5-index:<span>450</span></li><li>h5-median:<span>702</span></li></ul></div><div id="gsc_mlhd_tr"><ul class="gsc_mlhd_list"><li>#<b>1</b> Computer Vision</li></ul></div></div></div>
+<table><tbody><tr><th>Title / Author</th><th>Cited by</th><th>Year</th></tr>${[["Deep Residual Learning for Image Recognition.", "K He, X Zhang, S Ren, J Sun", "CVPR, 770-778", "2016"], ["A paper without an award.", "A Author, B Writer, ...", "CVPR, 1-10", "2021"]].map(([t, a, v, y]) =>
+  `<tr><td class="gsc_mpat_t"><div class="gsc_mpat_ttl"><a href="#" class="gsc_mp_anchor_lrge">${t}</a></div><div class="gs_gray">${a}</div><div class="gs_gray">${v}</div></td><td class="gsc_mpat_c"><a href="#" class="gs_ibl gsc_mp_anchor">1557</a></td><td class="gsc_mpat_y"><span class="gs_ibl gsc_mp_anchor gs_nta gs_nph">${y}</span></td></tr>`).join("")}</tbody></table>`);
+const ARTICLES = {          // (the fields' names in German: the order tells the venue)
+  resnet: ["Deep residual learning for image recognition", [["Autoren", "Kaiming He, Xiangyu Zhang, Shaoqing Ren, Jian Sun"], ["Publikationsdatum", "2016"], ["Konferenz", "Proceedings of the IEEE conference on computer vision and pattern recognition"], ["Seiten", "770-778"]]],
+  popl: ["A paper of POPL", [["Autoren", "Ann Author"], ["Publikationsdatum", "2023/1/9"], ["Zeitschrift", "Proceedings of the ACM on Programming Languages"], ["Band", "7"], ["Ausgabe", "POPL"], ["Seiten", "1-29"], ["Verlag", "ACM"]]],
+  thesis: ["A thesis", [["Autoren", "Ann Author"], ["Publikationsdatum", "1998"], ["Institution", "Stanford University"]]]
+};
+const article = (id) => { const [title, fields] = ARTICLES[id]; return shell("Artikel ansehen", "<h1>Artikel ansehen</h1>", `<div id="gsc_vcpb"><div id="gsc_oci_title"><a class="gsc_oci_title_link" href="#">${title}</a></div><div id="gsc_oci_table">${fields.map(([k, v]) => `<div class="gs_scl"><div class="gsc_oci_field">${k}</div><div class="gsc_oci_value">${v}</div></div>`).join("")}<div class="gs_scl"><div class="gsc_oci_field">Beschreibung</div><div class="gsc_oci_value" id="gsc_oci_descr">International Conference on Machine Learning is named in the abstract only.</div></div></div></div>`); };
+
 const asked = [];          // the citations the extension asked for
 let answer = null;         // how the next request for one is answered instead: "captcha" | "error" | "slow"; "no links": Scholar's own window without its links to BibTeX
 const server = http.createServer((req, res) => {
@@ -74,6 +90,10 @@ const server = http.createServer((req, res) => {
   const send = (code, body) => { res.writeHead(code, { "content-type": "text/html; charset=utf-8" }); res.end(body); };
   const cite = (id, links = true) => { const r = [...RESULTS, ...TWINS].find((x) => x[0] === id); return r && r[5] ? mla(r[5], links && id) : null; };
   if (u.pathname === "/window") return setTimeout(() => send(200, cite(u.searchParams.get("id"), answer !== "no links") || ""), /^(tidb|twin2)$/.test(u.searchParams.get("id")) ? 400 : 60);
+  if (u.pathname === "/citations") {
+    const view = u.searchParams.get("view_op");
+    return send(200, view === "top_venues" ? ranking() : view === "list_hcore" ? hcore() : article(u.searchParams.get("citation_for_view")));
+  }
   if (u.pathname !== "/scholar") return send(404, "");
   const info = /^info:([^:]+):scholar\.google\.com\/$/.exec(u.searchParams.get("q") || "");
   if (!info) return send(200, page(u.searchParams.get("q") === "none" ? [] : u.searchParams.get("q") === "twins" ? TWINS : picture ? PICTURE : RESULTS));
@@ -245,6 +265,35 @@ checks: try {
   await setPrefs({ language: "zh_CN" }); await until("tidb", ["查等级"]);
   await setPrefs({}); await until("tidb", ["Find rank"]);
   ok("the settings work at once: the button, the lists, the whole part, the language");
+
+  // Scholar Metrics and a paper's own page
+  const chipsOf = (el) => el.locator(".rr-chips > *").allTextContents();
+  await p.goto(`${origin}/citations?view_op=top_venues&hl=en&vq=eng`);
+  await p.locator("td.gsc_mvt_t .rr-chip").first().waitFor({ timeout: 20000 });
+  const table = () => p.locator("td.gsc_mvt_t").evaluateAll((all) => all.map((td) => [...td.querySelectorAll(":scope > .rr-chips > *")].map((c) => c.textContent).join("+")));
+  assert.deepEqual(await table(), ["CCF A", "", "CCF A", "", "CCF C", "CCF C"]);
+  if (process.env.E2E_OUT) await p.screenshot({ path: path.join(process.env.E2E_OUT, "metrics.png") });
+  await setPrefs({ rows: { prefer: "both" } });
+  for (let i = 0; i < 50 && (await table())[0] !== "CCF A+CORE A*"; i++) await p.waitForTimeout(100);
+  assert.deepEqual(await table(), ["CCF A+CORE A*", "", "CCF A+CORE A*", "", "CCF C+CORE B", "CCF C"]);
+  await setPrefs({ results: { pages: false } });
+  for (let i = 0; i < 50 && await p.locator(".rr-chips").count(); i++) await p.waitForTimeout(100);
+  assert.equal(await p.locator(".rr-chips").count(), 0);
+  assert.equal(await p.locator("td.gsc_mvt_t").first().evaluate((td) => td.childNodes.length), 1, "the page as it was");
+  await setPrefs({}); await p.locator("td.gsc_mvt_t .rr-chip").first().waitFor();
+  await p.goto(`${origin}/citations?view_op=list_hcore&venue=x`);
+  await p.locator(".rr-venue .rr-chip").waitFor({ timeout: 20000 });
+  assert.deepEqual(await chipsOf(p.locator(".gsc_mlhd_list").first()), ["CCF A"]);
+  assert.deepEqual([await chipsOf(p.locator("td.gsc_mpat_t").nth(0)), await chipsOf(p.locator("td.gsc_mpat_t").nth(1))], [["Best paper", "Test of time"], []]);
+  for (const [id, where, want] of [["resnet", "#gsc_oci_table .gs_scl:nth-child(3) .gsc_oci_value", ["CCF A", "Best paper", "Test of time"]], ["popl", "#gsc_oci_table .gs_scl:nth-child(3) .gsc_oci_value", ["CCF A"]]]) {
+    await p.goto(`${origin}/citations?view_op=view_citation&citation_for_view=${id}`);
+    await p.locator(`${where} .rr-chip`).first().waitFor({ timeout: 20000 });
+    assert.deepEqual(await chipsOf(p.locator("body")), want, id);
+    if (process.env.E2E_OUT && id === "resnet") await p.screenshot({ path: path.join(process.env.E2E_OUT, "article.png") });
+  }
+  await p.goto(`${origin}/citations?view_op=view_citation&citation_for_view=thesis`); await p.waitForTimeout(800);
+  assert.equal(await p.locator(".rr-chips").count(), 0);
+  ok("Scholar Metrics: the rank after each venue, beside a venue's h5-index, and the awards of its papers; a paper's own page in any language; one switch takes them away");
 
   await open("none");
   await p.waitForTimeout(300);

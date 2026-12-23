@@ -1131,10 +1131,10 @@
     "message": "किसी पेपर के venue के बाद के छोटे टैग: उसकी रैंक, और पुरस्कार या टॉक।"
   },
   "optResultsTitle": {
-    "message": "खोज परिणाम"
+    "message": "Scholar के अन्य पेज"
   },
   "optResultsHint": {
-    "message": "वही टैग Scholar के परिणाम पेजों पर: खोज, “द्वारा उल्लिखित” और “संबंधित लेख”।"
+    "message": "वही टैग प्रोफ़ाइल के बाहर: खोज, “द्वारा उल्लिखित”, “संबंधित लेख”, Scholar Metrics और किसी एक लेख का पेज।"
   },
   "optResultsShow": {
     "message": "खोज परिणामों पर टैग"
@@ -1147,6 +1147,12 @@
   },
   "optResultsAskHint": {
     "message": "पूरा नाम Scholar के अपने उद्धरण से पढ़ता है (जो “उद्धरण दें” दिखाता है): हर बार दबाने पर Scholar को एक अनुरोध, बिना दबाए कोई नहीं।"
+  },
+  "optResultsPages": {
+    "message": "Scholar Metrics और लेख के पेज पर टैग"
+  },
+  "optResultsPagesHint": {
+    "message": "Scholar की h5-इंडेक्स वाली सूचियों में हर जर्नल और सम्मेलन के बाद, और किसी एक लेख के पेज पर जर्नल या सम्मेलन के बाद।"
   },
   "resultsAsk": {
     "message": "रैंक खोजें"

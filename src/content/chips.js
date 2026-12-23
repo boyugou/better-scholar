@@ -77,8 +77,19 @@
     return [...shown.map((k) => tierChip(k, venue[k], B.data[k].meta.label, hidden.length ? { kind: hidden[0], info: venue[hidden[0]] } : null, note)), ...markChips(B.prefs.chipMarks(prefs, marks))];
   }
 
+  // The chips at the end of an element, in place of those that are there. They stay together (they wrap to the next line as one) and start at the text's edge there: a real space before them, no margin.
+  // Returns what holds them, null for none.
+  function place(host, chips) {
+    host.querySelectorAll(":scope > .rr-chips").forEach((n) => { const before = n.previousSibling; if (before && before.rrSpace) before.remove(); n.remove(); });
+    if (!chips.length) return null;
+    const space = document.createTextNode(" "), group = h("span", { class: "rr-chips" }, chips.flatMap((c, i) => (i ? [" ", c] : [c])));
+    space.rrSpace = true;
+    host.append(space, group);
+    return group;
+  }
+
   // The kind's name in the interface language, for counts ("Best paper 5 · Honorable mention 47")
   const kindName = (kind) => t(kind === "best-category" ? "mkCategory" : MARK_TEXT[kind] || "mkBest");
 
-  B.chips = { tierChip, paperChips, ruleText, markChip, markChips, markLabel, kindName, newChip, deltaMark, signed };
+  B.chips = { tierChip, paperChips, place, ruleText, markChip, markChips, markLabel, kindName, newChip, deltaMark, signed };
 })();

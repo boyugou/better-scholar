@@ -1356,8 +1356,8 @@
 
   const NON_VENUE = /^(?:arxiv|biorxiv|medrxiv|ssrn|preprint|technical report|tech\.? rep|url|https?:|see https?:|cited on|unpublished)/i;
   // Periodicals that are on neither list and whose title, without the words a conference name drops ("International Symposium on"), is the title of a conference that is on one:
-  // "IEEE MultiMedia" is a magazine, "IEEE International Symposium on Multimedia" is ISM. Read as what they are, they are not taken for the conference.
-  const PERIODICALS = new Set(["ieee multimedia"]);
+  // "IEEE MultiMedia" is a magazine, "IEEE International Symposium on Multimedia" is ISM; "Language Resources and Evaluation" is a journal beside the LREC conference. Read as what they are, they are not taken for the conference.
+  const PERIODICALS = new Set(["ieee multimedia", "language resources and evaluation"]);
 
   // The text every reading starts from (see resolve): the same for a line of the page and for a line the person saved
   function cleanText(raw) {

@@ -56,7 +56,7 @@
   function draw(el) {
     const s = stateOf(el), { r } = s;
     const focused = !!r.line.querySelector(":scope > .rr-chips:focus-within");
-    r.line.querySelectorAll(":scope > .rr-chips").forEach((n) => { if (n.previousSibling && n.previousSibling.rrSpace) n.previousSibling.remove(); n.remove(); });
+    B.chips.place(r.line, []);
     el.removeAttribute("data-rr-open");
     if (!prefs.results.show) return;
     const { venue, marks, said, asked } = judge(r);
@@ -69,12 +69,9 @@
       // (asked for, so answered: also when the answer is that no list has it)
       chips.unshift(h("span", { class: "rr-chip rr-unranked", dir: "auto", title: said ? t("ruleCited", [said]) : t("resultsNoVenue") }, t("tipUnranked")));
     }
-    if (!chips.length) return;
-    const space = document.createTextNode(" "), group = h("span", { class: "rr-chips" }, chips.flatMap((c, i) => (i ? [" ", c] : [c])));
-    space.rrSpace = true;
-    r.line.append(space, group);
+    const group = B.chips.place(r.line, chips);
     // (the button that had the keyboard is a new element, or it is gone for its answer: the focus goes to what took its place)
-    if (focused) { const next = group.querySelector("button.rr-ask") || group; if (next === group) group.setAttribute("tabindex", "-1"); next.focus({ preventScroll: true }); }
+    if (group && focused) { const next = group.querySelector("button.rr-ask") || group; if (next === group) group.setAttribute("tabindex", "-1"); next.focus({ preventScroll: true }); }
   }
 
   // ---- Scholar's citation of a paper -------------------------------------------------------------------------------------------------------

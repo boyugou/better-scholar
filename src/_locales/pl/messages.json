@@ -1131,10 +1131,10 @@
     "message": "Małe etykiety za miejscem publikacji: ranking, a także nagrody lub wystąpienia."
   },
   "optResultsTitle": {
-    "message": "Wyniki wyszukiwania"
+    "message": "Inne strony Scholar"
   },
   "optResultsHint": {
-    "message": "Te same etykiety na stronach wyników Scholar: wyszukiwanie, „Cytowane przez” i „Powiązane artykuły”."
+    "message": "Te same etykiety poza profilem: wyszukiwanie, „Cytowane przez”, „Powiązane artykuły”, Scholar Metrics i strona jednego artykułu."
   },
   "optResultsShow": {
     "message": "Etykiety przy wynikach wyszukiwania"
@@ -1147,6 +1147,12 @@
   },
   "optResultsAskHint": {
     "message": "Odczytuje pełną nazwę z cytowania pracy podawanego przez Scholar (to, co pokazuje „Cytuj”): jedno zapytanie do Scholar na kliknięcie, bez kliknięcia żadnego."
+  },
+  "optResultsPages": {
+    "message": "Etykiety w Scholar Metrics i na stronie artykułu"
+  },
+  "optResultsPagesHint": {
+    "message": "Po każdym czasopiśmie i każdej konferencji w rankingach Scholar według indeksu h5 oraz po czasopiśmie lub konferencji na stronie jednego artykułu."
   },
   "resultsAsk": {
     "message": "Znajdź ranking"

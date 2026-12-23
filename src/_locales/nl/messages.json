@@ -1131,10 +1131,10 @@
     "message": "De kleine labels na de venue van een paper: de rangen, en prijzen of talks."
   },
   "optResultsTitle": {
-    "message": "Zoekresultaten"
+    "message": "Andere pagina's van Scholar"
   },
   "optResultsHint": {
-    "message": "Dezelfde labels op de resultatenpagina's van Scholar: een zoekopdracht, ‘Geciteerd door’ en ‘Verwante artikelen’."
+    "message": "Dezelfde labels buiten een profiel: een zoekopdracht, ‘Geciteerd door’, ‘Verwante artikelen’, Scholar Metrics en de pagina van één artikel."
   },
   "optResultsShow": {
     "message": "Labels bij zoekresultaten"
@@ -1147,6 +1147,12 @@
   },
   "optResultsAskHint": {
     "message": "Leest de volledige naam uit Scholars eigen bronvermelding van het paper (wat ‘Citeren’ toont): één verzoek aan Scholar per klik, zonder klik geen."
+  },
+  "optResultsPages": {
+    "message": "Labels in Scholar Metrics en op de pagina van een artikel"
+  },
+  "optResultsPagesHint": {
+    "message": "Na elk tijdschrift en elke conferentie in Scholars ranglijsten op h5-index, en na het tijdschrift of de conferentie op de pagina van één artikel."
   },
   "resultsAsk": {
     "message": "Rang zoeken"

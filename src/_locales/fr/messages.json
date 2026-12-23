@@ -1131,10 +1131,10 @@
     "message": "Les petites pastilles après la conférence ou la revue d’un article : ses rangs, ainsi que les prix ou les présentations."
   },
   "optResultsTitle": {
-    "message": "Résultats de recherche"
+    "message": "Autres pages de Scholar"
   },
   "optResultsHint": {
-    "message": "Les mêmes pastilles sur les pages de résultats de Scholar : une recherche, « Cité » et « Autres articles »."
+    "message": "Les mêmes pastilles en dehors d'un profil : une recherche, « Cité », « Autres articles », Scholar Metrics et la page d'un article."
   },
   "optResultsShow": {
     "message": "Pastilles sur les résultats de recherche"
@@ -1147,6 +1147,12 @@
   },
   "optResultsAskHint": {
     "message": "Lit le nom complet dans la citation que Scholar donne de l’article (ce qu’affiche « Citer ») : une requête à Scholar par clic, aucune sans clic."
+  },
+  "optResultsPages": {
+    "message": "Pastilles dans Scholar Metrics et sur la page d'un article"
+  },
+  "optResultsPagesHint": {
+    "message": "Après chaque revue et conférence dans les classements de Scholar par indice h5, et après la revue ou la conférence sur la page d'un article."
   },
   "resultsAsk": {
     "message": "Trouver le rang"
