@@ -123,8 +123,8 @@
         last = Date.now();
         try { const venue = await fetchCitation(s.r.id, signal); if (signal.aborted) return; keep(s.r.id, venue); } catch (e) {
           if (signal.aborted) return;
-          // (a block page on another site fails the request itself: a TypeError. Either way nothing more is asked.)
-          message = e.code === "unreadable" ? t("resultsUnreadable") : t("resolveCaptcha");
+          // (a block page on another site fails the request itself: a TypeError, as does a computer without a network. Either way nothing more is asked.)
+          message = e.code === "unreadable" || (!e.code && !navigator.onLine) ? t("resultsUnreadable") : t("resolveCaptcha");
           break;
         }
       }

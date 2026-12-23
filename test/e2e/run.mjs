@@ -2750,20 +2750,21 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
 
   if (PART === "" || PART === "2") {
   // -- 16b. Read full lists gives up: a page that refuses (403) stops it at once, as a CAPTCHA does; pages that give no author list (an error, another layout) stop it at
-  // the second; a paper titled with a block page's words is read like any other; the button is not offered while the list loads
-  for (const [fail, requests, message] of [[403, 1, /CAPTCHA/], [500, 2, /could not be read/], ["layout", 2, /could not be read/], ["traffic", null, /^Done/]]) {
+  // the second; a paper titled with a block page's words is read like any other; the button is not offered while the list loads; without a network nobody asked for a CAPTCHA
+  for (const [fail, requests, message] of [["offline", null, /could not be read/], [403, 1, /CAPTCHA/], [500, 2, /could not be read/], ["layout", 2, /could not be read/], ["traffic", null, /^Done/]]) {
     const fxF = await start({ slug: "ion-stoica", pageSize: 100, detailFail: fail });
     const ctxF = await launch();
     try {
       const pg = await ctxF.newPage();
       await pg.goto(fxF.url);
       await pg.waitForSelector('[data-act="resolve"]');
+      if (fail === "offline") await ctxF.setOffline(true);
       await pg.click('[data-act="resolve"]');
       await pg.waitForSelector('[data-rr="resolve-msg"]', { timeout: 20000 });
       assert.match(await pg.locator('[data-rr="resolve-msg"]').textContent(), message, `${fail}: the panel says why it stopped`);
       await pg.waitForTimeout(300);
       if (requests) assert.equal(fxF.detailRequests(), requests, `${fail}: ${requests} paper page(s) asked for, then no more`);
-      else assert.equal(await pg.locator('tr[data-role="hidden"]').count(), 0, `${fail}: every cut list was read`);
+      else if (fail !== "offline") assert.equal(await pg.locator('tr[data-role="hidden"]').count(), 0, `${fail}: every cut list was read`);
     } finally { await ctxF.close(); await fxF.close(); }
   }
   {

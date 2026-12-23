@@ -256,10 +256,15 @@ checks: try {
   answer = "error";
   await at("gnn1").locator("button.rr-ask").click();
   await p.locator(".rr-results-msg", { hasText: "could not be read" }).waitFor();
-  answer = null;
+  // (without a network nobody asked for a CAPTCHA)
+  answer = null; await p.evaluate(() => sessionStorage.clear()); await open();
+  await p.context().setOffline(true);
+  await at("gnn1").locator("button.rr-ask").click();
+  await p.locator(".rr-results-msg", { hasText: "could not be read" }).waitFor();
+  await p.context().setOffline(false);
   await at("gnn1").locator("button.rr-ask").click();
   await until("gnn1", ["CCF B"]);
-  ok("a CAPTCHA or a page that is no citation ends the run with a word, and the buttons are back");
+  ok("a CAPTCHA, a page that is no citation or no network ends the run with a word, and the buttons are back");
 
   // the settings, live
   await setPrefs({ results: { ask: false } }); await until("tidb", []);

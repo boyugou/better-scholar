@@ -2,60 +2,55 @@
 
 ## Unreleased
 
-- **Ranks on Scholar's search results.** The rank and award chips now follow the source line of each result of a search, of *Cited by* and of *Related articles*. Scholar cuts most venue
-  names there, and a cut name alone gives no rank: it is too often the start of another venue's name. The paper's link tells the venue of many of these results: the extension has the numbers of the
-  ranked volumes of the ACM, Springer, the ACL Anthology and PMLR, of the issues of the ACM's journals and of every paper of the IEEE's listed journals, and it knows the other listed journals by the ISSN or the letters in their papers' addresses. It opens no link. Where the address is that of a journal on neither list, or of a publisher without a listed journal (Nature, Science, PNAS, most of medicine, physics and chemistry), there is nothing to show and nothing to ask. For the others there is a **Find rank** button, and **Find ranks** over the list: they read the full name from Scholar's own
-  citation of the paper (what *Cite* shows), about one a second and only when pressed. *Settings → Other Scholar pages* has a switch for the chips and one for the buttons, and so has the toolbar popup when it is opened over such a page.
-- **Ranks in Scholar Metrics and on a paper's own page.** Each venue in Scholar's rankings by h5-index has its rank chip beside it, the list behind a venue's h5-index shows the venue's rank and its papers' awards, and the
-  page of one paper has the chips after its journal or conference, in every language of Scholar. Nothing is requested for it; *Settings → Other Scholar pages* has a switch. The journal *Language Resources and Evaluation* is no longer taken for the LREC conference.
-- **Matching: volumes beside the main one.** ICSE's own volumes for software engineering in practice, in society and for education (ICSE-SEIP, SEIS, SEET), OOPSLA's Addendum, CHI's Conference Summary, a conference's PhD symposium,
-  an industry or shared-task volume, INLG's generation challenges and SIGGRAPH's programs other than its papers (Mobile, Dailies, XR, Visual Proceedings …) no longer get the conference's rank. FPGA World is not FPGA.
-- **Matching: conferences that began as workshops.** In "Cryptographic Hardware and Embedded Systems – CHES 2006: 8th International Workshop, …" the workshop is CHES itself. Such older volumes of CHES, PKC, SPIN and
-  EUROCRYPT now have their ranks; the workshops held at a conference still have none.
-- **Matching: journals and magazines with the name of a conference.** *IEEE Security & Privacy* is a magazine, not the symposium, but a line without an issue ("IEEE Security & Privacy, 2023") had the symposium's CCF A. In the same way *PLOS ONE* and
-  *PLOS Biology* had the rank of the workshop PLOS, and *IEEE Intelligent Systems*, *IEEE Cloud Computing*, *Artificial Intelligence and Law*, *Machine Learning with Applications*, *Frontiers in Education* and others that of a conference. Now they have none, and neither has a journal whose abbreviation only looks like a listed
-  one's ("Journal of Diversity Management (JDM)"). Checked on the names of all 166,000 journals that Crossref knows.
-- **Matching: IFIP's SEC** has both lists' ranks (it had CCF's only). "Information Security and Privacy", the title of ACISP's volumes, is no longer taken for it.
-- **Matching: two journals that are a conference's proceedings.** *IACR Transactions on Cryptographic Hardware and Embedded Systems* is CHES (since 2018), *IACR Transactions on Symmetric Cryptology* is Fast Software Encryption (since 2017).
-- **Matching: the titles of Springer's volumes**, checked on the 66,000 volume titles of Springer, the IEEE and the ACM. In "Conceptual Modeling: 44th International Conference, ER 2025, …" the acronym after the event is the event's own, so it decides and the
-  title in front is only its subject: volumes of ER, FM, NPC, GD, XP, PAKDD, NLPCC, APLAS, ACISP and others are read now, the years in which CAV, CSL, FSE or SAC was a workshop too, and EUMAS is no longer AAMAS, nor EuroCOLT COLT. Events that share a listed venue's
-  acronym get no rank by it (PaCT, CCF's BigData, IFIP's WISE, Social Robotics' ICSR, Health Information Science's HIS and others).
-- **Matching: a whole name beside its own acronym.** A title with something else around the conference's name is read when the name is whole and the acronym next to it, with a year, is that conference's: "Theory of Cryptography: 4th Theory of
-  Cryptography Conference, TCC 2007, …", "Seamless Interconnection for Universal Services. Global Telecommunications Conference. GLOBECOM'99.", "IEEE INFOCOM '98, the Conference on Computer Communications. …". Also found: ICATPN (Petri Nets), ICCI\*CC, CLEI's and RTCSA's
-  earlier names, EMAS, VTC's Spring and Fall volumes, and *IFIP International Conference on Digital Forensics* (IFIP WG 11.9). The 75,000 lines of real profiles gained 26 ranks by it and lost none.
-- **Matching: a year in front of an acronym.** "2013 IEEE RO-MAN", "Proceedings of 2013 ASP-DAC" and "2013 IEA/AIE" are read as "RO-MAN 2013" always was. Also found: VTC's "Spring 2008" and "1999-Fall", EuroSys's first years, the Global WordNet Conference, FLINS.
-- **Matching: a book of proceedings is the event it names.** "Artificial Intelligence in Education: Proceedings of the 16th IMCL Conference" is no longer AIED, nor the International Teletraffic Congress (ITC-35) the test conference. The Conference on Artificial Life
-  (ALIFE) and the IEEE Symposium on Artificial Life are found under their present names.
-- **Matching: what is printed around a whole name.** The conference is found in PubMed's "Proceedings of the... AAAI Conference on Artificial Intelligence. AAAI Conference on Artificial Intelligence" (the dots stand for the edition, nothing is cut), with
-  the place behind it ("International Conference on Machine Learning, Lille, France"; up to a country or a state of the USA, since other words after a comma go on with the subject), and after a book's title ("Advances in Digital Forensics VI: Sixth IFIP
-  WG 11.9 International Conference on …"). "Machine Learning: ECML-2004" is ECML, not the journal. More earlier names: CCNC, TASE, MSWiM, SI3D, SPDP, CoopIS, NDSS, CIFEr, HPSR, SIGCOMM's of 2020. The 75,000 real lines gained 64 ranks and lost none.
-- **Matching: namesakes.** Read off a list of the ranks that rest on an acronym alone: the *Smart Computing Frontier* (the services federation's new name) has its own CLOUD and ICBC, and "International Conference on Science (ICST)",
-  the ICICS on signal processing, the ICDS on power systems, NPC'94, ACE '90 and ISPAN-FCST-ISCC share only the letters with a listed conference.
-- **Matching: the year's theme after the name.** "2000 IEEE International Symposium on Circuits and Systems. Emerging Technologies for the 21st Century." is ISCAS: a whole name that ends in a full stop is the event, unless a workshop or another event's acronym
-  follows. The volumes of *Formal Methods Europe* are FM, SYMSAC is ISSAC, and TAI is ICTAI.
-- **A name with a track's word in it is no track.** *IEEE Communications Surveys & Tutorials*, the IEEE's SSCI, conferences on satellites or on emerging technologies and "A Companion to …" were taken for tutorials, companions and the like: the venue check
-  in the settings gave that as the reason for their having no rank, and you could not give them a rank of your own.
-- **Matching: two conferences held as one.** ACL's joint years (with IJCNLP in 2009, 2015 and 2021, with COLING in 1998 and 2006) are ACL, by the whole title and as "ACL-IJCNLP 2021", which was IJCNLP; IJCNLP's joint years with AACL are IJCNLP.
-- **Matching: more of the language conferences' own titles.** SIGdial while it was a workshop (until 2008), HLT-EMNLP 2005, HLT-NAACL 2006, "SIGNLL Conference on Computational Natural Language Learning" (CoNLL), the *American Journal of Computational
-  Linguistics*, and NAACL 2019's main volume, "Volume 1 (Long and Short Papers)", which was taken for short papers. The *International Conference on Bioinformatics Research and Applications* (ICBRA) is not ISBRA, a symposium, and *Artificial Intelligence and
-  Education* is not AIED.
-- **Matching: a name that goes on after a comma is another name**, a *Forum* or *Colloquium* held at a conference is not the conference, and FSCD (RTA), MSN, PETS, IPEC and UMAP are found under earlier names.
-- **Matching: the names venues had, and the names under which they began.** SANER's papers from its years as WCRE and CSMR, ASE's as the Knowledge-Based Software Engineering Conference, QRS's as QSIC, S&P's as "Symposium on Research in Security and Privacy",
-  DSN's as the Symposium on Fault-Tolerant Computing, ITP's as TPHOLs, TPDL's as ECDL, WINE's as "Internet and Network Economics", UbiComp's as "Handheld and Ubiquitous Computing", SCC as SSE, and many more have their venue's rank now. WICSA (CCF's row) and ICSA (CORE's) are one conference.
-- **Matching: the names Springer prints.** Since about 2017 Springer's records name the conference of every paper, and those are the words Scholar prints: "International Conference on Graph Transformation" where CORE has "Graph Transformations". All
-  2,264 of these names were put to the matcher; some 330 are listed venues' and are read as such.
-- **Matching: more namesakes without a rank.** From the same names: the Computer Vision Conference (CVC) was taken for ICCV, a new "International Conference on Security and Privacy" for S&P, the Intelligent Systems Conference (IntelliSys) for IEEE IS, the services federation's
-  conferences on web services, big data and services for the IEEE's, and seven others for a venue with their acronym. "International Conference on Cloud Computing" and "International Conference on Information Security and Cryptology" are each the name of several conferences and give no rank alone.
-- **Matching: another acronym in the parenthesis is another event.** "International Conference on Virtual Reality (ICVR)" was taken for the IEEE's VR, "International Conference on Data Mining (DMIN)" for ICDM, and "Asia-Pacific Conference on Software
-  Engineering, Social Network Analysis and Intelligent Computing (SSAIC)" for APSEC. An acronym that is not the venue's now says so, unless it is a former one (WCRE, CIG) or misprinted (ASPEC). "International Conference on AI and Software Engineering"
-  is no longer ICSE: "AI" was left out of the name.
-- **Matching: the ACM's and the IEEE's own titles.** First years, years with a motto or a misprint in the title, and years in which ALENEX, FOGA, PADL, PKC and others were workshops: WSDM 2008, STOC 2002, IECON's "Annual Conference of IEEE Industrial
-  Electronics", HiPC until 2014 and some fifty more have their rank.
-- **Search results: a paper in the volume of a forum, a challenge or the workshops is not the conference's.** Scholar prints it under the conference's own name (a paper of the BPM Forum reads "International Conference on Business Process Management"), but the address says which volume it is in: more
-  than 200 such volumes of BPM, CAiSE, ER, ICPR, ECML PKDD, MICCAI, INTERACT, ESORICS and others are known now.
-- **Settings: the names fold away.** The field for your own name of a title, a column or a button is behind a pencil until you press it or while there is a name in it. The words of the seven award chips and the names of the roles are one row each, *Rename*, that opens;
-  the settings search finds what is in it. Forty empty fields hid the switches between them.
-- **Panel and settings, smaller faults.** The line over *Total* in the role × rank table is at one height, and *Hidden* no longer has a line of its own under the names only. The two notes over the settings' preview read as one, and the *Hidden* box has room around it.
+### Ranks on more pages of Scholar
+
+- **Search results.** The rank and award chips now follow the source line of each result of a search, of *Cited by* and of *Related articles*. Scholar cuts most venue names there, and a cut name alone
+  gives no rank, because it is often the start of another venue's name too. The paper's link tells the venue of many of these results: the extension has the numbers of the ranked volumes of the ACM, Springer,
+  the ACL Anthology and PMLR, of the issues of the ACM's journals and of every paper of the IEEE's listed journals, and it knows the other listed journals by the ISSN or the letters in their papers' addresses.
+  It opens no link.
+- **Find rank.** Where the link does not tell the venue, a button reads the full name from Scholar's own citation of the paper (what *Cite* shows), and **Find ranks** over the list reads all of them, about one a
+  second. Nothing is read without a press. There is no button where it could only say "Not ranked": at a journal on neither list and at a publisher without a listed journal (Nature, Science, PNAS, most of
+  medicine, physics and chemistry).
+- **A paper in the volume of a forum, a challenge or the workshops** is printed by Scholar under the conference's own name, but its address says which volume it is in. More than 200 such volumes of BPM, CAiSE, ER,
+  ICPR, ECML PKDD, MICCAI, INTERACT, ESORICS and others are known and give no rank.
+- **Scholar Metrics and a paper's own page.** Each venue in Scholar's rankings by h5-index has its rank chip beside it, the list behind a venue's h5-index shows the venue's rank and its papers' awards, and the page
+  of one paper has the chips after its journal or conference, in every language of Scholar. Nothing is requested for it.
+- *Settings → Other Scholar pages* has a switch for each of these, and so has the toolbar popup when it is opened over such a page.
+
+### Venue matching
+
+Checked against 75,000 lines of real profiles, the names of 166,000 journals, the 66,000 volume titles of Springer, the IEEE and the ACM, and the 2,264 conference names that Springer prints with its papers.
+
+Wrong ranks that are gone:
+
+- **Journals and magazines with the name of a conference.** "IEEE Security & Privacy, 2023" is the magazine, not the symposium. *PLOS ONE*, *IEEE Intelligent Systems*, *IEEE Cloud Computing*, *Artificial
+  Intelligence and Law*, *Machine Learning with Applications*, *Language Resources and Evaluation* and others had the rank of a workshop or a conference too.
+- **Volumes beside the main one.** ICSE's volumes for practice, society and education (SEIP, SEIS, SEET), OOPSLA's Addendum, CHI's Conference Summary, PhD symposiums, industry and shared-task volumes, INLG's
+  generation challenges, and SIGGRAPH's programs other than its papers.
+- **Another event with a listed venue's letters.** The acronym in the parenthesis now says when an event is not the listed one: "International Conference on Virtual Reality (ICVR)" is not the IEEE's VR, "International
+  Conference on Data Mining (DMIN)" is not ICDM. FPGA World, PaCT, IntelliSys, the Computer Vision Conference, the services federation's CLOUD, ICWS and ICBC and many more have no rank by their letters alone.
+- **A name that goes on is another name**: after a comma, or as the *Forum* or *Colloquium* of a conference. "International Conference on AI and Software Engineering" is not ICSE. A book of proceedings is the event it
+  names, not the subject of its title.
+- Names that several conferences share, such as "International Conference on Cloud Computing", give no rank without an acronym.
+
+Ranks that were missing:
+
+- **Earlier names**: SANER's papers from its years as WCRE and CSMR, ASE's as the Knowledge-Based Software Engineering Conference, QRS's as QSIC, S&P's, DSN's, ITP's (TPHOLs), TPDL's (ECDL), WINE's, UbiComp's, FSCD's
+  (RTA), PETS's, UMAP's, HiPC's until 2014 and many more. WICSA (CCF's row) and ICSA (CORE's) are one conference.
+- **Conferences that began as workshops**: the early years of CHES, PKC, SPIN, EUROCRYPT, SIGdial, ALENEX, FOGA, PADL, CAV, CSL, FSE and SAC.
+- **Conferences held as one**: ACL's joint years with IJCNLP and COLING are ACL, IJCNLP's with AACL are IJCNLP; HLT-EMNLP 2005 and HLT-NAACL 2006.
+- **Journals that are a conference's proceedings**: *IACR Transactions on Cryptographic Hardware and Embedded Systems* is CHES, *IACR Transactions on Symmetric Cryptology* is Fast Software Encryption. IFIP's SEC has the
+  ranks of both lists.
+- **Titles as publishers print them**: "Conceptual Modeling: 44th International Conference, ER 2025, …", "2013 IEEE RO-MAN", "Seamless Interconnection for Universal Services. Global Telecommunications Conference.
+  GLOBECOM'99.", a place or the year's motto after the name, and the ACM's and the IEEE's own titles of first years (WSDM 2008, STOC 2002).
+- **A rank of your own** can be given to a venue whose name has the word of a track in it (*IEEE Communications Surveys & Tutorials*, "A Companion to …"): it was taken for a tutorial or a companion.
+
+### Settings and panel
+
+- **The names fold away.** The field for your own name of a title, a column or a button is behind a pencil until you press it or while there is a name in it. The words of the award chips and the names of the roles are
+  one row each, *Rename*, that opens; the settings search finds what is in it.
+- **Without a network**, *Read full lists* says that Scholar could not be read. It spoke of a CAPTCHA that nobody had asked for.
+- The line over *Total* in the role × rank table is at one height, and *Hidden* has no line of its own. The notes over the settings' preview read as one.
 - **References: a workshop or another track of a listed conference is a conference paper.** `PAAR@ IJCAR` and `ACM SIGGRAPH 2005 Courses` came out as "other" (`[Z]` in GB/T 7714, `@misc` in BibTeX).
 
 ## 2.42.0 — 2026-12-22

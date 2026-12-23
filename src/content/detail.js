@@ -73,8 +73,8 @@
         } catch (e) {
           if (e.name === "AbortError") return { done, stopped: "cancelled" };
           if (e instanceof ResolveError && e.code === "captcha") return { done, stopped: "captcha" };
-          // (a request that could not be made at all: the block page Google redirects to is on another site, and a redirect there fails the request — stop, as for a CAPTCHA)
-          if (e instanceof TypeError) return { done, stopped: "captcha" };
+          // (a request that could not be made at all: the block page Google redirects to is on another site, and a redirect there fails the request — stop, as for a CAPTCHA, unless it is this computer that has no network)
+          if (e instanceof TypeError) return { done, stopped: navigator.onLine ? "captcha" : "unreadable" };
           // a page that gives no author list (an error, a page of another layout) is skipped; two in a row: Scholar's pages cannot be read now, and no more are asked for
           if (++unread >= 2) return { done, stopped: "unreadable" };
         }
