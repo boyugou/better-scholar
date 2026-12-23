@@ -82,6 +82,16 @@ for (let n = 0; n < lines.length; n++) {
     if (!found) problems.push(`line ${n + 1} (${id}): not found in ${files.join(", ") || "(no file)"}: ${quote}`);
   }
 }
+// The texts to paste: the length written beside each heading of listing.md is the text's own, and the privacy tab's boxes take 1,000 characters (the store cuts or refuses more)
+{
+  const listing = fs.readFileSync(path.join(root, "store/chrome/listing.md"), "utf8").replace(/\r\n/g, "\n");
+  const privacy = listing.search(/^## .*Privacy/m);
+  for (const m of listing.matchAll(/^### (.+?)（必填，(\d+) 字符[^\n]*\n(?:(?!^#)[^\n]*\n)*?```text\n([^]*?)\n```/gm)) {
+    if (m[3].length !== +m[2]) problems.push(`listing.md, ${m[1]}: the text has ${m[3].length} characters, not ${m[2]}`);
+    const limit = privacy >= 0 && m.index > privacy ? 1000 : 16000;
+    if (m[3].length > limit) problems.push(`listing.md, ${m[1]}: ${m[3].length} characters, the box takes ${limit}`);
+  }
+}
 console.log(`${path.relative(root, claims)}: ${quotes} quotes in ${rows} rows checked, ${problems.length} problem(s)`);
 if (unquoted.length) console.log(`rows with no quote (read, not checked): ${unquoted.join("; ")}`);
 for (const p of problems) console.log("  " + p);
