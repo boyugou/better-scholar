@@ -121,6 +121,7 @@ button.rr-ask[aria-disabled="true"] { cursor: default; color: #5f6368; backgroun
 .gs_a .rr-chips { font-style: normal; }
 .rr-results-bar { display: inline-block; margin-inline-start: 12px; color: #5f6368; font: 13px/1.4 Arial, sans-serif; }
 .rr-results-bar button { all: unset; box-sizing: border-box; cursor: pointer; padding: 1px 9px; border: 1px solid #dadce0; border-radius: 9px; background: #fff; color: #174ea6; font: 13px/18px Arial, sans-serif; white-space: nowrap; }
+.rr-results-bar button[hidden] { display: none; }
 .rr-results-bar button:hover { background: #e8f0fe; border-color: #aecbfa; }
 .rr-results-msg { color: #a50e0e; }
 

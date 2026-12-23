@@ -22,6 +22,7 @@ const ccf = require(path.join(root, "src/data/ccf.js")).venues, core = require(p
 const resolver = venues.createResolver({ ccf, core, aliases: require(path.join(root, "src/data/aliases.js")) });
 const text = (s) => String(s || "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;|&rsquo;/g, "'").replace(/&ndash;/g, "–").replace(/\s+/g, " ").trim();
 const ranked = (t) => { const m = resolver.resolve(t); return !!(m.ccf || m.core); };
+const journal = (t) => { const m = resolver.resolve(t); return !!(m.ccf && m.ccf.kind === "J"); };
 const beside = (t) => { const m = resolver.resolve(t); return !!(m.refused || m.secondary); };
 
 const out = { meta: { read: new Date().toISOString().slice(0, 10), sources: ["api.crossref.org", "aclanthology.org", "proceedings.mlr.press"] }, acm: {}, acmOther: [], springer: {}, springerJournals: {}, issn: {}, pmlr: {}, codes: {}, ieee: [] };
@@ -43,13 +44,35 @@ out.acmOther.sort((a, b) => a - b);
 // ---- Springer's volumes, by the number in the DOI. The title is the subject, the subtitle the event ("Multi-Agent Systems", "22nd European Conference, EUMAS 2025, …"), so the two are read as one
 // line, and what it says counts. Where it says nothing, one half does only when it names the event itself: a title with the event's word in it ("6th Conference on Automated Deduction"),
 // a subtitle that has the conference's whole name ("33rd European MPI Users' Group Meeting, …"). Any other title alone is a subject or a journal's name ("Supercomputing", "Computer Networks").
+const EVENT = /\b(?:conference|symposium|workshop|congress|meeting|colloquium)\b|\b[A-Z][A-Za-z&-]*[A-Z][A-Za-z]*[ '’-]*\d{2,4}\b/i;
 const named = (t) => { const m = resolver.resolve(t); return !m.refused && [m.ccf, m.core].some((b) => b && b.kind !== "J" && b.rule === "name"); };
-for (let i = 0; i < 8; i++) for (const [doi, title, subtitle] of need("springer-" + i).rows) {
+const springer = Array.from({ length: 8 }, (_, i) => need("springer-" + i).rows).flat();
+// A volume whose record has its title alone: "Business Process Management", "Information Security and Privacy". The title is no evidence by itself — "Pattern Recognition" is also a journal, "Financial
+// Cryptography and Data Security" also the title of the workshops' volume — but the same title in other years, with its subtitle, says whose it is: where every one of those is the same venue's main
+// volume, this one is too, whatever the matcher makes of the title ("Information Security and Privacy" is ACISP's).
+const byTitle = new Map(), titleKey = (a) => venues.canonTokens(a, "full").join(" ");
+const answer = (t) => { const m = resolver.resolve(t); return m.refused || m.secondary ? "" : JSON.stringify([m.ccf && m.ccf.kind !== "J" ? m.ccf.name : "", m.core ? m.core.name : ""]); };
+const NOTHING = JSON.stringify(["", ""]);
+for (const [, title, subtitle] of springer) {
+  const a = text(title), b = text(subtitle);
+  if (!b) continue;
+  const key = titleKey(a);
+  if (!byTitle.has(key)) byTitle.set(key, new Set());
+  byTitle.get(key).add(answer(`${a}: ${b}`));
+}
+// (the line that is written is the title itself or a name of the venue: the first that the matcher reads as that venue on both lists)
+const sameTitle = (a) => {
+  const said = [...(byTitle.get(titleKey(a)) || [])];
+  if (said.length !== 1 || !said[0] || said[0] === NOTHING) return "";
+  return [a, ...JSON.parse(said[0]).reverse()].find((t) => t && answer(t) === said[0]) || "";
+};
+for (const [doi, title, subtitle] of springer) {
   const id = doi.replace(/^10\.1007\//, ""), a = text(title), b = text(subtitle);
   if (!links.bookNumber(id)) continue;
   const line = b ? `${a}: ${b}` : a;
   if (beside(line)) { if ([line, a, b].some((t) => t && ranked(t)) || resolver.resolve(a).refused) out.springer[id] = line; }
-  else if (ranked(line)) out.springer[id] = line;
+  else if (!b && !EVENT.test(a)) { const v = sameTitle(a); if (v) out.springer[id] = v; }
+  else if (ranked(line) && !journal(line)) out.springer[id] = line;
   else if (b && /\b(?:conference|symposium|workshop)\b/i.test(a) && named(a)) out.springer[id] = a;
   else if (b && /\b(?:conference|meeting)\b/i.test(b) && !/\b(?:forum|challenges?)\b|\(MS-17\)/i.test(b) && named(b)) out.springer[id] = b;
 }
@@ -58,11 +81,16 @@ for (let i = 0; i < 8; i++) for (const [doi, title, subtitle] of need("springer-
 {
   const claims = new Map();          // "kind|value" → Map(journal → share)
   for (const [name, items] of Object.entries(need("journals"))) {
-    const own = items.filter(([, ct]) => { const m = resolver.resolve(text(ct) + " 12 (3), 123-145, 2019"); return m.ccf && m.ccf.name === name; });
+    const listed = items.filter(([, ct]) => { const m = resolver.resolve(text(ct) + " 12 (3), 123-145, 2019"); return m.ccf && m.ccf.name === name; });
+    // (another publisher's journal may have the same name: only the papers that have an ISSN of the most papers' count — Cognition is Elsevier's, not Nepal's)
+    const counts = new Map();
+    for (const [, , issn] of listed) for (const s of issn) counts.set(s, (counts.get(s) || 0) + 1);
+    const most = [...counts].sort((x, y) => y[1] - x[1])[0], issns = new Set(listed.filter(([, , issn]) => most && issn.includes(most[0])).flatMap(([, , issn]) => issn));
+    const own = listed.filter(([, , issn]) => !issn.length || issn.some((s) => issns.has(s)));
     if (own.length < 3) continue;
     const seen = new Map();
     for (const [doi, , issn] of own) {
-      const d = doi.toLowerCase(), m = /^10\.(?:1007|1186|1140|1057)\/s(\d{5})-/.exec(d), c = /^(10\.\d{4,9}\/(?:j\.)?[a-z]{2,})[.\d_]/.exec(d);          // (one letter is a publisher's, not a journal's: 10.1016/s0004-3702(97)…, 10.1111/j.1467-8659.…, which the ISSN after it tells)
+      const d = doi.toLowerCase(), m = /^10\.(?:1007|1186|1140|1057)\/s(\d{5})-/.exec(d), c = /^(10\.\d{4,9}\/(?:j\.|journal\.)?[a-z]{2,})[.\d_]/.exec(d);          // (one letter is a publisher's, not a journal's: 10.1016/s0004-3702(97)…, 10.1111/j.1467-8659.…, which the ISSN after it tells)
       if (m) seen.set("springerJournals|" + m[1], (seen.get("springerJournals|" + m[1]) || 0) + 1);
       else if (c && !/^10\.(?:1109|1145|1007|1137)\/|palgrave/.test(d)) seen.set("codes|" + c[1], (seen.get("codes|" + c[1]) || 0) + 1);
       for (const s of issn) seen.set("issn|" + s.toUpperCase(), (seen.get("issn|" + s.toUpperCase()) || 0) + 1);
@@ -82,12 +110,15 @@ for (let i = 0; i < 8; i++) for (const [doi, title, subtitle] of need("springer-
 const OTHER = {
   "W99-07": "Conference on Computational Natural Language Learning (CoNLL), 1999",          // ("EACL 1999: CoNLL-99 Computational Natural Language Learning")
   "N07-4": "Human Language Technologies: Demonstrations",                                   // (NAACL 2007's system demonstrations, under the conference's own title)
+  "W03-04": "Conference on Computational Natural Language Learning (CoNLL), 2003",          // ("Proceedings of the Seventh Conference on Natural Language Learning at HLT-NAACL 2003")
+  "C88-1": "International Conference on Computational Linguistics, 1988", "C88-2": "International Conference on Computational Linguistics, 1988",          // ("Coling Budapest 1988 Volume 1: International …")
   "W14-50": null                                                                            // (a joint session of INLG and SIGDIAL)
 };
 const pages = fs.readdirSync(path.join(root, ".cache", "pages")).filter((f) => f.endsWith(".html")).map((f) => fs.readFileSync(path.join(root, ".cache", "pages", f), "utf8"));
 for (const p of pages) {
   if (/ACL Anthology/.test(p)) for (const m of p.matchAll(/href="?\/volumes\/([^\/">]+)\/"?[^>]*>([\s\S]*?)<\/a>/g)) {
-    const t = OTHER[m[1]] || text(m[2]);
+    // (J is the journal Computational Linguistics, whose titles of 1974 to 1991 say so in many ways; a volume of Findings or of short papers may have its conference's own title, as IJCNLP's of 2025 have)
+    const t = OTHER[m[1]] || (/^J\d\d-/.test(m[1]) ? "Computational Linguistics" : (/^\d{4}\.findings-/.test(m[1]) && !/findings/i.test(m[2]) ? "Findings: " : "") + text(m[2]) + (/-short$/.test(m[1]) && !/short/i.test(m[2]) ? " (Short Papers)" : ""));
     if (m[1] in OTHER && !OTHER[m[1]]) continue;
     if (/^[A-Z]\d\d-\d+$|^\d{4}\.[a-z0-9]+-[a-z0-9]+$/.test(m[1]) && (ranked(t) || beside(t))) out.codes["acl:" + m[1]] = t;
   }

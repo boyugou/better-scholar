@@ -42,6 +42,8 @@
 //                 the acronym only counts when the string also holds that word ("ICCC" is ranked too, the Computational Creativity conference)
 //                 It may also be { name }: an unranked event whose whole name, organisations included, boils down to words of a ranked venue's ("ACM Symposium on Applied Computing" is
 //                 not CORE's Applied Computing Conference; "Proceedings of the ACM on Computer Graphics and Interactive Techniques" is a journal for I3D, HPG and SCA, not SIGGRAPH).
+//                 Or { text, not }: words, as written (lower case, "in" is not "and"), that only an unranked event has; not where the string also has the word `not` ("International Conference
+//                 on Bioinformatics Research and Applications" is ICBRA, ISBRA is a symposium; "Artificial Intelligence and Education" is not AIED)
 //   names         extra names; case, punctuation, ordinals, years and words like
 //                 "Proceedings of the" / "International" / "Conference" are ignored
 //                 when matching, and ACM/IEEE/USENIX prefixes are optional.
@@ -77,8 +79,9 @@
       "Annual Meeting of the Association for Computational Linguistics and the International Joint Conference on Natural Language Processing",
       "Joint Conference of the Annual Meeting of the ACL and the International Joint Conference on Natural Language Processing of the AFNLP",
       "International Conference on Computational Linguistics and Annual Meeting of the Association for Computational Linguistics",
-      "Annual Meeting of the Association for Computational Linguistics and International Conference on Computational Linguistics"
-    ], starts: ["Joint Conference of the Annual Meeting of the ACL"] },
+      "Annual Meeting of the Association for Computational Linguistics and International Conference on Computational Linguistics",
+      "Annual Meeting of the Association for Computational Linguistics and Conference of the European Chapter of the Association for Computational Linguistics"
+    ], starts: ["Joint Conference of the Annual Meeting of the ACL", "Annual Meeting of the Association for Computational Linguistics and"] },
     { core: "IJCNLP", exact: [
       "Conference of the Asia-Pacific Chapter of the Association for Computational Linguistics and the International Joint Conference on Natural Language Processing",
       "International Joint Conference on Natural Language Processing and the Conference of the Asia-Pacific Chapter of the Association for Computational Linguistics",
@@ -89,7 +92,7 @@
       "Joint SIGDAT Conference on Empirical Methods in Natural Language Processing and Very Large Corpora",
       "Empirical Methods in Natural Language Processing and the International Joint Conference on Natural Language Processing",
       "Joint Conference on Empirical Methods in Natural Language Processing and Computational Natural Language Learning"
-    ] },
+    ], exact: ["Human Language Technology Conference and Conference on Empirical Methods in Natural Language Processing"], starts: ["Human Language Technology Conference and Conference on", "Human Language Technology Conference and Conference on Empirical"] },          // (HLT/EMNLP 2005)
     { ccf: "NAACL", core: "NAACL", names: [
       "Human Language Technology Conference of the North American Chapter of the Association for Computational Linguistics",
       "North American Chapter of the Association for Computational Linguistics: Human Language Technologies",
@@ -97,10 +100,12 @@
       // the 2025 name
       "Nations of the Americas Chapter of the Association for Computational Linguistics",
       "Nations of the Americas Chapter of the Association for Computational Linguistics: Human Language Technologies"
-    ] },
+    ], exact: ["Human Language Technology Conference of the NAACL", "Human Language Technology Conference of the NAACL, Main Conference"], starts: ["Human Language Technology Conference of the NAACL, Main"] },
     { ccf: "COLING", core: "COLING", names: ["International Conference on Computational Linguistics"], starts: ["International Conference on Computational"] },
     { core: "EACL", names: ["Conference of the European Chapter of the Association for Computational Linguistics", "European Chapter of the Association for Computational Linguistics"] },
-    { ccf: "CoNLL", core: "CoNLL", names: ["Conference on Computational Natural Language Learning", "Computational Natural Language Learning"] },
+    { ccf: "CoNLL", core: "CoNLL", names: ["Conference on Computational Natural Language Learning", "Computational Natural Language Learning", "SIGNLL Conference on Computational Natural Language Learning"],
+      exact: ["Conference on Natural Language Learning", "Joint Conference on New Methods in Language Processing and Computational Natural Language Learning"] },
+    { ccf: "Computational Linguistics", kind: "J", names: ["American Journal of Computational Linguistics"] },          // (until 1983)
     { ccf: "INTERSPEECH", core: "Interspeech", names: ["Conference of the International Speech Communication Association", "Annual Conference of the International Speech Communication Association", "Interspeech"] },
     { ccf: "ICASSP", names: ["IEEE International Conference on Acoustics, Speech and Signal Processing"] },
 
@@ -358,7 +363,8 @@
     { ccf: "CoNEXT", core: "CoNEXT", names: ["ACM CoNEXT Conference", "CoNEXT Conference"] },
     { ccf: "SECON", core: "SECON", names: ["IEEE Communications Society Conference on Sensor, Mesh and Ad Hoc Communications and Networks", "Sensor, Mesh and Ad Hoc Communications and Networks"] },
     { core: "SIGCSE", names: ["ACM Technical Symposium on Computer Science Education", "SIGCSE Technical Symposium on Computer Science Education", "ACM SIGCSE Technical Symposium on Computer Science Education", "Technical Symposium on Computer Science Education", "ACM Technical Symposium on Computing Science Education"] },
-    { core: "SIGdial", names: ["SIGdial Meeting on Discourse and Dialogue", "Annual SIGdial Meeting on Discourse and Dialogue", "Annual Meeting of the Special Interest Group on Discourse and Dialogue"] },
+    { core: "SIGdial", names: ["SIGdial Meeting on Discourse and Dialogue", "Annual SIGdial Meeting on Discourse and Dialogue", "Annual Meeting of the Special Interest Group on Discourse and Dialogue",
+      "SIGdial Workshop on Discourse and Dialogue", "SIGdial Workshop of Discourse and Dialogue"] },          // (its name until 2008)
     // ASSETS was the International ACM Conference on Assistive Technologies (1994–2004)
     { ccf: "ASSETS", core: "ASSETS", names: ["International ACM Conference on Assistive Technologies", "ACM Conference on Assistive Technologies", "ACM SIGACCESS Conference on Computers and Accessibility"] },
     { ccf: "ACISP", names: ["Australasian Conference on Information Security and Privacy"] },
@@ -583,7 +589,7 @@
       { acronym: "DIS", with: "dynamics of information" }, { acronym: "ACC", with: "computing and communications" }, { acronym: "CISIS", with: "security for information systems" }, { acronym: "CISIS", with: "soco" }, { acronym: "ICIP", with: "on information processing" },
       { acronym: "HSI", with: "social issues" }, { acronym: "ACSAC", with: "architecture" }, { acronym: "PST", with: "kdd" }, { acronym: "PACT", with: "parallel computing technologies" }, { acronym: "BigData", with: "ccf conference" }, { acronym: "WISE", with: "information security education" }, { acronym: "WISE", with: "ifip" },
       { acronym: "ICIS", with: "intelligence science" }, { acronym: "BigData", with: "held as part of the services" }, { acronym: "ITC", with: "teletraffic" }, { acronym: "ALIFE", with: "cooperative intelligent" }, { acronym: "IDEAS", with: "geoinformatics" }, { acronym: "IPEC", with: "conference proceedings ipec" }, { name: "Multi-Agent Systems" }, { name: "Multiagent Systems" }, { name: "Digital Games Research Association" }, { acronym: "CIDM", with: "international conference on cidm" }, { acronym: "ISI", with: "intelligent informatics" }, { acronym: "ICALP", with: "arabic" }, { acronym: "ICIS", with: "communications security" }, { acronym: "ICCI", with: "computing and information" }, { acronym: "CISIS", with: "iceute" }, { acronym: "CVC", with: "computer vision conference" }, { acronym: "ISPA", with: "image and signal" }, { acronym: "ICCS", with: "on computer systems" }, { name: "Symposium on Computer Systems" },
-      { name: "Computer Animation" }, { name: "Conference on Computer Animation" }, { acronym: "SSS", with: "systems security" }, { acronym: "IES", with: "embedded systems" }, { acronym: "SDM", with: "secure data management" }, { acronym: "ICECCS", with: "communication systems" }, { acronym: "ARES", with: "cross domain" }, "ICISC", "NCVPRIPG", { name: "Privacy, Security, and Trust in KDD" }, { name: "Computer Vision, Pattern Recognition, Image Processing, and Graphics" },
+      { name: "Computer Animation" }, { name: "Conference on Computer Animation" }, { text: "bioinformatics research and applications", not: "symposium" }, { text: "artificial intelligence and education" }, { text: "artificial intelligence for education" }, { acronym: "SSS", with: "systems security" }, { acronym: "IES", with: "embedded systems" }, { acronym: "SDM", with: "secure data management" }, { acronym: "ICECCS", with: "communication systems" }, { acronym: "ARES", with: "cross domain" }, "ICISC", "NCVPRIPG", { name: "Privacy, Security, and Trust in KDD" }, { name: "Computer Vision, Pattern Recognition, Image Processing, and Graphics" },
       { acronym: "WISA", with: "security" }, { acronym: "ISC", with: "supercomputing" }, { acronym: "ISC", with: "cryptology" }, { acronym: "ICCC", with: "communications" }, { acronym: "ICCC", with: "cybernetics" }, { acronym: "SPIN", with: "physics" }, { name: "ACM Symposium on Applied Computing" }, { name: "Symposium on Applied Computing" }, { acronym: "ICCC", with: "cognitive" }, { acronym: "ICWS", with: "held as part of the services" }, { acronym: "CLOUD", with: "held as part of the services" }, { acronym: "CLOUD", with: "smart computing frontier" }, { acronym: "ICBC", with: "smart computing frontier" }, { acronym: "ICWS", with: "smart computing frontier" }, { acronym: "SERVICES", with: "held as part of the services" }, { acronym: "SERVICES", with: "smart computing frontier" }, { acronym: "ICST", with: "on science" }, { acronym: "ACE", with: "ace '90" }, { acronym: "NPC", with: "personal communications" }, { acronym: "ICDS", with: "power system" }, { acronym: "ICICS", with: "communications and signal processing" }, { acronym: "ISCC", with: "creative computing" }, { acronym: "ICBC", with: "held as part of the services" }, { name: "Annual Technical Conference" }, { name: "Virtual Reality International Conference" }, { name: "International Conference on Virtual Reality" }, { name: "International Symposium on Computer Vision" }, { name: "International Symposium on Computers in Education" }, { name: "IEEE Region 10 Symposium" }, { name: "Annual Information Security Symposium" }, { name: "International Conference on Communications" }, { name: "International Conference on Networking" }, { acronym: "BigData", with: "congress" }, { acronym: "ICDM", with: "industrial" }, { acronym: "IAS", with: "industry" }, { acronym: "ICC", with: "cartographic" }, { acronym: "EURO", with: "asic" }, { acronym: "CIS", with: "cybernetic intelligent" }, { acronym: "ICIS", with: "systems" }, { acronym: "ICCE", with: "consumer" }, { acronym: "ICCE", with: "berlin" }, { name: "Proceedings of the ACM on Computer Graphics and Interactive Techniques" }, "SIGIR-AP", "ICAI", "ICAIE", "SIIE", "ISCTURKEY", "ISCTurkiye", "ICONIC", "ICSyS", { acronym: "ICCS", with: "circuits" }, { acronym: "ICCAS", with: "circuits" }, "ANNSIM", { acronym: "MAS", with: "simulation" }, "CISP", "TENSYMP", "ASYU", "CAI", "ICTIR", "ISCISC", "ICCIT", "COMM", "ICNLP", "MODSIM", "ONCON", "IntelliSys", "ICALTE", "ICSOFT-PT", { acronym: "JCC", with: "joint cloud" }, { acronym: "ICICS", with: "communication systems" }, "ICOIN", { acronym: "SOCC", with: "soc conference" }, { acronym: "SOCC", with: "system-on-chip" }] }
   ];
 });

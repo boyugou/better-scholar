@@ -88,7 +88,15 @@ test("addresses: the publishers' own numbers, and sites that name the venue in t
   assert.equal(at("https://proceedings.mlr.press/v80/pham18a.html"), "CCF A ICML · CORE A* ICML");
   assert.equal(at("https://proceedings.neurips.cc/paper_files/paper/2021/hash/abc-Abstract.html"), nips);
   assert.equal(at("https://papers.nips.cc/paper/7181-attention-is-all-you-need"), nips);
-  assert.equal(at("https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/hash/abc.html"), "track");
+  // (the Datasets and Benchmarks track is of the conference's own proceedings, as lib/venues.js reads its name on a profile)
+  assert.equal(at("https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/hash/abc.html"), nips);
+  assert.equal(at("https://proceedings.neurips.cc/paper_files/paper/2022/hash/abc-Abstract-Datasets_and_Benchmarks.html"), nips);
+  assert.equal(at("https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1005510"), "CCF B PLOS Computational Biology");
+  assert.equal(at("https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0130140"), null);
+  assert.equal(at("https://doi.org/10.1371/journal.pcbi.1005510"), "CCF B PLOS Computational Biology");
+  assert.equal(at("https://doi.org/10.1371/journal.pone.0130140"), null, "PLOS ONE is another journal of the same publisher");
+  assert.equal(at("https://aclanthology.org/2025.findings-ijcnlp.5/"), "track", "a volume of Findings, whatever its title");
+  assert.equal(at("https://aclanthology.org/J80-1001/"), "CCF B Computational Linguistics", "the journal under its first name");
   assert.equal(at("http://openaccess.thecvf.com/content_cvpr_2016/html/He_Deep_CVPR_2016_paper.html"), "CCF A CVPR · CORE A* CVPR");
   assert.equal(at("https://openaccess.thecvf.com/content/CVPR2021W/NTIRE/html/x.html"), "track");
   assert.equal(at("https://openaccess.thecvf.com/content_cvpr_2018_workshops/w1/html/x.html"), "track");

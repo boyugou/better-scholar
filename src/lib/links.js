@@ -81,7 +81,7 @@
     COSIT: "Conference on Spatial Information Theory", IPEC: "International Symposium on Parameterized and Exact Computation", ITCS: "Innovations in Theoretical Computer Science Conference", WABI: "Workshop on Algorithms in Bioinformatics", TIME: "International Symposium on Temporal Representation and Reasoning", AFT: "Advances in Financial Technologies" };
   const lower = (s) => s.toLowerCase();
   const SITES = [
-    [/(?:^|\.)neurips\.cc$|^papers\.nips\.cc$/, (p, host) => (/^datasets-benchmarks/.test(host) || /Datasets_and_Benchmarks/i.test(p) ? null : /^\/(?:paper|paper_files\/paper)\/\d{4}\//.test(p) || /^\/paper\/\d+-/.test(p) ? NEURIPS : undefined)],
+    [/(?:^|\.)neurips\.cc$|^papers\.nips\.cc$/, (p) => (/^\/(?:paper|paper_files\/paper)\/\d{4}\//.test(p) || /^\/paper\/\d+-/.test(p) ? NEURIPS : undefined)],
     [/^proceedings\.iclr\.cc$/, (p) => (/^\/paper_files\/paper\/\d{4}\/.*Conference/.test(p) ? "International Conference on Learning Representations" : undefined)],
     [/^openaccess\.thecvf\.com$/, (p) => { const m = /^\/content(?:_([a-z]+)_\d{4}(_workshops)?|\/([a-z]+)\d{4}(W)?)\//i.exec(p); if (!m) return undefined; const v = CVF[lower(m[1] || m[3])]; return m[2] || m[4] ? null : v; }],
     [/(?:^|\.)ecva\.net$/, (p) => (/^\/papers\/eccv_\d{4}\/papers_ECCV\//.test(p) ? CVF.eccv : undefined)],
@@ -91,6 +91,7 @@
     [/(?:^|\.)vldb\.org$/, (p) => (/^\/pvldb\/(?:vol)?\d+\//.test(p) ? "Proceedings of the VLDB Endowment" : undefined)],
     [/(?:^|\.)jmlr\.org$/, (p) => (/^\/papers\/(?:v|volume)\d+\//.test(p) ? "Journal of Machine Learning Research" : undefined)],
     [/^direct\.mit\.edu$/, (p) => (/^\/tacl\/article/.test(p) ? "Transactions of the Association for Computational Linguistics" : /^\/coli\/article/.test(p) ? "Computational Linguistics" : /^\/neco\/article/.test(p) ? "Neural Computation" : undefined)],
+    [/^journals\.plos\.org$/, (p) => (/^\/ploscompbiol\/article/.test(p) ? "PLOS Computational Biology" : undefined)],
     [/^drops\.dagstuhl\.de$/, (p) => { const m = /\/LIPIcs\.([A-Za-z]+)\.\d{4}\.\d+/i.exec(p); return m ? LIPICS[m[1].toUpperCase()] : undefined; }],
     [/^tches\.iacr\.org$/, (p) => (/^\/index\.php\/TCHES\/article\//.test(p) ? "IACR Transactions on Cryptographic Hardware and Embedded Systems" : undefined)],
     [/^tosc\.iacr\.org$/, (p) => (/^\/index\.php\/ToSC\/article\//.test(p) ? "IACR Transactions on Symmetric Cryptology" : undefined)],
@@ -130,13 +131,14 @@
       if (/^10\.14778\//.test(doi)) return code("10.14778");
       // (Taylor & Francis, Cambridge, World Scientific, Wiley's and Elsevier's older ones write a journal's ISSN: 10.1080/10447318.2020.…, 10.1017/S1351324900…, 10.1111/j.1467-8659.2009.…, 10.1016/s0004-3702(97)…)
       if ((m = /^10\.1080\/(\d{7}[\dX])\./i.exec(doi) || /^10\.(?:1017|1142|1016|1111|1002)\/(?:S|j\.)(\d{4}-?\d{3}[\dX])/i.exec(doi))) return venueAt(table("issn").get(issnNumber(m[1])));
-      // (most others a code of letters: 10.1111/cgf.13210, 10.1002/cpe.4112, 10.1016/j.artint.2018.…)
-      if ((m = /^(10\.\d{4,9}\/(?:j\.)?[a-z]+)[.\d_]/i.exec(doi))) return code(lower(m[1]));
+      // (most others a code of letters: 10.1111/cgf.13210, 10.1002/cpe.4112, 10.1016/j.artint.2018.…, PLOS's 10.1371/journal.pcbi.…)
+      if ((m = /^(10\.\d{4,9}\/(?:j\.|journal\.)?[a-z]+)[.\d_]/i.exec(doi))) return code(lower(m[1]));
       return null;
     }
 
     function find(url) {
       let u;
+      if (String(url || "").length > 4000) return null;
       try { u = new URL(url); } catch (e) { return null; }
       if (!/^https?:$/.test(u.protocol)) return null;
       const host = lower(u.hostname).replace(/^www\./, "");

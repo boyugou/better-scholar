@@ -2538,3 +2538,36 @@ test("two conferences held as one: ACL's years with IJCNLP and COLING, IJCNLP's 
     ["2010 7th International Conference on Ubiquitous Intelligence & Computing and 7th International Conference on Autonomic & Trusted Computing", ""]
   ]) assert.equal(read(s), abbr, s);
 });
+
+test("a longer name that begins as a listed one is another conference, behind a title too", () => {
+  const read = (s) => { const m = resolver.resolve(s); return [m.ccf && m.ccf.abbr, m.core && m.core.abbr].filter(Boolean).join("+"); };
+  for (const s of [
+    "AIP Conference Proceedings: 3rd International Conference on Machine Learning, Image Processing, Network Security and Data Sciences, 2021", "Recent Advances: 4th International Conference on Computer Vision, Image and Deep Learning",
+    "Journal of Physics: Conference Series: 3rd International Conference on Robotics and Automation, Control and Mechatronics", "International Conference on Computer Vision, Deep Learning, China",
+    "International Conference on Computer Vision. Theory and Applications", "Asian Conference on Machine Learning / International Conference on Machine Learning",
+    // and namesakes: ICBRA is not ISBRA (a symposium), AIE and AIFE are not AIED ("in Education")
+    "2018 5th International Conference on Bioinformatics Research and Applications", "Proceedings of the 12th International Conference on Bioinformatics Research and Applications", "2022 3rd International Conference on Artificial Intelligence and Education",
+    "Proceedings of the 2024 International Symposium on Artificial Intelligence for Education"
+  ]) assert.equal(read(s), "", s);
+  for (const [s, abbr] of [
+    ["Bioinformatics Research and Applications: 14th International Symposium, ISBRA 2018, Beijing, China, June 8-11, 2018, Proceedings", "ISBRA"], ["International Conference on Artificial Intelligence in Education, 2024", "AIED"],
+    ["KDD: proceedings/International Conference on Knowledge Discovery & Data Mining. International Conference on Knowledge Discovery & Data Mining 2016, 855", "SIGKDD+KDD"]
+  ]) assert.equal(read(s), abbr, s);
+});
+
+test("SIGGRAPH's papers with the place, a prize or the name again after the year; its other programs stay out", () => {
+  for (const s of ["SIGGRAPH '24: ACM SIGGRAPH 2024 Conference Papers", "SIGGRAPH 2023, Los Angeles, CA", "SIGGRAPH 2023, Oral", "SIGGRAPH 2023, Best Paper Award", "ACM SIGGRAPH 2024 Conference Papers"]) assert.equal((resolver.resolve(s).ccf || {}).abbr, "SIGGRAPH", s);
+  for (const s of ["ACM SIGGRAPH 2012 Mobile", "ACM SIGGRAPH 2011 Dailies", "ACM SIGGRAPH 2003 Web Graphics", "ACM SIGGRAPH 2024 Real-Time Live!", "ACM SIGGRAPH 2020 Labs", "SIGGRAPH Asia 2015 Mobile Graphics and Interactive Applications"]) { const m = resolver.resolve(s); assert.deepEqual([m.ccf, m.core], [null, null], s); }
+});
+
+test("the older names of the language conferences, and a main volume that has its short papers with the long ones", () => {
+  const read = (s) => { const m = resolver.resolve(s); return [m.ccf && (m.ccf.abbr || m.ccf.name), m.core && m.core.abbr].filter(Boolean).join("+"); };
+  for (const [s, abbr] of [
+    ["Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long and Short Papers)", "NAACL+NAACL"],
+    ["Proceedings of the 2018 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 2 (Short Papers)", ""], ["Proceedings of the COLING/ACL 2006 Interactive Presentation Sessions", ""],
+    ["Proceedings of the 20th SIGNLL conference on computational natural language …, 2016", "CoNLL+CoNLL"], ["Proceedings of Human Language Technology Conference and Conference on …, 2005", "EMNLP+EMNLP"],
+    ["Proceedings of the Human Language Technology Conference of the NAACL, Main Conference", "NAACL+NAACL"], ["Proceedings of the Human Language Technology Conference of the NAACL, Companion Volume: Short Papers", ""],
+    ["35th Annual Meeting of the Association for Computational Linguistics and 8th Conference of the European Chapter of the Association for Computational Linguistics", "ACL+ACL"],
+    ["American Journal of Computational Linguistics 6 (1), 1980", "Computational Linguistics"], ["Proceedings of the 7th SIGdial Workshop on Discourse and Dialogue", "SIGdial"]
+  ]) assert.equal(read(s), abbr, s);
+});

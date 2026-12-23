@@ -180,7 +180,12 @@
   // (or a state of the USA) of this list: words after a comma go on with the subject otherwise ("International Conference on Computer Vision, Image and Deep Learning"). Not Las Vegas: the WorldComp events are held there every year under bare
   // names ("International Conference on Data Mining", DMIN)
   const COUNTRY = "USA|U\\.S\\.A\\.?|United States(?: of America)?|UK|U\\.K\\.|United Kingdom|England|Scotland|Wales|Ireland|France|Germany|Italy|Spain|Portugal|Greece|Austria|Switzerland|Belgium|(?:The )?Netherlands|Luxembourg|Denmark|Sweden|Norway|Finland|Iceland|Poland|Czech Republic|Czechia|Slovakia|Slovenia|Hungary|Romania|Bulgaria|Croatia|Serbia|Estonia|Latvia|Lithuania|Ukraine|Russia|Turkey|Cyprus|Malta|Israel|Egypt|Morocco|Tunisia|South Africa|Kenya|Rwanda|Ethiopia|Qatar|UAE|U\\.A\\.E\\.|United Arab Emirates|Saudi Arabia|India|Sri Lanka|Nepal|Bangladesh|Pakistan|China|P\\.? ?R\\.? ?China|Hong Kong|Macau|Macao|Taiwan|Japan|Korea|South Korea|Republic of Korea|Singapore|Malaysia|Thailand|Vietnam|Viet Nam|Indonesia|(?:The )?Philippines|Australia|New Zealand|Canada|Mexico|Puerto Rico|Dominican Republic|Colombia|Ecuador|Peru|Chile|Argentina|Uruguay|Brazil|Alabama|Alaska|Arizona|California|Colorado|Connecticut|Florida|Georgia|Hawaii|Illinois|Indiana|Louisiana|Maryland|Massachusetts|Michigan|Minnesota|Nevada|New Jersey|New Mexico|New York|North Carolina|Ohio|Oregon|Pennsylvania|Tennessee|Texas|Utah|Virginia|Washington|Wisconsin|British Columbia|Ontario|Quebec";
-  const PLACE_TAIL = new RegExp(`^(.*\\b(?:Conference|Symposium|Workshop|Congress)\\b[^,…]*(?:,[^,…]*)*?),\\s*(?!Las Vegas)(?:[A-Z][^\\s,A-Z0-9]+(?:-[A-Z][^\\s,A-Z0-9]+)*(?: (?:de|del|da|do|la|los|of|the|[A-Z][^\\s,A-Z0-9]+)){0,3},\\s*(?:[A-Z]{2,3},\\s*)?)?(?:${COUNTRY})\\b\\.?(?=$|[,.;(])(?![^]*\\b(?:Conference|Symposium|Workshop|Congress|Proceedings of|Companion|Track)\\b)(?![^]*\\b(?!PMLR|JMLR|LNCS)[A-Z]{2,}[A-Za-z]*[ '’-]*\\d)[^…]*$`);
+  // (a city: one to four words without digits or double capitals, none of them a subject's: "Computer Vision, Deep Learning, China" has no city)
+  const CITY = "(?![^,]*\\b(?:Learning|Process(?:ing|es)|Comput(?:ing|ers?)|Systems?|Security|Networks?|Networking|Vision|Engineering|Technolog(?:y|ies)|Sciences?|Applications?|Robotics|Automation|Control|Communications?|Recognition|Intelligence|Data|Graphics|Management|Education|Analy(?:sis|tics)|Mining|Software|Imaging|Multimedia|Electronics|Informatics|Information|Modell?ing|Simulation|Design|Theory|Methods)\\b)[A-Z][^\\s,A-Z0-9]+(?:-[A-Z][^\\s,A-Z0-9]+)*(?: (?:de|del|da|do|la|los|of|the|[A-Z][^\\s,A-Z0-9]+)){0,3}";
+  const PLACE_TAIL = new RegExp(`^(.*\\b(?:Conference|Symposium|Workshop|Congress)\\b[^,…]*(?:,[^,…]*)*?),\\s*(?!Las Vegas)(?:${CITY},\\s*(?:[A-Z]{2,3},\\s*)?)?(?:${COUNTRY})\\b\\.?(?=$|[,.;(])(?![^]*\\b(?:Conference|Symposium|Workshop|Congress|Proceedings of|Companion|Track)\\b)(?![^]*\\b(?!PMLR|JMLR|LNCS)[A-Z]{2,}[A-Za-z]*[ '’-]*\\d)[^…]*$`);
+  // what may follow an event's whole name after a comma: the place or the date. Anything else goes on with the name
+  const PLACE_OR_DATE = new RegExp(`^,\\s+(?:(?:${CITY},\\s*(?:[A-Z]{2,3},\\s*)?)?(?:${COUNTRY})\\b|${MONTH}\\.? \\d|(?:19|20)\\d{2}\\b)`);
+  const SIGGRAPH_NOTE = new RegExp(`^${CITY},\\s*(?:[A-Z]{2}\\b|${COUNTRY})`);          // (where a year's SIGGRAPH was)
   function prepare(raw) {
     // (whitespace is collapsed first: a long run of spaces in front of a pattern would otherwise make the scan quadratic; and a venue is not longer than a thousand characters
     // — a longer text is cut, for the same reason: a run of commas in front of a pattern costs time in proportion to the square of its length)
@@ -194,7 +199,7 @@
     // "Proceedings of the... International Conference on Machine Learning. International Conference on Machine Learning 97": PubMed's titles name the conference a second time
     for (const m of CONF_SIGNAL.test(s) ? [...s.matchAll(/\.\s+|\//g)].slice(0, 6) : []) {
       const [first, again] = [s.slice(0, m.index), s.slice(m.index + m[0].length)].map((x) => canonTokens(x.replace(/\s+\d[\d\s(),–-]*$/, ""), "noOrg").join(" "));
-      if (again && CONF_SIGNAL.test(s.slice(m.index)) && (first === again || (again.includes(" ") && first.endsWith(` ${again}`)))) { s = first === again ? s.slice(0, m.index) : s.slice(m.index + m[0].length); break; }
+      if (again && CONF_SIGNAL.test(s.slice(m.index)) && (first === again || (again.includes(" ") && first.endsWith(` ${again}`) && /^[A-Z][A-Za-z]{1,9}: /.test(s) && !first.slice(0, -again.length - 1).includes(" ")))) { s = first === again ? s.slice(0, m.index) : s.slice(m.index + m[0].length); break; }
     }
     // "2013 IEEE RO-MAN", "Proceedings of 2013 ASP-DAC": a year in front of nothing but an acronym is the year behind it ("RO-MAN 2013"), the form every rule below knows
     s = s.replace(/^((?:Proceedings|Proc\.?)(?: of)?(?: the)? )?((?:19|20)\d{2}) ((?:(?:IEEE|ACM|IFIP|AAAI|USENIX|IAPR|EAI|IEEE\/ACM|ACM\/IEEE|IEEE\/CVF|IEEE\/RSJ|IEEE\/IFIP) )*)((?=[a-z]*[A-Z][A-Za-z0-9+/-]*[A-Z])[A-Za-z][A-Za-z0-9]*(?:[-/+][A-Za-z0-9]+)*)(?=$|\s*[,(]| Conference$)/, (m, of = "", year, org, name) => (NO_ACRONYM.test(name) || ORG.has(name.toLowerCase().replace(/\W/g, "")) ? m : `${of}${org}${name} ${year}`));
@@ -294,7 +299,7 @@
 
   // Secondary tracks of a main conference: not the main proceedings, so no badge —
   // unless the venue's OWN official name contains the word (IWQoS, HotNets, …).
-  const SECONDARY = /\b(?:workshops?|companion(?<!\ban? (?:[a-z]+ )?companion)|demos?|demonstrations?|doctoral|tutorials?(?<!\bsurveys (?:and|&) tutorials)|courses?|posters?|adjunct|findings|extended abstracts?|conference abstracts|abstracts and applications|book of abstracts|abstract book|abstracts(?=\s*(?:,|$))|talks|sketches|emerging technologies(?<!\b(?:conference|symposium|congress|expo|journal|transactions) (?:on|of|in) (?:[^:(.]* (?:and|&|in|for|on) )?emerging technologies)(?! for the 21st century)|late[- ]breaking|short papers?|industr(?:y|ial) (?:track|papers)|shared tasks?|generation challenges|project notes|animation catalog|student (?:abstracts?|research|sessions?)|work[- ]in[- ]progress|symposium series(?! on computational intelligence)|(?:spring|summer|fall|autumn|winter) symposi(?:um|a)|tiny papers?|summits?|blog ?posts?|competition track|creative ai(?: track)?|sister conferences?|journal[- ](?:tracks?|first)|supplement(?:al)? (?:volume|proceedings)|(?:computer )?animation festival|art gallery|electronic theat(?:er|re)|educators? program|real-time live|vr village|appy hour|production sessions?|technical briefs?|arts, media,? (?:and )?humanities|new ideas and emerging results|classes|panels|studio|labs|immersive pavilion|(?<=(?:19|20)\d\d )satellite|satellite(?= (?:events?|workshops?|symposi(?:um|a)|meetings?|sessions?|seminars?|tutorials?)\b)|srw|software engineering in (?:practice|society)|(?<=software engineering[:,-]? )software engineering education and training|seip|icse[- ]?(?:seis|seet|nier)|future of software engineering|ph\.? ?d\.? (?:symposium|forum)|conference summary|addendum|visual proceedings)\b/i;          // (SIGGRAPH's programs: classes, panels, studio, labs, the Immersive Pavilion; a satellite event; NAACL's SRW; ICSE's own volumes beside its technical track: in practice (SEIP), in society (SEIS), education (SEET), new ideas (NIER); OOPSLA's Addendum, CHI's Conference Summary)
+  const SECONDARY = /\b(?:workshops?|companion(?<!\ban? (?:[a-z]+ )?companion)|demos?|demonstrations?|doctoral|tutorials?(?<!\bsurveys (?:and|&) tutorials)|courses?|posters?|adjunct|findings|extended abstracts?|conference abstracts|abstracts and applications|book of abstracts|abstract book|abstracts(?=\s*(?:,|$))|talks|sketches|emerging technologies(?<!\b(?:conference|symposium|congress|expo|journal|transactions) (?:on|of|in) (?:[^:(.]* (?:and|&|in|for|on) )?emerging technologies)(?! for the 21st century)|late[- ]breaking|short papers?(?<!\blong (?:and|&) short papers?)|interactive presentation sessions?|industr(?:y|ial) (?:track|papers)|shared tasks?|generation challenges|project notes|animation catalog|student (?:abstracts?|research|sessions?)|work[- ]in[- ]progress|symposium series(?! on computational intelligence)|(?:spring|summer|fall|autumn|winter) symposi(?:um|a)|tiny papers?|summits?|blog ?posts?|competition track|creative ai(?: track)?|sister conferences?|journal[- ](?:tracks?|first)|supplement(?:al)? (?:volume|proceedings)|(?:computer )?animation festival|art gallery|electronic theat(?:er|re)|educators? program|real-time live|vr village|appy hour|production sessions?|technical briefs?|arts, media,? (?:and )?humanities|new ideas and emerging results|classes|panels|studio|labs|immersive pavilion|(?<=(?:19|20)\d\d )satellite|satellite(?= (?:events?|workshops?|symposi(?:um|a)|meetings?|sessions?|seminars?|tutorials?)\b)|srw|software engineering in (?:practice|society)|(?<=software engineering[:,-]? )software engineering education and training|seip|icse[- ]?(?:seis|seet|nier)|future of software engineering|ph\.? ?d\.? (?:symposium|forum)|conference summary|addendum|visual proceedings)\b/i;          // (SIGGRAPH's programs: classes, panels, studio, labs, the Immersive Pavilion; a satellite event; NAACL's SRW; ICSE's own volumes beside its technical track: in practice (SEIP), in society (SEIS), education (SEET), new ideas (NIER); OOPSLA's Addendum, CHI's Conference Summary)
   // (Not where the word belongs to the name: a satellite in orbit, "A Companion to Digital Humanities", the journal Communications Surveys & Tutorials, "Conference on Engineering and Emerging Technologies", the IEEE's SSCI, whose
   // "Symposium Series" is one event. The look-behinds stand after their word, so that they are tried only where it occurs.)
   // Every secondary-track word of the string, in order, each once ("Workshop … Posters" has two): a venue whose own name holds one of them is not held to that one only.
@@ -405,9 +410,11 @@
       push(byRef.core, "C|" + squash(v.acronym), entry);
     }
     const shadow = new Map();   // acronym key -> [required word | null, …]
+    const shadowTexts = [];          // [{ text, not }]: words that only an unranked event's name has
     const shadowNames = new Set();   // the name, as it is spelled (`literalKey`), of an unranked event whose words are a ranked venue's: "ACM Symposium on Applied Computing" is not CORE's Applied Computing Conference
     for (const a of aliases) for (const x of a.shadow || []) {
       if (x && x.name) { shadowNames.add(literalKey(x.name)); continue; }
+      if (x && x.text) { shadowTexts.push(x); continue; }
       const k = squash(typeof x === "string" ? x : x.acronym); if (!shadow.has(k)) shadow.set(k, []); shadow.get(k).push(typeof x === "string" ? null : String(x.with).toLowerCase());
     }
     for (const a of aliases) {
@@ -475,7 +482,7 @@
     const pairs = new Set();
     for (const a of aliases) if (a.ccf && a.core) pairs.add(squash(a.ccf) + "|" + squash(a.core));
     const sameVenue = (ccfAbbr, coreAbbr) => pairs.has(squash(ccfAbbr) + "|" + squash(coreAbbr));
-    return { sources, known, df, sameVenue, shadow, shadowNames, partners, jointFree, editions };
+    return { sources, known, df, sameVenue, shadow, shadowNames, shadowTexts, partners, jointFree, editions };
   }
 
   // ---------------------------------------------------------------- matching
@@ -675,6 +682,7 @@
     // ... and one inside the name, between its first words and its event word: "2012 9th International ISC Conference on Information Security and Cryptology" is the Iranian
     // ISCISC, whose name is Inscrypt's with "ISC" in it. (For a shadow only, which can take a badge away and never give one: an acronym there is no signal of what the event is.)
     if (idx.shadow.size && [...p.withParens.matchAll(/\b(?:International|Annual|Joint|National|Regional)\s+([A-Z][A-Z0-9]{1,9})\s+(?:Conference|Symposium|Workshop|Congress)\b/g)].some((m) => shadowed(squash(m[1])))) return null;
+    if (idx.shadowTexts.length) { const said = fold(p.withParens).toLowerCase(); if (idx.shadowTexts.some((x) => said.includes(x.text) && !(x.not && said.includes(x.not)))) return null; }
     if (idx.shadowNames.size && idx.shadowNames.has(literalKey(p.plain))) return null;          // (an unranked event of the name the string spells: "ACM Conference on Computer Graphics and Interactive Techniques" is not the journal "Proceedings of the ACM on …", whose words boil down to the same)
     // (a volume's title in a publisher's series — "Machine Learning - Lecture Notes in Computer Science" — is a book of proceedings, not the journal of that title: the conferences only, and the
     // bare-name guard below still holds, as it does for a string whose type is not known)
@@ -1327,7 +1335,10 @@
       if (!core.length) return false;
       const initials = core.filter((w) => !STOP.has(w)).map((w) => w[0]).join("");
       const mine = (w) => w === initials || w === initials.slice(0, -1) || ownTokens.has(w) || ownTokens.has(w.replace(/(?:19|20)\d{2}$|\d{2}$/, ""));          // (its acronym, with its year jammed on: "NOSSDAV2019 International Workshop on …")          // (its acronym: "PRIMA 2005: Pacific Rim International Workshop on …")
-      const named = head.slice(); while (named.length && mine(named[0])) named.shift();
+      const named = head.slice();
+      // (a name may begin with the acronym itself, "SIGdial Workshop on Discourse and Dialogue"; "Haskell Workshop" says no subject, and "Haskell Workshops" are those held beside it)
+      const spelled = core.every((w, j) => head[j] === w) && core.filter((w) => !STOP.has(w) && !target.includes(w) && !mine(w)).length >= 2;
+      if (!spelled) while (named.length && mine(named[0])) named.shift();
       if (!core.every((w, j) => named[j] === w)) {
         if (cut < 0) return false;
       } else if (named.slice(core.length).every(mine) && (cut < 0 || named.length > core.length)) return true;          // (cut: the name, then its acronym, then the cut)
@@ -1431,7 +1442,9 @@
       // SIGGRAPH prints a volume for each of its programs — "ACM SIGGRAPH 2012 Mobile", "… 2011 Dailies", "… 2018 Virtual, Augmented, and Mixed Reality" — and new ones every few
       // years: after its year only the papers' own volumes are the conference ("… 2006 Papers", "… 2024 Conference Papers", "… 2022 conference proceedings")
       { const program = /^\W*(?:Proceedings of (?:the )?)?(?:ACM )?SIGGRAPH(?: Asia)? ?'?(?:\d{4}|\d{2})\b[^A-Za-z0-9]*([A-Za-z].*)$/i.exec(p.name);
-        if (program && !/^(?:(?:conference|technical|full|research|journal) )?(?:papers?|proceedings)\b|^(?:conference|on|in|proceedings|proc|special interest group)\b/i.test(program[1])) return { ...out, secondary: secondaryWord(raw) || "program", refused: true }; }
+        // (nor its name again, a place or a prize: "SIGGRAPH '24: ACM SIGGRAPH 2024 Conference Papers", "SIGGRAPH 2023, Los Angeles, CA", "SIGGRAPH 2023, Best Paper Award")
+        if (program) program[1] = program[1].replace(/^(?:Proceedings of (?:the )?)?(?:ACM )?SIGGRAPH(?: Asia)? ?'?(?:\d{4}|\d{2})\b[^A-Za-z0-9]*/i, "");
+        if (program && program[1] && !SIGGRAPH_NOTE.test(program[1]) && !/^(?:oral|spotlight|best (?:technical )?paper|honou?rable|award)\b/i.test(program[1]) && !/^(?:(?:conference|technical|full|research|journal) )?(?:papers?|proceedings)\b|^(?:conference|on|in|proceedings|proc|special interest group)\b/i.test(program[1])) return { ...out, secondary: secondaryWord(raw) || "program", refused: true }; }
       let hint = PERIODICALS.has(fold(p.name).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()) ? "J" : typeHint(p.name);
       // "WWW 2018", "ISCA 2014 42 (3)": an acronym followed by a year names an event — unless the word is the whole title of a journal ("GeoInformatica 12 (3), 123-145, 2019":
       // written in camel case it looks like an acronym, and its volume like an edition)
@@ -1613,10 +1626,11 @@
       const commas = [...m[1].matchAll(/,\s|\.\s|\s\(|$/g)].slice(0, 5).map((x) => x.index).reverse();
       for (const end of commas) {
         const after = [...m[1].slice(end).matchAll(TAG)].filter((t) => /[A-Z].*[A-Z]/.test(t[2]) && !NO_ACRONYM.test(t[2]) && !ORG.has(t[2].toLowerCase()));
-        const again = end >= 20 && !after.length && resolveUncached(cleanText(m[1].slice(0, end)), true);
+        const whole = m[1][end] !== "," || PLACE_OR_DATE.test(m[1].slice(end));          // ("… Conference on Machine Learning, Image Processing, Network Security …" is another conference)
+        const again = end >= 20 && whole && !after.length && resolveUncached(cleanText(m[1].slice(0, end)), true);
         if (!again || again.refused || again.secondary) continue;
-        const whole = (b) => (b && b.kind !== "J" && b.rule === "name" ? b : null);
-        if (whole(again.ccf) || whole(again.core)) return { ccf: whole(again.ccf), core: whole(again.core) };
+        const byName = (b) => (b && b.kind !== "J" && b.rule === "name" ? b : null);
+        if (byName(again.ccf) || byName(again.core)) return { ccf: byName(again.ccf), core: byName(again.core) };
       }
       return null;
     }
@@ -1627,6 +1641,9 @@
       const text = fold(raw).replace(/\s*\(?(?:IEEE )?Cat\.? ?No\.?[^)]*\)?/gi, " ").replace(/^\[?Proceedings?\]?[.,]+\s+/i, "").replace(/\s+/g, " ").trim();
       const m = /^([^.…]{16,}?[a-z)]{4})\.\s+([A-Z][^]*)$/.exec(text);
       if (!m || !/\b(?:conference|symposium|workshop|congress)\b/i.test(m[1]) || new RegExp(SECONDARY.source, "i").test(m[2])) return null;
+      // (only of a title that gives the event's edition or year, and not where the rest goes on with the name: "… Conference on Computer Vision. Theory and Applications" is VISAPP)
+      if (!/\b(?:\d{1,3}(?:st|nd|rd|th)|(?:19|20)\d{2}|[A-Z][a-z]*(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eventh|elfth|eenth|tieth)|First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth)\b/.test(m[1])) return null;
+      if (/^(?:\w+ ){0,2}(?:Theory|Imaging|Applications?|Systems?|Technolog(?:y|ies)|Methods|Algorithms|Practice|Tools|Models)(?:,| and\b| &)|^[^.]{0,60}\b(?:and|&) (?:Applications?|Systems?|Technolog(?:y|ies)|Practice|Engineering|Techniques)\W*$/.test(m[2])) return null;
       const again = resolveUncached(cleanText(m[1]), true), whole = (b) => (b && b.kind !== "J" && b.rule === "name" ? b : null);
       const found = { ccf: whole(again.ccf), core: whole(again.core) };
       if (again.refused || !(found.ccf || found.core)) return null;

@@ -104,8 +104,9 @@
     return venueOf(c);
   }
 
-  // One citation after another, about one a second; what is pressed meanwhile joins the queue. The first refusal ends the run.
-  let run = null, message = "";          // run: { queue, done, total, abort } while citations are read
+  // One citation after another, about one a second; what is pressed meanwhile joins the queue. The first refusal ends the run, and so do Cancel and the setting switched off.
+  let run = null, message = "", last = 0;          // run: { queue, done, total, abort } while citations are read; last: when the last one was asked for
+  const pause = (ms, signal) => new Promise((go) => { const id = setTimeout(go, ms); signal.addEventListener("abort", () => { clearTimeout(id); go(); }, { once: true }); });
   async function ask(els) {
     const more = els.filter((el) => !stateOf(el).busy);
     if (!more.length) return;
@@ -114,52 +115,79 @@
     const now = run = { queue: more, done: 0, total: more.length, abort: new AbortController() }, { signal } = now.abort;
     message = "";
     bar();
-    while (now.queue.length && !signal.aborted && !B.dom.orphaned()) {
+    while (now.queue.length && !B.dom.orphaned()) {
       const el = now.queue[0], s = stateOf(el);
-      if (now.done) await sleep(PACE());
-      if (signal.aborted) break;
-      try { if (citedOf(s.r.id) === null) keep(s.r.id, await fetchCitation(s.r.id, signal)); } catch (e) {
-        // (a block page on another site fails the request itself: a TypeError. Either way nothing more is asked.)
-        if (e.name !== "AbortError") message = e.code === "unreadable" ? t("resultsUnreadable") : t("resolveCaptcha");
-        break;
+      if (citedOf(s.r.id) === null) {
+        // (counted from the last request, whichever run it was of: Cancel and another press ask no faster)
+        const wait = last + PACE() - Date.now();
+        if (wait > 0) await pause(wait, signal);
+        if (signal.aborted) return;
+        last = Date.now();
+        try { const venue = await fetchCitation(s.r.id, signal); if (signal.aborted) return; keep(s.r.id, venue); } catch (e) {
+          if (signal.aborted) return;
+          // (a block page on another site fails the request itself: a TypeError. Either way nothing more is asked.)
+          message = e.code === "unreadable" ? t("resultsUnreadable") : t("resolveCaptcha");
+          break;
+        }
       }
       now.queue.shift();
       now.done++;
       s.busy = false;
       draw(el); bar();
     }
+    end(now);
+  }
+  // The run is over at once, so that the next press begins a new one and does not join this
+  function end(now) {
+    if (!now || run !== now) return;
     run = null;
+    now.abort.abort();
     for (const el of now.queue) { stateOf(el).busy = false; draw(el); }
     bar();
   }
 
-  // The person's own "Cite": the window shows the citation a moment after the press. It is taken only when it is this paper's, by its title: the window keeps the last
-  // paper's until then, and two presses in a row may be answered in any order.
+  // The person's own "Cite": the window shows the citation a moment after the press. It is taken only when it is this paper's: the window keeps the last paper's until then,
+  // and two presses in a row may be answered in any order. Its links to BibTeX and the like have the paper's id ("…/scholar.bib?q=info:RicBYz6B2dYJ:scholar.google.com/…");
+  // without them it is told by the title, and by the text being another than at the press (two results may have the same title).
+  const windowText = () => { const w = document.querySelector("#gs_cit"); return w ? w.textContent : ""; };
+  function windowId() {
+    for (const a of document.querySelectorAll('#gs_cit a[href*="info"]')) { const m = /[?&]q=info(?::|%3A)([\w-]+)(?::|%3A)/i.exec(a.getAttribute("href")); if (m) return m[1]; }
+    return null;
+  }
   document.addEventListener("click", async (e) => {
     const cite = e.target && e.target.closest && e.target.closest(".gs_or_cit"), el = cite && cite.closest(".gs_r.gs_or[data-cid]");
     if (!el || !prefs.results.show || !resolver) return;
-    const { r } = stateOf(el);
+    const { r } = stateOf(el), before = windowText();
     for (let i = 0; i < 50 && citedOf(r.id) === null; i++) {
       await sleep(100);
-      const c = mla(document.querySelector("#gs_cit"));
-      if (!c || !B.results.citesTitle(c.before, c.slanted, r.title)) continue;
+      const c = mla(document.querySelector("#gs_cit")), id = windowId();
+      if (!c || (id !== null ? id !== r.id : windowText() === before || !B.results.citesTitle(c.before, c.slanted, r.title))) continue;
       keep(r.id, venueOf(c)); draw(el); bar();
     }
   }, true);
 
   // ---- the line under the search box ("About 3,630,000 results"): read every cut name of the page ------------------------------------------------
-  let barEl = null;
+  // One element that stays while it is shown: its text changes and its buttons come and go, so that a screen reader hears the text and the keyboard is not lost
+  let line = null;          // { root, said, all, stop }
   function bar() {
     const host = document.querySelector("#gs_ab_md .gs_ab_mdw") || document.querySelector("#gs_ab_md");
     const open = [...document.querySelectorAll(".gs_r.gs_or[data-rr-open]")];
-    if (barEl) barEl.remove();
-    barEl = null;
     // (one cut name has its own button)
-    if (!host || !prefs.results.show || !(run ? run.total > 1 : open.length > 1 || message)) return;
-    barEl = h("span", { class: "rr-results-bar", role: "status" },
-      run ? [t("resultsReading", [String(run.done), String(run.total)]), " ", h("button", { type: "button", "data-act": "results-cancel", onClick: () => run && run.abort.abort() }, t("cancel"))]
-        : [message ? h("span", { class: "rr-results-msg" }, message, " ") : null, open.length > 1 ? h("button", { type: "button", "data-act": "results-ask-all", title: t("resultsAskAllTip"), onClick: () => ask([...document.querySelectorAll(".gs_r.gs_or[data-rr-open]")]) }, t("resultsAskAll", [String(open.length)])) : null]);
-    host.append(barEl);
+    if (!host || !prefs.results.show || !(run ? run.total > 1 : open.length > 1 || message)) { if (line) line.root.remove(); line = null; return; }
+    if (!line) {
+      const said = h("span", { class: "rr-results-said", role: "status" });
+      const all = h("button", { type: "button", "data-act": "results-ask-all", onClick: () => ask([...document.querySelectorAll(".gs_r.gs_or[data-rr-open]")]) });
+      const stop = h("button", { type: "button", "data-act": "results-cancel", onClick: () => end(run) });
+      line = { said, all, stop, root: h("span", { class: "rr-results-bar" }, said, " ", all, stop) };
+      host.append(line.root);
+    }
+    const { said, all, stop } = line, focused = document.activeElement === all || document.activeElement === stop;
+    const text = run ? t("resultsReading", [String(run.done), String(run.total)]) : message;
+    if (said.textContent !== text) said.textContent = text;
+    said.classList.toggle("rr-results-msg", !run && !!message);
+    all.textContent = t("resultsAskAll", [String(open.length)]); all.title = t("resultsAskAllTip"); stop.textContent = t("cancel");
+    all.hidden = !!run || open.length < 2; stop.hidden = !run;
+    if (focused) { const to = [stop, all].find((b) => !b.hidden); if (to) to.focus({ preventScroll: true }); else { said.setAttribute("tabindex", "-1"); said.focus({ preventScroll: true }); } }
   }
 
   function refresh() {
@@ -168,13 +196,15 @@
     for (const el of rowsOnPage()) draw(el);
     bar();
   }
-  refresh();
   B.store.onPrefsChanged(async (next) => {
     const language = next.language !== prefs.language;
     prefs = next;
+    if (!prefs.results.show || !prefs.results.ask) end(run);          // (switched off: nothing more is asked)
     if (language) await B.dom.useLanguage(); else { B.dom.applyColors(prefs.colors); B.dom.applyChips(prefs.chips, prefs.colors); }
     B.dom.setLabels(prefs.labels);
     refresh();
   });
   B.store.onMineChanged((next) => { mine = next; if (resolver) { build(); refresh(); } });
+  // (the lists' index takes some 25 ms, on a slow machine a quarter of a second: done when the browser has nothing else to do, and the drawing after it by itself)
+  requestIdleCallback(() => { if (prefs.results.show && !resolver) build(); requestIdleCallback(refresh, { timeout: 300 }); }, { timeout: 500 });
 })();

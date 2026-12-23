@@ -39,6 +39,11 @@ const RESULTS = [
   // a result with no address: a citation Scholar found in another paper
   ["cite1", "Statistical learning theory", "V Vapnik", "1998 - Wiley", "", null]
 ];
+// Two papers of one title, on a page of their own
+const TWINS = [
+  ["twin1", "Graph neural networks", `G Corso, H Stark, S Jegelka${E}`, `Nature Reviews${E}, 2024 - nature.com`, "https://www.nature.com/articles/s43586-024-00294-7", ['Corso, Gabriele, et al. "Graph neural networks." ', "Nature Reviews Methods Primers", " 4.1 (2024): 17."]],
+  ["twin2", "Graph neural networks", `N Haddad, S Virtanen${E}`, `IEEE Transactions on${E}, 2022 - example.edu`, "https://example.edu/papers/gnn.pdf", ['Haddad, Noor, et al. "Graph neural networks." ', "IEEE Transactions on Mobile Computing", " 21.4 (2022): 1201-1214."]]
+];
 // The README's picture: made-up papers and people at real venues, one for each way a rank is found and one of each kind of result without one
 const PICTURE = [
   ["p1", "Joins that survive a slow disk", `E Lindqvist, M Okafor, T Brandt${E}`, `Proceedings of the${E}, 2020 - dl.acm.org`, "https://dl.acm.org/doi/abs/10.1145/3318464.9990001", null],
@@ -54,7 +59,7 @@ const row = ([id, title, authors, rest, url]) => `<div class="gs_r gs_or gs_scl"
 <h3 class="gs_rt" ontouchstart="">${url ? `<a id="${id}" href="${esc(url)}">${esc(title)}</a>` : `<span class="gs_ctu"><span class="gs_ct1">[BOOK]</span><span class="gs_ct2">[B]</span></span> <span id="${id}">${esc(title)}</span>`}</h3>
 <div class="gs_a">${esc(authors)}${N}- ${esc(rest)}</div><div class="gs_rs">A few lines of the abstract of the paper, as they are on the page.</div>
 <div class="gs_fl gs_flb"><a href="javascript:void(0)" class="gs_or_sav gs_or_btn" role="button">Save</a> <a href="javascript:void(0)" class="gs_or_cit gs_or_btn gs_nph" role="button" aria-controls="gs_cit" aria-haspopup="true">Cite</a> <a href="/scholar?cites=1">Cited by 12345</a></div></div></div>`;
-const mla = ([before, slanted, after]) => `<div id="gs_citt"><table><tr><th scope="row" class="gs_cith">MLA</th><td><div tabindex="0" class="gs_citr">${esc(before)}<i>${esc(slanted)}</i>${esc(after)}</div></td></tr></table></div>`;
+const mla = ([before, slanted, after], id) => `<div id="gs_citt"><table><tr><th scope="row" class="gs_cith">MLA</th><td><div tabindex="0" class="gs_citr">${esc(before)}<i>${esc(slanted)}</i>${esc(after)}</div></td></tr></table></div>${id ? `<div id="gs_citi"><a class="gs_citi" href="https://scholar.googleusercontent.com/scholar.bib?q=info:${id}:scholar.google.com/&amp;output=citation&amp;hl=en">BibTeX</a></div>` : ""}`;
 const page = (rows) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>graph neural networks - Google Scholar</title><style>
 body{margin:0;font:13px/1.24 Arial,sans-serif;color:#222}#gs_ab{padding:12px 32px;color:#777;font-size:13px;border-bottom:1px solid #eee}#gs_res_ccl{padding:16px 32px;max-width:720px}
 .gs_r{margin-bottom:22px}.gs_rt{font:400 17px/20px Arial;margin:0}.gs_rt a{color:#1a0dab;text-decoration:none}.gs_a{color:#006621;line-height:19px}.gs_fl a{color:#1a0dab;margin-right:12px;text-decoration:none}#gs_cit{position:fixed;right:0;top:0;width:380px;background:#fff}</style></head><body>
@@ -63,19 +68,20 @@ body{margin:0;font:13px/1.24 Arial,sans-serif;color:#222}#gs_ab{padding:12px 32p
 fetch("/window?id=" + id).then((r) => r.text()).then((t) => { document.querySelector("#gs_cit").innerHTML = t; }); });</script></body></html>`;
 
 const asked = [];          // the citations the extension asked for
-let answer = null;         // how the next request for one is answered instead: "captcha" | "error"
+let answer = null;         // how the next request for one is answered instead: "captcha" | "error" | "slow"; "no links": Scholar's own window without its links to BibTeX
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, "http://x");
   const send = (code, body) => { res.writeHead(code, { "content-type": "text/html; charset=utf-8" }); res.end(body); };
-  const cite = (id) => { const r = RESULTS.find((x) => x[0] === id); return r && r[5] ? mla(r[5]) : null; };
-  if (u.pathname === "/window") return setTimeout(() => send(200, cite(u.searchParams.get("id")) || ""), u.searchParams.get("id") === "tidb" ? 400 : 60);
+  const cite = (id, links = true) => { const r = [...RESULTS, ...TWINS].find((x) => x[0] === id); return r && r[5] ? mla(r[5], links && id) : null; };
+  if (u.pathname === "/window") return setTimeout(() => send(200, cite(u.searchParams.get("id"), answer !== "no links") || ""), /^(tidb|twin2)$/.test(u.searchParams.get("id")) ? 400 : 60);
   if (u.pathname !== "/scholar") return send(404, "");
   const info = /^info:([^:]+):scholar\.google\.com\/$/.exec(u.searchParams.get("q") || "");
-  if (!info) return send(200, page(u.searchParams.get("q") === "none" ? [] : picture ? PICTURE : RESULTS));
+  if (!info) return send(200, page(u.searchParams.get("q") === "none" ? [] : u.searchParams.get("q") === "twins" ? TWINS : picture ? PICTURE : RESULTS));
   asked.push(info[1]);
   if (answer === "captcha") return send(429, "<form id=captcha-form></form>");
   if (answer === "error") return send(200, "<p>nothing here</p>");
   const body = cite(info[1]);
+  if (answer === "slow") return setTimeout(() => send(200, body), 700);
   return body ? send(200, body) : send(500, "");
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
@@ -177,6 +183,41 @@ checks: try {
   assert.deepEqual(await chips("sensors"), [], "a line with its whole venue says nothing new");
   assert.deepEqual(asked, [], "no request of the extension's own");
   ok("the person's own Cite is read from the screen, each paper its own, without a request");
+
+  // two results of one title: the window still shows the first paper's citation when the second is pressed
+  for (const how of [null, "no links"]) {
+    await p.evaluate(() => sessionStorage.clear()); answer = how;
+    await open("twins"); await at("twin1").locator("button.rr-ask").waitFor();
+    await at("twin1").locator(".gs_or_cit").click(); await until("twin1", ["Not ranked"]);
+    await at("twin2").locator(".gs_or_cit").click(); await until("twin2", ["CCF A"]);
+  }
+  answer = null;
+  assert.deepEqual(asked, []);
+  ok("two papers of one title: each gets its own citation, with and without the window's links");
+
+  // Cancel, by the keyboard, and another press at once; the setting switched off
+  await p.evaluate(() => sessionStorage.clear()); asked.length = 0; answer = "slow";
+  await open();
+  const bar = await p.locator(".rr-results-bar").elementHandle(), focusedAct = () => p.evaluate(() => document.activeElement.getAttribute("data-act"));
+  await p.locator('[data-act="results-ask-all"]').focus(); await p.keyboard.press("Enter");
+  assert.equal(await p.locator('.rr-results-bar [role="status"]').textContent(), "Reading… 0 of 3");
+  assert.equal(await focusedAct(), "results-cancel", "the keyboard goes to what took the button's place");
+  await at("gnn1").locator("button.rr-ask[aria-disabled]").waitFor();
+  for (let i = 0; i < 100 && !asked.length; i++) await p.waitForTimeout(20);
+  await p.keyboard.press("Enter");
+  assert.equal(await focusedAct(), "results-ask-all");
+  assert.ok(await bar.evaluate((n) => n.isConnected), "one element all the while");
+  answer = null;
+  await at("natrev").locator("button.rr-ask").click(); await until("natrev", ["Not ranked"]);
+  assert.deepEqual([asked, await chips("gnn1"), await chips("tidb")], [["gnn1", "natrev"], ["Find rank"], ["Find rank"]]);
+  answer = "slow";
+  await p.locator('[data-act="results-ask-all"]').click();
+  for (let i = 0; i < 100 && asked.length < 3; i++) await p.waitForTimeout(20);
+  await setPrefs({ results: { show: false } }); await until("ndss", []);
+  await p.waitForTimeout(1000);
+  assert.deepEqual(asked, ["gnn1", "natrev", "gnn1"], "switched off: nothing more is asked");
+  answer = null; await setPrefs({}); await until("gnn1", ["Find rank"]);
+  ok("Cancel ends the reading at once and the next press works; switched off, it stops; the keyboard and the line under the search box stay");
 
   // a CAPTCHA ends the run: nothing more is asked
   await p.evaluate(() => sessionStorage.clear()); asked.length = 0; answer = "captcha";

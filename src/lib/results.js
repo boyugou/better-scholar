@@ -18,7 +18,7 @@
   // The authors are before the first " - " and the publisher or the site after the last one; a venue may hold one of its own ("ICC 2019 - 2019 IEEE International …").
   // A result with no publisher (a citation Scholar found in another paper) ends in the year.
   function parseSource(text) {
-    const parts = String(text == null ? "" : text).replace(/[\u00a0\s]+/g, " ").trim().split(" - ");
+    const parts = String(text == null ? "" : text).slice(0, 2000).replace(/[\u00a0\s]+/g, " ").trim().split(" - ");
     const authors = parts.shift().trim();
     const publisher = parts.length > 1 || (parts.length && !/(?:^|\s)(?:1[5-9]|20)\d{2}$/.test(parts[0])) ? parts.pop().trim() : "";
     const middle = parts.join(" - ").trim();
@@ -35,8 +35,9 @@
   function citedVenue(before, slanted, after) {
     const venue = String(slanted || "").replace(/\s+/g, " ").trim().replace(/[.,]$/, "");
     if (!venue || !/["”»」]\s*$/.test(String(before || "").trim())) return "";
-    const rest = String(after || "").replace(/\s+/g, " ").trim();
-    const year = (rest.match(/\b(?:1[89]|20)\d{2}\b/g) || []).pop() || "";
+    const rest = String(after || "").slice(0, 1000).replace(/\s+/g, " ").trim();
+    // (the year in parentheses, "15.1 (2014): 1929-1958."; else the last one that is no page: "… 2016.")
+    const year = (/\(((?:1[89]|20)\d{2})\)/.exec(rest) || [])[1] || (rest.replace(/:\s*[\w-]+\s*\.?$/, "").match(/\b(?:1[89]|20)\d{2}\b/g) || []).pop() || "";
     const v = /^(\d+)(?:\.([\w./-]+))?\s*\(/.exec(rest), pages = /:\s*([A-Za-z]?\d+(?:-[A-Za-z]?\d+)?)\s*\.?$/.exec(rest);
     return [venue + (v ? ` ${v[1]}${v[2] ? ` (${v[2]})` : ""}` : ""), pages ? pages[1] : "", year].filter(Boolean).join(", ");
   }
