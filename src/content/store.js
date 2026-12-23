@@ -162,5 +162,11 @@
     return () => { try { chrome.storage.onChanged.removeListener(listener); } catch (e) { /* gone */ } };
   }
 
-  B.store = { loadTrack, saveTrack, removeTrack, updateTrack, loadTracks, onTrackChanged, loadMine, saveMine, onMineChanged, cleanMine, askVenue, takeVenue, onVenueAsked, loadS2Key, saveS2Key, loadPrefs, savePrefs, loadUi, saveUi, onPrefsChanged, loadVariants, saveVariants, loadResolved, saveResolved, clearResolved, onResolvedCleared };
+  // The toolbar popup asks the page of its tab for the summary (content/bridge.js answers on a profile). Scholar's other pages have none and say which kind of page they are,
+  // so that the popup shows their switches: "results" (content/results.js) or "pages" (content/pages.js).
+  function tellPopup(page) {
+    try { chrome.runtime.onMessage.addListener((msg, _sender, send) => { if (msg && msg.type === "rr:call") send({ ok: false, error: "no profile", page }); return false; }); } catch (e) { /* no extension context */ }
+  }
+
+  B.store = { tellPopup, loadTrack, saveTrack, removeTrack, updateTrack, loadTracks, onTrackChanged, loadMine, saveMine, onMineChanged, cleanMine, askVenue, takeVenue, onVenueAsked, loadS2Key, saveS2Key, loadPrefs, savePrefs, loadUi, saveUi, onPrefsChanged, loadVariants, saveVariants, loadResolved, saveResolved, clearResolved, onResolvedCleared };
 })();

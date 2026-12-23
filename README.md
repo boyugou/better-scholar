@@ -185,7 +185,7 @@ The tooltip of the chip says which of these gave the rank. A venue on neither li
 - A bar at the top of the panel says how many papers the filters show, and clears them. `Escape` on the page clears all filters too.
 - **Search results**: the rank and award chips on Scholar's result pages, with a **Find rank** button where the venue's name is cut. See [Search results](#search-results).
 - **Scholar Metrics and a paper's own page**: the rank after each venue in Scholar's rankings by h5-index, so that you see both side by side; the rank and the award after a paper's journal or conference. Nothing is requested for them.
-- **Toolbar popup**: the table, the award counts and the copy buttons, for the profile in the open tab. Off a profile it lists the profiles you track. On a profile still loading it says *Reading…* and asks again; it says when not all papers are loaded, and when the paper copies are only the papers the page's filters show. Off a profile it offers *Open my profile*; right after an install or update it says that a profile already open needs a reload.
+- **Toolbar popup**: the table, the award counts and the copy buttons, for the profile in the open tab. On a page of search results, on Scholar Metrics and on a paper's page it has the switches for the chips there. On other pages it lists the profiles you track. On a profile still loading it says *Reading…* and asks again; it says when not all papers are loaded, and when the paper copies are only the papers the page's filters show. Off a profile it offers *Open my profile*; right after an install or update it says that a profile already open needs a reload.
 
 ### The settings page
 

@@ -305,6 +305,29 @@ checks: try {
   }
   ok("Scholar Metrics: the rank after each venue, beside a venue's h5-index, and the awards of its papers; a paper's own page in any language; one switch takes them away");
 
+  // the toolbar popup over these pages: their switches, which work at once
+  const popup = await ctx.newPage(), extId = new URL(sw.url()).host;
+  popup.on("pageerror", (e) => errors.push(String(e)));
+  const overPage = async (address) => {
+    await p.goto(origin + address); await p.locator(".rr-chips").first().waitFor({ timeout: 20000 });
+    await popup.goto(`chrome-extension://${extId}/popup/popup.html`);
+    const tab = await popup.evaluate(async (at) => (await chrome.tabs.query({})).map((x) => x.id).reduce(async (found, id) => (await found) || await chrome.tabs.sendMessage(id, { type: "rr:call", method: "summary" }).then((r) => (r && r.page === at ? id : null), () => null), null),
+      address.startsWith("/scholar") ? "results" : "pages");
+    assert.ok(tab != null, "the page answers the popup");
+    await popup.goto(`chrome-extension://${extId}/popup/popup.html?tab=${tab}`); await popup.locator(".sw").first().waitFor();
+    return popup.locator(".opt").evaluateAll((all) => all.map((o) => [o.textContent, o.querySelector("input").checked, o.querySelector("input").disabled]));
+  };
+  assert.deepEqual(await overPage("/scholar?q=graph&hl=en"), [["Chips on search results", true, false], ["“Find rank” button where the name is cut", true, false]]);
+  if (process.env.E2E_OUT) await popup.screenshot({ path: path.join(process.env.E2E_OUT, "popup-results.png") });
+  await popup.locator('.sw[data-pref="results.show"]').click();
+  for (let i = 0; i < 50 && await p.locator(".rr-chips, .rr-results-bar").count(); i++) await p.waitForTimeout(100);
+  assert.equal(await p.locator(".rr-chips, .rr-results-bar").count(), 0);
+  assert.equal(await popup.locator('.sw[data-pref="results.ask"]').isDisabled(), true, "no button without chips");
+  await popup.locator('.sw[data-pref="results.show"]').click(); await p.locator(".rr-chips").first().waitFor();
+  assert.deepEqual(await overPage("/citations?view_op=top_venues&hl=en&vq=eng"), [["Chips in Scholar Metrics and on a paper's page", true, false]]);
+  await popup.close();
+  ok("the toolbar popup has the switches of these pages");
+
   await open("none");
   await p.waitForTimeout(300);
   assert.equal(await p.locator(".rr-chips, .rr-results-bar").count(), 0);

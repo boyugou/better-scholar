@@ -1,6 +1,6 @@
 /* Chrome-native popup: system font, Google blue, no decorative chrome. */
 :root {
-  color-scheme: light dark; --text: #202124; --muted: #5f6368; --faint: #6b7076; --line: #e8eaed; --accent: #1a73e8; --bg: #fff; --hover: #f1f3f4; --seg: #f1f3f4; --seg-on: #fff; --btn-line: #dadce0; --zero: #bdc1c6;
+  color-scheme: light dark; --text: #202124; --muted: #5f6368; --faint: #6b7076; --line: #e8eaed; --accent: #1a73e8; --bg: #fff; --hover: #f1f3f4; --seg: #f1f3f4; --sw-off: #80868b; --seg-on: #fff; --btn-line: #dadce0; --zero: #bdc1c6;
   --ico-summary: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpolyline points='14 2 14 8 20 8'/%3E%3Cline x1='16' y1='13' x2='8' y2='13'/%3E%3Cline x1='16' y1='17' x2='8' y2='17'/%3E%3Cline x1='10' y1='9' x2='8' y2='9'/%3E%3C/svg%3E");
   --ico-table: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Cpath d='M3 9h18M3 15h18M9 3v18M15 3v18'/%3E%3C/svg%3E");
   --ico-gbt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M4 5h3v2H4zm5 0h11v2H9zM4 11h3v2H4zm5 0h11v2H9zM4 17h3v2H4zm5 0h11v2H9z'/%3E%3C/svg%3E");
@@ -66,6 +66,20 @@ button.btn, a.btn { font: inherit; font-weight: 600; padding: 5px 12px; border: 
 .actions button.btn-more::after { content: ""; width: 6px; height: 6px; margin-block: -3px 0; margin-inline: 5px 2px; border-right: 1.5px solid var(--faint); border-bottom: 1.5px solid var(--faint); transform: rotate(45deg); transition: transform .15s; }
 .actions button.btn-more[aria-expanded="true"]::after { transform: rotate(-135deg); margin-top: 3px; }
 /* the tracked profiles, on a page that is no profile */
+/* the switches of Scholar's other pages, as in the settings, in the popup's size */
+.opts h2 { margin: 2px 0 4px; font-size: 13px; font-weight: 600; }
+.opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 0; cursor: pointer; }
+.opt.sub { padding-inline-start: 14px; }
+.opt span { min-width: 0; overflow-wrap: anywhere; }
+.opt.disabled { cursor: default; }
+.opt.disabled span { color: var(--faint); }
+.sw { -webkit-appearance: none; appearance: none; flex: none; position: relative; width: 34px; height: 20px; margin: 0; border-radius: 10px; background: var(--sw-off); cursor: pointer; transition: background .15s; }
+.sw::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.sw:checked { background: #1a73e8; }
+.sw:checked::after { transform: translateX(14px); }
+[dir="rtl"] .sw:checked::after { transform: translateX(-14px); }
+.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sw:disabled { opacity: .5; cursor: default; }
 .tracks { margin-top: 14px; }
 .tracks h2 { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
 .tracks ul { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; }
@@ -117,4 +131,4 @@ a.btn.primary:hover { filter: brightness(1.08); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
 
 /* forced colours: the pressed tab of the ranking switch is outlined */
-@media (forced-colors: active) { .seg button[aria-pressed="true"] { outline: 2px solid Highlight; } .dot { forced-color-adjust: none; outline: 1px solid ButtonText; } .actions button.btn::before { background-color: ButtonText; } }
+@media (forced-colors: active) { .sw { -webkit-appearance: auto; appearance: auto; width: 18px; height: 18px; } .sw::after { display: none; } .seg button[aria-pressed="true"] { outline: 2px solid Highlight; } .dot { forced-color-adjust: none; outline: 1px solid ButtonText; } .actions button.btn::before { background-color: ButtonText; } }

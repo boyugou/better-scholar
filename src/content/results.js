@@ -11,6 +11,7 @@
   const { h, t, sleep } = B.dom;
   const rowsOnPage = () => [...document.querySelectorAll(".gs_r.gs_or[data-cid]")].filter((el) => el.querySelector(".gs_a"));
   if (!document.querySelector("#gs_res_ccl")) return;
+  B.store.tellPopup("results");
   await B.dom.useLanguage();
   let prefs = await B.store.loadPrefs();
   B.dom.setLabels(prefs.labels);

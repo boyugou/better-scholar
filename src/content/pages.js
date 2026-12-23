@@ -7,6 +7,7 @@
   if (!["top_venues", "search_venues", "list_hcore", "view_citation"].includes(view) || !B || !B.pages || !B.data || !B.data.ccf || !B.data.core) return;
   const { h } = B.dom, $$ = (s, r = document) => [...r.querySelectorAll(s)];
   if (!document.querySelector("#gsc_mvt_table, #gsc_oci_table, .gsc_mpat_t")) return;
+  B.store.tellPopup("pages");
   await B.dom.useLanguage();
   let prefs = await B.store.loadPrefs(), mine = await B.store.loadMine();
   B.dom.setLabels(prefs.labels);

@@ -39,6 +39,27 @@
       reloadHint ? h("p", { class: "note" }, t("popupReloadHint")) : null].filter(Boolean));
   }
 
+  // Scholar's other pages: what the extension draws there, as the switches of the settings page (the same words), and the way to a profile. The page follows a switch at once.
+  const SWITCHES = { results: [["results.show", "optResultsShow"], ["results.ask", "optResultsAsk", "results.show"]], pages: [["results.pages", "optResultsPages"]] };
+  async function otherPage(page) {
+    let prefs = await B.store.loadPrefs();
+    const at = (path) => path.split(".").reduce((o, k) => o[k], prefs);
+    const rows = SWITCHES[page].map(([path, label, parent]) => {
+      const input = h("input", { type: "checkbox", role: "switch", class: "sw", "data-pref": path, onChange: async () => {
+        prefs = await B.store.loadPrefs();          // (the settings page may have changed since)
+        const [group, key] = path.split("."), was = prefs[group][key];
+        prefs[group][key] = input.checked;
+        if (!await B.store.savePrefs(prefs)) prefs[group][key] = was;
+        sync();
+      } });
+      return { path, parent, input, row: h("label", { class: "opt" + (parent ? " sub" : "") }, h("span", {}, t(label)), input) };
+    });
+    const sync = () => rows.forEach(({ path, parent, input, row }) => { input.checked = at(path); input.disabled = !!parent && !at(parent); row.classList.toggle("disabled", input.disabled); });
+    sync();
+    main.replaceChildren(h("section", { class: "opts" }, h("h2", {}, t("optResultsTitle")), ...rows.map((r) => r.row)),
+      h("div", { class: "actions" }, h("a", { class: "btn", href: "https://scholar.google.com/citations", target: "_blank", rel: "noopener" }, t("popupMyProfile"))));
+  }
+
   // The page's own tab (?tab=<id> lets the end-to-end test aim the popup at a specific tab) and a call to it: { ok: true, result } | { ok: false, error }
   async function pageTab() {
     const forced = parseInt(new URLSearchParams(location.search).get("tab"), 10);
@@ -156,5 +177,6 @@
   if (answer && answer.ok) {
     if (reloadHint) { try { await chrome.storage.local.remove("reloadHint"); } catch (e) { /* no storage */ } }          // (a profile answered: the extension runs in the pages opened now)
     const prefs = await B.store.loadPrefs(); B.dom.setLabels(prefs.labels); render(answer.result, prefs, await B.store.loadUi());
-  } else await notProfile();
+  } else if (answer && Object.hasOwn(SWITCHES, answer.page)) await otherPage(answer.page);
+  else await notProfile();
 })();
