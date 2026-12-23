@@ -476,10 +476,11 @@ this part.
 `content/pages.js` runs on four views of `/citations`: `top_venues` and `search_venues` (rankings by h5-index), `list_hcore` (the papers behind one venue's h5-index) and `view_citation` (one paper). These pages print a venue's
 name whole, so the line alone decides, nothing is asked of any site, and one switch (`results.pages`) covers them.
 
-- **A ranking** names venues, not the places of papers. The matcher reads both alike, with one difference (`namedVenue`): the *Proceedings of the ACM on Programming Languages* is a row of the CCF list, but a paper in it is
+- **A ranking** names venues, not the places of papers. The matcher reads both alike, with two differences (`namedVenue`): Metrics has a name of its own for CHI, "Computer Human Interaction (CHI)", and the *Proceedings of the ACM on Programming Languages* is a row of the CCF list, but a paper in it is
   POPL's or OOPSLA's, so a paper's line without the issue says nothing and the ranking's says CCF C. `test/fixtures/metrics.json` pins the 1,017 names that 24 fields of *Engineering & Computer Science* and 31 other lists (its other fields, physics, mathematics, medicine, the humanities, business …) showed on 2026-12-23, 268 of them with a rank.
 - **A paper's page** has a table of fields whose names are in the page's language. `articleVenue` goes by their order, which is the same in all: authors, date, venue, volume, issue, pages, publisher. A page without a venue has its publisher in
-  that place, and no publisher's name is a venue of the lists (tested).
+  that place, and a patent its office. Most publishers' names are no venue of the lists (tested); ISCA, AAAI, ACL, ICST, GI and Eurographics are both, so such a word gives no rank where it is the last field, nor does an office
+  ("KR") followed by a patent number. Where the field has no rank, the paper's awards follow its title.
 
 ## Tracked profiles
 

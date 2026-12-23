@@ -11,7 +11,7 @@
 - **Matching: volumes beside the main one.** ICSE's own volumes for software engineering in practice, in society and for education (ICSE-SEIP, SEIS, SEET), OOPSLA's Addendum, CHI's Conference Summary, a conference's PhD symposium,
   an industry or shared-task volume, INLG's generation challenges and SIGGRAPH's programs other than its papers (Mobile, Dailies, XR, Visual Proceedings …) no longer get the conference's rank. FPGA World is not FPGA.
 - **Matching: conferences that began as workshops.** In "Cryptographic Hardware and Embedded Systems – CHES 2006: 8th International Workshop, …" the workshop is CHES itself. Such older volumes of CHES, PKC, SPIN and
-  EUROCRYPT now have both lists' ranks; the workshops held at a conference still have none.
+  EUROCRYPT now have their ranks; the workshops held at a conference still have none.
 - **Matching: journals and magazines with the name of a conference.** *IEEE Security & Privacy* is a magazine, not the symposium, but a line without an issue ("IEEE Security & Privacy, 2023") had the symposium's CCF A. In the same way *PLOS ONE* and
   *PLOS Biology* had the rank of the workshop PLOS, and *IEEE Intelligent Systems*, *IEEE Cloud Computing*, *Artificial Intelligence and Law*, *Machine Learning with Applications*, *Frontiers in Education* and others that of a conference. Now they have none, and neither has a journal whose abbreviation only looks like a listed
   one's ("Journal of Diversity Management (JDM)"). Checked on the names of all 166,000 journals that Crossref knows.

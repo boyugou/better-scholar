@@ -28,9 +28,9 @@
   function hcore() {
     const list = document.querySelector(".gsc_mlhd_list"), name = text(document.querySelector("#gs_hdr_md h1"));
     if (list && name) {
-      let li = list.querySelector(":scope > .rr-venue");
-      if (!li) list.append(li = h("li", { class: "rr-venue" }));
-      li.hidden = !put(li, B.pages.namedVenue(name, resolver), []);
+      list.querySelector(":scope > .rr-venue")?.remove();
+      const li = h("li", { class: "rr-venue" });
+      if (put(li, B.pages.namedVenue(name, resolver), [])) list.append(li);
     }
     for (const td of $$("td.gsc_mpat_t")) {
       const [authors, line] = $$(":scope > .gs_gray", td), year = text(td.parentElement.querySelector(".gsc_mpat_y"));
@@ -38,16 +38,18 @@
     }
   }
 
-  // a paper's own page: its journal or conference (without one, the title has the awards)
+  // a paper's own page: its journal or conference. Where that has no rank it may be the publisher, so the awards follow the title.
   function article() {
     // (the plain texts: the description, the citations and the list of the paper's other versions, which has venues of its own, are made of elements)
     const fields = $$("#gsc_oci_table > .gs_scl > .gsc_oci_value").filter((v) => v.id !== "gsc_oci_descr" && !v.querySelector("a, div")), title = document.querySelector("#gsc_oci_title");
     const { at, line, year } = B.pages.articleVenue(fields.map(text));
-    put(at < 0 ? title : fields[at], at < 0 ? NONE : resolver.resolve(line), marksOf(text(title), line, text(fields[0]), year));
+    const venue = at < 0 ? NONE : resolver.resolve(line), marks = marksOf(text(title), line, text(fields[0]), year), ranked = at >= 0 && put(fields[at], venue, []);
+    put(title, NONE, ranked ? [] : marks);
+    if (ranked) put(fields[at], venue, marks);
   }
 
   function draw() {
-    if (!prefs.results.pages) { $$(".rr-chips").forEach((n) => B.chips.place(n.parentElement, [])); return; }
+    if (!prefs.results.pages) { $$(".rr-chips").forEach((n) => B.chips.place(n.parentElement, [])); $$(".rr-venue").forEach((n) => n.remove()); return; }
     if (!resolver) build();
     if (view === "view_citation") article(); else if (view === "list_hcore") hcore(); else ranking();
   }

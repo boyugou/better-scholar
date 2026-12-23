@@ -2588,7 +2588,31 @@ test("an older Springer title whose event is a workshop with a number of its own
     "Computer Vision - ECCV 2012: First International Workshop at ECCV, Florence, Italy",
     "Distributed Computing – IWDC 2005: 7th International Workshop, Kharagpur, India, December 27-30, 2005. Proceedings",
     "Model Checking Software: 13th International SPIN Workshop on Tools, Vienna, Austria",
+    "Computer Vision - ECCV 2012: First International Workshop, Held in Conjunction with ECCV 2012, Florence, Italy",
+    "Computer Security–ESORICS 2019: 5th International Workshop on Security of Industrial Control Systems, 2019",
+    "Databases: 5th International VLDB Workshop, Trondheim, Norway",
+    "Cryptographic Hardware – CHES 2012: First International Workshop on Trust, held in conjunction with CHES 2012",
   ]) assert.equal(brief(s), "", s);
+});
+
+test("a journal's abbreviation with something in a parenthesis is the journal, also where the title is abbreviated or the parenthesis is a note that names a conference", () => {
+  for (const [s, want] of [
+    ["IEEE J. Sel. Areas Commun. (JSAC) 37 (6), 2019", "CCF A JSAC"], ["IEEE Trans. Pattern Anal. Mach. Intell. (TPAMI) 40 (4), 2018", "CCF A TPAMI"], ["Journal of AI Research (JAIR), 2019", "CCF B JAIR"],
+    ["TPAMI (Major Revision), 2021", "CCF A TPAMI"], ["TKDE (under review), 2021", "CCF A TKDE"], ["TACL (presented at EMNLP), 2021", "CCF B TACL"], ["TPAMI (extension of ICCV 2019), 2021", "CCF A TPAMI"],
+    ["IJCV (Best papers of ECCV 2018), 2020", "CCF A IJCV"], ["JMLR (extended version of ICML 2018 paper), 2020", "CCF A JMLR"], ["TPAMI (journal version of CVPR 2018), 2020", "CCF A TPAMI"],
+    ["SP&E 40 (2), 137-166, 2010", "CCF B SPE"], ["SP & E, 1-14, 2010", "CCF B SPE"], ["IEEE S&P, 2019", "CCF A S&P · CORE A* SP"],
+    ["IEEE Transactions On Systems, Man And Cybernetics Part B, Cybernetics", "CCF B IEEE Transactions on Cybernetics"],
+  ]) { const m = resolver.resolve(s); assert.equal(brief(s) || (m.ccf ? m.ccf.name : ""), want, s); }
+  // (the standard abbreviation of the title beside the journal's own)
+  for (const [t, a] of [["IEEE Trans. Multimed.", "TMM"], ["ACM Trans. Archit. Code Optim.", "TACO"], ["J. Parallel Distrib. Comput.", "JPDC"], ["Softw. Test. Verif. Reliab.", "STVR"], ["Data Min. Knowl. Discov.", "DMKD"], ["Knowl. Inf. Syst.", "KAIS"],
+    ["Trans. Assoc. Comput. Linguist.", "TACL"], ["ACM Trans. Comput. Healthcare", "HEALTH"], ["SIAM J. Comput.", "SICOMP"], ["ACM Trans. Priv. Secur.", "TOPS"]]) { const m = resolver.resolve(`${t} (${a}) 30 (4), 1-14, 2018`); assert.equal(m.ccf && m.ccf.abbr, a, t); }
+});
+
+test("a person's own mapping of a magazine that no list has still counts", () => {
+  const tmm = ccf.venues.find((v) => v.abbr === "TMM"), line = "IEEE MultiMedia 12 (3), 45-60, 2019";
+  const r = venues.createResolver({ ccf: ccf.venues, core: core.venues, aliases, strict: true, mine: [{ text: "IEEE MultiMedia", list: "ccf", name: tmm.name, kind: "J" }] });
+  assert.equal(r.resolve(line).ccf.rule, "mine");
+  assert.ok(resolver.resolve(line).assignable && !resolver.resolve(line).ccf);
 });
 
 test("IFIP's SEC is a row of both lists, not the other SEC; without the IFIP, 'Information Security and Privacy' is not it (the title of ACISP's volumes)", () => {

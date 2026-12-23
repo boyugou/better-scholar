@@ -330,13 +330,13 @@
     { ccf: "SAC", core: "SAC", noBareAcronym: true, names: ["Selected Areas in Cryptography"] },
     // Read with scripts/journal-names.mjs, which puts every journal's name to the matcher. (The IEEE's magazines, the ACM's newsletters, and journals beside the conference of their subject:
     // LREC, ICCAM, ICAIL, FIE, AROB, ICMLA, RECOMB; the sister journals "… : X", which are journals of their own; journals whose name is that of a listed one in another order)
-    { periodicals: ["IEEE MultiMedia", "IEEE Security & Privacy", "IEEE Intelligent Systems", "IEEE Cloud Computing", "SIGSPATIAL Special", "ACM SIGSPATIAL Special", "SP & E",
+    { periodicals: ["IEEE MultiMedia", "IEEE Security & Privacy", "IEEE Intelligent Systems", "IEEE Cloud Computing", "SIGSPATIAL Special", "ACM SIGSPATIAL Special",
       "Language Resources and Evaluation", "Computational and Applied Mathematics", "Artificial Intelligence and Law", "Frontiers in Education", "Artificial Life and Robotics", "Machine Learning with Applications", "Computational Molecular Biology",
       "Expert Systems with Applications: X", "Computers & Graphics: X", "Journal of Biomedical Informatics: X", "Journal of Health and Biomedical Informatics", "Journal on Internet of Things", "Services Transactions on Services Computing",
       "Knowledge Management: An International Journal", "Innovative Applications of AI", "AI Systems Engineering", "Science Time", "REGION"] },
     { issued: ["SPIN", "eScience", "Comma", "EMAS", "COMPASS", "Performance"] },
     // (the ACM's Transactions on Computing for Healthcare is "HEALTH" for short; "Health" is a journal)
-    { ccf: "HEALTH", kind: "J", noBareAcronym: true },
+    { ccf: "HEALTH", kind: "J", noBareAcronym: true, names: ["ACM Trans. Comput. Healthcare"] },
     // ("PLOS ONE", "PLOS Biology": the Public Library of Science's journals, not the workshop held with SOSP)
     { core: "PLOS", noBareAcronym: true },
     // venues that are, or were, workshops by name, where the list gives the name of today (a string that says "Workshop" is a track at a venue unless it is the venue's own name):
@@ -564,6 +564,7 @@
     { ccf: "GMOD", kind: "J", names: ["Graphical Models and Image Processing", "CVGIP: Graphical Models and Image Processing"] },
     { ccf: "TR", kind: "J", names: ["IEEE Transactions on Robotics and Automation", "IEEE Trans. Robotics and Automation"] },
     { ccf: "FCS", kind: "J", names: ["Frontiers of Computer Science in China"] },
+    { ccf: "SPE", kind: "J", names: ["SP & E"] },          // (spaced, it began like the acronym of S&P)
     // the parts of the IEEE's Systems, Man and Cybernetics journal (until 2012): Part A is today's Systems, Part B today's Cybernetics (Part B (Cybernetics), with the subtitle in a parenthesis, says too little)
     { ccf: "TSMC", kind: "J", names: ["IEEE Transactions on Systems, Man, and Cybernetics, Part A: Systems and Humans"] },
     { ccf: "IEEE Transactions on Cybernetics", kind: "J", names: ["IEEE Transactions on Systems, Man, and Cybernetics, Part B: Cybernetics"] },

@@ -80,6 +80,8 @@ const ARTICLES = {          // (the fields' names in German: the order tells the
   resnet: ["Deep residual learning for image recognition", [["Autoren", "Kaiming He, Xiangyu Zhang, Shaoqing Ren, Jian Sun"], ["Publikationsdatum", "2016"], ["Konferenz", "Proceedings of the IEEE conference on computer vision and pattern recognition"], ["Seiten", "770-778"]]],
   popl: ["A paper of POPL", [["Autoren", "Ann Author"], ["Publikationsdatum", "2023/1/9"], ["Zeitschrift", "Proceedings of the ACM on Programming Languages"], ["Band", "7"], ["Ausgabe", "POPL"], ["Seiten", "1-29"], ["Verlag", "ACM"]]],
   thesis: ["A thesis", [["Autoren", "Ann Author"], ["Publikationsdatum", "1998"], ["Institution", "Stanford University"]]],
+  publisher: ["Deep residual learning for image recognition", [["Autoren", "Kaiming He, Xiangyu Zhang, Shaoqing Ren, Jian Sun"], ["Publikationsdatum", "2016"], ["Verlag", "IEEE"]]],
+  patent: ["A patent", [["Erfinder", "Ann Author"], ["Publikationsdatum", "2015/3/10"], ["Patentamt", "KR"], ["Patentnummer", "101234567"]]],
   bare: ["A paper without a venue", [["Autoren", "Ann Author"], ["Publikationsdatum", "2012"]]]
 };
 const article = (id) => { const [title, fields] = ARTICLES[id]; return shell("Artikel ansehen", "<h1>Artikel ansehen</h1>", `<div id="gsc_vcpb"><div id="gsc_oci_title"><a class="gsc_oci_title_link" href="#">${title}</a></div><div id="gsc_oci_table">${fields.map(([k, v]) => `<div class="gs_scl"><div class="gsc_oci_field">${k}</div><div class="gsc_oci_value">${v}</div></div>`).join("")}<div class="gs_scl"><div class="gsc_oci_field">Beschreibung</div><div class="gsc_oci_value" id="gsc_oci_descr">International Conference on Machine Learning is named in the abstract only.</div></div><div class="gs_scl"><div class="gsc_oci_field">Scholar-Artikel</div><div class="gsc_oci_value"><div class="gsc_oms_link"><a href="#">Another version</a></div><div>A Author - Advances in neural information processing systems, 2012</div></div></div></div></div>`); };
@@ -286,13 +288,18 @@ checks: try {
   await p.locator(".rr-venue .rr-chip").waitFor({ timeout: 20000 });
   assert.deepEqual(await chipsOf(p.locator(".gsc_mlhd_list").first()), ["CCF A"]);
   assert.deepEqual([await chipsOf(p.locator("td.gsc_mpat_t").nth(0)), await chipsOf(p.locator("td.gsc_mpat_t").nth(1))], [["Best paper", "Test of time"], []]);
-  for (const [id, where, want] of [["resnet", "#gsc_oci_table .gs_scl:nth-child(3) .gsc_oci_value", ["CCF A", "Best paper", "Test of time"]], ["popl", "#gsc_oci_table .gs_scl:nth-child(3) .gsc_oci_value", ["CCF A"]]]) {
+  await setPrefs({ results: { pages: false } });
+  for (let i = 0; i < 50 && await p.locator(".rr-chips, .rr-venue").count(); i++) await p.waitForTimeout(100);
+  assert.equal(await p.locator(".rr-chips, .rr-venue").count(), 0, "nothing stays in the list");
+  await setPrefs({}); await p.locator(".rr-venue .rr-chip").waitFor();
+  for (const [id, where, want] of [["resnet", "#gsc_oci_table .gs_scl:nth-child(3) .gsc_oci_value", ["CCF A", "Best paper", "Test of time"]], ["popl", "#gsc_oci_table .gs_scl:nth-child(3) .gsc_oci_value", ["CCF A"]],
+    ["publisher", "#gsc_oci_title", ["Best paper", "Test of time"]]]) {
     await p.goto(`${origin}/citations?view_op=view_citation&citation_for_view=${id}`);
     await p.locator(`${where} .rr-chip`).first().waitFor({ timeout: 20000 });
     assert.deepEqual(await chipsOf(p.locator("body")), want, id);
     if (process.env.E2E_OUT && id === "resnet") await p.screenshot({ path: path.join(process.env.E2E_OUT, "article.png") });
   }
-  for (const id of ["thesis", "bare"]) {
+  for (const id of ["thesis", "bare", "patent"]) {
     await p.goto(`${origin}/citations?view_op=view_citation&citation_for_view=${id}`); await p.waitForTimeout(800);
     assert.equal(await p.locator(".rr-chips").count(), 0, id);
   }

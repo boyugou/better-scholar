@@ -36,7 +36,7 @@ where the side column is, and whether Scholar's *Show more* button is enabled. I
 sites it reads only the answers described under *What it sends*.
 
 On Scholar Metrics it reads the names of the venues, and in the list behind a venue's h5-index each paper's title, authors, venue line and year. On a paper's
-own page it reads the title and the table of fields (authors, date, journal or conference, volume, issue), not the description. It stores and sends nothing of either (`content/pages.js`).
+own page it reads the title and the short fields of its table (authors, date, journal or conference, volume, issue, pages, publisher; for a patent its office and numbers), not the description. It stores and sends nothing of either (`content/pages.js`).
 
 On a result page, it reads each result's title, the line with the authors, the venue and the year, the address that the title links to, and Scholar's id of the
 result. The address is compared with a table in the package and is not opened (`lib/links.js`). When you open Scholar's own *Cite* window, it reads the

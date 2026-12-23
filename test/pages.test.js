@@ -24,12 +24,17 @@ test("a paper's own page: the venue is found by the order of the fields, whateve
   assert.equal(ranks(resolver.resolve(pages.articleVenue(["A Author", "2023/1/9", "Proceedings of the ACM on Programming Languages", "7", "POPL", "1-29", "ACM"]).line)), "CCF A POPL · CORE A* POPL");
 });
 
-test("a page with no journal or conference has its publisher in that place: no publisher is a venue of the lists", () => {
+test("a page with no journal or conference has its publisher in that place, a patent its office: neither gives a rank", () => {
   for (const p of ["Springer", "Springer Berlin Heidelberg", "Springer International Publishing", "Springer Nature Switzerland", "Springer science & business media", "IEEE", "IEEE Computer Society", "IEEE Press", "ACM", "Association for Computing Machinery", "ACM Press",
     "Elsevier", "Elsevier BV", "Wiley", "John Wiley & Sons", "MIT Press", "The MIT Press", "Cambridge University Press", "Oxford University Press", "Morgan Kaufmann", "AAAI Press", "USENIX Association", "Association for Computational Linguistics", "PMLR", "Curran Associates, Inc.",
     "Now Publishers, Inc.", "IOS Press", "SIAM", "Society for Industrial and Applied Mathematics", "Internet Society", "Schloss Dagstuhl-Leibniz-Zentrum für Informatik", "CRC Press", "Taylor & Francis", "Packt Publishing Ltd", "O'Reilly Media, Inc.", "Prentice Hall", "Addison-Wesley",
-    "Stanford University", "University of California, Berkeley", "Massachusetts Institute of Technology", "US", "arXiv", "Cited by 204933"
+    "Stanford University", "University of California, Berkeley", "Massachusetts Institute of Technology", "US", "arXiv", "Cited by 204933",
+    "ISCA", "AAAI", "ACL", "Eurographics", "ICST"
   ]) { const { line } = pages.articleVenue(["A Author", "2012", p]), m = resolver.resolve(line); assert.deepEqual([m.ccf, m.core], [null, null], p); }
+  const read = (...values) => ranks(resolver.resolve(pages.articleVenue(["A Author", "2015/3/10", ...values]).line));
+  for (const v of [["KR", "101234567"], ["KR", "10-2012-0012345"], ["IE", "20150012A1", "13/456"], ["1-10", "ISCA"]]) assert.equal(read(...v), "", v.join());
+  // (the conferences of those letters, where the page says more or the letters are nobody else's)
+  for (const [v, want] of [[["KR", "552-561"], "CCF B KR · CORE A* KR"], [["KR"], "CCF B KR · CORE A* KR"], [["ISCA", "1-12", "IEEE"], "CCF A ISCA · CORE A* ISCA"], [["AAAI", "33", "01", "8018-8025"], "CCF A AAAI · CORE A* AAAI"], [["NeurIPS"], "CCF A NeurIPS · CORE A* NeurIPS"]]) assert.equal(read(...v), want, v.join());
 });
 
 test("Scholar Metrics' names read as reviewed", () => {

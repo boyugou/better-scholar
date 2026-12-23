@@ -10,13 +10,16 @@
 
   // The venue of a paper's own page as a line of a profile ("Advances in neural information processing systems 25, 2012"). values: what the page's table of fields holds, top to
   // bottom, without the description. The fields' names are in the language of the page, so the order tells them apart, which is the same in every language: the authors, the date, then the journal,
-  // the conference or the book, its volume, its issue, the pages, the publisher. at: the venue's place in the list, -1 for none (a page without one may have its publisher there, which no list has).
+  // the conference or the book, its volume, its issue, the pages, the publisher. at: the venue's place in the list, -1 for none. A page without one has its publisher there, or a patent's office and number ("KR", "101234567"): neither is a venue, though a list
+  // may have its letters. PUBLISHER: the publishers that have a listed conference's acronym and publish others too; last on the page, such a word may be either, so it says nothing.
   const DATE = /^((?:1[5-9]|20)\d{2})(?:\/\d{1,2}){0,2}$/, NUMBER = /^\d{1,4}$/, ISSUE = /^\d{1,3}(?:[-–]\d{1,3})?$/;
+  const PUBLISHER = /^(?:AAAI|ACL|Eurographics|GI|ICST(?: \(.*\))?|ISCA)$/i;
+  const isPatent = (office, number = "") => /^[A-Z]{2}$/.test(office) && number.replace(/\D/g, "").length > 4 && !/^\d{1,5}(?:[-–]\d{1,5})?$/.test(number);
   function articleVenue(values) {
     const all = (values || []).map((v) => String(v == null ? "" : v).slice(0, 1000).replace(/\s+/g, " ").trim());
     const dated = all.findIndex((v, i) => i > 0 && i < 3 && DATE.test(v)), year = dated > 0 ? DATE.exec(all[dated])[1] : "";
     const at = all.findIndex((v, i) => i > 0 && i > dated && i < 4 && /\p{L}{2}/u.test(v) && !/^\d+ \p{L}+$/u.test(v));          // ("12 pages")
-    if (at < 0) return { at: -1, line: "", year };
+    if (at < 0 || isPatent(all[at], all[at + 1]) || (at === all.length - 1 && PUBLISHER.test(all[at]))) return { at: -1, line: "", year };
     const [volume = "", issue = ""] = all.slice(at + 1);
     // (the ACM's journals of a conference's papers have the conference for an issue: "Proceedings of the ACM on Programming Languages", 7, "POPL" — the publisher may stand there too)
     const named = /^Proceedings of the ACM on\b/i.test(all[at]) && /^[A-Z][A-Za-z0-9 ]{2,14}$/.test(issue) && !/^ACM\b/.test(issue);

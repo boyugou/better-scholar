@@ -233,7 +233,7 @@
     s = s.replace(/^(.{6,}?)\s*[-–—]\s*(?:Lecture Notes in (?:Computer Science|Artificial Intelligence|Bioinformatics|Business Information Processing|Networks and Systems)|Communications in Computer and Information Science|Studies in Computational Intelligence|Advances in Intelligent Systems and Computing)\b.*$/i, (m, name) => { viaSeries = true; return name; });
     // The IEEE's Systems, Man and Cybernetics journal in its parts (until 2012): "Part B (Cybernetics)", "Part B", "-Part A: Systems and Humans" are read as "Part A: Systems and Humans" — the parts
     // are different journals today (A is Systems, B Cybernetics, C has no successor in the lists), and the letters alone would be noise
-    s = s.replace(/(Systems,?\s+Man,?\s+(?:and\s+)?Cybernetics)\s*[,–-]?\s*Part\s*([ABC])\b(?:\s*:\s*[A-Za-z ,&]{3,40}?(?=\s*(?:\d|,|$|\.|…))|\s*\([^()]*\))?/i, (m, head, part) => head + ", Part " + part.toUpperCase() + ": " + ({ A: "Systems and Humans", B: "Cybernetics", C: "Applications and Reviews" })[part.toUpperCase()]);
+    s = s.replace(/(Systems,?\s+Man,?\s+(?:and\s+)?Cybernetics)\s*[,–-]?\s*Part\s*([ABC])\b(?:\s*:\s*[A-Za-z ,&]{3,40}?(?=\s*(?:\d|,|$|\.|…))|\s*,\s*(?:Cybernetics|Systems and Humans|Applications and Reviews)\b|\s*\([^()]*\))?/i, (m, head, part) => head + ", Part " + part.toUpperCase() + ": " + ({ A: "Systems and Humans", B: "Cybernetics", C: "Applications and Reviews" })[part.toUpperCase()]);
     // The inverted title Scholar prints for many older IEEE and ACM journals: "Computers, IEEE Transactions on 60 (3), 386-399, 2011" is "IEEE Transactions on Computers"
     // ("Selected Areas in Communications, IEEE Journal on": "IEEE Journal on Selected Areas in Communications"). The form is fixed, so it is read back before anything else.
     s = s.replace(/^(.{2,80}?),\s*((?:IEEE|ACM)(?:\/(?:IEEE|ACM))?\s+(?:Transactions|Journal|Letters|Magazine)\s+on)\b(.*)$/i, "$2 $1$3");
@@ -645,14 +645,27 @@
   }
 
   // Springer's older titles have the acronym in front of the colon, or inside the event: "Cryptographic Hardware and Embedded Systems - CHES 2006: 8th International Workshop, Yokohama, …",
-  // "Model Checking Software: 13th International SPIN Workshop, Vienna, …". A workshop with a number of its own is the event of that acronym (EUROCRYPT's had none until 1994, and AUSCRYPT's
-  // the same words, so the acronym decides) → the acronym's key, null for another shape ("… - ECCV 2012: Workshops and Demonstrations" are the conference's).
+  // "Model Checking Software: 13th International SPIN Workshop, Vienna, …". For the four conferences that were workshops themselves (all that 117,000 real titles have) such
+  // a workshop is the event of that acronym → the acronym's key, null for any other: "Computer Security – ESORICS 2019: 5th International Workshop on …" is a workshop held there.
+  const WERE_WORKSHOPS = new Set(["ches", "eurocrypt", "pkc", "spin"]);
   const NUMBERED = "(?:\\d{1,2}(?:st|nd|rd|th)|First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth)\\s+", CAPITALS = "([A-Z][A-Za-z]*[A-Z][A-Za-z]*)";
   const OWN_WORKSHOP = [
     `^[^:]{3,220}?(?:\\s*-{1,2}\\s*|,\\s*)${CAPITALS}\\s?'?\\s?(?:(?:19|20)\\d{2}|\\d{2})\\s*:\\s*(?:${NUMBERED}(?:(?:Annual|International|European)\\s+){0,2}Workshop\\b(?!\\s+(?:and|at|&)(?:\\s|$))|Workshop on the Theory and Applications? of Cryptographic Techniques\\b)`,
     `^[^:]{3,220}:\\s*${NUMBERED}International\\s+${CAPITALS}\\s+Workshop\\b(?!\\s+(?:and|at|&|on|of|for)(?:\\s|$))`
   ].map((x) => new RegExp(x));
-  const ownWorkshop = (text) => { const m = OWN_WORKSHOP[0].exec(text) || OWN_WORKSHOP[1].exec(text); return m ? squash(m[1]) : null; };
+  const ownWorkshop = (text) => { const m = OWN_WORKSHOP[0].exec(text) || OWN_WORKSHOP[1].exec(text); const k = m && !/\b(?:conjunction|co-?located|held (?:at|with))\b/i.test(text) ? squash(m[1]) : ""; return WERE_WORKSHOPS.has(k) ? k : null; };
+
+  // the title of a journal, whole or abbreviated: "International Journal of …", "J. …", "Bulletin of …", "Jurnal …"
+  const PERIODICAL_TITLE = /^\W*(?:(?:the|international|int\.?|ieee|acm|ieee\/acm)\s+)*(?:journal\s+(?:of|on|for)\b|j\.\s|(?:transactions|trans\.?|bulletin|bull\.?)\s+(?:of|on)\b|jurnal\b)/i;
+  // a word and its abbreviation, or another form of it: the same first letters, or some of its letters in their order from the first to the last ("mgmt", "management")
+  function sameWord(a, b) {
+    const n = Math.min(a.length, b.length, 5);
+    if (n > 2 && a.slice(0, n) === b.slice(0, n)) return true;
+    if (a[0] !== b[0] || a.length > 5 || a.at(-1) !== b.at(-1)) return false;
+    let i = 0;
+    for (const c of b) if (c === a[i]) i++;
+    return i === a.length;
+  }
 
   // the words of a venue's names (and aliases), organisations and event words left out
   const vocabOf = (entry) => entry.vocab || (entry.vocab = new Set(entry.extra.flatMap((n) => canonTokens(n.replace(/\([^()]*\)/g, " "), "noOrg"))));
@@ -673,9 +686,10 @@
     if (r && r.rule === "acronym" && r.entry.kind === "J") {
       const own = squash(r.entry.abbr || ""), m = /^(.*?)\s*\(\s*([^()]*[A-Za-z]{2}[^()]*)\)/.exec(p.withParens);
       const spelled = m && (squash(m[2]) === own ? m[1] : squash(m[1]) === own ? m[2] : null);
-      if (spelled) {
-        const vocab = new Set(r.entry.extra.flatMap((n) => canonTokens(n, "noOrg")).map(stemOf)), said = canonTokens(spelled, "noOrg");
-        if (said.length >= 2 && said.some((w) => !vocab.has(stemOf(w)))) return null;
+      // (only a journal's title says so, not a note — "TPAMI (extension of ICCV 2019)" — and its words may be cut: "IEEE J. Sel. Areas Commun. (JSAC)", "Journal of AI Research (JAIR)")
+      if (spelled && PERIODICAL_TITLE.test(fold(spelled))) {
+        const vocab = r.entry.extra.flatMap((n) => canonTokens(n, "noOrg"));
+        if (canonTokens(spelled, "noOrg").some((w) => w.length > 2 && !vocab.some((v) => sameWord(w, v)))) return null;
       }
     }
     // ... and so is the acronym of a book of proceedings: "Artificial Intelligence in Education: Proceedings of the 16th IMCL Conference" is not AIED, "Foundations of Intelligent
@@ -1420,6 +1434,23 @@
       ? { tier: e.tier, name: e.name, abbr: e.abbr, area: e.area, kind: e.kind, dblp: e.dblp, rule }
       : { rank: e.rank, name: e.name, abbr: e.abbr, kind: e.kind, rule };          // (CORE ranks conferences: its kind is "C")
 
+    // the person's own mapping of a line no rule ranks: that row, and the other list's row of the same venue; marked as theirs (rule "mine") wherever a rank goes
+    // (`assignable`: a line the person may tie to a listed venue — no list ranks it, it is no track, not refused and not cut off, and it has a name; a cut line's visible start would take every line that starts the same)
+    // (`generic`: a line no list ranks that names only sponsors and publishers — "IEEE, 2020" — and so cannot be assigned; the checker says why)
+    function ownMapping(out, raw, open) {
+      const mk = open ? mineKey(raw) : "";          // (the key once: it reads the line again)
+      if (open && /\p{L}/u.test(out.name || "") && !mk) out.generic = true;
+      if (!mk || raw.length > MINE_TEXT) return out;
+      out.assignable = true;
+      const m = mine.size && mine.get(mk);
+      if (m) {
+        out[m.list] = badge(m.list, m.row, "mine");
+        const rows = idx.partners.get(m.row) || [], other = m.list === "ccf" ? "core" : "ccf";
+        if (rows.length === 1) out[other] = badge(other, rows[0], "mine");
+      }
+      return out;
+    }
+
     function resolve(raw) {
       // The same venue printed another way is the same venue. Before any rule looks at the text: the invisible characters a copy from a PDF or a page leaves (soft hyphen, zero-width
       // spaces, the byte-order mark) are gone, every dash is a hyphen, every apostrophe and quotation mark is a straight one (an acute accent, a grave accent or a prime between a letter and a two-digit year is the apostrophe of "NDSS'19" too), white space is one space and nothing at the ends, three dots
@@ -1459,7 +1490,7 @@
       if (!p.name || NON_VENUE.test(p.name)) return out;
       // (a periodical on neither list whose title is a listed conference's name: "IEEE Security & Privacy" is a magazine; the title "SPIN" is the conference's acronym too, so there the issue tells)
       { const title = periodicalKey(p.name);
-        if ((idx.periodicals.has(title) && !/^\W*proc(?:eedings)?\b/i.test(raw)) || (idx.issued.has(title) && WITH_ISSUE.test(raw))) return { ...out, kind: "J" }; }
+        if ((idx.periodicals.has(title) && !/^\W*proc(?:eedings)?\b/i.test(raw)) || (idx.issued.has(title) && WITH_ISSUE.test(raw))) return ownMapping({ ...out, kind: "J" }, raw, !inner && !p.truncated); }
       // SIGGRAPH prints a volume for each of its programs — "ACM SIGGRAPH 2012 Mobile", "… 2011 Dailies", "… 2018 Virtual, Augmented, and Mixed Reality" — and new ones every few
       // years: after its year only the papers' own volumes are the conference ("… 2006 Papers", "… 2024 Conference Papers", "… 2022 conference proceedings")
       { const program = /^\W*(?:Proceedings of (?:the )?)?(?:ACM )?SIGGRAPH(?: Asia)? ?'?(?:\d{4}|\d{2})\b[^A-Za-z0-9]*([A-Za-z].*)$/i.exec(p.name);
@@ -1582,20 +1613,7 @@
         const orgsThere = new Set([e.name, ...e.extra].flatMap((n) => canonTokens(n, "full").filter((w) => ORG.has(w))));
         if (orgsThere.size && !orgsHere.some((o) => orgsThere.has(o))) out[src] = null;
       }
-      // the person's own mapping of a line no rule ranks: that row, and the other list's row of the same venue; marked as theirs (rule "mine") wherever a rank goes
-      // (`assignable`: a line the person may tie to a listed venue — no list ranks it, it is no track, not refused and not cut off, and it has a name; a cut line's visible start would take every line that starts the same)
-      // (`generic`: a line no list ranks that names only sponsors and publishers — "IEEE, 2020" — and so cannot be assigned; the checker says why)
-      const open = !inner && !out.ccf && !out.core && !out.refused && !secs.length && !p.truncated, mk = open ? mineKey(raw) : "";          // (the key once: it reads the line again)
-      if (open && /\p{L}/u.test(p.name || "") && !mk) out.generic = true;
-      if (open && raw.length <= MINE_TEXT && mk) {
-        out.assignable = true;
-        const m = mine.size && mine.get(mk);
-        if (m) {
-          out[m.list] = badge(m.list, m.row, "mine");
-          const rows = idx.partners.get(m.row) || [], other = m.list === "ccf" ? "core" : "ccf";
-          if (rows.length === 1) out[other] = badge(other, rows[0], "mine");
-        }
-      }
+      ownMapping(out, raw, !inner && !out.ccf && !out.core && !out.refused && !secs.length && !p.truncated);
       if (!inner && !p.truncated && !out.ccf && !out.core && !out.refused && !secs.length) {
         const both = agreed(raw) || eventAfterTitle(raw) || formerInFront(raw);
         if (both) { out.ccf = both.ccf; out.core = both.core; }
