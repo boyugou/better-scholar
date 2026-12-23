@@ -103,26 +103,48 @@ const SOURCES = {
   },
   async "ieee-docs"() {
     const out = load("ieee-docs", {}), resolver = resolverOf();
-    const titles = [...new Set(load("ieee", { rows: [] }).rows.map((r) => r[1]))].filter((t) => { const m = resolver.resolve(t); return m.ccf || m.core; });
-    let n = 0;
-    for (const t of titles) {
-      if (out[t]) continue;
-      // (a large conference has more papers than one answer holds: page after page, until the total is there)
-      const docs = [];
-      let cursor = "*", got = 0, total = 0, whole = true;
+    const titles = [...new Set(load("ieee", { rows: [] }).rows.filter((r) => /^10\.1109\//.test(r[0])).map((r) => r[1]))].filter((t) => { const m = resolver.resolve(t); return m.ccf || m.core; });
+    // Several volumes in one question (Crossref takes some seconds for each, however much it holds), page after page until all the papers it counts are there: a walk that ends short is asked again,
+    // volume by volume the second time. The newest volumes first: they are what a search shows most.
+    // A title with a comma cannot be asked for that way (the comma ends the filter): it is searched for, the papers of that very title come first, and the first page without one is the end.
+    const year = (t) => Math.max(0, ...(t.match(/\b(?:19|20)\d{2}\b/g) || []).map(Number));
+    const left = titles.filter((t) => !out[t]).sort((a, b) => year(b) - year(a)), again = [];
+    const number = (w) => +(/document\/(\d+)/.exec(address(w)) || [])[1], sorted = (d) => [...new Set(d.filter(Boolean))].sort((a, b) => a - b);
+    const read = async (set) => {
+      const docs = new Map(set.map((t) => [t, []])), names = set.map((t) => `container-title:${encodeURIComponent(t)}`).join(",");
+      let cursor = "*", got = 0, total = 0;
       do {
-        const m = await get(`works?filter=prefix:10.1109,type:proceedings-article,container-title:${encodeURIComponent(t.replace(/,/g, " "))}&rows=1000&select=DOI,resource,container-title&cursor=${encodeURIComponent(cursor)}`);
-        if (!m) { whole = false; break; }
+        const m = await get(`works?filter=prefix:10.1109,type:proceedings-article,${names}&rows=1000&select=DOI,resource,container-title&cursor=${encodeURIComponent(cursor)}`);
+        if (!m) return false;
+        total = m["total-results"];
         if (!m.items.length) break;
-        for (const w of m.items) if (first(w["container-title"]) === t) docs.push(+(/document\/(\d+)/.exec(address(w)) || [])[1]);
-        got += m.items.length; total = m["total-results"]; cursor = m["next-cursor"];
-        await sleep(400);
-      } while (got < total && got < 20000);
-      if (!whole) { console.error("skip", t); continue; }
-      out[t] = [...new Set(docs.filter(Boolean))].sort((a, b) => a - b);
-      if (++n % 25 === 0) { save("ieee-docs", out); console.error("ieee-docs", Object.keys(out).length, "of", titles.length); }
-    }
-    save("ieee-docs", out);
+        for (const w of m.items) { const d = docs.get(first(w["container-title"])); if (d) d.push(number(w)); }
+        got += m.items.length; cursor = m["next-cursor"];
+        await sleep(1000);
+      } while (got < total);
+      if (got < total) return false;
+      for (const [t, d] of docs) out[t] = sorted(d);
+      return true;
+    };
+    const search = async (t) => {
+      const docs = [], y = year(t), dates = y ? `,from-pub-date:${y - 1},until-pub-date:${y + 1}` : "";
+      for (let offset = 0; offset < 10000; offset += 1000) {
+        const m = await get(`works?filter=prefix:10.1109,type:proceedings-article${dates}&query.container-title=${encodeURIComponent(t)}&rows=1000&offset=${offset}&select=DOI,resource,container-title`);
+        if (!m) return false;
+        const own = m.items.filter((w) => first(w["container-title"]) === t);
+        docs.push(...own.map(number));
+        await sleep(1000);
+        if (!own.length || m.items.length < 1000 || first(m.items.at(-1)["container-title"]) !== t) break;
+      }
+      out[t] = sorted(docs);
+      return true;
+    };
+    const told = () => { save("ieee-docs", out); console.error("ieee-docs", Object.keys(out).length, "of", titles.length); };
+    const plain = left.filter((t) => !t.includes(",")), commas = left.filter((t) => t.includes(","));
+    for (const [i, t] of commas.entries()) { if (!await search(t)) console.error("skip", t); if (i % 10 === 9) told(); }
+    for (let i = 0; i < plain.length; i += 10) { if (!await read(plain.slice(i, i + 10))) again.push(...plain.slice(i, i + 10)); told(); }
+    for (const t of again) if (!await read([t])) console.error("skip", t);
+    told();
   },
   async sample() {
     const out = load("sample", []);
