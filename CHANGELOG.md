@@ -13,7 +13,8 @@
 - **Matching: conferences that began as workshops.** In "Cryptographic Hardware and Embedded Systems – CHES 2006: 8th International Workshop, …" the workshop is CHES itself. Such older volumes of CHES, PKC, SPIN and
   EUROCRYPT now have both lists' ranks; the workshops held at a conference still have none.
 - **Matching: journals and magazines with the name of a conference.** *IEEE Security & Privacy* is a magazine, not the symposium, but a line without an issue ("IEEE Security & Privacy, 2023") had the symposium's CCF A. In the same way *PLOS ONE* and
-  *PLOS Biology* had the rank of the workshop PLOS, and *IEEE Intelligent Systems*, *IEEE Cloud Computing*, *Artificial Intelligence and Law*, *Computational and Applied Mathematics* and *SIGSPATIAL Special* that of a conference. Now they have none.
+  *PLOS Biology* had the rank of the workshop PLOS, and *IEEE Intelligent Systems*, *IEEE Cloud Computing*, *Artificial Intelligence and Law*, *Machine Learning with Applications*, *Frontiers in Education* and others that of a conference. Now they have none, and neither has a journal whose abbreviation only looks like a listed
+  one's ("Journal of Diversity Management (JDM)"). Checked on the names of all 166,000 journals that Crossref knows.
 - **Matching: IFIP's SEC** has both lists' ranks (it had CCF's only). "Information Security and Privacy", the title of ACISP's volumes, is no longer taken for it.
 - **Matching: two journals that are a conference's proceedings.** *IACR Transactions on Cryptographic Hardware and Embedded Systems* is CHES (since 2018), *IACR Transactions on Symmetric Cryptology* is Fast Software Encryption (since 2017).
 - **Matching: the titles of Springer's volumes**, checked on the 66,000 volume titles of Springer, the IEEE and the ACM. In "Conceptual Modeling: 44th International Conference, ER 2025, …" the acronym after the event is the event's own, so it decides and the

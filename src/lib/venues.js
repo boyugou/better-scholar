@@ -281,7 +281,7 @@
 
   // The magazines of the special interest groups carry the group's acronym: "ACM SIGMOD Record", "SIGKDD Explorations",
   // "ACM SIGPLAN Notices", "SIGIR Forum", "SIGecom Exchanges" — periodicals, not the conferences SIGMOD, KDD, PLDI, SIGIR.
-  const SIG_MAGAZINE = /\bsig[a-z]{2,10}\b(?:\s+[a-z]+){0,4}?\s+(?:record|explorations?|notices|forum|exchanges?|digest)\b/i;
+  const SIG_MAGAZINE = /\bsig[a-z]{2,10}\b(?:\s+[a-z]+){0,4}?\s+(?:rec(?:ord)?|explor(?:ations?)?|notices|forum|exchanges?|digest|newsl(?:etter)?|inroads)\b/i;
 
   // 'C' | 'J' | null (unknown: consult journals first, then conferences).
   // A volume number alone proves nothing ("ISCA 2014 42 (3)" is a conference).
@@ -480,8 +480,8 @@
     const pairs = new Set();
     for (const a of aliases) if (a.ccf && a.core) pairs.add(squash(a.ccf) + "|" + squash(a.core));
     const sameVenue = (ccfAbbr, coreAbbr) => pairs.has(squash(ccfAbbr) + "|" + squash(coreAbbr));
-    const periodicals = new Set(aliases.flatMap((a) => a.periodicals || []).map(periodicalKey));
-    return { sources, known, df, sameVenue, shadow, shadowNames, shadowTexts, partners, jointFree, editions, periodicals };
+    const titles = (field) => new Set(aliases.flatMap((a) => a[field] || []).map(periodicalKey)), periodicals = titles("periodicals"), issued = titles("issued");
+    return { sources, known, df, sameVenue, shadow, shadowNames, shadowTexts, partners, jointFree, editions, periodicals, issued };
   }
 
   // ---------------------------------------------------------------- matching
@@ -668,6 +668,15 @@
       const row = Object.getPrototypeOf(r.entry) === Object.prototype ? r.entry : Object.getPrototypeOf(r.entry), side = idx.sources[src][row.kind];
       const has = (x) => [side.abbrs, side.weakAbbrs].some((m) => (m.get(x) || []).includes(row));
       if (![squash(volume.acronym), stripDigits(squash(volume.acronym)), ...volume.acronym.split(/[-/&+*]/).map(squash)].some(has)) return null;
+    }
+    // A journal found by its abbreviation alone, where the string spells out what the abbreviation stands for: "Journal of Diversity Management (JDM)" is not the Journal of Database Management
+    if (r && r.rule === "acronym" && r.entry.kind === "J") {
+      const own = squash(r.entry.abbr || ""), m = /^(.*?)\s*\(\s*([^()]*[A-Za-z]{2}[^()]*)\)/.exec(p.withParens);
+      const spelled = m && (squash(m[2]) === own ? m[1] : squash(m[1]) === own ? m[2] : null);
+      if (spelled) {
+        const vocab = new Set(r.entry.extra.flatMap((n) => canonTokens(n, "noOrg")).map(stemOf)), said = canonTokens(spelled, "noOrg");
+        if (said.length >= 2 && said.some((w) => !vocab.has(stemOf(w)))) return null;
+      }
     }
     // ... and so is the acronym of a book of proceedings: "Artificial Intelligence in Education: Proceedings of the 16th IMCL Conference" is not AIED, "Foundations of Intelligent
     // Systems: Proceedings of the Eighth International Conference on …, Shenzhen, China, Nov 2013 (ISKE 2013)" not ISMIS
@@ -1364,8 +1373,9 @@
   }
 
   const NON_VENUE = /^(?:arxiv|biorxiv|medrxiv|ssrn|preprint|technical report|tech\.? rep|url|https?:|see https?:|cited on|unpublished)/i;
-  // the key of a periodical's whole title (aliases.js `periodicals`)
-  const periodicalKey = (name) => fold(name).toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").replace(/^ ?(?:the )?/, "").trim();
+  const WITH_ISSUE = new RegExp("\\s\\d{1,4}\\s*\\(\\s*" + ISSUE_BODY + "\\s*\\)", "i");
+  // the key of a periodical's whole title (aliases.js `periodicals`): "Security & Privacy, IEEE" is the title turned round, "IEEE Security Privacy" the IEEE's own export
+  const periodicalKey = (name) => fold(name).toLowerCase().replace(/^(.*\S),\s*(ieee|acm)$/, "$2 $1").split(/[^a-z0-9]+/).filter((w) => w && w !== "and" && w !== "the").join(" ");
 
   // The text every reading starts from (see resolve): the same for a line of the page and for a line the person saved
   function cleanText(raw) {
@@ -1447,13 +1457,16 @@
       out.truncated = p.truncated;
       out.name = p.name;
       if (!p.name || NON_VENUE.test(p.name)) return out;
+      // (a periodical on neither list whose title is a listed conference's name: "IEEE Security & Privacy" is a magazine; the title "SPIN" is the conference's acronym too, so there the issue tells)
+      { const title = periodicalKey(p.name);
+        if ((idx.periodicals.has(title) && !/^\W*proc(?:eedings)?\b/i.test(raw)) || (idx.issued.has(title) && WITH_ISSUE.test(raw))) return { ...out, kind: "J" }; }
       // SIGGRAPH prints a volume for each of its programs — "ACM SIGGRAPH 2012 Mobile", "… 2011 Dailies", "… 2018 Virtual, Augmented, and Mixed Reality" — and new ones every few
       // years: after its year only the papers' own volumes are the conference ("… 2006 Papers", "… 2024 Conference Papers", "… 2022 conference proceedings")
       { const program = /^\W*(?:Proceedings of (?:the )?)?(?:ACM )?SIGGRAPH(?: Asia)? ?'?(?:\d{4}|\d{2})\b[^A-Za-z0-9]*([A-Za-z].*)$/i.exec(p.name);
         // (nor its name again, a place or a prize: "SIGGRAPH '24: ACM SIGGRAPH 2024 Conference Papers", "SIGGRAPH 2023, Los Angeles, CA", "SIGGRAPH 2023, Best Paper Award")
         if (program) program[1] = program[1].replace(/^(?:Proceedings of (?:the )?)?(?:ACM )?SIGGRAPH(?: Asia)? ?'?(?:\d{4}|\d{2})\b[^A-Za-z0-9]*/i, "");
         if (program && program[1] && !SIGGRAPH_NOTE.test(program[1]) && !/^(?:oral|spotlight|best (?:technical )?paper|honou?rable|award)\b/i.test(program[1]) && !/^(?:(?:conference|technical|full|research|journal) )?(?:papers?|proceedings)\b|^(?:conference|on|in|proceedings|proc|special interest group)\b/i.test(program[1])) return { ...out, secondary: secondaryWord(raw) || "program", refused: true }; }
-      let hint = idx.periodicals.has(periodicalKey(p.name)) ? "J" : typeHint(p.name);          // (read as what it is, a magazine is not taken for the conference of its name)
+      let hint = typeHint(p.name);
       // "WWW 2018", "ISCA 2014 42 (3)": an acronym followed by a year names an event — unless the word is the whole title of a journal ("GeoInformatica 12 (3), 123-145, 2019":
       // written in camel case it looks like an acronym, and its volume like an edition)
       // ... nor the abbreviation of a journal that no conference has the acronym of ("TPAMI, 1-14, 2020", "ACM DLT, 1-10, 2023": with the organisation in front it is the journal's own abbreviation,

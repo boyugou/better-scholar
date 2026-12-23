@@ -230,7 +230,7 @@ test("preprints, books and report series are never badged", () => {
 test("every alias points at a real dataset row", () => {
   for (const a of aliases) {
     if (a.shadow) { assert.ok(a.shadow.length && a.shadow.every((x) => /^[A-Za-z][A-Za-z0-9-]{2,14}$/.test(typeof x === "string" ? x : x.acronym)), "shadow acronyms"); continue; }   // (an unranked event: no row to point at)
-    if (a.periodicals) continue;          // (on neither list: tested by itself)
+    if (a.periodicals || a.issued) continue;          // (on neither list: tested by itself)
     if (a.ccf) {
       const kind = a.kind || "C";
       const hit = ccf.venues.filter((v) => v.kind === kind && venues.squash(v.abbr || v.name) === venues.squash(a.ccf) && (!a.ccfTier || v.tier === a.ccfTier) && (!a.ccfName || v.name === a.ccfName));
@@ -2020,7 +2020,7 @@ test("two venues read as different by the lists: the whole name as spelled beats
   assert.equal(brief("Proceedings of the 2019 Conference on X"), "");
 });
 
-test("every ranked venue's own official name gets its own list's badge — except the four that cannot: the two journal-first 'Proceedings of the ACM on …', the ACL Anthology's publisher string and a name that is also a journal's", () => {
+test("every ranked venue's own official name gets its own list's badge — except the five that cannot: the two journal-first 'Proceedings of the ACM on …', the ACL Anthology's publisher string and two names that are also a journal's", () => {
   const sq = (x) => String(x || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
   const rows = [...ccf.venues.map((v) => ({ src: "ccf", abbr: v.abbr, name: v.name, kind: v.kind })), ...core.venues.map((v) => ({ src: "core", abbr: v.acronym, name: v.name, kind: "C" }))];
   const missed = [], other = [];
@@ -2035,8 +2035,8 @@ test("every ranked venue's own official name gets its own list's badge — excep
     }
   }
   assert.deepEqual(other, [], "another venue's badge for a venue's own name");
-  // (PACM PL and PACMHCI: papers of POPL, CSCW … in their journal form; ACL: the Anthology's publisher is printed for ACL, NAACL, EMNLP …; IDA: also the journal of that title)
-  assert.deepEqual([...new Set(missed)].sort(), ["ccf:PACM PL", "ccf:PACMHCI", "core:ACL", "core:IDA"]);
+  // (PACM PL and PACMHCI: papers of POPL, CSCW … in their journal form; ACL: the Anthology's publisher is printed for ACL, NAACL, EMNLP …; IDA and FIE: also the journals of those titles)
+  assert.deepEqual([...new Set(missed)].sort(), ["ccf:PACM PL", "ccf:PACMHCI", "core:ACL", "core:FIE", "core:IDA"]);
 });
 
 test("partner rows (one venue under the two lists' names): the official name of either brings the other's row — also where only one list's name holds the track word (NOSSDAV, REFSQ, FSE are 'Workshop's to one list)", () => {
@@ -2607,15 +2607,24 @@ test("IFIP's SEC is a row of both lists, not the other SEC; without the IFIP, 'I
 
 test("a journal, a magazine or a newsletter is not the conference of its name, in any form without an issue (PLOS ONE, IEEE Security & Privacy)", () => {
   const forms = (n) => [n, `${n}, 2015`, `${n} 12, 2017`, `${n}, 1-20, 2018`, `${n} 12 (3), 45-60, 2019`];
-  for (const n of ["PLOS ONE", "PLoS ONE", "PLOS Biology", "PLOS Medicine", "PLOS Genetics", "IEEE Security & Privacy", "IEEE Security and Privacy", "IEEE Intelligent Systems", "IEEE Cloud Computing", "IEEE MultiMedia", "IEEE Micro", "SIGSPATIAL Special",
-    "Artificial Intelligence and Law", "Computational & Applied Mathematics", "Computational and Applied Mathematics", "Language Resources and Evaluation"]) for (const s of forms(n)) assert.equal(brief(s), "", s);
+  for (const n of ["PLOS ONE", "PLoS ONE", "PLOS Biology", "PLOS Medicine", "PLOS Genetics", "IEEE Security & Privacy", "IEEE Security and Privacy", "IEEE Security Privacy", "Security & Privacy, IEEE", "IEEE Intelligent Systems", "Intelligent Systems, IEEE", "IEEE Cloud Computing",
+    "IEEE MultiMedia", "IEEE Micro", "SIGSPATIAL Special", "ACM SIGMOD Record", "ACM SIGMOD Rec.", "SIGKDD Explor.", "ACM SIGCSE Inroads",
+    "Artificial Intelligence and Law", "Computational & Applied Mathematics", "Computational and Applied Mathematics", "Language Resources and Evaluation",
+    "Frontiers in Education", "Artificial Life and Robotics", "Machine Learning with Applications", "Computational Molecular Biology", "Health", "Region", "Journal on Internet of Things", "Services Transactions on Services Computing",
+    "Expert Systems with Applications: X", "Journal of Diversity Management (JDM)", "Bulletin of Information Technology (BIT)", "JISA (Jurnal Informatika dan Sains)", "International Journal of Computer and Information System (IJCIS)"
+  ]) for (const s of forms(n)) assert.equal(brief(s), "", s);
+  // (a title that is nothing but a conference's acronym: the issue tells)
+  for (const n of ["SPIN", "eScience", "Comma"]) assert.equal(brief(`${n} 12 (3), 45-60, 2019`), "", n);
+  assert.equal(brief("OOPSLA 47 (10), 163-178, 2012"), "CCF A OOPSLA · CORE A OOPSLA", "a conference's papers in an issue of SIGPLAN Notices");
   for (const [s, want] of [["IEEE Symposium on Security and Privacy, 2019", "CCF A S&P · CORE A* SP"], ["IEEE Conference on Cloud Computing, 2015", "CCF C IEEE CLOUD · CORE B CLOUD"], ["International Conference on Artificial Intelligence and Law, 2015", "CORE C ICAIL"],
-    ["Proceedings of the 10th Workshop on Programming Languages and Operating Systems, 2019", "CORE C PLOS"], ["ACM SIGSPATIAL 2019", "CCF C SIGSPATIAL · CORE A SIGSPATIAL"], ["PLOS Computational Biology, 2015", "CCF B PLOS Computational Biology"]]) assert.equal(brief(s), want, s);
+    ["Proceedings of the 10th Workshop on Programming Languages and Operating Systems, 2019", "CORE C PLOS"], ["ACM SIGSPATIAL 2019", "CCF C SIGSPATIAL · CORE A SIGSPATIAL"], ["SPIN 2019", "CCF C SPIN"], ["2015 IEEE Frontiers in Education Conference (FIE), 1-8, 2015", "CORE C FIE"], ["32nd Annual Frontiers in Education", "CORE C FIE"], ["Proceedings of the 15th Frontiers in Education, 100-110, 2005", "CORE C FIE"],
+    ["Expert Systems with Applications 42 (3), 1-10, 2015", "CCF C ESWA"], ["IEEE Internet of Things Journal, 2020", "CCF C IOT"], ["ACM Transactions on Computing for Healthcare, 2021", "CCF C HEALTH"], ["PLOS Computational Biology, 2015", "CCF B PLOS Computational Biology"]]) assert.equal(brief(s), want, s);
 });
 
 test("the periodicals of the alias table are on neither list", () => {
   const listed = new Set([...ccf.venues, ...core.venues].map((v) => v.name.toLowerCase()));
-  const all = aliases.flatMap((a) => a.periodicals || []);
+  const all = aliases.flatMap((a) => [...(a.periodicals || []), ...(a.issued || [])]);
   assert.ok(all.length >= 9 && new Set(all).size === all.length);
-  for (const n of all) assert.ok(!listed.has(n.toLowerCase()), n);
+  // (but for one: "Frontiers in Education" is CORE's name of the conference FIE, and since 2016 a journal with thousands of papers; the conference's lines say "Conference", "FIE" or "Annual")
+  assert.deepEqual(all.filter((n) => listed.has(n.toLowerCase())), ["Frontiers in Education"]);
 });
