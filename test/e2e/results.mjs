@@ -79,9 +79,10 @@ const hcore = () => shell("IEEE/CVF Conference on Computer Vision and Pattern Re
 const ARTICLES = {          // (the fields' names in German: the order tells the venue)
   resnet: ["Deep residual learning for image recognition", [["Autoren", "Kaiming He, Xiangyu Zhang, Shaoqing Ren, Jian Sun"], ["Publikationsdatum", "2016"], ["Konferenz", "Proceedings of the IEEE conference on computer vision and pattern recognition"], ["Seiten", "770-778"]]],
   popl: ["A paper of POPL", [["Autoren", "Ann Author"], ["Publikationsdatum", "2023/1/9"], ["Zeitschrift", "Proceedings of the ACM on Programming Languages"], ["Band", "7"], ["Ausgabe", "POPL"], ["Seiten", "1-29"], ["Verlag", "ACM"]]],
-  thesis: ["A thesis", [["Autoren", "Ann Author"], ["Publikationsdatum", "1998"], ["Institution", "Stanford University"]]]
+  thesis: ["A thesis", [["Autoren", "Ann Author"], ["Publikationsdatum", "1998"], ["Institution", "Stanford University"]]],
+  bare: ["A paper without a venue", [["Autoren", "Ann Author"], ["Publikationsdatum", "2012"]]]
 };
-const article = (id) => { const [title, fields] = ARTICLES[id]; return shell("Artikel ansehen", "<h1>Artikel ansehen</h1>", `<div id="gsc_vcpb"><div id="gsc_oci_title"><a class="gsc_oci_title_link" href="#">${title}</a></div><div id="gsc_oci_table">${fields.map(([k, v]) => `<div class="gs_scl"><div class="gsc_oci_field">${k}</div><div class="gsc_oci_value">${v}</div></div>`).join("")}<div class="gs_scl"><div class="gsc_oci_field">Beschreibung</div><div class="gsc_oci_value" id="gsc_oci_descr">International Conference on Machine Learning is named in the abstract only.</div></div></div></div>`); };
+const article = (id) => { const [title, fields] = ARTICLES[id]; return shell("Artikel ansehen", "<h1>Artikel ansehen</h1>", `<div id="gsc_vcpb"><div id="gsc_oci_title"><a class="gsc_oci_title_link" href="#">${title}</a></div><div id="gsc_oci_table">${fields.map(([k, v]) => `<div class="gs_scl"><div class="gsc_oci_field">${k}</div><div class="gsc_oci_value">${v}</div></div>`).join("")}<div class="gs_scl"><div class="gsc_oci_field">Beschreibung</div><div class="gsc_oci_value" id="gsc_oci_descr">International Conference on Machine Learning is named in the abstract only.</div></div><div class="gs_scl"><div class="gsc_oci_field">Scholar-Artikel</div><div class="gsc_oci_value"><div class="gsc_oms_link"><a href="#">Another version</a></div><div>A Author - Advances in neural information processing systems, 2012</div></div></div></div></div>`); };
 
 const asked = [];          // the citations the extension asked for
 let answer = null;         // how the next request for one is answered instead: "captcha" | "error" | "slow"; "no links": Scholar's own window without its links to BibTeX
@@ -291,8 +292,10 @@ checks: try {
     assert.deepEqual(await chipsOf(p.locator("body")), want, id);
     if (process.env.E2E_OUT && id === "resnet") await p.screenshot({ path: path.join(process.env.E2E_OUT, "article.png") });
   }
-  await p.goto(`${origin}/citations?view_op=view_citation&citation_for_view=thesis`); await p.waitForTimeout(800);
-  assert.equal(await p.locator(".rr-chips").count(), 0);
+  for (const id of ["thesis", "bare"]) {
+    await p.goto(`${origin}/citations?view_op=view_citation&citation_for_view=${id}`); await p.waitForTimeout(800);
+    assert.equal(await p.locator(".rr-chips").count(), 0, id);
+  }
   ok("Scholar Metrics: the rank after each venue, beside a venue's h5-index, and the awards of its papers; a paper's own page in any language; one switch takes them away");
 
   await open("none");

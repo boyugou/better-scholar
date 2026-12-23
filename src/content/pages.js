@@ -40,7 +40,8 @@
 
   // a paper's own page: its journal or conference (without one, the title has the awards)
   function article() {
-    const fields = $$("#gsc_oci_table > .gs_scl > .gsc_oci_value").filter((v) => v.id !== "gsc_oci_descr"), title = document.querySelector("#gsc_oci_title");
+    // (the plain texts: the description, the citations and the list of the paper's other versions, which has venues of its own, are made of elements)
+    const fields = $$("#gsc_oci_table > .gs_scl > .gsc_oci_value").filter((v) => v.id !== "gsc_oci_descr" && !v.querySelector("a, div")), title = document.querySelector("#gsc_oci_title");
     const { at, line, year } = B.pages.articleVenue(fields.map(text));
     put(at < 0 ? title : fields[at], at < 0 ? NONE : resolver.resolve(line), marksOf(text(title), line, text(fields[0]), year));
   }
