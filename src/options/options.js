@@ -637,22 +637,24 @@
     for (const p of await B.store.loadTracks()) all[p.id] = await B.store.loadTrack(p.id);
     B.dom.downloadFile("better-scholar-tracked-profiles.json", B.history.toFile(all), "application/json");
   } }, t("optConfigExport"));
+  const TRACKS_MAX = 16e6;          // (bytes; Chrome keeps 10 MB for an extension, so a larger file was not saved here)
   async function importTracks(text) {
     const found = B.history.fromFile(text), today = B.history.dayOf(new Date());
-    let n = 0, failed = false;
+    let n = 0;
+    // (one that does not fit into what Chrome leaves is no reason to skip the ones after it, which may be smaller)
     for (const [id, rec] of found || []) {
-      const both = B.history.combine(await B.store.loadTrack(id), rec, today);
-      if (!both) continue;
-      if (await B.store.saveTrack(id, both)) n++; else { failed = true; break; }          // (the device's storage is full: the rest would not fit either)
+      const here = await B.store.loadTrack(id) || (stoppedTracks.get(id) || {}).rec;          // (a record just stopped, whose Undo goes away with this, is part of it)
+      if (await B.store.saveTrack(id, B.history.combine(here, rec, today))) n++;
     }
-    tracksNote.textContent = [n ? t("optTrackedImported", [String(n)]) : failed ? "" : t("optTrackedBadFile"), failed ? t("trackFailed") : ""].filter(Boolean).join(" ");
-    tracksNote.classList.toggle("bad", failed || !n);
+    const all = found ? found.length : 0, failed = n < all;
+    tracksNote.replaceChildren(...(all ? [t("optTrackedImported", [failed ? `${n} / ${all}` : String(n)]), failed ? t("trackFailed") : ""] : [t("optTrackedBadFile")]).filter(Boolean).map((text) => h("p", {}, text)));
+    tracksNote.classList.toggle("bad", failed || !all);
     await showTracks();
   }
   const tracksFile = h("input", { type: "file", accept: ".json,application/json", style: "display:none", "aria-label": t("optConfigImportFile"), onChange: async (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
-    const text = await file.text().catch(() => "");
+    const text = file.size > TRACKS_MAX ? "" : await file.text().catch(() => "");
     tracksFile.value = "";
     await importTracks(text);
   } });

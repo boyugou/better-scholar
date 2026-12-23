@@ -108,34 +108,46 @@
   }
 
   // Two records of one profile made into one (this device's and one read from a file): the days of both, and on each day the counts of the record that has it — on a day
-  // both have, those of `mine`. Either may be missing. A day after `today` is left out: nothing could be written after it (see `record`). Null when no day is left.
+  // both have, those of `mine`. Either may be missing; null when both are. Every day of `mine` stays. Of `other`, a day after tomorrow is left out, because nothing could be
+  // written until it has passed (see `record`); tomorrow may be right, as it is today already further east.
   function combine(mine, other, today) {
-    const recs = [normalize(mine), normalize(other)].filter(Boolean);
-    const days = [...new Set(recs.flatMap((r) => r.days))].filter((d) => d <= today).sort((a, b) => a - b);
-    if (!days.length) return null;
+    const here = normalize(mine), there = normalize(other);
+    if (!here && !there) return null;
+    // (each thinned first: a file may hold any number of days, and the work below is papers × days)
+    const recs = [here, there && { ...there, days: there.days.filter((d) => d <= today + 1) }].filter(Boolean).map((r) => thin(r, today));
     const has = recs.map((r) => new Set(r.days)), papers = Object.create(null);
+    const days = [...new Set(recs.flatMap((r) => r.days))].sort((a, b) => a - b), end = days[days.length - 1];
+    const holds = recs.map((r, i) => days.map((d) => has[i].has(d)));
     for (const id of new Set(recs.flatMap((r) => Object.keys(r.papers)))) {
-      const out = [];
-      for (const d of days) {
-        let v = null;
-        for (let i = 0; i < recs.length && v === null; i++) if (has[i].has(d) && recs[i].papers[id]) v = valueAt(recs[i].papers[id], d);
-        if (v !== null) out.push(d, v);
+      const series = recs.map((r) => r.papers[id] || []), next = recs.map(() => 0), out = [];
+      for (let k = 0; k < days.length; k++) {
+        let v = null;          // (the first record that has the day and has seen the paper by then)
+        for (let i = 0; i < series.length; i++) {
+          while (next[i] < series[i].length && series[i][next[i]] <= days[k]) next[i] += 2;
+          if (v === null && holds[i][k] && next[i]) v = series[i][next[i] - 1];
+        }
+        if (v !== null && (!out.length || out[out.length - 1] !== v)) out.push(days[k], v);
       }
-      if (out.length) papers[id] = squeeze(out);
+      if (out.length) papers[id] = out;
     }
-    const end = days[days.length - 1], newest = recs.filter((r) => r.last && r.last.day === end)[0];
-    return thin({ v: 1, name: (recs.find((r) => r.name) || recs[0]).name, days, papers, last: newest ? newest.last : null }, today);
+    const newest = recs.find((r) => r.last && r.last.day === end);
+    return thin({ v: 1, name: (recs.find((r) => r.name) || recs[0]).name, days, papers, last: newest ? newest.last : days.length ? totalsOn(papers, end) : null }, today);
+  }
+  // (the last totals worked out from the points, for a record whose own were of a day left out)
+  function totalsOn(papers, day) {
+    const counts = Object.values(papers).map((s) => valueAt(s, day)).filter((n) => n !== null);
+    return { day, papers: counts.length, citations: counts.reduce((a, b) => a + b, 0), h: metrics.hIndex(counts) };
   }
 
   // The file the records are saved to and read from: { "better-scholar-tracked": 1, profiles: { <profile id>: record } }
   const FILE = "better-scholar-tracked";
   const toFile = (profiles) => JSON.stringify({ [FILE]: 1, profiles });
-  // → [[id, record], …] of the text of such a file; null when it is no such file
+  // → [[id, record], …] of the text of such a file (a profile tracked but not yet seen whole has no day, and is one of them); null when it is no such file
   function fromFile(text) {
     let raw = null;
     try { raw = JSON.parse(text); } catch (e) { return null; }
     if (!raw || typeof raw !== "object" || raw[FILE] !== 1 || !raw.profiles || typeof raw.profiles !== "object") return null;
-    return Object.entries(raw.profiles).filter(([id]) => /^[\w-]{1,64}$/.test(id)).map(([id, r]) => [id, normalize(r)]).filter(([, r]) => r && r.days.length);
+    return Object.entries(raw.profiles).filter(([id]) => /^[\w-]{1,64}$/.test(id)).map(([id, r]) => [id, normalize(r)]).filter(([, r]) => r);
   }
 
   // The day each period compares with, for the periods that have one: { visit: day, month: day, … }. Two periods that would compare with the same day are one (the

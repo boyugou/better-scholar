@@ -4294,9 +4294,21 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
         assert.deepEqual([both.days[0], both.days[both.days.length - 1], both.papers[id].slice(0, 2), both.papers[id][both.papers[id].length - 1], both.name, Object.keys(both.papers).length], [today - 50, today, [today - 50, 1], now, here.name, Object.keys(here.papers).length]);
         assert.equal(await note.textContent(), "Profiles imported: 2");
         await opts.waitForSelector('.track[data-track="OTHER_1"]');
+        // Stop, then an older file while Undo is offered: the days of the stopped record come back with it
+        await opts.click('.track[data-track="TEST"] [data-act="track-stop"]'); await opts.waitForSelector('[data-act="track-undo"]');
+        await read("oldest.json", JSON.stringify({ "better-scholar-tracked": 1, profiles: { TEST: { v: 1, name: "", days: [today - 80], papers: { [id]: [today - 80, 0] }, last: null } } }));
+        const again = await record();
+        assert.deepEqual([again.days, again.last, again.name], [[today - 80, ...both.days], both.last, both.name]);
+        // a profile tracked and never seen whole is one of the file's; one that Chrome refuses does not stop the ones after it, and the count says so
+        await opts.evaluate(() => { const set = chrome.storage.local.set.bind(chrome.storage.local); window.realSet = set; chrome.storage.local.set = (o, ...r) => ("track:BIG" in o ? Promise.reject(new Error("QUOTA_BYTES quota exceeded")) : set(o, ...r)); });
+        const bare = { v: 1, name: "New", days: [], papers: {}, last: null };
+        assert.equal(await read("part.json", JSON.stringify({ "better-scholar-tracked": 1, profiles: { BIG: bare, NEW: bare } })), "Profiles imported: 1 / 2Chrome could not save the record.");
+        await opts.waitForSelector('.track[data-track="NEW"]');
+        await opts.evaluate(() => { chrome.storage.local.set = window.realSet; return chrome.storage.local.remove("track:NEW"); });
+        const settled = await record();
         // what is no such file is said, and changes nothing
         for (const bad of ["not json", '{"panel":{"show":false}}']) assert.equal(await read("bad.json", bad), "This file has no tracked profiles.");
-        assert.deepEqual(await record(), both);
+        assert.deepEqual(await record(), settled);
         assert.equal(await note.evaluate((e) => e.classList.contains("bad") && e.getAttribute("role") === "status"), true);
         await opts.evaluate(() => chrome.storage.local.remove("track:OTHER_1"));
         await page.bringToFront();

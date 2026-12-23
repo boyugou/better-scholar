@@ -438,7 +438,8 @@ arrangement is redone when the window crosses the breakpoint. When Scholar's lay
 ## Tracked profiles
 
 The star in the title bar (`panel.header.track`) starts a record of the profile, and deletes it when it is pressed again; a line under the title bar
-(`track-note`, seen in a folded panel too, and said by the live region) says so and offers *Undo* for as long as the page is open. Nothing is kept of a profile whose star was not pressed.
+(`track-note`, seen in a folded panel too, and said by the live region) says so and offers *Undo* for as long as the page is open. Nothing is kept of a profile whose star was not pressed
+(but one read from a file, below).
 
 - **When a visit is recorded** (`recordVisit` in `main.js`): 1.5 s after the last change of the rows, and only when the whole list is on the page
   (`listComplete()`: the button is off, and no press of it is still waiting for its rows, `scholar.awaiting()` — while Scholar answers, the button is off
@@ -454,7 +455,9 @@ The star in the title bar (`panel.header.track`) starts a record of the profile,
   `updateTrack`, which reads the record again and does nothing when it is gone: a page left open does not bring back a profile that was stopped
   on the settings page. A write that Chrome refuses is said in the panel.
 - **A file**: *Export file* and *Import file* under *Settings → Saved data* (`toFile`, `fromFile`). What a file holds is added to the record here (`combine`): the
-  days of both, and on a day both have, this device's counts. Days after today are left out, because `record` writes nothing over a later day.
+  days of both, and on a day both have, this device's counts. No day of this device is lost. Of the file, days after tomorrow are left out, because `record` writes
+  nothing over a later day (tomorrow may be right: it is today already further east). A record stopped on the settings page is added too for as long as
+  its *Undo* is offered there. A profile that Chrome refuses to save does not stop the ones after it.
 - The page calls give none of it. (What is drawn on the page can be read there, as everything the extension draws.)
 
 ## The toolbar popup
