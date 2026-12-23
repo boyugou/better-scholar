@@ -104,6 +104,7 @@
     { ccf: "RecSys", core: "RecSys", names: ["ACM Conference on Recommender Systems"] },
 
     // ---- graphics
+    { ccf: "I3D", core: "I3DG", abbrs: ["SI3D"] },
     { ccf: "I3D", names: ["Symposium on Interactive 3D Graphics and Games", "Symposium on Interactive 3D Graphics"] },
     { ccf: "SGP", core: "SGP", names: ["Eurographics/ACM SIGGRAPH Symposium on Geometry Processing", "Eurographics Symposium on Geometry Processing", "Symposium on Geometry Processing"] },
     { ccf: "SCA", core: "SCA", names: ["Eurographics/ACM SIGGRAPH Symposium on Computer Animation", "ACM SIGGRAPH/Eurographics Symposium on Computer Animation", "Symposium on Computer Animation"] },
@@ -133,6 +134,24 @@
     { ccf: "SIGMETRICS", core: "SIGMETRICS", names: ["ACM SIGMETRICS/PERFORMANCE Joint International Conference on Measurement and Modeling of Computer Systems"] },
     { core: "VTC", names: ["IEEE Semiannual Vehicular Technology Conference", "IEEE VTS Vehicular Technology Conference"] },
     { core: "GWC", names: ["Global WordNet Conference"] },
+    { core: "IEEE CCNC", abbrs: ["CCNC"] },
+    { core: "IEEE ADPRL", abbrs: ["ADPRL"] },
+    { core: "IEEE CIFEr", abbrs: ["CIFEr"], names: ["IEEE/IAFE Conference on Computational Intelligence for Financial Engineering", "IEEE/IAFE/INFORMS Conference on Computational Intelligence for Financial Engineering"] },
+    { ccf: "TASE", names: ["IEEE International Symposium on Theoretical Aspects of Software Engineering", "IFIP/IEEE International Symposium on Theoretical Aspects of Software Engineering"] },
+    { ccf: "MSWiM", core: "MSWIM", names: ["ACM International Symposium on Modeling, Analysis and Simulation of Wireless and Mobile Systems", "ACM Symposium on Modeling, Analysis, and Simulation of Wireless and Mobile Systems"] },
+    { core: "HRI", names: ["ACM SIGCHI/SIGART Conference on Human-Robot Interaction"] },
+    { core: "RSP", names: ["International Symposium on Rapid System Prototyping"] },
+    { ccf: "SSDBM", core: "SSDBM", names: ["International Working Conference on Scientific and Statistical Database Management"] },
+    { core: "HPSR", names: ["International Conference on High Performance Switching and Routing"] },
+    { ccf: "CoopIS", core: "CoopIS", names: ["IFCIS International Conference on Cooperative Information Systems"] },
+    { ccf: "NDSS", core: "NDSS", abbrs: ["SNDSS"], names: ["Internet Society Symposium on Network and Distributed System Security", "Internet Society Symposium on Network and Distributed Systems Security"] },
+    { core: "ITiCSE", names: ["Annual SIGCSE/SIGCUE ITiCSE Conference on Innovation and Technology in Computer Science Education", "Annual Joint Conference on Innovation and Technology in Computer Science Education"] },
+    { ccf: "CSCW", core: "CSCW", names: ["Anniversary Conference on Computer Supported Cooperative Work"] },
+    { ccf: "ICCCN", core: "ICCCN", abbrs: ["IC3N"] },
+    { ccf: "SIGCOMM", core: "SIGCOMM", uncut: ["Annual Conference of the ACM Special Interest Group on Data Communication on the Applications, Technologies, Architectures, and Protocols for Computer Communication"] },
+    { core: "DIGRA", names: ["Digital Games Research Association Conference", "DiGRA International Conference"] },
+    { core: "EvoApplications", names: ["European Conference on the Applications of Evolutionary Computation"] },
+    { ccf: "PETS", core: "PETS", abbrs: ["PoPETs"] },
     { core: "ALIFE", names: ["International Conference on the Synthesis and Simulation of Living Systems", "Conference on Artificial Life"] },
     { core: "IEEE Alife", names: ["IEEE Symposium on Artificial Life"], abbrs: ["ALIFE"] },
     { ccf: "ASP-DAC", names: ["ASP-DAC Asia and South Pacific Design Automation Conference"] },
@@ -218,7 +237,7 @@
     { core: "IEEE CIFEr", names: ["IEEE Symposium on Computational Intelligence for Financial Engineering and Economics", "IEEE Conference on Computational Intelligence for Financial Engineering & Economics"] },
     { ccf: "I3D", core: "I3DG", names: ["ACM SIGGRAPH Symposium on Interactive 3D Graphics and Games", "Symposium on Interactive 3D Graphics and Games"] },
     // (IPDPS began as two symposia, the International Parallel Processing Symposium and the Symposium on Parallel and Distributed Processing, that merged in 1998)
-    { ccf: "IPDPS", core: "IPDPS", names: ["International Parallel Processing Symposium", "IEEE Symposium on Parallel and Distributed Processing"] },
+    { ccf: "IPDPS", core: "IPDPS", abbrs: ["SPDP", "IPPS"], names: ["Merged International Parallel Processing Symposium and Symposium on Parallel and Distributed Processing", "International Parallel Processing Symposium", "IEEE Symposium on Parallel and Distributed Processing"] },
     { ccf: "IEEE VIS", core: "IEEE VIS", names: ["IEEE Visualization and Visual Analytics"] },          // (the symposium on Information Visualization, 1995–2006, is not VIS: CCF's VIS is the Visualization conference of DBLP's conf/visualization)
     // (the years a conference was held jointly with another say so in the title: "Joint" is part of the name those years)
     { ccf: "RE", core: "RE", names: ["IEEE Joint International Conference on Requirements Engineering", "IEEE Joint International Requirements Engineering Conference"] },
@@ -253,7 +272,7 @@
       "ACM SIGSOFT Symposium and the European Conference on Foundations of Software Engineering",
       "European Software Engineering Conference held jointly with ACM SIGSOFT International Symposium on Foundations of Software Engineering"
     ] },
-    { ccf: "FM", core: "FM", names: ["International Symposium of Formal Methods Europe"] },
+    { ccf: "FM", core: "FM", volumeAcronyms: ["FME"], names: ["International Symposium of Formal Methods Europe"] },
     { ccf: "ASE", core: "ASE", names: ["IEEE/ACM International Conference on Automated Software Engineering", "ACM/IEEE International Conference on Automated Software Engineering"] },
     // the ACM Digital Library's titles of RECOMB: "Proceedings of the sixth annual international conference on Computational biology"
     { ccf: "RECOMB", core: "RECOMB", names: ["Annual International Conference on Computational Molecular Biology", "International Conference on Computational Molecular Biology"], starts: ["Annual International Conference on Computational"] },
@@ -546,8 +565,8 @@
     { shadow: [{ name: "AI" }, { name: "IoT" }, { acronym: "FPGA", with: "fpga world" }, // (2026-12-22: events that share an acronym and a word of the subject with a listed venue, from the titles of Springer's volumes)
       { acronym: "DIS", with: "dynamics of information" }, { acronym: "ACC", with: "computing and communications" }, { acronym: "CISIS", with: "security for information systems" }, { acronym: "CISIS", with: "soco" }, { acronym: "ICIP", with: "on information processing" },
       { acronym: "HSI", with: "social issues" }, { acronym: "ACSAC", with: "architecture" }, { acronym: "PST", with: "kdd" }, { acronym: "PACT", with: "parallel computing technologies" }, { acronym: "BigData", with: "ccf conference" }, { acronym: "WISE", with: "information security education" }, { acronym: "WISE", with: "ifip" },
-      { acronym: "ICIS", with: "intelligence science" }, { acronym: "BigData", with: "held as part of the services" }, { acronym: "ITC", with: "teletraffic" }, { acronym: "ALIFE", with: "cooperative intelligent" }, { acronym: "IDEAS", with: "geoinformatics" }, { acronym: "IPEC", with: "conference proceedings ipec" }, { name: "Multi-Agent Systems" }, { name: "Multiagent Systems" }, { acronym: "CIDM", with: "international conference on cidm" }, { acronym: "ISI", with: "intelligent informatics" }, { acronym: "ICALP", with: "arabic" }, { acronym: "ICIS", with: "communications security" }, { acronym: "ICCI", with: "computing and information" }, { acronym: "CISIS", with: "iceute" }, { acronym: "CVC", with: "computer vision conference" }, { acronym: "ISPA", with: "image and signal" }, { acronym: "ICCS", with: "on computer systems" }, { name: "Symposium on Computer Systems" },
-      { name: "Computer Animation" }, { acronym: "SSS", with: "systems security" }, { acronym: "IES", with: "embedded systems" }, { acronym: "SDM", with: "secure data management" }, { acronym: "ICECCS", with: "communication systems" }, { acronym: "ARES", with: "cross domain" }, "ICISC", "NCVPRIPG", { name: "Privacy, Security, and Trust in KDD" }, { name: "Computer Vision, Pattern Recognition, Image Processing, and Graphics" },
+      { acronym: "ICIS", with: "intelligence science" }, { acronym: "BigData", with: "held as part of the services" }, { acronym: "ITC", with: "teletraffic" }, { acronym: "ALIFE", with: "cooperative intelligent" }, { acronym: "IDEAS", with: "geoinformatics" }, { acronym: "IPEC", with: "conference proceedings ipec" }, { name: "Multi-Agent Systems" }, { name: "Multiagent Systems" }, { name: "Digital Games Research Association" }, { acronym: "CIDM", with: "international conference on cidm" }, { acronym: "ISI", with: "intelligent informatics" }, { acronym: "ICALP", with: "arabic" }, { acronym: "ICIS", with: "communications security" }, { acronym: "ICCI", with: "computing and information" }, { acronym: "CISIS", with: "iceute" }, { acronym: "CVC", with: "computer vision conference" }, { acronym: "ISPA", with: "image and signal" }, { acronym: "ICCS", with: "on computer systems" }, { name: "Symposium on Computer Systems" },
+      { name: "Computer Animation" }, { name: "Conference on Computer Animation" }, { acronym: "SSS", with: "systems security" }, { acronym: "IES", with: "embedded systems" }, { acronym: "SDM", with: "secure data management" }, { acronym: "ICECCS", with: "communication systems" }, { acronym: "ARES", with: "cross domain" }, "ICISC", "NCVPRIPG", { name: "Privacy, Security, and Trust in KDD" }, { name: "Computer Vision, Pattern Recognition, Image Processing, and Graphics" },
       { acronym: "WISA", with: "security" }, { acronym: "ISC", with: "supercomputing" }, { acronym: "ISC", with: "cryptology" }, { acronym: "ICCC", with: "communications" }, { acronym: "ICCC", with: "cybernetics" }, { acronym: "SPIN", with: "physics" }, { name: "ACM Symposium on Applied Computing" }, { name: "Symposium on Applied Computing" }, { acronym: "ICCC", with: "cognitive" }, { acronym: "ICWS", with: "held as part of the services" }, { acronym: "CLOUD", with: "held as part of the services" }, { acronym: "ICBC", with: "held as part of the services" }, { name: "Annual Technical Conference" }, { name: "Virtual Reality International Conference" }, { name: "International Conference on Virtual Reality" }, { name: "International Symposium on Computer Vision" }, { name: "International Symposium on Computers in Education" }, { name: "IEEE Region 10 Symposium" }, { name: "Annual Information Security Symposium" }, { name: "International Conference on Communications" }, { name: "International Conference on Networking" }, { acronym: "BigData", with: "congress" }, { acronym: "ICDM", with: "industrial" }, { acronym: "IAS", with: "industry" }, { acronym: "ICC", with: "cartographic" }, { acronym: "EURO", with: "asic" }, { acronym: "CIS", with: "cybernetic intelligent" }, { acronym: "ICIS", with: "systems" }, { acronym: "ICCE", with: "consumer" }, { acronym: "ICCE", with: "berlin" }, { name: "Proceedings of the ACM on Computer Graphics and Interactive Techniques" }, "SIGIR-AP", "ICAI", "ICAIE", "SIIE", "ISCTURKEY", "ISCTurkiye", "ICONIC", "ICSyS", { acronym: "ICCS", with: "circuits" }, { acronym: "ICCAS", with: "circuits" }, "ANNSIM", { acronym: "MAS", with: "simulation" }, "CISP", "TENSYMP", "ASYU", "CAI", "ICTIR", "ISCISC", "ICCIT", "COMM", "ICNLP", "MODSIM", "ONCON", "IntelliSys", "ICALTE", "ICSOFT-PT", { acronym: "JCC", with: "joint cloud" }, { acronym: "ICICS", with: "communication systems" }, "ICOIN", { acronym: "SOCC", with: "soc conference" }, { acronym: "SOCC", with: "system-on-chip" }] }
   ];
 });

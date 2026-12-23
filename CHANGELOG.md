@@ -18,6 +18,9 @@
 - **Matching: a year in front of an acronym.** "2013 IEEE RO-MAN", "Proceedings of 2013 ASP-DAC" and "2013 IEA/AIE" are read as "RO-MAN 2013" always was. Also found: VTC's "Spring 2008" and "1999-Fall", EuroSys's first years, the Global WordNet Conference, FLINS.
 - **Matching: a book of proceedings is the event it names.** "Artificial Intelligence in Education: Proceedings of the 16th IMCL Conference" is no longer AIED, nor the International Teletraffic Congress (ITC-35) the test conference. The Conference on Artificial Life
   (ALIFE) and the IEEE Symposium on Artificial Life are found under their present names.
+- **Matching: what is printed around a whole name.** The conference is found in PubMed's "Proceedings of the... AAAI Conference on Artificial Intelligence. AAAI Conference on Artificial Intelligence" (the dots stand for the edition, nothing is cut), with
+  the place behind it ("International Conference on Machine Learning, Lille, France"; up to a country or a state of the USA, since other words after a comma go on with the subject), and after a book's title ("Advances in Digital Forensics VI: Sixth IFIP
+  WG 11.9 International Conference on …"). "Machine Learning: ECML-2004" is ECML, not the journal. More earlier names: CCNC, TASE, MSWiM, SI3D, SPDP, CoopIS, NDSS, CIFEr, HPSR, SIGCOMM's of 2020. The 75,000 real lines gained 64 ranks and lost none.
 - **Matching: a name that goes on after a comma is another name**, a *Forum* or *Colloquium* held at a conference is not the conference, and FSCD (RTA), MSN, PETS, IPEC and UMAP are found under earlier names.
 - **References: a workshop or another track of a listed conference is a conference paper.** `PAAR@ IJCAR` and `ACM SIGGRAPH 2005 Courses` came out as "other" (`[Z]` in GB/T 7714, `@misc` in BibTeX).
 

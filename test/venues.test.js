@@ -790,7 +790,7 @@ test("the Eurographics/ACM SIGGRAPH symposia are not SIGGRAPH, and a cut-off 'AC
   assert.equal(brief("Proceedings of the 2005 ACM SIGGRAPH/Eurographics symposium on Computer animation, 2005"), "CCF B SCA · CORE B SCA");
   assert.equal(brief("ACM SIGGRAPH 2008 papers, 1-10, 2008"), "CCF A SIGGRAPH · CORE A* SIGGRAPH");
   assert.equal(brief("Acm siggraph 2011 papers, 1-12, 2011"), "CCF A SIGGRAPH · CORE A* SIGGRAPH", "Scholar sometimes prints the acronym in lower case");
-  // SIGGRAPH, SIGMOD and SIGCOMM are all CCF A: the badge would be right, its tooltip would name a venue that may be wrong
+  // SIGGRAPH, SIGMOD and SIGCOMM are all CCF A: the badge would be right, its tooltip would name a venue that may be wrong; and CHINZ '03 is a "4th Annual Conference of the ACM Special Interest Group on …" too
   assert.equal(brief("Proceedings of the Annual conference of the ACM Special Interest Group on …, 2020"), "");
   assert.equal(brief("Proceedings of the 2018 conference of the ACM special interest group on data communication, 2018"), "CCF A SIGCOMM · CORE A* SIGCOMM");
 });
@@ -1645,9 +1645,9 @@ test("real prints that missed a badge: a cut IEEE citation form, joint proceedin
   eq("IEEE Transactions on Circuits and Systems I: Fundamental Theory and …, 1992", "CCF C TCASI");
   none("IEEE Transactions on Circuits and Systems II: Express Briefs 53 (5), 339-343, 2006");
   // ... and in figures: a book of a conference's proceedings named like a journal is never the journal (a real line; "Machine Learning 12:", "Artificial Intelligence 3:" the same)
-  none("Artificial Life 14: Proceedings of the Fourteenth International Conference on the Synthesis and Simulation of Living Systems");
+  eq("Artificial Life 14: Proceedings of the Fourteenth International Conference on the Synthesis and Simulation of Living Systems", "CORE C ALIFE");
   none("Machine Learning 12: Proceedings of the Twelfth International Conference");
-  none("Artificial life 14: proceedings of the fourteenth international conference on the synthesis and simulation of living systems, 2014");
+  eq("Artificial life 14: proceedings of the fourteenth international conference on the synthesis and simulation of living systems, 2014", "CORE C ALIFE");
   // (only where the number is the edition the words after it name: otherwise it is the journal's volume, and the journal stays)
   eq("Bioinformatics 21: Proceedings of ISMB 2005", "CCF A Bioinformatics");
   eq("Computer Graphics Forum 26: The Best Papers of Eurographics 2007", "CCF B CGF");
@@ -1730,7 +1730,7 @@ test("real prints that missed a badge: a cut IEEE citation form, joint proceedin
   none("Machine Learning - Lecture Notes in Computer Science, 2005");
   none("Distributed Computing - Lecture Notes in Computer Science, 2005");
   none("Pattern Recognition - Lecture Notes in Computer Science, 2005");
-  none("Machine Learning: ECML 2005 - Lecture Notes in Computer Science, 2005");
+  eq("Machine Learning: ECML 2005 - Lecture Notes in Computer Science, 2005", "CCF B ECML-PKDD · CORE A ECML PKDD");
   // (the host of a workshop is no other venue: the workshop's own name says it)
   eq("2009 ICSE Workshop on Modeling in Software Engineering, 1-6, 2009", "CORE C MISE");
   // an acronym that is an English word counts as the string's only in capitals ("Networking Conference (WCNC)" is WCNC); the acronym the string names for a conference of the other list, whose name stands there too, is
@@ -1876,8 +1876,8 @@ test("real prints that missed a badge: a cut IEEE citation form, joint proceedin
   eq("International Symposium on Computer Architecture, Pages 1–10, 2019", "CCF A ISCA · CORE A* ISCA");
   eq("Design Automation Conference, pages 123-145, 2019", "CCF A DAC · CORE A* DAC");
   // review 13: an acronym in capitals set off after the title says the event even where the title's words are a journal's whole name (LNAI's "Machine Learning: ECML 2004")
-  none("Machine learning: ECML 2004, 217-228, 2004");
-  none("Data Mining and Knowledge Discovery: PAKDD 2005");
+  eq("Machine learning: ECML 2004, 217-228, 2004", "CCF B ECML-PKDD · CORE A ECML PKDD");
+  eq("Data Mining and Knowledge Discovery: PAKDD 2005", "CCF C PAKDD · CORE B PAKDD");
   eq("Artificial Intelligence: IJCAI 2005", "CCF B IJCAI · CORE A* IJCAI");
   eq("The VLDB Journal 12 (3), 123-145, 2019", "CCF A VLDBJ");
   // ... an unranked event of the name the string says (a journal for I3D, HPG and SCA; ACM's SAC) is no ranked venue of nearly the same words
@@ -2448,4 +2448,36 @@ test("a book of proceedings is the event it names, not the venue its title sound
     ["2025 IEEE Symposium on Computational Intelligence in Artificial Life and Cooperative Intelligent Systems (ALIFE-CIS)", ""],
     ["2023 35th International Teletraffic Congress (ITC-35)", ""], ["2024 Geoinformatics for Spatial-Infrastructure Development in Earth and Allied Sciences (GIS-IDEAS)", ""], ["Multi-Agent Systems", ""]
   ]) assert.equal(read(s), abbr, s);
+});
+
+test("what is printed around a whole name: dots for the edition, the name twice, the place, a book's title", () => {
+  const read = (s) => { const m = resolver.resolve(s); return (m.ccf && m.ccf.abbr) || (m.core && m.core.abbr) || ""; };
+  for (const [s, abbr] of [
+    // libraries print dots for the edition, and PubMed the name a second time
+    ["Proceedings of the... AAAI Conference on Artificial Intelligence. AAAI Conference on Artificial Intelligence 33", "AAAI"], ["Proceedings of the ... International Conference on Very Large Data Bases", "VLDB"],
+    ["Proceedings of the... International Conference on Machine Learning. International Conference on Machine Learning", "ICML"], ["... International Conference on Learning Representations 2019, 3162, 2019", "ICLR"],
+    ["KDD: proceedings/International Conference on Knowledge Discovery & Data Mining. International Conference on Knowledge Discovery & Data Mining 2016, 855", "SIGKDD"],
+    ["IEEE ... International Symposium on Parallel and Distributed Processing", "IPDPS"], ["Annual Computer Security Applications Conference/Proceedings of the annual Computer Security Applications Conference", "ACSAC"],
+    // the place, up to a country of the list or a state
+    ["International Conference on Machine Learning, Lille, France, 2015", "ICML"], ["European Conference on Computer Vision, Munich, Germany", "ECCV"], ["International Conference on Machine Learning, São Paulo, Brazil", "ICML"],
+    ["Proceedings of the 34th International Conference on Machine Learning, Sydney, Australia, PMLR 70, 2017", "ICML"], ["International Conference on Learning Representations, New Orleans, Louisiana, USA", "ICLR"],
+    // a book's title, then the edition and the whole name
+    ["Advances in Digital Forensics VI: Sixth IFIP WG 11.9 International Conference on Digital Forensics, Hong Kong, China, January 4-6, 2010, Revised Selected Papers", "IFIP WG 11.9"],
+    ["Data and Applications Security XXI: 21st Annual IFIP WG 11.3 Working Conference on Data and Applications Security, Redondo Beach, CA, USA, July 8-11, 2007. Proceedings", "DBSEC"],
+    ["Machine Learning: ECML 2005: 16th European Conference on Machine Learning, Porto, Portugal, October 3-7, 2005. Proceedings", "ECML-PKDD"], ["Machine Learning: ECML-2004", "ECML-PKDD"],
+    ["Conference record of the 33rd ACM SIGPLAN-SIGACT symposium on Principles of programming languages", "POPL"], ["Proceedings of the 14th ACM Conference on Embedded Networked Sensor Systems CD-ROM", "SenSys"],
+    // names and acronyms of earlier years
+    ["CCNC 2020", "IEEE CCNC"], ["2009 Third IEEE International Symposium on Theoretical Aspects of Software Engineering", "TASE"], ["Proceedings of the 1995 symposium on Interactive 3D graphics - SI3D '95", "I3D"],
+    ["Proceedings of the 7th ACM international symposium on Modeling, analysis and simulation of wireless and mobile systems", "MSWiM"],
+    ["Proceedings of the Annual conference of the ACM Special Interest Group on Data Communication on the applications, technologies, architectures, and protocols for computer communication", "SIGCOMM"]
+  ]) assert.equal(read(s), abbr, s);
+  for (const s of [
+    "International Conference on Computer Vision, Image and Deep Learning, Zhuhai, China", "International Conference on Computer Graphics, Virtual Reality, Visualisation and Interaction in Africa",
+    "International Conference on Computer Vision Theory and Applications, Lisbon, Portugal", "International Conference on Image Processing, Computer Vision, and Pattern Recognition, Las Vegas, USA", "International Conference on Data Mining, Las Vegas, USA",
+    "International Conference on Machine Learning Workshop, Lille, France", "International Conference on Machine Learning, Lille, France, Workshop on Deep Learning", "Proceedings of the …, 2019",
+    "Computational Learning Theory: 4th European Conference, EuroCOLT’99 Nordkirchen, Germany, March 29–31, 1999 Proceedings", "Proceedings Computer Animation 2001. Fourteenth Conference on Computer Animation (Cat. No.01TH8596)",
+    "Computer Games: Third Workshop on Computer Games, CGW 2014, Held in Conjunction with the 21st European Conference on Artificial Intelligence, ECAI 2014, Prague, Czech Republic, August 18, 2014, Revised Selected Papers"
+  ]) assert.equal(read(s), "", s);
+  // a book of ECML is never the journal Machine Learning
+  assert.equal(resolver.resolve("Machine Learning: ECML-2004").ccf.kind, "C");
 });

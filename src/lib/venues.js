@@ -176,6 +176,11 @@
   // name       the venue words with volume/pages/year tails removed (parentheses kept)
   // plain      name with parenthetical content removed (used for name matching)
   // withParens name before tail removal, parentheses kept (used for acronym extraction)
+  // "International Conference on Machine Learning, Lille, France", "European Conference on Computer Vision, Munich, Germany, September 2018": where an event was held. Only up to a country
+  // (or a state of the USA) of this list: words after a comma go on with the subject otherwise ("International Conference on Computer Vision, Image and Deep Learning"). Not Las Vegas: the WorldComp events are held there every year under bare
+  // names ("International Conference on Data Mining", DMIN)
+  const COUNTRY = "USA|U\\.S\\.A\\.?|United States(?: of America)?|UK|U\\.K\\.|United Kingdom|England|Scotland|Wales|Ireland|France|Germany|Italy|Spain|Portugal|Greece|Austria|Switzerland|Belgium|(?:The )?Netherlands|Luxembourg|Denmark|Sweden|Norway|Finland|Iceland|Poland|Czech Republic|Czechia|Slovakia|Slovenia|Hungary|Romania|Bulgaria|Croatia|Serbia|Estonia|Latvia|Lithuania|Ukraine|Russia|Turkey|Cyprus|Malta|Israel|Egypt|Morocco|Tunisia|South Africa|Kenya|Rwanda|Ethiopia|Qatar|UAE|U\\.A\\.E\\.|United Arab Emirates|Saudi Arabia|India|Sri Lanka|Nepal|Bangladesh|Pakistan|China|P\\.? ?R\\.? ?China|Hong Kong|Macau|Macao|Taiwan|Japan|Korea|South Korea|Republic of Korea|Singapore|Malaysia|Thailand|Vietnam|Viet Nam|Indonesia|(?:The )?Philippines|Australia|New Zealand|Canada|Mexico|Puerto Rico|Dominican Republic|Colombia|Ecuador|Peru|Chile|Argentina|Uruguay|Brazil|Alabama|Alaska|Arizona|California|Colorado|Connecticut|Florida|Georgia|Hawaii|Illinois|Indiana|Louisiana|Maryland|Massachusetts|Michigan|Minnesota|Nevada|New Jersey|New Mexico|New York|North Carolina|Ohio|Oregon|Pennsylvania|Tennessee|Texas|Utah|Virginia|Washington|Wisconsin|British Columbia|Ontario|Quebec";
+  const PLACE_TAIL = new RegExp(`^(.*\\b(?:Conference|Symposium|Workshop|Congress)\\b[^,…]*(?:,[^,…]*)*?),\\s*(?!Las Vegas)(?:[A-Z][^\\s,A-Z0-9]+(?:-[A-Z][^\\s,A-Z0-9]+)*(?: (?:de|del|da|do|la|los|of|the|[A-Z][^\\s,A-Z0-9]+)){0,3},\\s*(?:[A-Z]{2,3},\\s*)?)?(?:${COUNTRY})\\b\\.?(?=$|[,.;(])(?![^]*\\b(?:Conference|Symposium|Workshop|Congress|Proceedings of|Companion|Track)\\b)(?![^]*\\b(?!PMLR|JMLR|LNCS)[A-Z]{2,}[A-Za-z]*[ '’-]*\\d)[^…]*$`);
   function prepare(raw) {
     // (whitespace is collapsed first: a long run of spaces in front of a pattern would otherwise make the scan quadratic; and a venue is not longer than a thousand characters
     // — a longer text is cut, for the same reason: a run of commas in front of a pattern costs time in proportion to the square of its length)
@@ -185,6 +190,12 @@
     let truncated = /…|\.{3}/.test(s);
     if (truncated) s = s.split(/…|\.{3}/)[0];
     s = s.replace(/\s+/g, " ").trim();
+    s = s.replace(/^Conference record of (?:the )?/i, "Proceedings of the ").replace(/\s+(?:on )?CD-?ROM$/i, "").replace(PLACE_TAIL, "$1");
+    // "Proceedings of the... International Conference on Machine Learning. International Conference on Machine Learning 97": PubMed's titles name the conference a second time
+    for (const m of CONF_SIGNAL.test(s) ? [...s.matchAll(/\.\s+|\//g)].slice(0, 6) : []) {
+      const [first, again] = [s.slice(0, m.index), s.slice(m.index + m[0].length)].map((x) => canonTokens(x.replace(/\s+\d[\d\s(),–-]*$/, ""), "noOrg").join(" "));
+      if (again && CONF_SIGNAL.test(s.slice(m.index)) && (first === again || (again.includes(" ") && first.endsWith(` ${again}`)))) { s = first === again ? s.slice(0, m.index) : s.slice(m.index + m[0].length); break; }
+    }
     // "2013 IEEE RO-MAN", "Proceedings of 2013 ASP-DAC": a year in front of nothing but an acronym is the year behind it ("RO-MAN 2013"), the form every rule below knows
     s = s.replace(/^((?:Proceedings|Proc\.?)(?: of)?(?: the)? )?((?:19|20)\d{2}) ((?:(?:IEEE|ACM|IFIP|AAAI|USENIX|IAPR|EAI|IEEE\/ACM|ACM\/IEEE|IEEE\/CVF|IEEE\/RSJ|IEEE\/IFIP) )*)((?=[a-z]*[A-Z][A-Za-z0-9+/-]*[A-Z])[A-Za-z][A-Za-z0-9]*(?:[-/+][A-Za-z0-9]+)*)(?=$|\s*[,(]| Conference$)/, (m, of = "", year, org, name) => (NO_ACRONYM.test(name) || ORG.has(name.toLowerCase().replace(/\W/g, "")) ? m : `${of}${org}${name} ${year}`));
     // Springer's proceedings volumes numbered in Roman: "Algorithmic Foundations of Robotics X: Proceedings of the Tenth Workshop on …", "… IX: Selected Contributions of the Ninth …" — the volume and
@@ -198,11 +209,11 @@
       viaSeries = true; truncated = false; return name;
     });
     // Springer's books of an event's proceedings titled by its subject, then the event: "Machine Learning: ECML-95", "Machine Learning–ECML-93", "Machine Learning (ECML-95)" —
-    // the title is no journal. Only an acronym in capitals with a short year glued to it ("ECML-95", "CSCW'24"; a four-digit year after a journal's name is often the journal's
-    // own: "Journal of Machine Learning Research: JMLR 2019"), and not an acronym of the title itself ("World Wide Web: WWW'19"). The colon and dash forms are read as
+    // the title is no journal. Only an acronym in capitals with its year ("ECML-95", "CSCW'24", "ECML 2004"; not behind a title that says it is a journal's:
+    // "Journal of Machine Learning Research: JMLR 2019"), and not an acronym of the title itself ("World Wide Web: WWW'19"). The colon and dash forms are read as
     // "Machine Learning (ECML-95)", the form whose acronym is that venue's only where the title fits it ("Electron Cyclotron … (EC-15)" is no EC)
     {
-      const book = /^([A-Za-z][A-Za-z ,&'’]{3,}?)\s*(:|\s?[–—-]\s?|\()\s*([A-Z][A-Z&]{1,9}(?:[-–]|\s?['’])\d{2})\b/.exec(s);
+      const book = /^([A-Za-z][A-Za-z ,&'’]{2,}?(?:[a-z]|[A-Z](?=\s*[:(]|\s[–—-])))\s*(:|\s?[–—-]\s?|\()\s*([A-Z][A-Z&]{1,9}(?:(?:[-–]|\s?['’])\d{2}|(?<=:\s*[A-Z&]+)[-– ](?:19|20)\d{2}))\b/.exec(s);
       const initials = book ? book[1].split(/[\s-]+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join("").toUpperCase() : "";
       // (a title that is itself an event's name — "International Workshop on … (BSN'06)", "… Conference on Neural Networks (ICNN'96)" — is read as it is)
       // (and a title of two words at least: one word — "Bioinformatics: AAAI-05" — is too little to say whether the acronym's venue fits it)
@@ -1338,6 +1349,8 @@
   function cleanText(raw) {
     let key = String(raw == null ? "" : raw).slice(0, 1000).replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, "").replace(/[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]/g, "-")
       .replace(/[\u2018\u2019\u201b\u02bc]/g, "'").replace(/([A-Za-z])[\u00b4`\u2032\u02b9](?=\d{2}\b)/g, "$1'").replace(/(\s[A-Z]?[a-z]{2,})((?:19|20)\d{2})\b/g, "$1 $2").replace(/[\u201c\u201d\u201f]/g, '"').replace(/\.{3,}/g, "…").replace(/\s+/g, " ");
+    // "Proceedings of the ... AAAI Conference on Artificial Intelligence": libraries (PubMed's among them) print three dots for the edition; nothing is cut there
+    key = key.replace(/^((?:(?:proceedings|proc\.?|conference record|digest|papers|the|of|ieee|acm|ieee\/acm|acm\/ieee|ifip|usenix)\s*)*)…\s*(?=(?:the\s+)?[A-Z][A-Za-z/-]*\s(?:[^…]*\s)?(?:conference|symposium|workshop|congress|meeting|proceedings)\b)/i, (m, front) => front.trimEnd() + (front ? " " : ""));
     let end = key.length;
     while (end > 0 && /[\s,;:.]/.test(key[end - 1])) end--;
     return key.slice(0, end).trim();
@@ -1546,7 +1559,7 @@
         }
       }
       if (!inner && !p.truncated && !out.ccf && !out.core && !out.refused && !secs.length) {
-        const both = agreed(raw);
+        const both = agreed(raw) || eventAfterTitle(raw);
         if (both) { out.ccf = both.ccf; out.core = both.core; }
       }
       // a workshop / Findings / demo string is unranked on purpose, not "missing"
@@ -1579,6 +1592,24 @@
           const says = (src) => { const b = again[src]; return !!b && b.kind !== "J" && b.rule === "name" && [idx.sources[src].C.abbrs, idx.sources[src].C.weakAbbrs].some((map) => (map.get(key) || []).some((e) => e.name === b.name)); };
           if (says("ccf") || says("core")) return { ccf: again.ccf && again.ccf.kind !== "J" ? again.ccf : null, core: again.core };
         }
+      }
+      return null;
+    }
+    // "Advances in Digital Forensics VI: Sixth IFIP WG 11.9 International Conference on Digital Forensics, Hong Kong, China, …", "Integrated Network Management VI. … Proceedings of the
+    // Sixth IFIP/IEEE International Symposium on Integrated Network Management": a book's title, then the edition and the event's whole name. Not where an acronym with a year follows
+    // that says otherwise (`volumeForm`, `agreed` have read those), nor where the event is only the one it was held with → { ccf, core } | null
+    function eventAfterTitle(raw) {
+      const text = fold(raw).replace(/\s+/g, " ").trim();
+      if (volumeForm(text)) return null;
+      const m = /^[^]{6,160}?[:.]\s+(?:Proceedings of the )?((?:\d{1,3}(?:st|nd|rd|th)|(?:Twenty|Thirty|Forty|Fifty)[ -]?[A-Z]?[a-z]+|First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth|Eleventh|Twelfth|[A-Z][a-z]+teenth)\s[^]+)$/i.exec(text);
+      if (!m || /\b(?:held|conjunction|collocated|co-located|part of|jointly|affiliated)\b/i.test(m[1])) return null;
+      const commas = [...m[1].matchAll(/,\s|\.\s|\s\(|$/g)].slice(0, 5).map((x) => x.index).reverse();
+      for (const end of commas) {
+        const after = [...m[1].slice(end).matchAll(TAG)].filter((t) => /[A-Z].*[A-Z]/.test(t[2]) && !NO_ACRONYM.test(t[2]) && !ORG.has(t[2].toLowerCase()));
+        const again = end >= 20 && !after.length && resolveUncached(cleanText(m[1].slice(0, end)), true);
+        if (!again || again.refused || again.secondary) continue;
+        const whole = (b) => (b && b.kind !== "J" && b.rule === "name" ? b : null);
+        if (whole(again.ccf) || whole(again.core)) return { ccf: whole(again.ccf), core: whole(again.core) };
       }
       return null;
     }
