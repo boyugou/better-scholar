@@ -24,7 +24,7 @@ if (!pw || !chromiumPath) {
 // id, title, authors, "venue, year - publisher", address, Scholar's MLA line in three pieces (null: a request for it fails the test)
 const N = "\u00a0", E = N + "…";
 const RESULTS = [
-  ["gnn1", "The graph neural network model", `F Scarselli, M Gori, AC Tsoi${E}`, `…${N}on neural networks, 2008 - ieeexplore.ieee.org`, "https://ieeexplore.ieee.org/abstract/document/4700287/",
+  ["gnn1", "The graph neural network model", `F Scarselli, M Gori, AC Tsoi${E}`, `…${N}on neural networks, 2008 - persagen.com`, "https://persagen.com/files/misc/scarselli2009graph.pdf",
     ['Scarselli, Franco, et al. "The graph neural network model." ', "IEEE transactions on neural networks", " 20.1 (2008): 61-80."]],
   ["tidb", "TiDB: a Raft-based HTAP database", `D Huang, Q Liu, Q Cui, Z Fang, X Ma${E}`, `Proceedings of the${E}, 2020 - pages.cs.wisc.edu`, "https://pages.cs.wisc.edu/~yxy/cs764-f20/papers/tidb.pdf",
     ['Huang, Dongxu, et al. "TiDB: a Raft-based HTAP database." ', "Proceedings of the VLDB Endowment", " 13.12 (2020): 3072-3084."]],

@@ -136,6 +136,9 @@ test("a journal of Springer's or Elsevier's that is not in the table is on neith
     ["https://onlinelibrary.wiley.com/doi/abs/10.1002/(SICI)1097-024X(199904)29:4%3C341::AID-SPE1%3E3.0.CO;2-1", "CCF B SPE"], ["https://link.springer.com/article/10.1023/B:VISI.0000029664.99615.94", "CCF A IJCV"],
     ["https://link.springer.com/article/10.1007/s002360050048", "CCF C ACTA"], ["https://www.sciencedirect.com/science/article/pii/0376507579900503", "CCF B CN"], ["https://journals.sagepub.com/doi/full/10.1177/0926227X251330212", "CCF B JCS"],
     ["https://journals.sagepub.com/doi/abs/10.1177/0278364913491297", "unlisted"],
+    // (volumes by their ISBN, papers by numbers that say nothing of their journal)
+    ["https://epubs.siam.org/doi/10.1137/1.9781611977073.5", "CCF A SODA · CORE A* SODA"], ["https://epubs.siam.org/doi/abs/10.1137/1.9781611972740.43", "CCF B SDM · CORE A SDM"], ["https://link.springer.com/article/10.1023/A:1010933404324", "CCF B Machine Learning"],
+    ["https://link.springer.com/article/10.1007/BF00994018", "CCF B Machine Learning"], ["https://epubs.siam.org/doi/abs/10.1137/100790537", "CCF A SICOMP"], ["https://epubs.siam.org/doi/abs/10.1137/070704277", null],
     // (the journal's or the conference's own site)
     ["https://www.cambridge.org/core/journals/journal-of-functional-programming/article/x/ABC", "CCF B JFP"], ["https://www.cambridge.org/core/journals/robotica/article/abs/x/ABC", "unlisted"], ["https://www.cambridge.org/core/books/machine-learning/ABC", null],
     ["https://content.iospress.com/articles/journal-of-computer-security/jcs200094", "CCF B JCS"], ["https://pubs.aip.org/asa/jasa/article-abstract/28/2/168/737238/x", "CCF B JASA"], ["https://pubs.aip.org/asa/poma/article/28/2/168/737238/x", null],

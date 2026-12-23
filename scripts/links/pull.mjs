@@ -195,11 +195,12 @@ const SOURCES = {
       console.error("ieee-journals", Object.keys(out).length, "of", issns.size, "·", t, out[t].length);
     }
   },
-  // (the volumes since about 2018 have records of their own; of the older ones one row each, from the first paper that comes by)
+  // (one row for each volume, from the first paper that comes by: Crossref has the papers of SODA and SDM since 2018 as chapters of a book, the older ones as papers of proceedings)
   async siam() {
-    const row = (doi, t) => { const id = (/^10\.1137\/1\.(97[89]\d{10})(?:\.|$)/.exec(doi) || [])[1]; return id && t ? [id, t] : null; };
-    await all("siam-0", "prefix:10.1137,type:proceedings", "DOI,title", (w) => row(w.DOI, first(w.title)));
-    await all("siam-1", "prefix:10.1137,type:proceedings-article", "DOI,container-title", (w) => row(w.DOI, first(w["container-title"])));
+    for (const [i, type] of ["proceedings-article", "book-chapter"].entries()) await all("siam-" + i, "prefix:10.1137,type:" + type, "DOI,container-title", (w) => {
+      const id = (/^10\.1137\/1\.(97[89]\d{10})\./.exec(w.DOI) || [])[1], t = first(w["container-title"]);
+      return id && t ? [id, t] : null;
+    });
   },
   async papers() {
     const out = load("papers", {}), file = JSON.parse(fs.readFileSync(path.join(root, "data/links-2026.json"), "utf8")), { paperIn } = require(path.join(root, "src/lib/links.js"));
