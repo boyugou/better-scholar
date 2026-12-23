@@ -222,7 +222,7 @@ const PAGES = {
   "sat-awards": "https://satisfiability.org/SAT25/awards/",
   "cikm-year": "https://www.cikm2021.org/programme/best-paper-nominations",
   "www-best": "https://www2022.thewebconf.org/awards",
-  sc: "https://sc25.supercomputing.org/program/awards/",
+  sc: "https://sc26.supercomputing.org/program/awards/",
   siggraph: "https://blog.siggraph.org/2025/06/siggraph-2025-technical-papers-awards-best-papers-honorable-mentions-and-test-of-time.html/",
   "icml-tot-2021": "https://icml.cc/virtual/2021/test-of-time/11808",
   "nips-book-2018": "https://media.nips.cc/Conferences/NIPS2018/NIPS-2018-Conference-Book.pdf",
@@ -1493,6 +1493,7 @@ export function parseWwwBest(html, source) {
 
 // The Supercomputing conference's awards page of a year (sc<yy>.supercomputing.org/program/awards/ — only the current year's page answers; the earlier years' answer 403 and are not worked around): under
 // "Best Paper Award", "Best Student Paper Award" and "Best Reproducibility Advancement Award" a line `“Title”, Authors with affiliations; …`, and under "Test of Time Award" a line `Authors, “Title” SC05: Proceedings …`.
+// Since 2026 the title is a line of its own, after the line that describes the award, and the authors are the next one ("Name, Org; Name, Org", the test of time's followed by "SC ’09: …").
 // The poster, cluster-competition and early-career awards are not paper awards.
 export function parseScAwards(html, source = PAGES.sc) {
   const entries = [], skipped = [];
@@ -1506,12 +1507,43 @@ export function parseScAwards(html, source = PAGES.sc) {
     if (/^(?:Best Research Poster Award|Student Cluster Competition|ACM Gordon Bell|Gordon Bell|Early Career|ACM\/IEEE|HPC Ph\.?D|Best Poster)/i.test(l)) { section = null; continue; }
     if (!section) continue;
     let m = /^[“"]([^”"]{8,})[”"],\s*(.+)$/.exec(l), title, authors;
+    let from = l;
     if (m) { title = m[1]; authors = siggraphAuthors(m[2]); }
     else if ((m = /^(.+?),\s*[“"]([^”"]{8,})[”"]\s*SC\s?(\d{2})\b/.exec(l))) { title = m[2]; authors = siggraphAuthors(m[1]); }
-    else continue;
-    const py = (/\bSC\s?(\d{2})\b/.exec(l) || [])[1];
+    else if (l.length >= 8 && l.length < 250 && !/[.”"]$/.test(l) && !SECTIONS[ls[i + 1]]) {
+      // (one author's organisation and the next author are joined by "and": "Nathan Bell, Google LLC and Michael Garland, NVIDIA Corporation")
+      from = ls[i + 1] || "";
+      const who = from.replace(/,?\s*SC\s?[’']?\d{2}\s*:.*$/, "").split(/\s*;\s*/).map((g) => g.replace(/(,\s*[^,]*?)\s+and\s+([^,]+)(?=,)/g, (all, org, name) => (ORG.test(org) && isPerson(name) ? `${org}; ${name}` : all))).join("; ");
+      title = l; authors = siggraphAuthors(who);
+      if (authors.length) i++;
+    } else continue;
+    const py = (/\bSC\s?[’']?(\d{2})\b/.exec(from) || [])[1];
     if (authors.length) entries.push({ venue: "SC", year, award: section[0], awardLabel: section[1], title: cleanTitle(title), authors, track: "main", source, evidence: `SC${String(year).slice(2)} ${section[1]}: ${title} — ${authors.join(", ")}`, ...(section[0] === "tot" && py ? { paperYear: 2000 + parseInt(py, 10) } : {}) });
     else skipped.push(`${year}: not read: ${title.slice(0, 50)}`);
+  }
+  return { entries, skipped };
+}
+
+// SIGGRAPH Asia's own page of a year's award winners (asia.siggraph.org/<year>/program/award-winners/): one part per programme, and of these only "Technical Papers" — "Best Paper Awards" and "Honorable Mentions", each
+// paper a line "• Title" and a line "o Authors: A, B and C." The art papers, the educator's forum, the posters and the shows have awards of the same names and are not read.
+export function parseSiggraphAsia(html, source) {
+  const entries = [], skipped = [];
+  const year = parseInt((/asia\.siggraph\.org\/(\d{4})\//.exec(source) || [])[1], 10);
+  const ls = lines(html).map((x) => x.normalize("NFC").replace(ZW, "").trim()).filter(Boolean);
+  const at = ls.findIndex((l, i) => l === "Technical Papers" && /^Best Papers?(?: Awards?)?$/i.test(ls[i + 1] || ""));
+  if (!year || at < 0) return { entries, skipped: ["no technical papers awards"] };
+  let award = null;
+  for (let i = at + 1; i < ls.length; i++) {
+    const l = ls[i];
+    if (/^Best Papers?(?: Awards?)?$/i.test(l)) { award = ["best", "Best Paper Award"]; continue; }
+    if (/^Honou?rable Mentions?(?: Awards?)?$/i.test(l)) { award = ["runner-up", "Honorable Mention"]; continue; }
+    const t = /^•\s*(\S.{7,})$/.exec(l);
+    if (!t) break;                                                                             // (the next part's heading)
+    const who = /^o\s+Authors?:\s*(.+)$/.exec(ls[i + 1] || "");
+    const authors = who ? siggraphAuthors(who[1]) : [];
+    if (!authors.length) { skipped.push(`${year}: not read: ${t[1].slice(0, 50)}`); continue; }
+    i++;
+    entries.push({ venue: "SIGGRAPH Asia", year, award: award[0], awardLabel: award[1], title: cleanTitle(t[1]), authors, track: "main", source, evidence: `${award[1]}: ${t[1]} … Authors: ${authors.join(", ")}` });
   }
   return { entries, skipped };
 }
@@ -3769,7 +3801,7 @@ export function venueGuard(entries, page) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [kind, file, srcUrl] = process.argv.slice(2);
   const venues = { popl: "POPL", pldi: "PLDI", icfp: "ICFP", oopsla: "OOPSLA" };
-  const parse = venues[kind] ? (h, src) => parseSigplan(h, venues[kind], src) : RAS[kind] ? (h, src) => parseRas(h, RAS[kind], src) : { www: parseWww, isca: parseIsca, micro: parseMicro, dijkstra: parseDijkstra, focs: parseFocs, sigops: parseSigopsHof, eurosys: parseEurosysTot, aamas: parseAamas, ec: parseEcTot, asplos: parseAsplosMip, iacr: parseIacrTot, tcc: parseTccTot, sigmobile: parseSigmobileTot, sensys: parseSensysTot, pkc: (h, src) => parseTccTot(h, src, "PKC"), ches: parseChesTot, hpca: parseHpcaTot, imc: parseImcTot, vis: parseVisTot, icde: parseIcdeInfluential, ismar: parseIsmarAwards, icse: parseIcseMip, lics: parseLicsTot, "lics-dp": parseLicsDistinguished, aaai: parseAaaiClassic, icaps: parseIcapsInfluential, swsa: parseSwsaTenYear, sigmm: parseSigmmTot, ht: parseHtEngelbart, doceng: parseDocengBest, newton: parseSigdaNewton, sigspatial: parseSigspatial, sigcse: parseSigcseTot, icwsm: parseIcwsmAwards, etaps: parseEtapsTot, "etaps-bp": parseEtapsBest, gecco: parseGeccoImpact, "kdd-bp": parseKddBest, "kdd-tot": parseKddTot, sigcomm: parseSigcommTot, "nips-book-2018": parseNipsBookTot, dac: parseDacMip, "asplos-year": parseAsplosYear, "sigcomm-year": parseSigcommProgram, "colt-year": parseColtAwards, "corl-year": parseCorlAwards, "rss-year": parseRssAwards, "sosp-program": parseSospProgram, recsys: parseRecsysBest, aistats: parseAistatsAwards, uai: parseUaiAwards, icassp: parseIcasspAwards, coling: parseColingAwards, interspeech: parseInterspeechBest, ecml: parseEcmlAwards, infocom: parseInfocomBest, eurosp: parseEurospAwards, "wsdm-year": parseWsdmYear, "ppopp-year": parsePpoppYear, ics: parseIcsAwards, ipdps: parseIpdpsBest, ecir: parseEcirAwards, "focs-best": parseFocsBest, "ccc-year": parseCccProgram, "mobisys-html": parseMobisysHtml, "sensys-year": parseSensysYear, "isca-best": parseIscaBest, "micro-best": parseMicroBest, "hri-year": parseHriAwards, "imc-year": parseImcProgram, "models-awards": parseModelsAwards, "jcdl-awards": parseJcdlAwards, "gecco-best": parseGeccoBest, "bmvc-awards": parseBmvcAwards, "vrst-best": parseVrstBest, "assets-sui": parseAssetsSuiAwards, "autoui-best": parseAutoUiBest, "acmmm-awards": parseAcmmmAwards, "ieeevr-best": parseIeeeVrBest, "icc-best": parseIccBest, "wcnc-best": parseWcncBest, "globecom-best": parseGlobecomBest, "chiir-best": parseChiirBest, "sigcomm25": parseSigcomm25Awards, "ecml-authors-first": parseEcmlAwardsAuthorsFirst, cidr: parseCidrAwards, "www-year": parseWwwYearAwards, "pimrc-best": parsePimrcBest, "ccnc-awards": parseCcncAwards, "noms-awards": parseNomsAwards, "miccai-best": parseMiccaiBest, "ecai-awards": parseEcaiAwards, "icdt-awards": parseIcdtAwards, "eatcs-paper": parseEatcsPaper, "cade-awards": parseCadeAwards, "dsn-best": parseDsnBest, "tcfpga-best": parseTcfpgaBest, "mccalla-awards": parseMccallaAwards, "umap-best": parseUmapBest, "recomb-awards": parseRecombAwards, "spaa-awards": parseSpaaAwards, "esweek-awards": parseEsweekAwards, "hscc-past": parseHsccPast, "date-best": parseDateBest, "date-awards": parseDateAwards, "dac-best": parseDacBest, "ceda-paper": parseCedaPaper, "sca-awards": parseScaAwards, "middleware-awards": parseMiddlewareAwards, "cp-awards": parseCpAwards, "naacl-best": parseNaaclBest, "ubicomp-sc": parseUbicompSc, "ecir-labelled": parseEcirLabelled, "iswc-semweb": parseIswcSemWeb, "dasfaa-awards": parseDasfaaAwards, "fmcad-awards": parseFmcadAwards, "kr-preface": parseKrPreface, "bpm-awards": parseBpmAwards, "socg-awards": parseSocgAwards, "sat-awards": parseSatAwards, "cikm-year": parseCikmNominations, "mobisys-year": parseMobisysYear, "mobicom-year": parseMobicomYear, sc: parseScAwards, "www-best": parseWwwBest, mobicom: parseMobicomBest, siggraph: parseSiggraphAwards, icdm: parseIcdmBest, ubicomp: parseUbicompAwards, "icml-tot-2021": (h, src) => parseVirtualTotDetail(h, src), "neurips-2022": parseNeuripsBlogTot, "neurips-2024": parseNeuripsBlogTot }[kind];
+  const parse = venues[kind] ? (h, src) => parseSigplan(h, venues[kind], src) : RAS[kind] ? (h, src) => parseRas(h, RAS[kind], src) : { www: parseWww, isca: parseIsca, micro: parseMicro, dijkstra: parseDijkstra, focs: parseFocs, sigops: parseSigopsHof, eurosys: parseEurosysTot, aamas: parseAamas, ec: parseEcTot, asplos: parseAsplosMip, iacr: parseIacrTot, tcc: parseTccTot, sigmobile: parseSigmobileTot, sensys: parseSensysTot, pkc: (h, src) => parseTccTot(h, src, "PKC"), ches: parseChesTot, hpca: parseHpcaTot, imc: parseImcTot, vis: parseVisTot, icde: parseIcdeInfluential, ismar: parseIsmarAwards, icse: parseIcseMip, lics: parseLicsTot, "lics-dp": parseLicsDistinguished, aaai: parseAaaiClassic, icaps: parseIcapsInfluential, swsa: parseSwsaTenYear, sigmm: parseSigmmTot, ht: parseHtEngelbart, doceng: parseDocengBest, newton: parseSigdaNewton, sigspatial: parseSigspatial, sigcse: parseSigcseTot, icwsm: parseIcwsmAwards, etaps: parseEtapsTot, "etaps-bp": parseEtapsBest, gecco: parseGeccoImpact, "kdd-bp": parseKddBest, "kdd-tot": parseKddTot, sigcomm: parseSigcommTot, "nips-book-2018": parseNipsBookTot, dac: parseDacMip, "asplos-year": parseAsplosYear, "sigcomm-year": parseSigcommProgram, "colt-year": parseColtAwards, "corl-year": parseCorlAwards, "rss-year": parseRssAwards, "sosp-program": parseSospProgram, recsys: parseRecsysBest, aistats: parseAistatsAwards, uai: parseUaiAwards, icassp: parseIcasspAwards, coling: parseColingAwards, interspeech: parseInterspeechBest, ecml: parseEcmlAwards, infocom: parseInfocomBest, eurosp: parseEurospAwards, "wsdm-year": parseWsdmYear, "ppopp-year": parsePpoppYear, ics: parseIcsAwards, ipdps: parseIpdpsBest, ecir: parseEcirAwards, "focs-best": parseFocsBest, "ccc-year": parseCccProgram, "mobisys-html": parseMobisysHtml, "sensys-year": parseSensysYear, "isca-best": parseIscaBest, "micro-best": parseMicroBest, "hri-year": parseHriAwards, "imc-year": parseImcProgram, "models-awards": parseModelsAwards, "jcdl-awards": parseJcdlAwards, "gecco-best": parseGeccoBest, "bmvc-awards": parseBmvcAwards, "vrst-best": parseVrstBest, "assets-sui": parseAssetsSuiAwards, "autoui-best": parseAutoUiBest, "acmmm-awards": parseAcmmmAwards, "ieeevr-best": parseIeeeVrBest, "icc-best": parseIccBest, "wcnc-best": parseWcncBest, "globecom-best": parseGlobecomBest, "chiir-best": parseChiirBest, "sigcomm25": parseSigcomm25Awards, "ecml-authors-first": parseEcmlAwardsAuthorsFirst, cidr: parseCidrAwards, "www-year": parseWwwYearAwards, "pimrc-best": parsePimrcBest, "ccnc-awards": parseCcncAwards, "noms-awards": parseNomsAwards, "miccai-best": parseMiccaiBest, "ecai-awards": parseEcaiAwards, "icdt-awards": parseIcdtAwards, "eatcs-paper": parseEatcsPaper, "cade-awards": parseCadeAwards, "dsn-best": parseDsnBest, "tcfpga-best": parseTcfpgaBest, "mccalla-awards": parseMccallaAwards, "umap-best": parseUmapBest, "recomb-awards": parseRecombAwards, "spaa-awards": parseSpaaAwards, "esweek-awards": parseEsweekAwards, "hscc-past": parseHsccPast, "date-best": parseDateBest, "date-awards": parseDateAwards, "dac-best": parseDacBest, "ceda-paper": parseCedaPaper, "sca-awards": parseScaAwards, "middleware-awards": parseMiddlewareAwards, "cp-awards": parseCpAwards, "naacl-best": parseNaaclBest, "ubicomp-sc": parseUbicompSc, "ecir-labelled": parseEcirLabelled, "iswc-semweb": parseIswcSemWeb, "dasfaa-awards": parseDasfaaAwards, "fmcad-awards": parseFmcadAwards, "kr-preface": parseKrPreface, "bpm-awards": parseBpmAwards, "socg-awards": parseSocgAwards, "sat-awards": parseSatAwards, "cikm-year": parseCikmNominations, "mobisys-year": parseMobisysYear, "mobicom-year": parseMobicomYear, sc: parseScAwards, "www-best": parseWwwBest, mobicom: parseMobicomBest, siggraph: parseSiggraphAwards, "siggraph-asia": parseSiggraphAsia, icdm: parseIcdmBest, ubicomp: parseUbicompAwards, "icml-tot-2021": (h, src) => parseVirtualTotDetail(h, src), "neurips-2022": parseNeuripsBlogTot, "neurips-2024": parseNeuripsBlogTot }[kind];
   if (!parse) { console.error("usage: tot.mjs www|isca|micro|dijkstra|popl|pldi|icfp|oopsla|focs|sigops [saved-page.html]"); process.exit(2); }
   const html = file ? readFileSync(file, "utf8") : await (await fetch(PAGES[kind], { headers: { "user-agent": "better-scholar award reader (reads one public page)" } })).text();
   const parsed = parse(html, srcUrl || PAGES[kind]);

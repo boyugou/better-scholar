@@ -1748,6 +1748,37 @@ test("SC awards page: best paper, best student paper and reproducibility lines `
   assert.deepEqual(skipped, []);
 });
 
+test("the Supercomputing conference's awards page since 2026: the title on a line of its own, the authors on the next; the lines that describe an award are no title", async () => {
+  const { parseScAwards } = await import("../scripts/awards/tot.mjs");
+  const filler = Array.from({ length: 35 }, (_, i) => `<p>Menu ${i}</p>`).join("");
+  const html = `${filler}<h4>Test of Time Award</h4><p>The Test of Time award recognizes a paper from a past SC conference that has deeply influenced the HPC discipline.</p><p>Implementing Sparse Matrix-Vector Multiplication on Throughput-Oriented Processors</p><p>Nathan Bell, Google LLC and Michael Garland, NVIDIA Corporation, SC ’09: International Conference for High Performance Computing, Article No.: 18, Pages 1–11</p>
+<h4>Best Paper Award</h4><p>The SC Papers Committee follows a rigorous evaluation process.</p><p>Sensor Placement for Tsunami Early Warning</p><p>Sreeram Venkat, Stefan Henneking, Omar Ghattas, The University of Texas at Austin</p>
+<h4>Best Student Paper Award</h4><p>Do We Need Tensor Cores for Stencil Computations?</p><p>Qiqi Gu, Shanghai Jiao Tong University; Heng Shi, Shanghai Enflame Technology Co., Ltd., Shanghai Jiao Tong University</p>
+<h4>Best Research Poster Award</h4><p>JUNIQ Benchmark Suite: A Decade of Application Benchmarks</p><p>Ashwin Kumar Karnad, Dennis Willsch, Forschungszentrum Jülich</p>`;
+  const { entries, skipped } = parseScAwards(html, "https://sc26.supercomputing.org/program/awards/");
+  assert.deepEqual(entries.map((e) => `${e.year} ${e.award} ${e.paperYear || "-"} ${e.title} | ${e.authors.join("; ")}`), [
+    "2026 tot 2009 Implementing Sparse Matrix-Vector Multiplication on Throughput-Oriented Processors | Nathan Bell; Michael Garland",
+    "2026 best - Sensor Placement for Tsunami Early Warning | Sreeram Venkat; Stefan Henneking; Omar Ghattas",
+    "2026 student - Do We Need Tensor Cores for Stencil Computations? | Qiqi Gu; Heng Shi"
+  ]);
+  assert.deepEqual(skipped, []);
+});
+
+test("SIGGRAPH Asia's award winners: the technical papers only; the other programmes have awards of the same names", async () => {
+  const { parseSiggraphAsia } = await import("../scripts/awards/tot.mjs");
+  const html = `<p>10. Technical Papers Awards</p><h2>Art Papers</h2><h3>Best Paper Award</h3><p>• Cloud Scripts: Machines That Inscribe<br />o Author: Kian Peng Ong.</p>
+<h2>Technical Papers</h2><h3>Best Paper Awards</h3><p>• Efficient Open-Boundary Poisson Solves<br />o Authors: Xingyu Ni, Mathieu Desbrun and Taku Komura.</p><p>• A Paper Without Its Authors</p>
+<h3>Honorable Mentions</h3><p>• AROMA: Augmented Reality Optimized Tone Mapping<br />o Authors: Alexandre Chapiro and Rafal Mantiuk.</p>
+<h2>Workshops</h2><h3>Best Paper Award</h3><p>• A Workshop Paper of the Year<br />o Authors: Some One and Any Body.</p>`;
+  const { entries, skipped } = parseSiggraphAsia(html, "https://asia.siggraph.org/2026/program/award-winners/");
+  assert.deepEqual(entries.map((e) => `${e.venue} ${e.year} ${e.award} ${e.title} | ${e.authors.join("; ")}`), [
+    "SIGGRAPH Asia 2026 best Efficient Open-Boundary Poisson Solves | Xingyu Ni; Mathieu Desbrun; Taku Komura",
+    "SIGGRAPH Asia 2026 runner-up AROMA: Augmented Reality Optimized Tone Mapping | Alexandre Chapiro; Rafal Mantiuk"
+  ]);
+  assert.deepEqual(skipped, ["2026: not read: A Paper Without Its Authors"]);
+  assert.deepEqual(parseSiggraphAsia("<p>Nothing</p>", "https://asia.siggraph.org/2026/program/award-winners/").entries, []);
+});
+
 test("a MobiCom year's awards page: best paper, best community paper and best artifact papers with their authors; video, poster and reviewer awards are left out", async () => {
   const { parseMobicomYear } = await import("../scripts/awards/tot.mjs");
   const filler = Array.from({ length: 30 }, (_, i) => `<p>Menu ${i}</p>`).join("");

@@ -18,6 +18,8 @@
   names; your name is marked only where the full list and the line agree.
 - **Settings are stored as what differs from the defaults.** The complete record had come to within a few bytes of Chrome's limit for one item. Every
   name and search of your own can now be at its longest at once. A record of an earlier version is read as before.
+- **Awards of late 2026**: 24 more papers, from the conferences' own pages — NeurIPS (its five best papers, four runners-up and the test of time), SC and
+  SIGGRAPH Asia.
 - The check of the bundled CORE ranks compares the ranks, not the file: the ICORE portal changed the bytes of its export and no rank in it.
 
 ## 2.41.0 — 2026-10-15

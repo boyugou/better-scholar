@@ -1,10 +1,10 @@
 {
  "meta": {
   "label": "Paper awards (curated)",
-  "edition": "2026-10",
+  "edition": "2026-12",
   "scope": "main-conference paper awards (best / outstanding / distinguished / runner-up / student / test of time) of the listed venues, 1990-2026, from official award pages",
   "note": "Not exhaustive: a paper that is not listed simply has no mark. Every entry carries the official page it was read from and a quoted snippet; see data/README.md.",
-  "count": 11851
+  "count": 11875
  },
  "entries": [
   {
@@ -143017,6 +143017,237 @@
    "evidence": "Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks — Test of Time Award"
   },
   {
+   "venue": "NeurIPS",
+   "year": 2026,
+   "award": "best",
+   "awardLabel": "Best Paper",
+   "title": "Geometry-Aware Similarity Metrics for Neural Representations on Riemannian and Statistical Manifolds",
+   "authors": [
+    "N. Alex Cayco-Gajic",
+    "Arthur Pellegrino"
+   ],
+   "track": "main",
+   "source": "https://neurips.cc/virtual/2026/awards_detail",
+   "alsoAt": [
+    "https://blog.neurips.cc/2026/12/08/neurips-2026-best-paper-awards/"
+   ],
+   "evidence": "Geometry-Aware Similarity Metrics for Neural Representations on Riemannian and Statistical Manifolds — Best Paper"
+  },
+  {
+   "venue": "NeurIPS",
+   "year": 2026,
+   "award": "best",
+   "awardLabel": "Best Paper (Evaluations & Datasets track)",
+   "title": "MOVEBENCH: A Benchmark for Global-Scale Wildlife Movement Forecasting",
+   "authors": [
+    "Justin Kay",
+    "Shir Bar",
+    "Ellen O Aikens",
+    "Martin Becker",
+    "Francesca Cagnacci",
+    "Juliet Cohen",
+    "Scott W Forrest",
+    "Jessica Kendall-Bar",
+    "Madeleine Lucas",
+    "Macon Overcast",
+    "Meredith S Palmer",
+    "Will Rogers",
+    "Nicholas J Russo",
+    "Christian Rutz",
+    "Larissa T Beumer",
+    "Michael B Brown",
+    "Ying-Chi Chan",
+    "Sarah C Davidson",
+    "Diego E Soto",
+    "Anne G Hertel",
+    "Roland Kays",
+    "Benjamin Koger",
+    "Guram Mikaberidze",
+    "Thomas Mueller",
+    "Ruth Oliver",
+    "Thorsten Papenbrock",
+    "Robert Patchett",
+    "Jared A Stabach",
+    "Dane Taylor",
+    "Scott W Yanco",
+    "Sara Beery"
+   ],
+   "track": "datasets",
+   "source": "https://blog.neurips.cc/2026/12/08/neurips-2026-best-paper-awards/",
+   "alsoAt": [
+    "https://neurips.cc/virtual/2026/awards_detail"
+   ],
+   "evidence": "MOVEBENCH: A Benchmark for Global-Scale Wildlife Movement Forecasting — Best Paper (Evaluations & Datasets track)"
+  },
+  {
+   "venue": "NeurIPS",
+   "year": 2026,
+   "award": "best",
+   "awardLabel": "Best Paper",
+   "title": "Nemotron-Cascade: Scaling Cascaded Reinforcement Learning for General-Purpose Reasoning Models",
+   "authors": [
+    "Boxin Wang",
+    "Chankyu Lee",
+    "Nayeon Lee",
+    "Sheng-Chieh Lin",
+    "Wenliang Dai",
+    "Yang Chen",
+    "Yangyi Chen",
+    "Zhuolin Yang",
+    "Zihan Liu",
+    "Mohammad Shoeybi",
+    "Bryan Catanzaro",
+    "Wei Ping"
+   ],
+   "track": "main",
+   "source": "https://neurips.cc/virtual/2026/awards_detail",
+   "alsoAt": [
+    "https://blog.neurips.cc/2026/12/08/neurips-2026-best-paper-awards/"
+   ],
+   "evidence": "Nemotron-Cascade: Scaling Cascaded Reinforcement Learning for General-Purpose Reasoning Models — Best Paper"
+  },
+  {
+   "venue": "NeurIPS",
+   "year": 2026,
+   "award": "best",
+   "awardLabel": "Best Paper",
+   "title": "Scale-Sensitive Shattering: Learnability and Evaluability at Optimal Scale",
+   "authors": [
+    "Shashaank Aiyer",
+    "Yishay Mansour",
+    "Shay Moran",
+    "Han Shao",
+    "Tom Waknine"
+   ],
+   "track": "main",
+   "source": "https://neurips.cc/virtual/2026/awards_detail",
+   "alsoAt": [
+    "https://blog.neurips.cc/2026/12/08/neurips-2026-best-paper-awards/"
+   ],
+   "evidence": "Scale-Sensitive Shattering: Learnability and Evaluability at Optimal Scale — Best Paper"
+  },
+  {
+   "venue": "NeurIPS",
+   "year": 2026,
+   "award": "best",
+   "awardLabel": "Best Paper",
+   "title": "Targeted Review for AI-Assisted Biodiversity Surveys: Active Continuous-Score Occupancy Modeling",
+   "authors": [
+    "Timm Haucke",
+    "Lauren Harrell",
+    "Justin Kay",
+    "Mary K Clapp",
+    "Sara Beery"
+   ],
+   "track": "main",
+   "source": "https://neurips.cc/virtual/2026/awards_detail",
+   "alsoAt": [
+    "https://blog.neurips.cc/2026/12/08/neurips-2026-best-paper-awards/"
+   ],
+   "evidence": "Targeted Review for AI-Assisted Biodiversity Surveys: Active Continuous-Score Occupancy Modeling — Best Paper"
+  },
+  {
+   "venue": "NeurIPS",
+   "year": 2026,
+   "award": "runner-up",
+   "awardLabel": "Best Paper Runner-up (Evaluations & Datasets track)",
+   "title": "Are Evaluation Outcomes Artifacts of Design Choices? Evidence from 1,134 Counterfactual Resume Screening Studies",
+   "authors": [
+    "Nicole Meister",
+    "Hannah Cha",
+    "Mohammed Alsobay",
+    "Alexandra Chouldechova",
+    "Alex Dow",
+    "Hanna Wallach",
+    "Jennifer Wortman Vaughan",
+    "Carlos Guestrin",
+    "Tatsunori Hashimoto",
+    "Solon Barocas"
+   ],
+   "track": "datasets",
+   "source": "https://blog.neurips.cc/2026/12/08/neurips-2026-best-paper-awards/",
+   "alsoAt": [
+    "https://neurips.cc/virtual/2026/awards_detail"
+   ],
+   "evidence": "Are Evaluation Outcomes Artifacts of Design Choices? Evidence from 1,134 Counterfactual Resume Screening Studies — Best Paper Runner-up (Evaluations & Datasets track)"
+  },
+  {
+   "venue": "NeurIPS",
+   "year": 2026,
+   "award": "runner-up",
+   "awardLabel": "Best Paper Runner-up (Evaluations & Datasets track)",
+   "title": "HABIT: Human-Aware Behavior and Interaction Training Dataset for Robot Manipulation",
+   "authors": [
+    "Jaehwi Song",
+    "Suchae Jeong",
+    "Byeongguk Jeon",
+    "Sungdong Kim",
+    "Hyungmok Son",
+    "Kimin Lee"
+   ],
+   "track": "datasets",
+   "source": "https://blog.neurips.cc/2026/12/08/neurips-2026-best-paper-awards/",
+   "alsoAt": [
+    "https://neurips.cc/virtual/2026/awards_detail"
+   ],
+   "evidence": "HABIT: Human-Aware Behavior and Interaction Training Dataset for Robot Manipulation — Best Paper Runner-up (Evaluations & Datasets track)"
+  },
+  {
+   "venue": "NeurIPS",
+   "year": 2026,
+   "award": "runner-up",
+   "awardLabel": "Best Paper Runner-up",
+   "title": "Prediction Under Imperfect Compression: A Theory of Approximate MDL",
+   "authors": [
+    "Qian Li",
+    "Xinyu Mao",
+    "Shang-Hua Teng",
+    "Guangxu Yang"
+   ],
+   "track": "main",
+   "source": "https://neurips.cc/virtual/2026/awards_detail",
+   "alsoAt": [
+    "https://blog.neurips.cc/2026/12/08/neurips-2026-best-paper-awards/"
+   ],
+   "evidence": "Prediction Under Imperfect Compression: A Theory of Approximate MDL — Best Paper Runner-up"
+  },
+  {
+   "venue": "NeurIPS",
+   "year": 2026,
+   "award": "runner-up",
+   "awardLabel": "Best Paper Runner-up",
+   "title": "Uniform-in-Time Weak Propagation of Chaos in Shallow Neural Networks",
+   "authors": [
+    "Margalit Glasgow",
+    "Joan Bruna"
+   ],
+   "track": "main",
+   "source": "https://neurips.cc/virtual/2026/awards_detail",
+   "alsoAt": [
+    "https://blog.neurips.cc/2026/12/08/neurips-2026-best-paper-awards/"
+   ],
+   "evidence": "Uniform-in-Time Weak Propagation of Chaos in Shallow Neural Networks — Best Paper Runner-up"
+  },
+  {
+   "venue": "NeurIPS",
+   "year": 2026,
+   "award": "tot",
+   "awardLabel": "Test of Time Award",
+   "title": "Equality of Opportunity in Supervised Learning",
+   "authors": [
+    "Moritz Hardt",
+    "Eric Price",
+    "Nati Srebro"
+   ],
+   "track": "main",
+   "paperYear": 2016,
+   "source": "https://neurips.cc/virtual/2026/awards_detail",
+   "alsoAt": [
+    "https://blog.neurips.cc/2026/12/12/neurips-2026-test-of-time-paper-award/"
+   ],
+   "evidence": "Equality of Opportunity in Supervised Learning — Test of Time Award"
+  },
+  {
    "venue": "NOMS",
    "year": 2025,
    "award": "best",
@@ -159520,6 +159751,70 @@
    "evidence": "SC25 Test of Time Award: The Globus Striped GridFTP Framework and Server — William Allcock, John Bresnahan, Rajkumar Kettimuthu, Michael Link, Catalin Dumitrescu, Ioan Raicu, Ian Foster"
   },
   {
+   "venue": "SC",
+   "year": 2026,
+   "award": "best",
+   "awardLabel": "Best Paper Award",
+   "title": "Sensor Placement for Tsunami Early Warning via Large-Scale Bayesian Optimal Experimental Design",
+   "authors": [
+    "Sreeram Venkat",
+    "Stefan Henneking",
+    "Omar Ghattas"
+   ],
+   "track": "main",
+   "source": "https://sc26.supercomputing.org/program/awards/",
+   "evidence": "SC26 Best Paper Award: Sensor Placement for Tsunami Early Warning via Large-Scale Bayesian Optimal Experimental Design — Sreeram Venkat, Stefan Henneking, Omar Ghattas"
+  },
+  {
+   "venue": "SC",
+   "year": 2026,
+   "award": "category",
+   "awardLabel": "Best Reproducibility Advancement Award",
+   "title": "3D Gaussian Splatting for Scientific Particle Data Compression and Rendering",
+   "authors": [
+    "Bo Jiang",
+    "Youyuan Liu",
+    "Taolue Yang",
+    "Sheng Di",
+    "Sian Jin"
+   ],
+   "track": "main",
+   "source": "https://sc26.supercomputing.org/program/awards/",
+   "evidence": "SC26 Best Reproducibility Advancement Award: 3D Gaussian Splatting for Scientific Particle Data Compression and Rendering — Bo Jiang, Youyuan Liu, Taolue Yang, Sheng Di, Sian Jin"
+  },
+  {
+   "venue": "SC",
+   "year": 2026,
+   "award": "student",
+   "awardLabel": "Best Student Paper Award",
+   "title": "Do We Need Tensor Cores for Stencil Computations?",
+   "authors": [
+    "Qiqi Gu",
+    "Chenpeng Wu",
+    "Heng Shi",
+    "Jianguo Yao",
+    "Haibing Guan"
+   ],
+   "track": "main",
+   "source": "https://sc26.supercomputing.org/program/awards/",
+   "evidence": "SC26 Best Student Paper Award: Do We Need Tensor Cores for Stencil Computations? — Qiqi Gu, Chenpeng Wu, Heng Shi, Jianguo Yao, Haibing Guan"
+  },
+  {
+   "venue": "SC",
+   "year": 2026,
+   "award": "tot",
+   "awardLabel": "Test of Time Award",
+   "title": "Implementing Sparse Matrix-Vector Multiplication on Throughput-Oriented Processors",
+   "authors": [
+    "Nathan Bell",
+    "Michael Garland"
+   ],
+   "track": "main",
+   "paperYear": 2009,
+   "source": "https://sc26.supercomputing.org/program/awards/",
+   "evidence": "SC26 Test of Time Award: Implementing Sparse Matrix-Vector Multiplication on Throughput-Oriented Processors — Nathan Bell, Michael Garland"
+  },
+  {
    "venue": "SCA",
    "year": 2018,
    "award": "best",
@@ -165454,6 +165749,180 @@
    "track": "main",
    "source": "https://asia.siggraph.org/2025/program/award-winners/",
    "evidence": "Honorable Mention Award: Scattering-Aware Color Calibration for 3D Printers Using a Simple Calibration Target … Authors: Tomas Iser, Tobias Rittig, Alexander Wilkie"
+  },
+  {
+   "venue": "SIGGRAPH Asia",
+   "year": 2026,
+   "award": "best",
+   "awardLabel": "Best Paper Award",
+   "title": "A Unified Multi-scale Method for Simulating Two-phase Immiscible Flows",
+   "authors": [
+    "Joel Wretborn",
+    "Alexey Stomakhin",
+    "Christopher Batty"
+   ],
+   "track": "main",
+   "source": "https://asia.siggraph.org/2026/program/award-winners/",
+   "evidence": "Best Paper Award: A Unified Multi-scale Method for Simulating Two-phase Immiscible Flows … Authors: Joel Wretborn, Alexey Stomakhin, Christopher Batty"
+  },
+  {
+   "venue": "SIGGRAPH Asia",
+   "year": 2026,
+   "award": "best",
+   "awardLabel": "Best Paper Award",
+   "title": "Dirichlet Splatting: Differentiable Rendering for Wave-Based Inverse Problems",
+   "authors": [
+    "Xingyu Chen",
+    "Wuqiong Zhao",
+    "Xinyu Zhang",
+    "Tzu-Mao Li"
+   ],
+   "track": "main",
+   "source": "https://asia.siggraph.org/2026/program/award-winners/",
+   "evidence": "Best Paper Award: Dirichlet Splatting: Differentiable Rendering for Wave-Based Inverse Problems … Authors: Xingyu Chen, Wuqiong Zhao, Xinyu Zhang, Tzu-Mao Li"
+  },
+  {
+   "venue": "SIGGRAPH Asia",
+   "year": 2026,
+   "award": "best",
+   "awardLabel": "Best Paper Award",
+   "title": "Dynamic GPU Voxel Grids and Voxel-sequential Processing in NanoVDB",
+   "authors": [
+    "Eftychios Sifakis",
+    "Francis Williams",
+    "Christopher Horvath",
+    "Rohan Sawhney",
+    "Mark Harris",
+    "Jonathan Swartz",
+    "Ken Museth"
+   ],
+   "track": "main",
+   "source": "https://asia.siggraph.org/2026/program/award-winners/",
+   "evidence": "Best Paper Award: Dynamic GPU Voxel Grids and Voxel-sequential Processing in NanoVDB … Authors: Eftychios Sifakis, Francis Williams, Christopher Horvath, Rohan Sawhney, Mark Harris, Jonathan Swartz, Ken Museth"
+  },
+  {
+   "venue": "SIGGRAPH Asia",
+   "year": 2026,
+   "award": "best",
+   "awardLabel": "Best Paper Award",
+   "title": "Efficient Open-Boundary Poisson Solves",
+   "authors": [
+    "Xingyu Ni",
+    "Jiong Chen",
+    "Siyuan Chen",
+    "Caoliwen Wang",
+    "Mathieu Desbrun",
+    "Taku Komura"
+   ],
+   "track": "main",
+   "source": "https://asia.siggraph.org/2026/program/award-winners/",
+   "evidence": "Best Paper Award: Efficient Open-Boundary Poisson Solves … Authors: Xingyu Ni, Jiong Chen, Siyuan Chen, Caoliwen Wang, Mathieu Desbrun, Taku Komura"
+  },
+  {
+   "venue": "SIGGRAPH Asia",
+   "year": 2026,
+   "award": "best",
+   "awardLabel": "Best Paper Award",
+   "title": "High-fidelity Multi-view Hair Reconstruction via Spherical Orientation Distribution Functions",
+   "authors": [
+    "Zhongsi Tang",
+    "Jiahao Geng",
+    "Xinyuan Liu",
+    "Zhong Ren",
+    "Youyi Zheng",
+    "Yanlin Weng",
+    "Kun Zhou"
+   ],
+   "track": "main",
+   "source": "https://asia.siggraph.org/2026/program/award-winners/",
+   "evidence": "Best Paper Award: High-fidelity Multi-view Hair Reconstruction via Spherical Orientation Distribution Functions … Authors: Zhongsi Tang, Jiahao Geng, Xinyuan Liu, Zhong Ren, Youyi Zheng, Yanlin Weng, Kun Zhou"
+  },
+  {
+   "venue": "SIGGRAPH Asia",
+   "year": 2026,
+   "award": "runner-up",
+   "awardLabel": "Honorable Mention",
+   "title": "AROMA: Augmented Reality Optimized Tone Mapping",
+   "authors": [
+    "Alexandre Chapiro",
+    "Krzysztof Wolski",
+    "Edgar Velazquez-Armendariz",
+    "Jon McElvain",
+    "Ajit Ninan",
+    "Rafal Mantiuk"
+   ],
+   "track": "main",
+   "source": "https://asia.siggraph.org/2026/program/award-winners/",
+   "evidence": "Honorable Mention: AROMA: Augmented Reality Optimized Tone Mapping … Authors: Alexandre Chapiro, Krzysztof Wolski, Edgar Velazquez-Armendariz, Jon McElvain, Ajit Ninan, Rafal Mantiuk"
+  },
+  {
+   "venue": "SIGGRAPH Asia",
+   "year": 2026,
+   "award": "runner-up",
+   "awardLabel": "Honorable Mention",
+   "title": "Length-varying Neural Motion Stitching via Cluster Transition Graph",
+   "authors": [
+    "Haemin Kim",
+    "Junghyun Nam",
+    "Seokhyeon Hong",
+    "Vanessa Tan",
+    "Junyong Noh"
+   ],
+   "track": "main",
+   "source": "https://asia.siggraph.org/2026/program/award-winners/",
+   "evidence": "Honorable Mention: Length-varying Neural Motion Stitching via Cluster Transition Graph … Authors: Haemin Kim, Junghyun Nam, Seokhyeon Hong, Vanessa Tan, Junyong Noh"
+  },
+  {
+   "venue": "SIGGRAPH Asia",
+   "year": 2026,
+   "award": "runner-up",
+   "awardLabel": "Honorable Mention",
+   "title": "Open-CHOIR: Open-World Contact-Aware 4D Hand–Object Interaction Reconstruction",
+   "authors": [
+    "Hao Xu",
+    "Yilin Liu",
+    "Yinqiao Wang",
+    "Chi-Wing Fu",
+    "Niloy Mitra"
+   ],
+   "track": "main",
+   "source": "https://asia.siggraph.org/2026/program/award-winners/",
+   "evidence": "Honorable Mention: Open-CHOIR: Open-World Contact-Aware 4D Hand–Object Interaction Reconstruction … Authors: Hao Xu, Yilin Liu, Yinqiao Wang, Chi-Wing Fu, Niloy Mitra"
+  },
+  {
+   "venue": "SIGGRAPH Asia",
+   "year": 2026,
+   "award": "runner-up",
+   "awardLabel": "Honorable Mention",
+   "title": "Stitch Graphs for Interactive Modeling of Non-Local Knit Topologies",
+   "authors": [
+    "Georg Sperl",
+    "Jovana Kim"
+   ],
+   "track": "main",
+   "source": "https://asia.siggraph.org/2026/program/award-winners/",
+   "evidence": "Honorable Mention: Stitch Graphs for Interactive Modeling of Non-Local Knit Topologies … Authors: Georg Sperl, Jovana Kim"
+  },
+  {
+   "venue": "SIGGRAPH Asia",
+   "year": 2026,
+   "award": "runner-up",
+   "awardLabel": "Honorable Mention",
+   "title": "WildFab: Multi-Axis 3D Printing from Models in the Wild",
+   "authors": [
+    "Jiasheng Qu",
+    "Zhikai Shen",
+    "Chenyu Xu",
+    "Hailin Sun",
+    "Chengkai Dai",
+    "Yuhu Guo",
+    "Junpeng Wang",
+    "Yeung Yam",
+    "Guoxin Fang"
+   ],
+   "track": "main",
+   "source": "https://asia.siggraph.org/2026/program/award-winners/",
+   "evidence": "Honorable Mention: WildFab: Multi-Axis 3D Printing from Models in the Wild … Authors: Jiasheng Qu, Zhikai Shen, Chenyu Xu, Hailin Sun, Chengkai Dai, Yuhu Guo, Junpeng Wang, Yeung Yam, Guoxin Fang"
   },
   {
    "venue": "SIGIR",
