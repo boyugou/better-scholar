@@ -190,7 +190,7 @@
     let truncated = /…|\.{3}/.test(s);
     if (truncated) s = s.split(/…|\.{3}/)[0];
     s = s.replace(/\s+/g, " ").trim();
-    s = s.replace(/^Conference record of (?:the )?/i, "Proceedings of the ").replace(/\s+(?:on )?CD-?ROM$/i, "").replace(PLACE_TAIL, "$1");
+    s = s.replace(/^Conference record of (?:the )?/i, "Proceedings of the ").replace(/\s+(?:on )?CD-?ROM$/i, "").replace(/\b(Conference|Symposium) Record(?=\.? *$|[.,] |\s*\()/i, "$1").replace(PLACE_TAIL, "$1");
     // "Proceedings of the... International Conference on Machine Learning. International Conference on Machine Learning 97": PubMed's titles name the conference a second time
     for (const m of CONF_SIGNAL.test(s) ? [...s.matchAll(/\.\s+|\//g)].slice(0, 6) : []) {
       const [first, again] = [s.slice(0, m.index), s.slice(m.index + m[0].length)].map((x) => canonTokens(x.replace(/\s+\d[\d\s(),–-]*$/, ""), "noOrg").join(" "));
@@ -294,7 +294,9 @@
 
   // Secondary tracks of a main conference: not the main proceedings, so no badge —
   // unless the venue's OWN official name contains the word (IWQoS, HotNets, …).
-  const SECONDARY = /\b(?:workshops?|companion|demos?|demonstrations?|doctoral|tutorials?|courses?|posters?|adjunct|findings|extended abstracts?|conference abstracts|abstracts and applications|book of abstracts|abstract book|abstracts(?=\s*(?:,|$))|talks|sketches|emerging technologies|late[- ]breaking|short papers?|industr(?:y|ial) (?:track|papers)|shared tasks?|generation challenges|project notes|animation catalog|student (?:abstracts?|research|sessions?)|work[- ]in[- ]progress|symposium series|(?:spring|summer|fall|autumn|winter) symposi(?:um|a)|tiny papers?|summits?|blog ?posts?|competition track|creative ai(?: track)?|sister conferences?|journal[- ](?:tracks?|first)|supplement(?:al)? (?:volume|proceedings)|(?:computer )?animation festival|art gallery|electronic theat(?:er|re)|educators? program|real-time live|vr village|appy hour|production sessions?|technical briefs?|arts, media,? (?:and )?humanities|new ideas and emerging results|classes|panels|studio|labs|immersive pavilion|satellite|srw|software engineering in (?:practice|society)|(?<=software engineering[:,-]? )software engineering education and training|seip|icse[- ]?(?:seis|seet|nier)|future of software engineering|ph\.? ?d\.? (?:symposium|forum)|conference summary|addendum|visual proceedings)\b/i;          // (SIGGRAPH's programs: classes, panels, studio, labs, the Immersive Pavilion; a satellite event; NAACL's SRW; ICSE's own volumes beside its technical track: in practice (SEIP), in society (SEIS), education (SEET), new ideas (NIER); OOPSLA's Addendum, CHI's Conference Summary)
+  const SECONDARY = /\b(?:workshops?|companion(?<!\ban? (?:[a-z]+ )?companion)|demos?|demonstrations?|doctoral|tutorials?(?<!\bsurveys (?:and|&) tutorials)|courses?|posters?|adjunct|findings|extended abstracts?|conference abstracts|abstracts and applications|book of abstracts|abstract book|abstracts(?=\s*(?:,|$))|talks|sketches|emerging technologies(?<!\b(?:conference|symposium|congress|expo|journal|transactions) (?:on|of|in) (?:[^:(.]* (?:and|&|in|for|on) )?emerging technologies)(?! for the 21st century)|late[- ]breaking|short papers?|industr(?:y|ial) (?:track|papers)|shared tasks?|generation challenges|project notes|animation catalog|student (?:abstracts?|research|sessions?)|work[- ]in[- ]progress|symposium series(?! on computational intelligence)|(?:spring|summer|fall|autumn|winter) symposi(?:um|a)|tiny papers?|summits?|blog ?posts?|competition track|creative ai(?: track)?|sister conferences?|journal[- ](?:tracks?|first)|supplement(?:al)? (?:volume|proceedings)|(?:computer )?animation festival|art gallery|electronic theat(?:er|re)|educators? program|real-time live|vr village|appy hour|production sessions?|technical briefs?|arts, media,? (?:and )?humanities|new ideas and emerging results|classes|panels|studio|labs|immersive pavilion|(?<=(?:19|20)\d\d )satellite|satellite(?= (?:events?|workshops?|symposi(?:um|a)|meetings?|sessions?|seminars?|tutorials?)\b)|srw|software engineering in (?:practice|society)|(?<=software engineering[:,-]? )software engineering education and training|seip|icse[- ]?(?:seis|seet|nier)|future of software engineering|ph\.? ?d\.? (?:symposium|forum)|conference summary|addendum|visual proceedings)\b/i;          // (SIGGRAPH's programs: classes, panels, studio, labs, the Immersive Pavilion; a satellite event; NAACL's SRW; ICSE's own volumes beside its technical track: in practice (SEIP), in society (SEIS), education (SEET), new ideas (NIER); OOPSLA's Addendum, CHI's Conference Summary)
+  // (Not where the word belongs to the name: a satellite in orbit, "A Companion to Digital Humanities", the journal Communications Surveys & Tutorials, "Conference on Engineering and Emerging Technologies", the IEEE's SSCI, whose
+  // "Symposium Series" is one event. The look-behinds stand after their word, so that they are tried only where it occurs.)
   // Every secondary-track word of the string, in order, each once ("Workshop … Posters" has two): a venue whose own name holds one of them is not held to that one only.
   function secondaryWords(raw) {
     const text = fold(raw), words = [];
@@ -636,6 +638,9 @@
     return { title: m[1], subject: m[3], acronym: m[4], parts: /[-/&+]/.test(m[4]) && /\bjoint\b/i.test(m[2]) ? m[4].split(/[-/&+]/).filter((x) => x.length > 2).map(squash) : [], event: m[2] };
   }
 
+  // the words of a venue's names (and aliases), organisations and event words left out
+  const vocabOf = (entry) => entry.vocab || (entry.vocab = new Set(entry.extra.flatMap((n) => canonTokens(n.replace(/\([^()]*\)/g, " "), "noOrg"))));
+
   // Resolve against one source (ccf | core). Returns { entry, rule } | null.
   // What one list makes of a string: { entry, rule, tied }, null when nothing; `tied`: the entry was taken from venues that share a rating, the first of them
   function matchSource(idx, src, p, hint, known) {
@@ -694,8 +699,6 @@
       return null;
     };
 
-    // the words of a venue's names (and aliases), organisations and event words left out
-    const vocabOf = (entry) => entry.vocab || (entry.vocab = new Set(entry.extra.flatMap((n) => canonTokens(n.replace(/\([^()]*\)/g, " "), "noOrg"))));
 
     // Springer's series form: "Advances in Cryptology–ASIACRYPT 2009", "Algorithms–ESA 2012: 19th Annual European Symposium, …".
     // The acronym after the dash names the event, whatever series name goes before it ("Advances in Cryptology" is CRYPTO's series
@@ -1559,8 +1562,12 @@
         }
       }
       if (!inner && !p.truncated && !out.ccf && !out.core && !out.refused && !secs.length) {
-        const both = agreed(raw) || eventAfterTitle(raw);
+        const both = agreed(raw) || eventAfterTitle(raw) || formerInFront(raw);
         if (both) { out.ccf = both.ccf; out.core = both.core; }
+      }
+      if (!inner && !out.ccf && !out.core && (!out.refused || secs.length)) {
+        const both = nameThenTheme(raw);
+        if (both) return { ...out, ...both, refused: false, secondary: null };
       }
       // a workshop / Findings / demo string is unranked on purpose, not "missing"
       if (secs.length && !out.ccf && !out.core && !out.secondary) out.secondary = secs[0];
@@ -1612,6 +1619,32 @@
         if (whole(again.ccf) || whole(again.core)) return { ccf: whole(again.ccf), core: whole(again.core) };
       }
       return null;
+    }
+    // "2000 IEEE International Symposium on Circuits and Systems. Emerging Technologies for the 21st Century. Proceedings (IEEE Cat No.00CH36353)": the event's whole name, a full stop, and the
+    // year's theme or the venue's own acronym. A comma or a colon goes on with the name or names a part of the event, so they do not do. Not where the rest is a track, another event's
+    // acronym with a year, or a listed venue of its own (but the congress that some of these conferences belong to) → { ccf, core } | null
+    function nameThenTheme(raw) {
+      const text = fold(raw).replace(/\s*\(?(?:IEEE )?Cat\.? ?No\.?[^)]*\)?/gi, " ").replace(/^\[?Proceedings?\]?[.,]+\s+/i, "").replace(/\s+/g, " ").trim();
+      const m = /^([^.…]{16,}?[a-z)]{4})\.\s+([A-Z][^]*)$/.exec(text);
+      if (!m || !/\b(?:conference|symposium|workshop|congress)\b/i.test(m[1]) || new RegExp(SECONDARY.source, "i").test(m[2])) return null;
+      const again = resolveUncached(cleanText(m[1]), true), whole = (b) => (b && b.kind !== "J" && b.rule === "name" ? b : null);
+      const found = { ccf: whole(again.ccf), core: whole(again.core) };
+      if (again.refused || !(found.ccf || found.core)) return null;
+      const own = (key) => ["ccf", "core"].some((src) => found[src] && [idx.sources[src].C.abbrs, idx.sources[src].C.weakAbbrs].some((map) => (map.get(key) || []).some((e) => e.name === found[src].name)));
+      for (const t of m[2].matchAll(TAG)) if (/[A-Z].*[A-Z]/.test(t[2]) && !NO_ACRONYM.test(t[2]) && !ORG.has(t[2].toLowerCase()) && !own(squash(t[2]))) return null;
+      const rest = resolveUncached(cleanText(m[2]), true), same = (src) => !rest[src] || (found[src] && rest[src].name === found[src].name);
+      return /^IEEE World Congress on Computational Intelligence/i.test(m[2]) || (same("ccf") && same("core")) ? found : null;
+    }
+    // "FME 2003: Formal Methods": an acronym the venue had, in front, and a title that is most of the venue's own words → { ccf, core } | null
+    function formerInFront(raw) {
+      const m = /^([A-Z]{2,8})\s?['’]?\s?(?:(?:19|20)\d{2}|\d{2})\s?[:.–—-]\s?([A-Z][^:,]+)/.exec(fold(raw)), found = { ccf: null, core: null };
+      if (!m) return null;
+      const title = new Set(canonTokens(m[2], "noOrg"));
+      for (const src of ["ccf", "core"]) {
+        const [e, ...others] = idx.sources[src].C.weakAbbrs.get(squash(m[1])) || [], own = e && !others.length ? [...vocabOf(e)] : [], said = own.filter((w) => title.has(w)).length;
+        if (said >= 2 && said * 2 >= canonTokens(e.name.replace(/\([^()]*\)/g, " "), "noOrg").length) found[src] = badge(src, e, "acronym");
+      }
+      return found.ccf || found.core ? found : null;
     }
     // The rows of the lists by their official names, in the shape resolve() answers in: what lib/links.js found by a paper's address. `kind` where one name is two rows
     // (CVM the conference, CVMJ the journal). null when neither list has such a row.

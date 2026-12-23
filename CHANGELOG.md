@@ -23,6 +23,10 @@
   WG 11.9 International Conference on …"). "Machine Learning: ECML-2004" is ECML, not the journal. More earlier names: CCNC, TASE, MSWiM, SI3D, SPDP, CoopIS, NDSS, CIFEr, HPSR, SIGCOMM's of 2020. The 75,000 real lines gained 64 ranks and lost none.
 - **Matching: namesakes.** Read off a list of the ranks that rest on an acronym alone: the *Smart Computing Frontier* (the services federation's new name) has its own CLOUD and ICBC, and "International Conference on Science (ICST)",
   the ICICS on signal processing, the ICDS on power systems, NPC'94, ACE '90 and ISPAN-FCST-ISCC share only the letters with a listed conference.
+- **Matching: the year's theme after the name.** "2000 IEEE International Symposium on Circuits and Systems. Emerging Technologies for the 21st Century." is ISCAS: a whole name that ends in a full stop is the event, unless a workshop or another event's acronym
+  follows. The volumes of *Formal Methods Europe* are FM, SYMSAC is ISSAC, and TAI is ICTAI.
+- **A name with a track's word in it is no track.** *IEEE Communications Surveys & Tutorials*, the IEEE's SSCI, conferences on satellites or on emerging technologies and "A Companion to …" were taken for tutorials, companions and the like: the venue check
+  in the settings gave that as the reason for their having no rank, and you could not give them a rank of your own.
 - **Matching: a name that goes on after a comma is another name**, a *Forum* or *Colloquium* held at a conference is not the conference, and FSCD (RTA), MSN, PETS, IPEC and UMAP are found under earlier names.
 - **References: a workshop or another track of a listed conference is a conference paper.** `PAAR@ IJCAR` and `ACM SIGGRAPH 2005 Courses` came out as "other" (`[Z]` in GB/T 7714, `@misc` in BibTeX).
 

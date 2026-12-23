@@ -272,6 +272,10 @@
       "ACM SIGSOFT Symposium and the European Conference on Foundations of Software Engineering",
       "European Software Engineering Conference held jointly with ACM SIGSOFT International Symposium on Foundations of Software Engineering"
     ] },
+    { ccf: "ICTAI", core: "ICTAI", volumeAcronyms: ["TAI"] },          // (until 1995)
+    { core: "ISSAC", volumeAcronyms: ["SYMSAC"], names: ["ACM Symposium on Symbolic and Algebraic Computation"] },          // (until 1986)
+    { ccf: "RE", core: "RE", volumeAcronyms: ["ICRE"] },          // (the even years until 2000)
+    { core: "ETFA", names: ["INRIA/IEEE Symposium on Emerging Technologies and Factory Automation"] },
     { ccf: "FM", core: "FM", volumeAcronyms: ["FME"], names: ["International Symposium of Formal Methods Europe"] },
     { ccf: "ASE", core: "ASE", names: ["IEEE/ACM International Conference on Automated Software Engineering", "ACM/IEEE International Conference on Automated Software Engineering"] },
     // the ACM Digital Library's titles of RECOMB: "Proceedings of the sixth annual international conference on Computational biology"

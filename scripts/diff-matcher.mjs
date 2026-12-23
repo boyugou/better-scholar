@@ -27,7 +27,9 @@ try {
   const untar = spawnSync("tar", ["-x", "-C", tmp], { input: archive.stdout });
   if (untar.status !== 0) { console.error(String(untar.stderr).trim() || "tar failed"); process.exit(2); }
 
+  // (strict: a rule that breaks stops the script; without it the line would only lose its rank)
   const resolver = (dir) => require(path.join(dir, "src/lib/venues.js")).createResolver({
+    strict: true,
     ccf: require(path.join(dir, "src/data/ccf.js")).venues,
     core: require(path.join(dir, "src/data/core.js")).venues,
     aliases: require(path.join(dir, "src/data/aliases.js")),

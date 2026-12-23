@@ -1251,7 +1251,7 @@ test("what the resolver says about a track: `refused` only when a ranked venue w
   const r = (s) => resolver.resolve(s);
   assert.equal(r("AISTATS Workshop on Causality, 2019").refused, true);
   assert.equal(r("IEEE Communications Surveys & Tutorials 22 (3), 1909-1941, 2020").refused, false, "a journal that is on no list, whose title says Tutorials, is no track of a ranked venue");
-  assert.equal(r("IEEE Communications Surveys & Tutorials 22 (3), 1909-1941, 2020").secondary, "tutorial", "... though the box can still say why it has no rank");
+  assert.equal(r("IEEE Communications Surveys & Tutorials 22 (3), 1909-1941, 2020").secondary, null, "... and the box that says why a line has no rank does not call it a tutorial");
   assert.equal(r("The Routledge companion to digital humanities, 2019").refused, false);
   assert.equal(r("ACL 2019").refused, false);
   const paper = (text) => ({ status: "found", role: "first", venue: r(text), venueText: text, citations: 0 });
@@ -2492,4 +2492,33 @@ test("namesakes in the publishers' titles: the services federation under its new
   ]) { const m = resolver.resolve(s); assert.deepEqual([m.ccf, m.core], [null, null], s); }
   assert.equal(resolver.resolve("2021 IEEE World Congress on Services (SERVICES)").core.abbr, "SERVICES");
   assert.equal(resolver.resolve("IEEE International Conference on Software Testing, Verification and Validation (ICST)").core.abbr, "ICST");
+});
+
+test("a whole name, a full stop and the year's theme or the venue's acronym; earlier acronyms in front of a volume", () => {
+  const read = (s) => { const m = resolver.resolve(s); return (m.ccf && m.ccf.abbr) || (m.core && m.core.abbr) || ""; };
+  for (const [s, abbr] of [
+    ["2000 IEEE International Symposium on Circuits and Systems. Emerging Technologies for the 21st Century. Proceedings (IEEE Cat No.00CH36353)", "ISCAS"], ["1997 IEEE 47th Vehicular Technology Conference. Technology in Motion 1, 358-362, 1997", "VTC"],
+    ["30th Annual Frontiers in Education Conference. Building on A Century of Progress in Engineering Education. Conference Proceedings (IEEE Cat. No.00CH37135)", "FIE"],
+    ["1998 IEEE International Joint Conference on Neural Networks Proceedings. IEEE World Congress on Computational Intelligence (Cat. No.98CH36227)", "IJCNN"],
+    ["2000 Eighth International Workshop on Quality of Service. IWQoS 2000 (Cat. No.00EX400)", "IWQoS"], ["Proceedings Sixth International Conference on Tools with Artificial Intelligence. TAI 94", "ICTAI"],
+    ["Proceedings Fourth International Conference on Requirements Engineering. ICRE 2000. (Cat. No.98TB100219)", "RE"], ["2002 IEEE Wireless Communications and Networking Conference Record. WCNC 2002 (Cat. No.02TH8609)", "WCNC"],
+    ["Proceedings of the fifth ACM symposium on Symbolic and algebraic computation - SYMSAC '86", "ISSAC"], ["FME 2003: Formal Methods, 855-874, 2003", "FM"],
+    ["FME 2002:Formal Methods—Getting IT Right: International Symposium of Formal Methods Europe Copenhagen, Denmark, July 22–24, 2002 Proceedings", "FM"]
+  ]) assert.equal(read(s), abbr, s);
+  for (const s of [
+    "Proceedings of the 29th International Conference on Computer Graphics and Interactive Techniques. Electronic Art and Animation Catalog.", "FME Transactions 31 (2), 2003", "AH 2004: Augmented Human",
+    "Proceedings. 19th IEEE International Conference on Distributed Computing Systems. Workshops on Electronic Commerce and Web-based Applications. Middleware", "Fourth International Conference on Machine Learning. IMCL 2004",
+    "2022 International Conference on Cloud Computing, Big Data Applications and Software Engineering (CBASE)"
+  ]) assert.equal(read(s), "", s);
+});
+
+test("words of a name that are no track: a satellite in orbit, a book that is a companion, surveys and tutorials", () => {
+  for (const s of [
+    "13th Conference on Satellite Meteorology and Oceanography", "2020 IEEE International Conference on Communication, Networks and Satellite (Comnetsat)", "IEEE Communications Surveys & Tutorials 17 (1), 228-255, 2015", "Communications surveys and tutorials",
+    "A new companion to digital humanities, 213-228, 2015", "2019 IEEE symposium series on computational intelligence (SSCI), 230-237, 2019", "2021 International Conference on Engineering and Emerging Technologies (ICEET)"
+  ]) assert.equal(resolver.resolve(s).secondary, null, s);
+  for (const [s, word] of [
+    ["The Semantic Web: ESWC 2019 Satellite Events, Portorož, Slovenia, June 2–6, 2019, Revised Selected Papers", "satellite"], ["ACM SIGGRAPH 2018 Emerging Technologies, 1-2, 2018", "emerging technologies"], ["ACM SIGGRAPH Emerging Technologies", "emerging technologies"],
+    ["Companion to the 23rd ACM SIGPLAN conference on Object-oriented programming systems languages and applications", "companion"], ["Special Interest Group on Computer Graphics and Interactive Techniques Conference Emerging Technologies", "emerging technologies"]
+  ]) { const m = resolver.resolve(s); assert.deepEqual([m.ccf, m.core, m.secondary], [null, null, word], s); }
 });

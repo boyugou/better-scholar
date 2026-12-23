@@ -16,7 +16,7 @@ if (!["missed", "doubtful"].includes(mode)) { console.error("node scripts/review
 
 const { createResolver, canonTokens } = require(path.join(root, "src/lib/venues.js"));
 const ccf = require(path.join(root, "src/data/ccf.js")).venues, core = require(path.join(root, "src/data/core.js")).venues, aliases = require(path.join(root, "src/data/aliases.js"));
-const resolver = createResolver({ ccf, core, aliases });
+const resolver = createResolver({ ccf, core, aliases, strict: true });          // (strict: a rule that breaks is an error here, not a line without a rank)
 
 const lines = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(root, "test/fixtures/venues.expected.json"), "utf8"))));
 for (const l of fs.readFileSync(path.join(root, "test/fixtures/real-titles.txt"), "utf8").split("\n")) if (l) lines.add(l);
