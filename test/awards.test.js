@@ -133,6 +133,26 @@ test("the documentation quotes the real size of the list: data/README.md's cover
   }
 });
 
+test("the packed list: what goes in comes out, in the order of the titles, and a title is found wherever it stands — the first, the last, one of several awards, a Greek one", () => {
+  const items = [
+    ["zeta", "last", "V", 2020, "best", "Best Paper"], ["ab", "x", "W", 2021, "best", ""], ["a", "first", "V", 2019, "tot", "Test of Time", 2009], ["ωregular", "g", "V", 2018, "student", "Best Student Paper"],
+    ["ab", "x", "V", 2011, "runner-up", "Best Paper"], ["abc", "y", "W", 2021, "distinguished", "Best Paper"], ["m", "né", "V", 2020, "outstanding", "Prix d’excellence"]
+  ];
+  const packed = awards.pack(items);
+  assert.match(packed.lines, /^[\x00-\xff]*$/, "one byte a character");
+  assert.deepEqual(awards.unpack(packed).map((i) => i[0]), ["a", "ab", "ab", "abc", "m", "zeta", "ωregular"]);
+  const sorted = (l) => l.map((i) => JSON.stringify(i)).sort();
+  assert.deepEqual(sorted(awards.unpack(packed)), sorted(items));
+  assert.deepEqual(awards.unpack(awards.pack([])), []);
+  // (as many lines as it takes to halve the text in every way: each title is found, and what stands between two titles is not)
+  const many = Array.from({ length: 70 }, (_, i) => ["t" + String.fromCharCode(97 + (i % 26)).repeat(1 + (i % 7)) + i, "doe", "V", 2000 + (i % 20), "best", "L" + (i % 5)]);
+  for (let n = 1; n <= many.length; n++) {
+    const list = many.slice(0, n), idx = awards.createIndex(list);
+    for (const [k, , , y] of list) assert.deepEqual(idx.lookup({ title: k, authorsText: "J Doe" }).map((a) => a.year), [y], `${k} of ${n}`);
+    for (const k of ["", "0", "t", "tm", "zzz", list[0][0] + "x", list[n - 1][0].slice(0, -1) + "~"]) assert.equal(idx.lookup({ title: k, authorsText: "J Doe" }).length, list.some((i) => i[0] === awards.titleKey(k)) ? 1 : 0, `${k} of ${n}`);
+  }
+});
+
 test("the bundled list round-trips: every entry is found by its own title and first author", () => {
   const items = data.entries.map((e) => [awards.titleKey(e.title), awards.surnameKey(e.authors[0]), e.venue, e.year, e.award, e.awardLabel || "", ...(e.paperYear ? [e.paperYear] : [])]);
   const idx = awards.createIndex(items);
@@ -143,7 +163,7 @@ test("the bundled list round-trips: every entry is found by its own title and fi
 });
 
 test("the bundled list: well-known CV and AI winners are found from Scholar-style author lists (CVF and AAAI lists)", () => {
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   const find = (title, authorsText) => idx.lookup({ title, authorsText }).map((m) => `${m.venue} ${m.year} ${m.kind}`).sort();
   // a best paper and, ten years on, its test-of-time prize
   assert.deepEqual(find("Deep residual learning for image recognition", "K He, X Zhang, S Ren, J Sun"), ["CVPR 2016 best", "CVPR 2026 tot"]);
@@ -167,7 +187,7 @@ test("the bundled list: well-known CV and AI winners are found from Scholar-styl
 });
 
 test("the bundled list: ICLR winners of the years whose awards page is empty (2021 fact sheet, 2025 and 2026 blog posts)", () => {
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   const find = (title, authorsText) => idx.lookup({ title, authorsText }).map((m) => `${m.venue} ${m.year} ${m.kind}`).sort();
   assert.deepEqual(find("Adam: A method for stochastic optimization", "DP Kingma, J Ba"), ["ICLR 2025 tot"]);
   assert.deepEqual(find("Neural machine translation by jointly learning to align and translate", "D Bahdanau, K Cho, Y Bengio"), ["ICLR 2025 runner-up"]);
@@ -181,7 +201,7 @@ test("the bundled list: ICLR winners of the years whose awards page is empty (20
 });
 
 test("the bundled list: NLP winners of the years the ACL Anthology lacks (EMNLP 2021, 2023, NAACL 2025 from the conferences' own pages)", () => {
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   const find = (title, authorsText) => idx.lookup({ title, authorsText }).map((m) => `${m.venue} ${m.year} ${m.kind}`).sort();
   assert.deepEqual(find("Label words are anchors: An information flow perspective for understanding in-context learning", "L Wang, L Li, D Dai, D Chen, H Zhou, F Meng, J Zhou, X Sun"), ["EMNLP 2023 best"]);
   assert.deepEqual(find("Text embeddings reveal (almost) as much as text", "JX Morris, V Kuleshov, V Shmatikov, AM Rush"), ["EMNLP 2023 outstanding"]);
@@ -192,7 +212,7 @@ test("the bundled list: NLP winners of the years the ACL Anthology lacks (EMNLP 
 });
 
 test("the bundled list: theory and networking winners (SIGACT's STOC pages, SIGCOMM's best-paper page)", () => {
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   const find = (title, authorsText) => idx.lookup({ title, authorsText }).map((m) => `${m.venue} ${m.year} ${m.kind}`).sort();
   assert.deepEqual(find("Graph isomorphism in quasipolynomial time", "L Babai"), ["STOC 2016 best", "STOC 2026 tot"]);
   assert.deepEqual(find("Undirected ST-connectivity in log-space", "O Reingold"), ["STOC 2005 best", "STOC 2026 tot"]);
@@ -205,7 +225,7 @@ test("the bundled list: theory and networking winners (SIGACT's STOC pages, SIGC
 });
 
 test("the bundled list: security winners (IEEE S&P's own awards pages)", () => {
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   const find = (title, authorsText) => idx.lookup({ title, authorsText }).map((m) => `${m.venue} ${m.year} ${m.kind}`).sort();
   assert.deepEqual(find("Towards evaluating the robustness of neural networks", "N Carlini, D Wagner"), ["S&P 2017 best-student"]);
   assert.deepEqual(find("Spectre attacks: Exploiting speculative execution", "P Kocher, J Horn, A Fogh, D Genkin, D Gruss, W Haas"), ["S&P 2019 distinguished"]);
@@ -217,7 +237,7 @@ test("the bundled list: security winners (IEEE S&P's own awards pages)", () => {
 });
 
 test("the bundled list: database winners (SIGMOD's and PODS's own best-paper pages)", () => {
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   const find = (title, authorsText) => idx.lookup({ title, authorsText }).map((m) => `${m.venue} ${m.year} ${m.kind}`).sort();
   assert.deepEqual(find("Bao: Making learned query optimization practical", "R Marcus, P Negi, H Mao, N Tatbul, M Alizadeh, T Kraska"), ["SIGMOD 2021 best"]);
   assert.deepEqual(find("Wander join: Online aggregation via random walks", "F Li, B Wu, K Yi, Z Zhao"), ["SIGMOD 2016 best"]);
@@ -228,7 +248,7 @@ test("the bundled list: database winners (SIGMOD's and PODS's own best-paper pag
 });
 
 test("the bundled list: SIGMOD's Test of Time Award (the page's list of 1999–2026, with and without initials)", () => {
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   const find = (title, authorsText) => idx.lookup({ title, authorsText }).map((m) => `${m.venue} ${m.year} ${m.kind}`).sort();
   assert.deepEqual(find("Pregel: a system for large-scale graph processing", "G Malewicz, MH Austern, AJC Bik, JC Dehnert, I Horn, N Leiser, G Czajkowski"), ["SIGMOD 2020 tot"]);
   assert.deepEqual(find("Mining association rules between sets of items in large databases", "R Agrawal, T Imieliński, A Swami"), ["SIGMOD 2003 tot"]);
@@ -238,7 +258,7 @@ test("the bundled list: SIGMOD's Test of Time Award (the page's list of 1999–2
 });
 
 test("the bundled list: SIGOPS's Hall of Fame Award (the page's winners, 2005–2025; the paper may be of any venue)", () => {
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   const find = (title, authorsText) => idx.lookup({ title, authorsText }).map((m) => `${m.venue} ${m.year} ${m.kind}`).sort();
   assert.deepEqual(find("The Google file system", "S Ghemawat, H Gobioff, ST Leung"), ["SIGOPS 2015 tot"]);
   assert.deepEqual(find("The Tail at Scale", "J Dean, LA Barroso"), ["SIGOPS 2025 tot"]);
@@ -249,7 +269,7 @@ test("the bundled list: SIGOPS's Hall of Fame Award (the page's winners, 2005–
 });
 
 test("the bundled list: the Dijkstra Prize in Distributed Computing (PODC / DISC), and the PODC Influential-Paper Award it was before 2003", () => {
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   const find = (title, authorsText) => idx.lookup({ title, authorsText }).map((m) => `${m.venue} ${m.year} ${m.kind}`).sort();
   assert.deepEqual(find("Time, clocks, and the ordering of events in a distributed system", "L Lamport"), ["PODC 2000 tot", "SIGOPS 2007 tot"]);
   assert.deepEqual(find("Impossibility of distributed consensus with one faulty process", "MJ Fischer, NA Lynch, MS Paterson"), ["PODC 2001 tot"]);
@@ -260,7 +280,7 @@ test("the bundled list: the Dijkstra Prize in Distributed Computing (PODC / DISC
 });
 
 test("the bundled list: HCI winners from SIGCHI's own conference programs (CHI, CSCW and UIST best papers, CHI honorable mentions)", () => {
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   const find = (title, authorsText) => idx.lookup({ title, authorsText }).map((m) => `${m.venue} ${m.year} ${m.kind}`).sort();
   assert.deepEqual(find("Street-level algorithms: A theory at the gaps between policy and decisions", "A Alkhatib, MS Bernstein"), ["CHI 2019 best"]);
   assert.deepEqual(find("The halting problem: Video analysis of self-driving cars in traffic", "B Brown, M Broth, E Vinkhuyzen"), ["CHI 2023 best"]);
@@ -272,7 +292,7 @@ test("the bundled list: HCI winners from SIGCHI's own conference programs (CHI, 
 });
 
 test("the bundled list: SIGPLAN's Most Influential Paper Awards (POPL, PLDI, ICFP, OOPSLA)", () => {
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   const find = (title, authorsText) => idx.lookup({ title, authorsText }).map((m) => `${m.venue} ${m.year} ${m.kind}`).sort();
   assert.deepEqual(find("Proof-carrying code", "GC Necula"), ["POPL 2007 tot"]);
   assert.deepEqual(find("Valgrind: a framework for heavyweight dynamic binary instrumentation", "N Nethercote, J Seward"), ["PLDI 2017 tot"]);
@@ -282,7 +302,7 @@ test("the bundled list: SIGPLAN's Most Influential Paper Awards (POPL, PLDI, ICF
 });
 
 test("the bundled list: SIGMETRICS's best papers, student papers and test-of-time awards", () => {
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   const find = (title, authorsText) => idx.lookup({ title, authorsText }).map((m) => `${m.venue} ${m.year} ${m.kind}`).sort();
   assert.deepEqual(find("Counter braids: a novel counter architecture for per-flow measurement", "Y Lu, A Montanari, B Prabhakar, S Dharmapurikar, A Kabbani"), ["SIGMETRICS 2008 best", "SIGMETRICS 2018 tot"]);
   assert.deepEqual(find("Network tomography on general topologies", "T Bu, N Duffield, FL Presti, D Towsley"), ["SIGMETRICS 2012 tot"]);
@@ -292,7 +312,7 @@ test("the bundled list: SIGMETRICS's best papers, student papers and test-of-tim
 });
 
 test("the bundled list: FOCS's test-of-time winners", () => {
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   const find = (title, authorsText) => idx.lookup({ title, authorsText }).map((m) => `${m.venue} ${m.year} ${m.kind}`).sort();
   assert.deepEqual(find("Cache-oblivious algorithms", "M Frigo, CE Leiserson, H Prokop, S Ramachandran"), ["FOCS 2019 tot"]);
   assert.deepEqual(find("Private information retrieval", "B Chor, O Goldreich, E Kushilevitz, M Sudan"), ["FOCS 2025 tot"]);
@@ -300,7 +320,7 @@ test("the bundled list: FOCS's test-of-time winners", () => {
 });
 
 test("the bundled list: machine-learning winners from the years before the virtual sites list awards (NeurIPS 2014–2018, ICML 2017–2018)", () => {
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   const find = (title, authorsText) => idx.lookup({ title, authorsText }).map((m) => `${m.venue} ${m.year} ${m.kind}`).sort();
   assert.deepEqual(find("Neural ordinary differential equations", "RTQ Chen, Y Rubanova, J Bettencourt, DK Duvenaud"), ["NeurIPS 2018 best"]);
   assert.deepEqual(find("Value iteration networks", "A Tamar, Y Wu, G Thomas, S Levine, P Abbeel"), ["NeurIPS 2016 best"]);
@@ -314,12 +334,12 @@ test("the bundled list: machine-learning winners from the years before the virtu
 test("LaTeX left in an official title does not hide the paper: $\\mathcal{V}$-Usable matches Scholar's V-usable", () => {
   assert.equal(awards.titleKey("Understanding Dataset Difficulty with $\\mathcal{V}$-Usable Information"), awards.titleKey("Understanding dataset difficulty with V-usable information"));
   assert.equal(awards.titleKey("A \\textbf{Bold} Title"), awards.titleKey("A Bold Title"));
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   assert.deepEqual(idx.lookup({ title: "Understanding dataset difficulty with V-usable information", authorsText: "K Ethayarajh, Y Choi, S Swayamdipta" }).map((m) => `${m.venue} ${m.year} ${m.kind}`), ["ICML 2022 outstanding"]);
 });
 
 test("the bundled list: systems, security and IR winners (USENIX and SIGIR lists)", () => {
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   const find = (title, authorsText) => idx.lookup({ title, authorsText }).map((m) => `${m.venue} ${m.year} ${m.kind}`).sort();
   assert.deepEqual(find("Triangulating Python performance issues with SCALENE", "ED Berger, S Stern, JA Pizzorno"), ["OSDI 2023 best"]);
   assert.deepEqual(find("Glaze: Protecting artists from style mimicry by {Text-to-Image} models", "S Shan, J Cryan, E Wenger, H Zheng, R Hanocka, BY Zhao"), ["USENIX Security 2023 best"]);
@@ -331,7 +351,7 @@ test("the bundled list: systems, security and IR winners (USENIX and SIGIR lists
 });
 
 test("the bundled list: software-engineering winners (SIGSOFT distinguished papers)", () => {
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   const find = (title, authorsText) => idx.lookup({ title, authorsText }).map((m) => `${m.venue} ${m.year} ${m.kind}`).sort();
   assert.deepEqual(find("Understanding software engineering agents: A study of thought-action-result trajectories", "I Bouzenia, M Pradel"), ["ASE 2025 distinguished"]);
   assert.deepEqual(find("Seeing is fixing: Cross-modal reasoning with multimodal LLMs for visual software issue repair", "K Huang, J Zhang, X Xie, C Chen"), ["ASE 2025 distinguished"]);
@@ -339,7 +359,7 @@ test("the bundled list: software-engineering winners (SIGSOFT distinguished pape
 });
 
 test("the bundled list: data-mining winners (KDD best papers)", () => {
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   const find = (title, authorsText) => idx.lookup({ title, authorsText }).map((m) => `${m.venue} ${m.year} ${m.kind}`).sort();
   assert.deepEqual(find("Improving group robustness on spurious correlation via evidential alignment", "W Ye, G Zheng, A Zhang"), ["KDD 2025 best"]);
   assert.deepEqual(find("On sampled metrics for item recommendation", "W Krichene, S Rendle"), ["KDD 2020 best"]);
@@ -361,7 +381,7 @@ test("data/awards-2026.json: an award's kind agrees with its printed label (a ru
 });
 
 test("the bundled list: security and database winners from ACM CCS's and the VLDB Endowment's own pages", () => {
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   const find = (title, authorsText) => idx.lookup({ title, authorsText }).map((m) => `${m.venue} ${m.year} ${m.kind}`).sort();
   assert.deepEqual(find("Path ORAM: An extremely simple oblivious RAM protocol", "E Stefanov, M Van Dijk, E Shi, C Fletcher, L Ren, X Yu, S Devadas"), ["CCS 2013 best"]);
   assert.deepEqual(find("Imperfect forward secrecy: How Diffie-Hellman fails in practice", "D Adrian, K Bhargavan, Z Durumeric, P Gaudry, M Green, JA Halderman"), ["CCS 2015 best"]);
@@ -376,7 +396,7 @@ test("the bundled list: security and database winners from ACM CCS's and the VLD
 });
 
 test("the bundled list: web, architecture and microarchitecture classics (WWW's Seoul ToT, the Influential ISCA Paper Award, MICRO's Test of Time)", () => {
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   const find = (title, authorsText) => idx.lookup({ title, authorsText }).map((m) => `${m.venue} ${m.year} ${m.kind}`).sort();
   assert.deepEqual(find("Item-based collaborative filtering recommendation algorithms", "B Sarwar, G Karypis, J Konstan, J Riedl"), ["WWW 2016 tot"]);
   assert.deepEqual(find("The anatomy of a large-scale hypertextual web search engine", "S Brin, L Page"), ["WWW 2015 tot"]);
@@ -388,7 +408,7 @@ test("the bundled list: web, architecture and microarchitecture classics (WWW's 
 });
 
 test("the bundled list: USENIX's own test-of-time winners (Security, NSDI, FAST)", () => {
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   const find = (title, authorsText) => idx.lookup({ title, authorsText }).map((m) => `${m.venue} ${m.year} ${m.kind}`).sort();
   assert.deepEqual(find("Tor: The second-generation onion router", "R Dingledine, N Mathewson, P Syverson"), ["USENIX Security 2014 tot"]);
   assert.deepEqual(find("Stealing machine learning models via prediction APIs", "F Tramèr, F Zhang, A Juels, MK Reiter, T Ristenpart"), ["USENIX Security 2026 tot"]);
@@ -398,7 +418,7 @@ test("the bundled list: USENIX's own test-of-time winners (Security, NSDI, FAST)
 });
 
 test("the bundled list: a test-of-time honorable mention marks its paper's own year (each year read from an official page)", () => {
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   const at = (title, authorsText, year) => idx.lookup({ title, authorsText, year }).map((m) => `${m.venue} ${m.year} ${m.kind}`).sort();
   assert.deepEqual(at("Building high-level features using large scale unsupervised learning", "QV Le, MA Ranzato, R Monga, M Devin, K Chen, GS Corrado, J Dean, AY Ng", 2012), ["ICML 2022 runner-up"]);
   assert.deepEqual(at("Building high-level features using large scale unsupervised learning", "QV Le, MA Ranzato, R Monga", 2022), [], "not a row of the award's year");
@@ -447,12 +467,12 @@ test("data/exclusions.json `correct`: an author list the page writes family-name
     if (x.authors) assert.deepEqual(e.authors, x.authors);
     assert.ok(x.reason && x.reason.length > 20);
   }
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   assert.equal(idx.lookup({ title: "System software for persistent memory", authorsText: "S Dulloor, S Kumar, A Keshavamurthy, P Lantz" }).some((m) => m.venue === "EuroSys"), true);
 });
 
 test("a misspelt title on an official page is put right (CC 2011: partitionic / OpenGL): the paper matches Scholar's title", () => {
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   assert.equal(idx.lookup({ title: "A Static Task Partitioning Approach for Heterogeneous Systems Using OpenCL", authorsText: "D Grewe, M O'Boyle" }).some((m) => m.venue === "CC" && m.year === 2011), true);
 });
 
@@ -463,7 +483,7 @@ test("the bundled list: no title ends in a sentence full stop some pages leave a
 
 test("a row of another year is another publication of the same title: the journal version of a best paper gets no award; one year of drift is fine; a test-of-time award goes to a paper not younger than it", () => {
   const data = require("../src/data/awards.js");
-  const idx = awards.createIndex(data.items);
+  const idx = awards.createIndex(data);
   const maskRcnn = (year) => idx.lookup({ title: "Mask R-CNN", authorsText: "K He, G Gkioxari, P Dollár, R Girshick", year }).map((a) => a.kind);
   assert.deepEqual(maskRcnn(2017), ["best"], "the paper of the award's year");
   assert.deepEqual(maskRcnn(2018), ["best"], "proceedings that come out a year later");
@@ -472,7 +492,7 @@ test("a row of another year is another publication of the same title: the journa
   assert.deepEqual(maskRcnn(null), ["best"], "a row with no year is not asked");
   assert.deepEqual(maskRcnn(undefined), ["best"]);
   // a test-of-time award: the paper is older than the award, never younger
-  const tot = data.items.find((it) => it[4] === "tot" && it[3] >= 2015);
+  const tot = awards.unpack(data).find((it) => it[4] === "tot" && it[3] >= 2015);
   assert.ok(tot, "the list has test-of-time awards");
   const [key, surname, , awardYear] = tot, entry = { key, surname, year: awardYear };
   const find = (year) => idx.lookup({ title: key, authorsText: `A ${surname.charAt(0).toUpperCase() + surname.slice(1)}`, year }).filter((a) => a.kind === "tot");
@@ -486,7 +506,7 @@ test("a row of another year is another publication of the same title: the journa
 
 test("the ICSE 2008 distinguished paper is found under its whole title (the page ran it into the author list)", () => {
   const data = require("../src/data/awards.js");
-  const idx = awards.createIndex(data.items);
+  const idx = awards.createIndex(data);
   const found = idx.lookup({ title: "Predicting Accurate and Actionable Static Analysis Warnings: An Experimental Approach", authorsText: "J Ruthruff, J Penix, D Morgenthaler, S Elbaum, G Rothermel", year: 2008 });
   assert.deepEqual(found.map((a) => [a.kind, a.venue, a.year]), [["distinguished", "ICSE", 2008]]);
 });
@@ -508,7 +528,7 @@ test("a badge read from a conference's researchr (or SIGPLAN, SPLASH) page is a 
 });
 
 test("a thirteenth review, 2026-11-12: one paper's awards of one kind at two venues all stay, and a TeX symbol is the symbol Scholar prints", () => {
-  const idx = awards.createIndex(require("../src/data/awards.js").items);
+  const idx = awards.createIndex(require("../src/data/awards.js"));
   const pipe = (title, authorsText, year) => marks.merge([], idx.lookup({ title, authorsText, year })).map((m) => `${m.kind}@${m.venue} ${m.year}`);
   // (Lamport's paper holds test-of-time awards of PODC 2000 and SIGOPS 2007; merge kept only the last)
   assert.deepEqual(pipe("Time, clocks, and the ordering of events in a distributed system", "L Lamport", 1978), ["tot@PODC 2000", "tot@SIGOPS 2007"]);

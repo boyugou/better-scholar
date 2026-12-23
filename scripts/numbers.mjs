@@ -21,7 +21,7 @@ const floorTo = (n, step) => Math.floor(n / step) * step;
 
 export function numbers() {
   const prefs = require("../src/lib/prefs.js"), venues = require("../src/lib/venues.js"), i18n = require("../src/lib/i18n.js");
-  const ccf = require("../src/data/ccf.js"), core = require("../src/data/core.js"), aliases = require("../src/data/aliases.js"), awards = require("../src/data/awards.js");
+  const ccf = require("../src/data/ccf.js"), core = require("../src/data/core.js"), aliases = require("../src/data/aliases.js"), awards = require("../src/lib/awards.js").unpack(require("../src/data/awards.js"));
 
   // ---- what can be changed: the settings tree (lib/prefs.js) -----------------------------------------------------------------------------------
   const rows = prefs.SETTINGS, byPath = new Map(rows.map((s) => [s.path, s]));
@@ -69,12 +69,12 @@ export function numbers() {
   const guards = [...new Set(guardCells.flatMap((c) => { const names = Array.from(c.matchAll(/`([^`]+)`/g), (m) => m[1]); return names.length ? names : [c]; }))];
   const guardNames = guards.filter((g) => guardCells.some((c) => c.includes("`" + g + "`")));
   const matching = { aliasEntries: aliases.length, curatedNames: curated, forms, acronyms: index.known.size, links, linked, stages, guards: guards.length, guardNames };
-  const awardVenues = new Set(awards.items.map((i) => i[2]));
-  const years = awards.items.map((i) => i[3]);
+  const awardVenues = new Set(awards.map((i) => i[2]));
+  const years = awards.map((i) => i[3]);
   // (papers: one that won twice is one; a paper whose awards are all honorable mentions or runner-up places is counted apart)
-  const kindsOf = new Map(); for (const i of awards.items) (kindsOf.get(i[0]) || kindsOf.set(i[0], new Set()).get(i[0])).add(i[4]);
+  const kindsOf = new Map(); for (const i of awards) (kindsOf.get(i[0]) || kindsOf.set(i[0], new Set()).get(i[0])).add(i[4]);
   const mentions = [...kindsOf.values()].filter((k) => [...k].every((x) => x === "runner-up")).length;
-  const award = { papers: kindsOf.size - mentions, mentions, entries: awards.items.length, venues: awardVenues.size, from: Math.min(...years), to: Math.max(...years) };
+  const award = { papers: kindsOf.size - mentions, mentions, entries: awards.length, venues: awardVenues.size, from: Math.min(...years), to: Math.max(...years) };
 
   // ---- what stands behind it: the tests and the real strings they run on ---------------------------------------------------------------------
   const testDir = path.join(root, "test");

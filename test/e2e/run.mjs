@@ -67,14 +67,14 @@ fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
 // Give the test copy a small award list aimed at the synthetic "marks-demo" profile (the shipped list is
 // checked by test/awards.test.js; these entries only exercise the page behaviour).
 const awardsLib = require(path.join(repo, "src/lib/awards.js"));
-const testAwards = { meta: { label: "test list", edition: "test", count: 2 }, items: [
+const testAwards = { meta: { label: "test list", edition: "test", count: 2 }, ...awardsLib.pack([
   [awardsLib.titleKey("A Plain Preprint"), awardsLib.surnameKey("A Smith"), "ICLR", 2023, "best", "Best Paper Award"],
   [awardsLib.titleKey("Deep Things for Recognition"), awardsLib.surnameKey("J Doe"), "CVPR", 2016, "best", "Best Paper Award"],
   [awardsLib.titleKey("Fast Recovery for Disaggregated Memory"), awardsLib.surnameKey("C Writer"), "OSDI", 2023, "best", "Best Paper Award"],   // the fictional showcase profile
   // one paper, two test-of-time awards of one kind (check 16e)
   [awardsLib.titleKey("Chaff: Engineering an Efficient SAT Solver"), awardsLib.surnameKey("MW Moskewicz"), "DAC", 2024, "tot", "Most Influential Paper Award", 2001],
   [awardsLib.titleKey("Chaff: Engineering an Efficient SAT Solver"), awardsLib.surnameKey("MW Moskewicz"), "SIGDA", 2017, "tot", "A. Richard Newton Technical Impact Award in EDA", 2001]
-] };
+]) };
 fs.writeFileSync(path.join(extDir, "data", "awards.js"),
   `(globalThis.RolesRanks = globalThis.RolesRanks || {}).data = Object.assign(globalThis.RolesRanks.data || {}, { awards: ${JSON.stringify(testAwards)} });\n`);
 // unpacked-extension id = first 32 hex of sha256(realpath), digits mapped to a–p — so on macOS and Linux; Windows hashes the path in another form (UTF-16, the

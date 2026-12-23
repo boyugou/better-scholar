@@ -49,7 +49,7 @@ if (!owner || !rows.length) { console.error(`Could not read the page itself: own
 const venues = require(path.join(repo, "src/lib/venues.js")), analysis = require(path.join(repo, "src/lib/analysis.js")), awardsLib = require(path.join(repo, "src/lib/awards.js"));
 const ccf = require(path.join(repo, "src/data/ccf.js")), core = require(path.join(repo, "src/data/core.js")), aliases = require(path.join(repo, "src/data/aliases.js")), award = require(path.join(repo, "src/data/awards.js"));
 const resolver = venues.createResolver({ ccf: ccf.venues, core: core.venues, aliases });
-const awardIndex = awardsLib.createIndex(award.items);
+const awardIndex = awardsLib.createIndex(award);
 const venueWords = new Set([...ccf.venues.map((v) => v.abbr), ...core.venues.map((v) => v.acronym)].filter(Boolean).map((w) => w.toLowerCase()));
 const ALL = { first: true, cofirst: true, second: true, last: true };
 // the extension also reads a surname-first header the other way round when the rows show it (names.suggestVariants)

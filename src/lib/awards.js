@@ -35,14 +35,43 @@
   // How the list's award names map onto the marker kinds (see marks.js).
   const KIND = { best: "best", outstanding: "outstanding", distinguished: "distinguished", "runner-up": "runner-up", student: "best-student", category: "best-category", tot: "tot" };
 
-  // items: [[titleKey, surnameKey, venue, year, award, printedAwardName?], …]  (as emitted by scripts/build-data.mjs)
-  function createIndex(items) {
-    const byTitle = new Map();
-    for (const it of items || []) {
-      const [k, s, v, y, a, l, py] = it;
-      if (!KIND[a]) continue;
-      if (!byTitle.has(k)) byTitle.set(k, []);
-      byTitle.get(k).push({ s, v, y, a, l: l || "", py: py || 0 });
+  // The list as it is bundled (scripts/build-data.mjs): one text, a line for each award, in the order of the title keys —
+  //   titleKey ⇥ surnameKey ⇥ venue ⇥ year ⇥ award ⇥ printed name of the award [⇥ year of the paper]
+  // the venue and the printed name as places in the tables `venues` and `labels`. A profile asks for some hundred titles of twelve thousand: a text is loaded at once and searched where
+  // it is, while an array for each award and a map over them cost more time and memory, on every profile page, than all the rest of the matching.
+  // A character beyond Latin-1 (a Greek letter in a title) is written ~03c9~: one such character in a text makes the engine keep every character of it in two bytes.
+  // (`~` is in no key: a title key is letters and digits.)
+  const narrow = (s) => s.replace(/[^\x00-\xff]/g, (c) => "~" + c.charCodeAt(0).toString(16).padStart(4, "0") + "~");
+  const widen = (s) => s.replace(/~([0-9a-f]{4})~/g, (all, x) => String.fromCharCode(parseInt(x, 16)));
+  // items: [[titleKey, surnameKey, venue, year, award, printedAwardName?, paperYear?], …]
+  function pack(items) {
+    const venues = [], labels = [], places = [new Map(), new Map()];
+    const place = (table, at, v) => { if (!at.has(v)) { at.set(v, table.length); table.push(v); } return at.get(v); };
+    const lines = items.map(([k, s, v, y, a, l, py]) => [narrow(k), [narrow(k), narrow(s), place(venues, places[0], v), y, a, place(labels, places[1], l || ""), ...(py ? [py] : [])].join("\t")]);
+    lines.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));          // (by code units, as the search compares; awards of one title stay in the order of the list)
+    return { venues, labels, lines: lines.map((x) => x[1]).join("\n") };
+  }
+  const readLine = (data, line) => { const [k, s, v, y, a, l, py] = line.split("\t"); return [widen(k), widen(s), data.venues[v], +y, a, data.labels[l], ...(py ? [+py] : [])]; };
+  const unpack = (data) => (data.lines ? data.lines.split("\n").map((x) => readLine(data, x)) : []);
+
+  // data: the bundled list, or an array of items
+  function createIndex(data) {
+    const list = Array.isArray(data) || !data ? pack(data || []) : data, text = list.lines;
+    // the awards of one title: the first line whose title is not before `key` (halving the text, each time from the start of the line in the middle), and those after it with the same title
+    function find(key) {
+      let lo = 0, hi = text.length;          // (both at the start of a line, or at the end of the text)
+      while (lo < hi) {
+        const at = text.lastIndexOf("\n", ((lo + hi) >> 1) - 1) + 1, from = at < lo ? lo : at;
+        if (text.slice(from, text.indexOf("\t", from)) < key) { const next = text.indexOf("\n", from); lo = next < 0 ? text.length : next + 1; } else hi = from;
+      }
+      const out = [];
+      while (key && text.startsWith(key + "\t", lo)) {
+        const end = text.indexOf("\n", lo), [, s, v, y, a, l, py] = readLine(list, text.slice(lo, end < 0 ? text.length : end));
+        if (KIND[a]) out.push({ s, v, y, a, l, py: py || 0 });
+        if (end < 0) break;
+        lo = end + 1;
+      }
+      return out;
     }
     // A row's year is the year of its publication: the award of a conference is for a paper of that year's event (one more for the proceedings that come out after it), and a test-of-time
     // award is for a paper that is older than the award. A row of another year is another publication of the same title — the journal version of a conference's best paper.
@@ -51,8 +80,8 @@
     const yearFits = (h, year) => (h.py ? Math.abs(year - h.py) <= 1 : h.a === "tot" ? year <= h.y : Math.abs(year - h.y) <= 1);
     // fields: { title, authorsText, year? } — authorsText is the list view's text, or a paper page's full list; year: the row's own (none: no check)
     function lookup({ title, authorsText, year }) {
-      const hits = byTitle.get(titleKey(title));
-      if (!hits) return [];
+      const hits = find(narrow(titleKey(title)));
+      if (!hits.length) return [];
       const authors = new Set(names.parseAuthors(authorsText || "").tokens.map((t) => surnameKey(t.name)));
       const out = [];
       for (const h of hits) {
@@ -62,8 +91,8 @@
       }
       return out;
     }
-    return { lookup, size: items ? items.length : 0 };
+    return { lookup };
   }
 
-  return { titleKey, surnameKey, KIND, createIndex };
+  return { titleKey, surnameKey, KIND, pack, unpack, createIndex };
 });

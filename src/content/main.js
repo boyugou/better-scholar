@@ -31,7 +31,7 @@
   const venueWords = new Set([...B.data.ccf.venues.map((v) => v.abbr), ...B.data.core.venues.map((v) => v.acronym)].filter(Boolean).map((w) => w.toLowerCase()));
   const venueWord = (w) => venueWords.has(w);
   // award-winning papers (bundled list); optional — without it only the authors' own words count
-  const awards = B.awards && B.data.awards ? B.awards.createIndex(B.data.awards.items) : null;
+  const awards = B.awards && B.data.awards ? B.awards.createIndex(B.data.awards) : null;
   const edition = { ccf: B.data.ccf.meta.label, core: B.data.core.meta.label };
 
   const state = {

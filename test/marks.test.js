@@ -199,7 +199,7 @@ test("a runner-up, an honorable mention or a finalist of any best paper is that,
   const awards = require("../src/lib/awards.js"), data = require("../src/data/awards.js");
   const top = new Set(["best", "best-student", "outstanding", "distinguished", "best-category", "tot"]);
   const wrong = [];
-  for (const [, , v, y, a, l] of data.items) {
+  for (const [, , v, y, a, l] of awards.unpack(data)) {
     const found = venue(`${v} ${y} ${l || ""}`.trim());
     if (a === "runner-up" ? found.some((k) => top.has(k)) : found.length && found.every((k) => k === "runner-up" || k === "finalist")) wrong.push(`${a}: ${l} → ${found.join("+")}`);
   }

@@ -2,7 +2,8 @@
 
 An ordered checklist, from building the zip to after publishing. Brought up to date on 2026-10-15 for version 2.41.0
 (commit `f1cd4f1`), and again on 2026-10-28 for `src/` as of commit `8a21ae41` (still 2.41.0; the commits that update this kit
-change no file under `src/`). Nothing has been submitted.
+change no file under `src/`). For 2.42.0 (2026-12-22) the listing, its claims, the images and the package record were brought up to date; the
+rest of this checklist, with what it says of the store's own pages, is as read in October. Nothing has been submitted.
 
 **[Owner]** marks what only the owner can do: the Google account, the fee, the identity checks, the declarations, the
 upload and the Submit button. **[Ready]** marks what is prepared in this repository. **[Fix]** marks what must change in the
@@ -15,12 +16,12 @@ repository or on the project site before you submit. Nothing in this kit ticks a
 | `chrome/listing.md` | Every dashboard field in dashboard order, with the text to paste: title, summary (and two alternatives), description, category, language, images, Privacy tab answers, distribution, support URLs, reviewer test instructions. |
 | `chrome/claims.md` | Every claim in the listing and every Privacy answer mapped to the code that proves it (quotes you can grep), then **Problems found** in PRIVACY.md, the READMEs, the site and the shipped text. |
 | `chrome/check-claims.mjs` | `node store/chrome/check-claims.mjs` searches every quote of `claims.md` in the file it names and exits 1 if one is gone. Run it after any change to `src/` before you trust the kit. |
-| `chrome/package-check.md` | How to check the zip (a procedure to repeat), and the record for the zip built from this commit: contents, sizes, SHA-256, manifest against the store's limits. |
+| `chrome/package-check.md` | How to check the zip (a procedure to repeat), and the record of the last zip that was checked, written by `scripts/package-record.mjs`: contents, sizes, SHA-256; and the manifest against the store's limits. |
 | `chrome/screenshots-plan.md` | How the images are made (`npm run store:images`), what each shows, what to do when the interface changes, and the wording that is still open. |
 | `chrome/images/` | The five screenshots, two promo tiles and the icon, with a README written by the generator. |
 
 The images are made by `npm run store:images` (`scripts/store-images.mjs`) from the real extension. They were regenerated at
-2.41.0 (commit `8c5fe05`); make them again if the interface changes before you submit.
+2.42.0 (2026-12-22); make them again if the interface changes before you submit.
 
 ## Decisions only the owner can make
 
@@ -70,9 +71,9 @@ guide and the images are fixed; what is open is in `chrome/claims.md`, section 4
 1. `git status` is clean and `npm test` passes.
 2. `bash scripts/package-chrome.sh`. It checks the bundled data against `data/*.json` and writes
    `dist/better-scholar-chrome-<version>.zip` (`dist/` is git-ignored). No network needed.
-3. Check the zip with the procedure in `chrome/package-check.md` (part A): `manifest.json` at the top level, 72 files, no
-   development files, the zip is exactly `src/`. The record for 2.41.0 (833,755 bytes, SHA-256, the digest of the contents)
-   is in part B.
+3. Check the zip with the procedure in `chrome/package-check.md` (part A): `manifest.json` at the top level, no
+   development files, the zip is exactly `src/`. `node scripts/package-record.mjs --write` does these checks and writes the record (size,
+   SHA-256, the digest of the contents) into part B.
 4. Smoke test: unzip it to a folder, load it with chrome://extensions → Developer mode → Load unpacked, and open the test
    profile from `listing.md` §5.
 

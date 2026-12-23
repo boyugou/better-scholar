@@ -20,6 +20,9 @@
   name and search of your own can now be at its longest at once. A record of an earlier version is read as before.
 - **Awards of late 2026**: 24 more papers, from the conferences' own pages — NeurIPS (its five best papers, four runners-up and the test of time), SC and
   SIGGRAPH Asia.
+- **A profile opens with less work.** The award list is stored as one sorted text and searched in place, where it was 12,000 small lists and an index
+  built on every profile page. Opening a small profile takes 28 ms of script instead of 78, and 202 instead of 279 on a processor slowed four times
+  (medians of 18 loads each, taken in turns in Chromium on a busy machine). The answers are the same for 126,884 lookups.
 - The check of the bundled CORE ranks compares the ranks, not the file: the ICORE portal changed the bytes of its export and no rank in it.
 
 ## 2.41.0 — 2026-10-15
