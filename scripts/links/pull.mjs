@@ -6,7 +6,7 @@
 //   springer   every volume of the book series that carry conference proceedings: its DOI (10.1007/<ISBN>) and its title
 //   ieee       every proceedings volume of the IEEE: its DOI and its title
 //   journals   each journal of the CCF list: ISSNs, DOIs and landing addresses of articles Crossref finds under its official name
-//   ieee-docs  each IEEE volume of a ranked venue: the numbers of its papers (ieeexplore.ieee.org/document/<number>)
+//   ieee-papers  each IEEE volume of a ranked venue: the numbers of its papers (ieeexplore.ieee.org/document/<number>) and how often each is cited
 //   ieee-journals  each paper of the IEEE's ranked journals: its number there, its year and how often it is cited
 //   sample     random papers with their address and venue, never used to build the table: what scripts/links/check.mjs measures it on
 //   node scripts/links/pull.mjs [<source> …]
@@ -77,6 +77,8 @@ const SERIES = ["Lecture Notes in Computer Science", "Communications in Computer
   "IFIP — The International Federation for Information Processing", "Lecture Notes in Business Information Processing", "issn:1867-8211",
   "Advances in Intelligent Systems and Computing", "Lecture Notes in Networks and Systems"];
 
+// (a walk that ends a few papers short of Crossref's count is good enough where each paper stands for itself; one that ends far short is not)
+const WHOLE = 0.97;
 const resolverOf = () => {
   const venues = require(path.join(root, "src/lib/venues.js"));
   return venues.createResolver({ ccf: require(path.join(root, "src/data/ccf.js")).venues, core: require(path.join(root, "src/data/core.js")).venues, aliases: require(path.join(root, "src/data/aliases.js")) });
@@ -100,22 +102,37 @@ const SOURCES = {
       save("journals", out);
       await sleep(700);
     }
+    // Second round: the search puts "Computer Fraud & Security" before the Journal of Computer Security. Where it found none of a journal's own papers, and for the former names of a journal, the papers come by the
+    // ISSN of Crossref's own list of journals (scripts/journal-names.mjs pull): of the largest journal of each name that is the listed one's.
+    const list = path.join(root, ".cache", "journals.json"), resolver = resolverOf(), names = new Map(), key = (s) => s.toLowerCase().replace(/&/g, "and").replace(/^the /, "").replace(/[^a-z0-9]+/g, " ").trim();
+    if (!fs.existsSync(list)) { console.error("no .cache/journals.json: node scripts/journal-names.mjs pull"); return; }
+    for (const [t, papers, issn] of JSON.parse(fs.readFileSync(list, "utf8"))) if (t && issn && papers >= 100 && !((names.get(key(t)) || [])[1] >= papers)) names.set(key(t), [t, papers, issn]);
+    for (const [t, , issn] of names.values()) {
+      const m = [t, t + " 12 (3), 123-145, 2019"].map((x) => resolver.resolve(x).ccf).find((x) => x && x.kind === "J" && x.rule === "name");
+      if (!m || (out[m.name] || []).filter((r) => r[2].includes(issn)).length > 2) continue;
+      const got = await get(`works?filter=type:journal-article,issn:${issn}&rows=60&select=DOI,container-title,ISSN,resource`);
+      if (!got) { console.error("skip", t); continue; }
+      out[m.name] = [...(out[m.name] || []), ...got.items.map((w) => [w.DOI, first(w["container-title"]), w.ISSN || [], address(w)])];
+      console.error("journals", m.name, "·", t, issn, got.items.length);
+      save("journals", out);
+      await sleep(1500);
+    }
     console.error("journals", Object.keys(out).length);
   },
-  async "ieee-docs"() {
-    const out = load("ieee-docs", {}), resolver = resolverOf();
+  async "ieee-papers"() {
+    const out = load("ieee-papers", {}), resolver = resolverOf();
     const titles = [...new Set(load("ieee", { rows: [] }).rows.filter((r) => /^10\.1109\//.test(r[0])).map((r) => r[1]))].filter((t) => { const m = resolver.resolve(t); return m.ccf || m.core; });
     // Several volumes in one question (Crossref takes some seconds for each, however much it holds), page after page until all the papers it counts are there: a walk that ends short is asked again,
     // volume by volume the second time. The newest volumes first: they are what a search shows most.
     // A title with a comma cannot be asked for that way (the comma ends the filter): it is searched for, the papers of that very title come first, and the first page without one is the end.
     const year = (t) => Math.max(0, ...(t.match(/\b(?:19|20)\d{2}\b/g) || []).map(Number));
     const left = titles.filter((t) => !out[t]).sort((a, b) => year(b) - year(a)), again = [];
-    const number = (w) => +(/document\/(\d+)/.exec(address(w)) || [])[1], sorted = (d) => [...new Set(d.filter(Boolean))].sort((a, b) => a - b);
+    const number = (w) => [+(/document\/(\d+)/.exec(address(w)) || [])[1], w["is-referenced-by-count"] || 0], sorted = (d) => [...new Map(d.filter(([n]) => n))].sort((a, b) => a[0] - b[0]);
     const read = async (set) => {
       const docs = new Map(set.map((t) => [t, []])), names = set.map((t) => `container-title:${encodeURIComponent(t)}`).join(",");
       let cursor = "*", got = 0, total = 0;
       do {
-        const m = await get(`works?filter=prefix:10.1109,type:proceedings-article,${names}&rows=1000&select=DOI,resource,container-title&cursor=${encodeURIComponent(cursor)}`);
+        const m = await get(`works?filter=prefix:10.1109,type:proceedings-article,${names}&rows=1000&select=DOI,resource,container-title,is-referenced-by-count&cursor=${encodeURIComponent(cursor)}`);
         if (!m) return false;
         total = m["total-results"];
         if (!m.items.length) break;
@@ -123,14 +140,14 @@ const SOURCES = {
         got += m.items.length; cursor = m["next-cursor"];
         await sleep(1000);
       } while (got < total);
-      if (got < total) return false;
+      if (got < total * WHOLE) return false;
       for (const [t, d] of docs) out[t] = sorted(d);
       return true;
     };
     const search = async (t) => {
       const docs = [], y = year(t), dates = y ? `,from-pub-date:${y - 1},until-pub-date:${y + 1}` : "";
       for (let offset = 0; offset < 10000; offset += 1000) {
-        const m = await get(`works?filter=prefix:10.1109,type:proceedings-article${dates}&query.container-title=${encodeURIComponent(t)}&rows=1000&offset=${offset}&select=DOI,resource,container-title`);
+        const m = await get(`works?filter=prefix:10.1109,type:proceedings-article${dates}&query.container-title=${encodeURIComponent(t)}&rows=1000&offset=${offset}&select=DOI,resource,container-title,is-referenced-by-count`);
         if (!m) return false;
         const own = m.items.filter((w) => first(w["container-title"]) === t);
         docs.push(...own.map(number));
@@ -140,7 +157,7 @@ const SOURCES = {
       out[t] = sorted(docs);
       return true;
     };
-    const told = () => { save("ieee-docs", out); console.error("ieee-docs", Object.keys(out).length, "of", titles.length); };
+    const told = () => { save("ieee-papers", out); console.error("ieee-papers", Object.keys(out).length, "of", titles.length); };
     const plain = left.filter((t) => !t.includes(",")), commas = left.filter((t) => t.includes(","));
     for (const [i, t] of commas.entries()) { if (!await search(t)) console.error("skip", t); if (i % 10 === 9) told(); }
     for (let i = 0; i < plain.length; i += 10) { if (!await read(plain.slice(i, i + 10))) again.push(...plain.slice(i, i + 10)); told(); }
@@ -164,7 +181,7 @@ const SOURCES = {
         got += m.items.length; cursor = m["next-cursor"];
         await sleep(1000);
       } while (got < total);
-      if (got < total) { console.error("skip", t, got, "of", total); continue; }
+      if (got < total * WHOLE) { console.error("skip", t, got, "of", total); continue; }
       out[t] = [...papers.values()].sort((a, b) => a[0] - b[0]);
       save("ieee-journals", out);
       console.error("ieee-journals", Object.keys(out).length, "of", issns.size, "·", t, out[t].length);

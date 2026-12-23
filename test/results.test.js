@@ -16,7 +16,7 @@ const table = require("../src/data/links.js");
 const index = links.createIndex(table, resolver, { ccf, core });
 const FILE = path.join(__dirname, "fixtures", "results.json");
 const ranks = (m) => [m.ccf && `CCF ${m.ccf.tier} ${m.ccf.abbr || m.ccf.name}`, m.core && `CORE ${m.core.rank} ${m.core.abbr}`].filter(Boolean).join(" · ");
-const at = (url) => { const m = index.find(url); return m && (m.track ? "track" : ranks(m)); };
+const at = (url) => { const m = index.find(url); return m && (m.track ? "track" : m.unlisted ? "unlisted" : ranks(m)); };
 
 test("the source line of a result: authors, venue, year, publisher, and whether the venue is cut", () => {
   const read = (s) => { const r = results.parseSource(s); return [r.authors, r.venue, r.year, r.publisher, r.cut]; };
@@ -108,6 +108,23 @@ test("addresses: the publishers' own numbers, and sites that name the venue in t
   assert.equal(at("https://www.sciencedirect.com/science/article/pii/S0004370218305988"), "CCF A AI");
   assert.equal(at("https://doi.org/10.1016/S0004-3702(97)00043-X"), "CCF A AI");
   for (const u of ["", "not an address", "ftp://dl.acm.org/doi/10.1145/28395.28419", "https://arxiv.org/abs/1810.00826", "https://dl.acm.org/doi/10.1145/99999999999.1", "https://example.org/%E0%A4%A", "https://aclanthology.org.example.com/P19-1001/", "https://notusenix.org/conference/osdi16/presentation/x"]) assert.equal(at(u), null, u);
+});
+
+test("a journal of Springer's or Elsevier's that is not in the table is on neither list: its cut name offers no button; the table has every listed journal", () => {
+  assert.equal(at("https://link.springer.com/article/10.1007/s11432-025-4665-8"), "CCF A SCIS");
+  assert.equal(at("https://www.sciencedirect.com/science/article/pii/S0164121219302444"), "CCF B JSS");
+  assert.equal(at("https://journals.sagepub.com/doi/abs/10.3233/JCS-200108"), "CCF B JCS");
+  for (const u of ["https://link.springer.com/article/10.1186/s43067-023-00123-z", "https://www.sciencedirect.com/science/article/pii/S1568494625003"]) assert.equal(at(u), "unlisted", u);
+  // (a chapter of a book that is not in the table may be a conference's all the same, and other publishers' codes are not all known)
+  for (const u of ["https://link.springer.com/chapter/10.1007/978-981-16-6054-2_3", "https://onlinelibrary.wiley.com/doi/10.1002/xyz.1234"]) assert.equal(at(u), null, u);
+  const read = (l, u) => results.decide(results.parseSource("A Author\u00a0- " + l), index.find(u), null, resolver);
+  assert.equal(read("Journal of Electrical Systems and Information\u00a0…, 2023 - Springer", "https://link.springer.com/article/10.1186/s43067-023-00123-z").open, false);
+  assert.equal(read("Applied Soft\u00a0…, 2025 - Elsevier", "https://www.sciencedirect.com/science/article/pii/S1568494625003").open, false);
+  // (a whole name on the line is read whatever the address says)
+  assert.equal(ranks(read("Artificial Intelligence, 2019 - Elsevier", "https://www.sciencedirect.com/science/article/pii/S1568494625003")), "CCF A AI");
+  // JMLR, and the Proceedings of the ACM on …, have no address of these kinds
+  const known = new Set([...links.unpack(table.issn).values(), ...links.unpack(table.springerJournals).values()].filter(Boolean).map((i) => table.venues[i - 1][0]));
+  assert.deepEqual([...new Set(ccf.filter((v, i) => v.kind === "J" && !ccf.some((w, k) => known.has(k) && w.name === v.name)).map((v) => v.abbr))].sort(), ["JMLR", "PACM PL", "PACMHCI"]);
 });
 
 test("every venue of the table is a row of a list, and every site of lib/links.js names a venue the matcher ranks", () => {

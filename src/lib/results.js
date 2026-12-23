@@ -68,7 +68,9 @@
       return { ...(ranked(link) && !m.secondary && !m.refused ? link : m), by: ranked(link) && !m.secondary && !m.refused ? "link" : "cited", open: false };
     }
     if (link && link.track) return { ...none, by: "link", open: false };
-    // (a cut line of a preprint: nothing more to know)
+    // (a cut name, and the address is that of a journal on neither list: nothing more to know)
+    if (link && link.unlisted && source.cut) return { ...none, by: "link", open: false };
+    // (a cut line of a preprint: neither)
     if (source.cut && metrics.isPreprint(source.venue)) return { ...none, by: "line", open: false };
     const m = source.cut || !source.venue ? null : resolver.resolve(line(source.venue, source.year));
     if (ranked(link)) {

@@ -79,28 +79,35 @@ for (const [doi, title, subtitle] of springer) {
 
 // ---- journals: how the addresses of each one's papers name it. A pattern counts when nine in ten of the journal's sampled papers have it, and no other journal's.
 {
+  // (with an issue, which says "journal", and by itself: a journal whose volumes are known by their years is not found under a made-up one)
+  const isOf = (t, name) => [t + " 12 (3), 123-145, 2019", t].some((x) => { const m = resolver.resolve(x); return m.ccf && m.ccf.name === name; });
+  const byName = new Map(), nameKey = (s) => titleKey(s.replace(/^the /i, ""));
+  for (const [t, papers, issn] of JSON.parse(fs.readFileSync(path.join(root, ".cache", "journals.json"), "utf8"))) if (t && issn && papers >= 100 && !((byName.get(nameKey(t)) || [])[0] >= papers)) byName.set(nameKey(t), [papers, issn]);
+  const largest = new Set([...byName.values()].map(([, issn]) => issn));
   const claims = new Map();          // "kind|value" → Map(journal → share)
   for (const [name, items] of Object.entries(need("journals"))) {
-    const listed = items.filter(([, ct]) => { const m = resolver.resolve(text(ct) + " 12 (3), 123-145, 2019"); return m.ccf && m.ccf.name === name; });
-    // (another publisher's journal may have the same name: only the papers that have an ISSN of the most papers' count — Cognition is Elsevier's, not Nepal's)
+    const listed = items.filter(([, ct]) => { return isOf(text(ct), name); });
+    // (another publisher's journal may have the same name: only the papers that have an ISSN of the most papers' count, or of the largest journal of that name in Crossref's list — Cognition is
+    // Elsevier's, not Nepal's; the list has the former names too: the IEEE Transactions on Neural Networks)
     const counts = new Map();
     for (const [, , issn] of listed) for (const s of issn) counts.set(s, (counts.get(s) || 0) + 1);
-    const most = [...counts].sort((x, y) => y[1] - x[1])[0], issns = new Set(listed.filter(([, , issn]) => most && issn.includes(most[0])).flatMap(([, , issn]) => issn));
+    const most = [...counts].sort((x, y) => y[1] - x[1])[0], issns = new Set(listed.filter(([, , issn]) => issn.some((s) => (most && s === most[0]) || largest.has(s))).flatMap(([, , issn]) => issn));
     const own = listed.filter(([, , issn]) => !issn.length || issn.some((s) => issns.has(s)));
     if (own.length < 3) continue;
     const seen = new Map();
     for (const [doi, , issn] of own) {
-      const d = doi.toLowerCase(), m = /^10\.(?:1007|1186|1140|1057)\/s(\d{5})-/.exec(d), c = /^(10\.\d{4,9}\/(?:j\.|journal\.)?[a-z]{2,})[.\d_]/.exec(d);          // (one letter is a publisher's, not a journal's: 10.1016/s0004-3702(97)…, 10.1111/j.1467-8659.…, which the ISSN after it tells)
+      const d = doi.toLowerCase(), m = /^10\.(?:1007|1186|1140|1057)\/s(\d{5})-/.exec(d), c = /^(10\.\d{4,9}\/(?:j\.|journal\.)?[a-z]{2,})[-.\d_]/.exec(d);          // (one letter is a publisher's, not a journal's: 10.1016/s0004-3702(97)…, 10.1111/j.1467-8659.…, which the ISSN after it tells)
       if (m) seen.set("springerJournals|" + m[1], (seen.get("springerJournals|" + m[1]) || 0) + 1);
-      else if (c && !/^10\.(?:1109|1145|1007|1137)\/|palgrave/.test(d)) seen.set("codes|" + c[1], (seen.get("codes|" + c[1]) || 0) + 1);
+      else if (c && !/^10\.(?:1109|1145|1007|1137)\/|palgrave|^10\.1038\/sj\.|^10\.3724\/sp\.|^10\.1186\/preaccept|^10\.1371\/image|^10\.3390\//.test(d)) seen.set("codes|" + c[1], (seen.get("codes|" + c[1]) || 0) + 1);
       for (const s of issn) seen.set("issn|" + s.toUpperCase(), (seen.get("issn|" + s.toUpperCase()) || 0) + 1);
     }
     for (const [k, n] of seen) { if (!claims.has(k)) claims.set(k, new Map()); claims.get(k).set(name, n / own.length); }
   }
   for (const [k, by] of [...claims].sort()) {
     const [kind, value] = k.split("|"), top = [...by].sort((a, b) => b[1] - a[1])[0];
-    // (a publisher changes its codes over the years: a third of the sample is enough where no other listed journal has the pattern — it is that journal's, for a part of its papers)
-    if (by.size > 1 || top[1] < 0.1) { if (by.size > 1) console.error("two journals:", k, [...by.keys()].join(" / ")); continue; }
+    // (a publisher changes its codes over the years: a few papers of the sample are enough where no other listed journal has the pattern — it is that journal's, for a part of its papers; the prefixes that
+    // many journals share are left out above)
+    if (by.size > 1 || top[1] < 0.015) { if (by.size > 1) console.error("two journals:", k, [...by.keys()].join(" / ")); continue; }
     out[kind][value] = top[0];
   }
   out.codes["10.14778"] = "Proceedings of the VLDB Endowment";
@@ -130,15 +137,13 @@ for (const p of pages) {
   }
 }
 
-// ---- the IEEE's papers have numbers that go through a volume without a gap in most volumes: a run of them, whole, is a range
-if (read("ieee-docs")) for (const [title, docs] of Object.entries(read("ieee-docs"))) {
+// ---- the IEEE's papers: the numbers of each volume and journal, exactly, a row of numbers without a gap as one range. Not one number more: volumes that came to the site in the same weeks share their
+// numbers among them, so that a range with gaps up to 60 gave 14 of 66 papers of the sample another conference's rank, with gaps of 2 still 3, and without any none.
+for (const source of ["ieee-papers", "ieee-journals"]) for (const [title, papers] of Object.entries(read(source) || {})) {
   const t = text(title);
-  if (!ranked(t) || docs.length < 5 || /^ACE '90/.test(t)) continue;          // (the annual convention of the IEEE in India, 1990)
-  // (a gap of more than sixty numbers starts another run; a run of under five papers is left out)
-  let run = [docs[0]];
-  const close = () => { if (run.length >= 5) out.ieee.push([run[0], run[run.length - 1], t]); };
-  for (const n of docs.slice(1)) { if (n - run[run.length - 1] > 60) { close(); run = []; } run.push(n); }
-  close();
+  if (!ranked(t) || /^ACE '90/.test(t)) continue;          // (the annual convention of the IEEE in India, 1990)
+  let run = null;
+  for (const [n] of papers) { if (run && n === run[1] + 1) run[1] = n; else out.ieee.push(run = [n, n, t]); }
 }
 out.ieee.sort((a, b) => a[0] - b[0]);
 // (two volumes whose ranges cross: neither says for certain which one a paper is in)
