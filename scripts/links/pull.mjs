@@ -7,6 +7,7 @@
 //   ieee       every proceedings volume of the IEEE: its DOI and its title
 //   journals   each journal of the CCF list: ISSNs, DOIs and landing addresses of articles Crossref finds under its official name
 //   ieee-docs  each IEEE volume of a ranked venue: the numbers of its papers (ieeexplore.ieee.org/document/<number>)
+//   ieee-journals  each paper of the IEEE's ranked journals: its number there, its year and how often it is cited
 //   sample     random papers with their address and venue, never used to build the table: what scripts/links/check.mjs measures it on
 //   node scripts/links/pull.mjs [<source> …]
 import fs from "node:fs";
@@ -145,6 +146,29 @@ const SOURCES = {
     for (let i = 0; i < plain.length; i += 10) { if (!await read(plain.slice(i, i + 10))) again.push(...plain.slice(i, i + 10)); told(); }
     for (const t of again) if (!await read([t])) console.error("skip", t);
     told();
+  },
+  // (by the ISSNs that data/links-2026.json has for them, a whole journal at a time)
+  async "ieee-journals"() {
+    const out = load("ieee-journals", {}), issns = new Map();
+    for (const [issn, t] of Object.entries(JSON.parse(fs.readFileSync(path.join(root, "data/links-2026.json"), "utf8")).issn)) if (/\bIEEE\b/.test(t)) issns.set(t, [...(issns.get(t) || []), issn]);
+    for (const [t, own] of issns) {
+      if (out[t]) continue;
+      const papers = new Map();
+      let cursor = "*", got = 0, total = 0;
+      do {
+        const m = await get(`works?filter=prefix:10.1109,type:journal-article,${own.map((x) => "issn:" + x).join(",")}&rows=1000&select=DOI,resource,published,is-referenced-by-count&cursor=${encodeURIComponent(cursor)}`);
+        if (!m) { total = Infinity; break; }
+        total = m["total-results"];
+        if (!m.items.length) break;
+        for (const w of m.items) { const d = +(/document\/(\d+)/.exec(address(w)) || [])[1]; if (d) papers.set(d, [d, (((w.published || {})["date-parts"] || [])[0] || [])[0] || 0, w["is-referenced-by-count"] || 0]); }
+        got += m.items.length; cursor = m["next-cursor"];
+        await sleep(1000);
+      } while (got < total);
+      if (got < total) { console.error("skip", t, got, "of", total); continue; }
+      out[t] = [...papers.values()].sort((a, b) => a[0] - b[0]);
+      save("ieee-journals", out);
+      console.error("ieee-journals", Object.keys(out).length, "of", issns.size, "·", t, out[t].length);
+    }
   },
   async sample() {
     const out = load("sample", []);
