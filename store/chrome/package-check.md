@@ -40,6 +40,87 @@ The SHA-256 of the zip file identifies the file you upload. The zip stores each 
 gives another file hash from the same commit; the digest of the contents is what two builds of the same `src/` have in common.
 
 <!-- record:start (written by scripts/package-record.mjs) -->
+## B. Record: better-scholar-chrome-2.42.0.zip
+
+Built from `src/` as of commit `fe58e404`, version 2.42.0; written by `scripts/package-record.mjs` on 2026-12-22. When `src/` changes, build again and
+replace this record (part A).
+
+| | |
+|---|---|
+| File | `dist/better-scholar-chrome-2.42.0.zip` |
+| Size | 1,069,137 bytes |
+| SHA-256 of the file | `526bc80117373f809f0c07c820a0bdd3a5bb7dd484b18722a93c612b833f19c5` |
+| Digest of the contents | `a0760c4385e6cc90667bf79ac139f68e6ab78b8a16552a7a90230c3ac531af0d` |
+| Entries | 110: 73 files and 37 folders |
+| Uncompressed | 3,675,905 bytes |
+| `unzip -t` | no errors |
+| Against `src/` | the same files, byte for byte |
+| Content script 1 | 28 JS files on 187 patterns |
+| Content script 2 | 2 JS files on 187 patterns |
+
+By folder:
+
+| Folder | Files | Uncompressed bytes |
+|---|---|---|
+| `data/` | 4 | 1,484,671 (40%) |
+| `_locales/` | 30 | 1,292,230 (35%) |
+| `lib/` | 14 | 393,999 (11%) |
+| `content/` | 12 | 269,373 (7%) |
+| `options/` | 4 | 176,100 (5%) |
+| `popup/` | 3 | 30,516 (1%) |
+| `(root)` | 2 | 19,924 (1%) |
+| `icons/` | 4 | 9,092 (0%) |
+| Total | 73 | 3,675,905 |
+
+The files, with their sizes in bytes (the 30 files `_locales/<code>/messages.json` are 36,951 to 61,006 bytes each):
+
+```text
+    1252  background.js
+    2197  content/bridge.js
+    5238  content/chips.js
+    6223  content/detail.js
+   12737  content/dom.js
+    5117  content/image.js
+    2322  content/lang-redirect.js
+   72968  content/main.js
+   80715  content/panel.js
+    9662  content/scholar.js
+    3701  content/semantic.js
+   11462  content/store.js
+   57031  content/styles.css
+   69136  data/aliases.js
+ 1184972  data/awards.js
+  147837  data/ccf.js
+   82726  data/core.js
+    5696  icons/icon-128.png
+     496  icons/icon-16.png
+     755  icons/icon-32.png
+    2145  icons/icon-48.png
+   20083  lib/agent.js
+    7725  lib/analysis.js
+    7605  lib/awards.js
+    4043  lib/duplicates.js
+   54366  lib/formats.js
+    8823  lib/history.js
+    4035  lib/i18n.js
+   21027  lib/marks.js
+   10865  lib/metrics.js
+   30081  lib/names.js
+    5433  lib/palette.js
+   51831  lib/prefs.js
+   21345  lib/query.js
+  146737  lib/venues.js
+   18672  manifest.json
+   14784  options/editor.js
+   57648  options/options.css
+    2323  options/options.html
+  101345  options/options.js
+   14143  popup/popup.css
+     901  popup/popup.html
+   15472  popup/popup.js
+```
+
+The description's length in characters, longest first (the store takes 132): da 132, el 132, es 132, nl 132, pt_BR 132, tr 131, en 130, fi 130, fr 130, it 130, no 130, sv 130, de 129, pt_PT 129, ro 129, id 128, uk 128, hi 126, pl 126, cs 125, ru 125, hu 123, vi 123, th 121, he 100, ar 99, ja 76, ko 72, zh_CN 68, zh_TW 65.
 <!-- record:end -->
 
 ### Anything that should not ship?

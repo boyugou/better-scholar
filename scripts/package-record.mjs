@@ -57,7 +57,7 @@ const digest = sha(inside.map((x) => `${sha(x.data)}  ./${x.f}\n`).join(""));   
 const sizes = locales.map((l) => l.size).sort((a, b) => a - b);
 const record = `## B. Record: ${name}
 
-Built from \`src/\` as of commit \`${run("git", ["log", "-1", "--format=%h", "--", "src"]).trim()}\`, version ${manifest.version}; written by \`scripts/package-record.mjs\` on ${new Date().toISOString().slice(0, 10)}. When \`src/\` changes, build again and
+Built from \`src/\` as of commit \`${run("git", ["log", "-1", "--format=%h", "--", "src"]).trim()}\`, version ${manifest.version}; written by \`scripts/package-record.mjs\` on ${new Date().toLocaleDateString("sv")}. When \`src/\` changes, build again and
 replace this record (part A).
 
 | | |
