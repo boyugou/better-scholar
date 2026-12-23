@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "Profils Google Scholar : rôle d’auteur du titulaire du profil et rangs CCF/CORE de la revue ou conférence par article, en tableau."
+    "message": "Rangs CCF et CORE sur les profils et dans les résultats de Google Scholar ; sur un profil, aussi le rôle d’auteur, en tableau."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -1130,6 +1130,58 @@
   "optChipsHint": {
     "message": "Les petites pastilles après la conférence ou la revue d’un article : ses rangs, ainsi que les prix ou les présentations."
   },
+  "optResultsTitle": {
+    "message": "Résultats de recherche"
+  },
+  "optResultsHint": {
+    "message": "Les mêmes pastilles sur les pages de résultats de Scholar : une recherche, « Cité » et « Autres articles »."
+  },
+  "optResultsShow": {
+    "message": "Pastilles sur les résultats de recherche"
+  },
+  "optResultsShowHint": {
+    "message": "Elles suivent la ligne des auteurs et de la conférence ou de la revue. Scholar y coupe souvent ce nom. Un tel résultat ne reçoit un rang que si le lien de l’article indique où il a été publié."
+  },
+  "optResultsAsk": {
+    "message": "Bouton « Trouver le rang » là où le nom est coupé"
+  },
+  "optResultsAskHint": {
+    "message": "Lit le nom complet dans la citation que Scholar donne de l’article (ce qu’affiche « Citer ») : une requête à Scholar par clic, aucune sans clic."
+  },
+  "resultsAsk": {
+    "message": "Trouver le rang"
+  },
+  "resultsAskTip": {
+    "message": "Scholar a coupé le nom de la conférence ou de la revue. Lit le nom complet dans la citation que Scholar donne de l’article."
+  },
+  "resultsNoVenue": {
+    "message": "La citation de Scholar pour cet article n’indique ni conférence ni revue"
+  },
+  "resultsUnreadable": {
+    "message": "Arrêté : impossible de lire la citation de Scholar. Réessayez plus tard."
+  },
+  "resultsReading": {
+    "message": "Lecture… $N1$ sur $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Trouver les rangs ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Lit les noms complets que Scholar a coupés sur cette page, environ un par seconde."
+  },
   "optPanelOrder": {
     "message": "Ordre des parties"
   },
@@ -1430,6 +1482,17 @@
   },
   "ruleMine": {
     "message": "Association personnelle (Réglages → Vérifier une conférence/revue), non la règle de la liste"
+  },
+  "ruleLink": {
+    "message": "Trouvé par le lien de l’article"
+  },
+  "ruleCited": {
+    "message": "Nom complet d’après la citation de Scholar : $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Associer à une conférence ou revue de la liste…"

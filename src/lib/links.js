@@ -1,0 +1,165 @@
+// What the address of a paper says about its venue. Google Scholar cuts the venue of a search result after a few words ("Proceedings of the …, 2020"), but the link
+// under the title often names the volume the paper is in: dl.acm.org/doi/10.1145/3318464.3386134 is paper 3386134 of volume 3318464, the proceedings of SIGMOD 2020;
+// aclanthology.org/2020.acl-main.5 is a paper of ACL's main volume; sciencedirect.com/science/article/pii/S0004370218305988 carries the ISSN 0004-3702.
+//
+// Pure (no DOM, no chrome.*), and nothing is asked of any site: the address is only read. The volumes are a bundled table (data/links.js, from data/links-2026.json: publishers'
+// own titles of the volumes, read by lib/venues.js when the table is built), and a few sites name the venue in the address itself (SITES below).
+//
+// find(url) → { ccf, core }   a listed venue (rows as lib/venues.js gives them, rule "link"; either may be null)
+//             { track: true } a volume known to be something else than a listed venue's papers: its workshops, its companion volume
+//             null            the address says nothing
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else (root.RolesRanks = root.RolesRanks || {}).links = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  // ---- the table, packed: "<step>:<venue>,<step>:<venue>…", the ids of a kind in ascending order, each as its distance from the one before (base 36), and the place of its
+  // venue in `venues` (base 36; the same venue as the id before is left out). Venue 0 is "not a listed venue's papers".
+  function pack(entries) {
+    let last = 0, venue = -1;
+    return entries.slice().sort((a, b) => a[0] - b[0]).map(([id, v]) => {
+      const s = (id - last).toString(36) + (v === venue ? "" : ":" + v.toString(36));
+      last = id; venue = v;
+      return s;
+    }).join(",");
+  }
+  function unpack(text) {
+    const out = new Map();
+    let id = 0, venue = 0;
+    for (const s of text ? text.split(",") : []) {
+      const at = s.indexOf(":");
+      id += parseInt(at < 0 ? s : s.slice(0, at), 36);
+      if (at >= 0) venue = parseInt(s.slice(at + 1), 36);
+      out.set(id, venue);
+    }
+    return out;
+  }
+  // Ranges of paper numbers: "<gap>-<length>:<venue>", ascending and without overlap
+  function packRanges(ranges) {
+    let last = 0;
+    return ranges.slice().sort((a, b) => a[0] - b[0]).map(([from, to, v]) => {
+      const s = (from - last).toString(36) + "-" + (to - from).toString(36) + ":" + v.toString(36);
+      last = to;
+      return s;
+    }).join(",");
+  }
+  function unpackRanges(text) {
+    let last = 0;
+    return (text ? text.split(",") : []).map((s) => {
+      const [, gap, length, v] = /^(\w+)-(\w+):(\w+)$/.exec(s);
+      const from = last + parseInt(gap, 36);
+      last = from + parseInt(length, 36);
+      return [from, last, parseInt(v, 36)];
+    });
+  }
+
+  // The number a Springer volume is filed under: the ISBN in its DOI (10.1007/978-3-030-58452-8, 10.1007/3-540-45748-8), or the number older volumes have (10.1007/11681878).
+  // An ISBN of ten characters may end in X; it gets a range of its own above every number of thirteen digits.
+  function bookNumber(s) {
+    const k = s.replace(/-/g, "").toUpperCase();
+    if (/^\d{8}$|^\d{13}$/.test(k)) return +k;
+    if (/^\d{9}[\dX]$/.test(k)) return 1e14 + +k.slice(0, 9) * 11 + (k[9] === "X" ? 10 : +k[9]);
+    return 0;
+  }
+  // An ISSN as a number, its check character left out (it follows from the others)
+  const issnNumber = (s) => (/^\d{4}-?\d{3}[\dX]$/i.test(s) ? +s.replace("-", "").slice(0, 7) + 1 : 0);          // (+ 1: none is 0)
+
+  // ---- sites whose addresses name the venue: the host, the path, and the venue's line for lib/venues.js — `null`: no papers of a listed venue. The first that fits decides.
+  // Each is for the addresses of the conference's own papers; a path of another shape says nothing.
+  const NEURIPS = "Advances in Neural Information Processing Systems";
+  const CVF = { cvpr: "IEEE/CVF Conference on Computer Vision and Pattern Recognition", iccv: "IEEE/CVF International Conference on Computer Vision", wacv: "IEEE/CVF Winter Conference on Applications of Computer Vision", accv: "Asian Conference on Computer Vision", eccv: "European Conference on Computer Vision" };
+  const USENIX = { osdi: "USENIX Symposium on Operating Systems Design and Implementation", nsdi: "USENIX Symposium on Networked Systems Design and Implementation", atc: "USENIX Annual Technical Conference", usenixatc: "USENIX Annual Technical Conference",
+    fast: "USENIX Conference on File and Storage Technologies", usenixsecurity: "USENIX Security Symposium", lisa: "Large Installation System Administration Conference", soups: "Symposium On Usable Privacy and Security" };
+  const OJS_AAAI = { AAAI: "Proceedings of the AAAI Conference on Artificial Intelligence", ICAPS: "International Conference on Automated Planning and Scheduling", ICWSM: "International AAAI Conference on Web and Social Media", HCOMP: "AAAI Conference on Human Computation and Crowdsourcing" };
+  const LIPICS = { CCC: "Computational Complexity Conference", ICALP: "International Colloquium on Automata, Languages and Programming", STACS: "Symposium on Theoretical Aspects of Computer Science", ESA: "European Symposium on Algorithms", SOCG: "International Symposium on Computational Geometry",
+    CONCUR: "International Conference on Concurrency Theory", ECOOP: "European Conference on Object-Oriented Programming", DISC: "International Symposium on Distributed Computing", SAT: "International Conference on Theory and Applications of Satisfiability Testing", CP: "International Conference on Principles and Practice of Constraint Programming",
+    MFCS: "International Symposium on Mathematical Foundations of Computer Science", ISAAC: "International Symposium on Algorithms and Computation", CSL: "Annual Conference on Computer Science Logic", ICDT: "International Conference on Database Theory", ITP: "International Conference on Interactive Theorem Proving",
+    ECRTS: "Euromicro Conference on Real-Time Systems", CPM: "Annual Symposium on Combinatorial Pattern Matching",
+    FSCD: "International Conference on Formal Structures for Computation and Deduction", OPODIS: "International Conference on Principles of Distributed Systems", FSTTCS: "IARCS Annual Conference on Foundations of Software Technology and Theoretical Computer Science", SEA: "International Symposium on Experimental Algorithms",
+    COSIT: "Conference on Spatial Information Theory", IPEC: "International Symposium on Parameterized and Exact Computation", ITCS: "Innovations in Theoretical Computer Science Conference", WABI: "Workshop on Algorithms in Bioinformatics", TIME: "International Symposium on Temporal Representation and Reasoning", AFT: "Advances in Financial Technologies" };
+  const lower = (s) => s.toLowerCase();
+  const SITES = [
+    [/(?:^|\.)neurips\.cc$|^papers\.nips\.cc$/, (p, host) => (/^datasets-benchmarks/.test(host) || /Datasets_and_Benchmarks/i.test(p) ? null : /^\/(?:paper|paper_files\/paper)\/\d{4}\//.test(p) || /^\/paper\/\d+-/.test(p) ? NEURIPS : undefined)],
+    [/^proceedings\.iclr\.cc$/, (p) => (/^\/paper_files\/paper\/\d{4}\/.*Conference/.test(p) ? "International Conference on Learning Representations" : undefined)],
+    [/^openaccess\.thecvf\.com$/, (p) => { const m = /^\/content(?:_([a-z]+)_\d{4}(_workshops)?|\/([a-z]+)\d{4}(W)?)\//i.exec(p); if (!m) return undefined; const v = CVF[lower(m[1] || m[3])]; return m[2] || m[4] ? null : v; }],
+    [/(?:^|\.)ecva\.net$/, (p) => (/^\/papers\/eccv_\d{4}\/papers_ECCV\//.test(p) ? CVF.eccv : undefined)],
+    [/(?:^|\.)usenix\.org$/, (p) => { const m = /^\/conference\/([a-z]+)\d{2}(?:-\d+)?\/(?:presentation|technical-sessions\/presentation)\//.exec(p); return m ? USENIX[m[1]] : undefined; }],
+    [/^ojs\.aaai\.org$/, (p) => { const m = /^\/(?:index\.php\/)?([A-Z]+)\/article\//.exec(p); return m ? OJS_AAAI[m[1]] : undefined; }],
+    [/(?:^|\.)ijcai\.org$/, (p) => (/^\/proceedings\/(?:19|20)\d{2}\/\d+/i.test(p) ? "International Joint Conference on Artificial Intelligence" : undefined)],
+    [/(?:^|\.)vldb\.org$/, (p) => (/^\/pvldb\/(?:vol)?\d+\//.test(p) ? "Proceedings of the VLDB Endowment" : undefined)],
+    [/(?:^|\.)jmlr\.org$/, (p) => (/^\/papers\/(?:v|volume)\d+\//.test(p) ? "Journal of Machine Learning Research" : undefined)],
+    [/^direct\.mit\.edu$/, (p) => (/^\/tacl\/article/.test(p) ? "Transactions of the Association for Computational Linguistics" : /^\/coli\/article/.test(p) ? "Computational Linguistics" : /^\/neco\/article/.test(p) ? "Neural Computation" : undefined)],
+    [/^drops\.dagstuhl\.de$/, (p) => { const m = /\/LIPIcs\.([A-Za-z]+)\.\d{4}\.\d+/i.exec(p); return m ? LIPICS[m[1].toUpperCase()] : undefined; }],
+    [/^tches\.iacr\.org$/, (p) => (/^\/index\.php\/TCHES\/article\//.test(p) ? "IACR Transactions on Cryptographic Hardware and Embedded Systems" : undefined)],
+    [/^tosc\.iacr\.org$/, (p) => (/^\/index\.php\/ToSC\/article\//.test(p) ? "IACR Transactions on Symmetric Cryptology" : undefined)],
+    [/(?:^|\.)petsymposium\.org$/, (p) => (/^\/popets\/\d{4}\//.test(p) ? "Proceedings on Privacy Enhancing Technologies" : undefined)],
+    [/(?:^|\.)isca-(?:archive|speech)\.org$/, (p) => (/\/interspeech_\d{4}\//i.test(p) ? "Annual Conference of the International Speech Communication Association (INTERSPEECH)" : undefined)]
+  ];
+
+  // data: data/links.js (null: the sites alone), whose `venues` are [row of the CCF list, row of the CORE list], -1 for none; resolver: lib/venues.js, whose rows answer;
+  // lists: { ccf, core }, the rows. The table is unpacked when the first address asks for it.
+  function createIndex(data, resolver, lists) {
+    const tables = {};
+    const table = (kind) => tables[kind] || (tables[kind] = unpack(data && data[kind]));
+    let ranges = null;
+    const venueAt = (i) => {
+      if (i === undefined) return null;
+      if (i === 0) return { track: true };
+      const [ccf, core] = data.venues[i - 1], a = ccf < 0 ? null : lists.ccf[ccf], b = core < 0 ? null : lists.core[core];
+      return resolver.rows(a && a.name, b && b.name, "link", a && a.kind);
+    };
+    const paperNumber = (n) => {
+      ranges = ranges || unpackRanges(data && data.ieee);
+      let lo = 0, hi = ranges.length - 1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1, r = ranges[mid];
+        if (n < r[0]) hi = mid - 1; else if (n > r[1]) lo = mid + 1; else return venueAt(r[2]);
+      }
+      return null;
+    };
+    const code = (s) => (data && data.codes && Object.hasOwn(data.codes, s) ? venueAt(data.codes[s]) : null);
+
+    // a DOI, wherever it stands in the address: the publisher's prefix and the volume or the journal its suffix begins with
+    function byDoi(doi) {
+      let m;
+      if ((m = /^10\.1145\/(\d+)\.\d/.exec(doi))) return venueAt(table("acm").get(+m[1]));
+      if ((m = /^10\.(?:1007|1186|1140|1057)\/s(\d{5})-/i.exec(doi))) return venueAt(table("springerJournals").get(+m[1]));
+      if ((m = /^10\.1007\/(97[89][\d-]{10,14}|[\d-]{9,13}[\dX]|\d{8})(?:_|$)/i.exec(doi))) return venueAt(table("springer").get(bookNumber(m[1])));
+      if (/^10\.14778\//.test(doi)) return code("10.14778");
+      // (Taylor & Francis, Cambridge, World Scientific, Wiley's and Elsevier's older ones write a journal's ISSN: 10.1080/10447318.2020.…, 10.1017/S1351324900…, 10.1111/j.1467-8659.2009.…, 10.1016/s0004-3702(97)…)
+      if ((m = /^10\.1080\/(\d{7}[\dX])\./i.exec(doi) || /^10\.(?:1017|1142|1016|1111|1002)\/(?:S|j\.)(\d{4}-?\d{3}[\dX])/i.exec(doi))) return venueAt(table("issn").get(issnNumber(m[1])));
+      // (most others a code of letters: 10.1111/cgf.13210, 10.1002/cpe.4112, 10.1016/j.artint.2018.…)
+      if ((m = /^(10\.\d{4,9}\/(?:j\.)?[a-z]+)[.\d_]/i.exec(doi))) return code(lower(m[1]));
+      return null;
+    }
+
+    function find(url) {
+      let u;
+      try { u = new URL(url); } catch (e) { return null; }
+      if (!/^https?:$/.test(u.protocol)) return null;
+      const host = lower(u.hostname).replace(/^www\./, "");
+      let path = u.pathname;
+      try { path = decodeURIComponent(path); } catch (e) { /* a stray %: as it is */ }
+      for (const [site, read] of SITES) {
+        if (!site.test(host)) continue;
+        const line = read(path, host);
+        if (line === null) return { track: true };
+        if (line === undefined) return null;
+        const m = resolver.resolve(line);
+        return m.ccf || m.core ? resolver.rows(m.ccf && m.ccf.name, m.core && m.core.name, "link", m.ccf && m.ccf.kind) : null;
+      }
+      let m;
+      if (host === "ieeexplore.ieee.org" && (m = /\/document\/(\d+)/.exec(path))) return paperNumber(+m[1]);
+      if (host === "aclanthology.org" && (m = /^\/(?:anthology\/)?(?:(\d{4}\.[a-z0-9]+-[a-z0-9]+)\.\d+|(W\d{2}-\d{2})\d{2}|([A-Z]\d{2}-\d)\d{3})/.exec(path))) return code("acl:" + (m[1] || m[2] || m[3]));          // (the old numbers of workshops, W14-5001, have two digits for the volume)
+      if (host === "proceedings.mlr.press" && (m = /^\/v(\d+)\//.exec(path))) return venueAt(table("pmlr").get(+m[1]));
+      if (/(?:^|\.)sciencedirect\.com$/.test(host) && (m = /\/pii\/S(\d{7}[\dX])/i.exec(path))) return venueAt(table("issn").get(issnNumber(m[1])));
+      if ((m = /(?:^|\/)(10\.\d{4,9}\/[^\s?#]+)/.exec(path))) return byDoi(m[1]);
+      return null;
+    }
+    return { find };
+  }
+
+  return { createIndex, pack, unpack, packRanges, unpackRanges, bookNumber, issnNumber, SITES };
+});

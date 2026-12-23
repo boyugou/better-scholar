@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "Google Scholar 저자 프로필에서: 프로필 주인의 저자 순서와 논문별 게재처의 CCF 및 CORE 등급, 한 표에 집계."
+    "message": "Google Scholar 프로필과 검색 결과에 게재처의 CCF 및 CORE 등급을 표시하고, 프로필에서는 주인의 저자 순서도 한 표에 집계합니다."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -1130,6 +1130,58 @@
   "optChipsHint": {
     "message": "논문 게재처 뒤에 붙는 작은 라벨: 등급, 그리고 수상이나 발표."
   },
+  "optResultsTitle": {
+    "message": "검색 결과"
+  },
+  "optResultsHint": {
+    "message": "Scholar의 결과 페이지(검색, ‘인용’, ‘관련 학술자료’)에도 같은 라벨을 붙입니다."
+  },
+  "optResultsShow": {
+    "message": "검색 결과에 라벨 표시"
+  },
+  "optResultsShowHint": {
+    "message": "저자와 게재처가 있는 줄 뒤에 붙습니다. Scholar는 여기서 게재처 이름을 자주 자릅니다. 그런 결과는 논문 링크로 게재처를 알 수 있을 때만 등급이 붙습니다."
+  },
+  "optResultsAsk": {
+    "message": "이름이 잘린 곳에 ‘등급 찾기’ 버튼"
+  },
+  "optResultsAskHint": {
+    "message": "Scholar의 인용 정보(‘인용’을 누르면 보이는 내용)에서 전체 이름을 읽습니다. 한 번 누를 때마다 Scholar에 한 번만 요청하며, 누르지 않으면 요청하지 않습니다."
+  },
+  "resultsAsk": {
+    "message": "등급 찾기"
+  },
+  "resultsAskTip": {
+    "message": "Scholar가 게재처 이름을 잘랐습니다. 이 논문의 Scholar 인용 정보에서 전체 이름을 읽습니다."
+  },
+  "resultsNoVenue": {
+    "message": "이 논문의 Scholar 인용 정보에는 게재처가 없습니다"
+  },
+  "resultsUnreadable": {
+    "message": "중단되었습니다. Scholar의 인용 정보를 읽을 수 없었습니다. 나중에 다시 시도하세요."
+  },
+  "resultsReading": {
+    "message": "읽는 중… $N1$/$N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "등급 찾기($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "이 페이지에서 잘린 게재처의 전체 이름을 1초에 약 하나씩 읽습니다."
+  },
   "optPanelOrder": {
     "message": "부분의 순서"
   },
@@ -1430,6 +1482,17 @@
   },
   "ruleMine": {
     "message": "직접 연결(설정 → 게재처 확인), 목록의 규칙이 아님"
+  },
+  "ruleLink": {
+    "message": "논문 링크로 일치"
+  },
+  "ruleCited": {
+    "message": "Scholar 인용 정보의 전체 이름: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "목록의 게재처에 연결…"

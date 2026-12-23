@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "En perfiles de Google Scholar: posición de autor del titular y rango CCF y CORE del congreso/revista de cada artículo, en una tabla."
+    "message": "Rangos CCF y CORE en perfiles y resultados de Google Scholar; en un perfil, también la posición de autor del titular, en una tabla."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -1130,6 +1130,58 @@
   "optChipsHint": {
     "message": "Las pequeñas etiquetas tras el congreso o la revista de un artículo: sus rangos, y premios o ponencias."
   },
+  "optResultsTitle": {
+    "message": "Resultados de búsqueda"
+  },
+  "optResultsHint": {
+    "message": "Las mismas etiquetas en las páginas de resultados de Scholar: una búsqueda, «Citado por» y «Artículos relacionados»."
+  },
+  "optResultsShow": {
+    "message": "Etiquetas en los resultados de búsqueda"
+  },
+  "optResultsShowHint": {
+    "message": "Van tras la línea de los autores y del congreso o la revista. Scholar suele cortar ahí ese nombre. Un resultado así solo recibe rango si el enlace del artículo indica dónde se publicó."
+  },
+  "optResultsAsk": {
+    "message": "Botón «Buscar rango» donde el nombre está cortado"
+  },
+  "optResultsAskHint": {
+    "message": "Lee el nombre completo en la cita que Scholar da del artículo (lo que muestra «Citar»): una petición a Scholar por clic, ninguna sin clic."
+  },
+  "resultsAsk": {
+    "message": "Buscar rango"
+  },
+  "resultsAskTip": {
+    "message": "Scholar cortó el nombre del congreso o la revista. Lee el nombre completo en la cita que Scholar da del artículo."
+  },
+  "resultsNoVenue": {
+    "message": "La cita de Scholar de este artículo no indica congreso ni revista"
+  },
+  "resultsUnreadable": {
+    "message": "Detenido: no se pudo leer la cita de Scholar. Vuelve a intentarlo más tarde."
+  },
+  "resultsReading": {
+    "message": "Leyendo… $N1$ de $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Buscar rangos ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Lee los nombres completos que Scholar cortó en esta página, aproximadamente uno por segundo."
+  },
   "optPanelOrder": {
     "message": "Orden de las partes"
   },
@@ -1430,6 +1482,17 @@
   },
   "ruleMine": {
     "message": "Asignación propia (Ajustes → Comprobar congreso/revista), no la regla de la lista"
+  },
+  "ruleLink": {
+    "message": "Coincide por el enlace del artículo"
+  },
+  "ruleCited": {
+    "message": "Nombre completo según la cita de Scholar: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Asignar a un congreso/revista de la lista…"

@@ -7,7 +7,7 @@
 
   // outline ramp: strongest = top tier. CCF and CORE share shades so "A" looks the same in both.
   const SHADE = { ccf: { A: 1, B: 3, C: 4 }, core: { "A*": 1, A: 2, B: 3, C: 4 } };
-  const RULE_TEXT = { name: "ruleName", acronym: "ruleAcronym", prefix: "rulePrefix", mine: "ruleMine" };
+  const RULE_TEXT = { name: "ruleName", acronym: "ruleAcronym", prefix: "rulePrefix", mine: "ruleMine", link: "ruleLink" };
 
   const ruleText = (info) => t(RULE_TEXT[info.rule] || "ruleName");
 
@@ -17,12 +17,14 @@
 
   // kind: "ccf" | "core"; info: the venue match ({ tier } or { rank }, name, abbr, rule); edition: the list's label
   // `also`: the other list's match, when it ranks the venue too and the chip stands for both (the settings prefer this list): the tooltip names that rank as well
-  function tierChip(kind, info, edition, also) {
+  // `note`: one more line of the tooltip (on a search result: the whole name that Scholar's citation gave)
+  function tierChip(kind, info, edition, also, note) {
     const tier = tierOf(kind, info);
     const lines = [
       venueLine(kind, info),
       ...(also ? [venueLine(also.kind, also.info)] : []),
       ruleText(info),
+      ...(note ? [note] : []),
       edition + " — " + t("tipToday")
     ];
     // (a rank from the person's own venue mapping is drawn as such: a dashed outline and a dotted tier, in every look — never passed off as the list's)
@@ -69,8 +71,14 @@
     return out.map(markChip);
   }
 
+  // The chips of a paper that the settings ask for: the ranks of its venue (as lib/venues.js resolves it) and its awards and talks
+  function paperChips(prefs, venue, marks, note) {
+    const { shown, hidden } = B.prefs.chipLists(prefs, venue);
+    return [...shown.map((k) => tierChip(k, venue[k], B.data[k].meta.label, hidden.length ? { kind: hidden[0], info: venue[hidden[0]] } : null, note)), ...markChips(B.prefs.chipMarks(prefs, marks))];
+  }
+
   // The kind's name in the interface language, for counts ("Best paper 5 · Honorable mention 47")
   const kindName = (kind) => t(kind === "best-category" ? "mkCategory" : MARK_TEXT[kind] || "mkBest");
 
-  B.chips = { tierChip, ruleText, markChip, markChips, markLabel, kindName, newChip, deltaMark, signed };
+  B.chips = { tierChip, paperChips, ruleText, markChip, markChips, markLabel, kindName, newChip, deltaMark, signed };
 })();

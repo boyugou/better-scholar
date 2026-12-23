@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "Google Scholar -profiileissa: omistajan kirjoittajarooli ja artikkelin foorumin CCF- ja CORE-luokka, laskettuna yhteen taulukkoon."
+    "message": "CCF- ja CORE-luokat Google Scholar -profiileissa ja hakutuloksissa; profiilissa myös omistajan kirjoittajarooli taulukkona."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -1130,6 +1130,58 @@
   "optChipsHint": {
     "message": "Pienet tunnisteet artikkelin julkaisufoorumin jälkeen: sen luokat sekä palkinnot tai esitykset."
   },
+  "optResultsTitle": {
+    "message": "Hakutulokset"
+  },
+  "optResultsHint": {
+    "message": "Samat tunnisteet Scholarin tulossivuilla: haku, ”Viittaukset” ja ”Aiheeseen liittyviä artikkeleita”."
+  },
+  "optResultsShow": {
+    "message": "Tunnisteet hakutuloksissa"
+  },
+  "optResultsShowHint": {
+    "message": "Ne tulevat tekijät ja julkaisufoorumin sisältävän rivin jälkeen. Scholar katkaisee foorumin nimen siinä usein. Tällainen tulos saa luokan vain, kun artikkelin linkki kertoo foorumin."
+  },
+  "optResultsAsk": {
+    "message": "”Etsi luokka” -painike, kun nimi on katkaistu"
+  },
+  "optResultsAskHint": {
+    "message": "Lukee koko nimen Scholarin omasta lähdeviitteestä (jonka ”Viittaa” näyttää): yksi pyyntö Scholarille painallusta kohti, ilman painallusta ei yhtään."
+  },
+  "resultsAsk": {
+    "message": "Etsi luokka"
+  },
+  "resultsAskTip": {
+    "message": "Scholar katkaisi julkaisufoorumin nimen. Lukee koko nimen Scholarin lähdeviitteestä."
+  },
+  "resultsNoVenue": {
+    "message": "Scholarin lähdeviite ei nimeä julkaisufoorumia"
+  },
+  "resultsUnreadable": {
+    "message": "Pysäytetty: Scholarin lähdeviitettä ei voitu lukea. Yritä myöhemmin uudelleen."
+  },
+  "resultsReading": {
+    "message": "Luetaan… $N1$/$N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Etsi luokat ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Lukee tällä sivulla katkaistut julkaisufoorumien nimet kokonaan, noin yhden sekunnissa."
+  },
   "optPanelOrder": {
     "message": "Osien järjestys"
   },
@@ -1430,6 +1482,17 @@
   },
   "ruleMine": {
     "message": "Oma kohdistus (Asetukset → Tarkista julkaisufoorumi), ei luettelon sääntö"
+  },
+  "ruleLink": {
+    "message": "Täsmäsi artikkelin linkin perusteella"
+  },
+  "ruleCited": {
+    "message": "Koko nimi Scholarin lähdeviitteestä: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Kohdista luetteloidulle julkaisufoorumille…"

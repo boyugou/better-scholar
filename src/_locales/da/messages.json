@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "På Google Scholar-profiler: profilejerens forfatterrolle og CCF- og CORE-rang for hver artikels publikationssted, samlet i én tabel."
+    "message": "CCF- og CORE-rang på Google Scholar-profiler og i søgeresultater; på en profil også ejerens forfatterrolle, samlet i én tabel."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -1130,6 +1130,58 @@
   "optChipsHint": {
     "message": "De små mærker efter en artikels publikationssted: dens rang samt priser eller oplæg."
   },
+  "optResultsTitle": {
+    "message": "Søgeresultater"
+  },
+  "optResultsHint": {
+    "message": "De samme mærker på Scholars resultatsider: en søgning, “Citeret af” og “Relaterede artikler”."
+  },
+  "optResultsShow": {
+    "message": "Mærker på søgeresultater"
+  },
+  "optResultsShowHint": {
+    "message": "De følger linjen med forfatterne og publikationsstedet. Scholar skærer ofte navnet af der. Et sådant resultat får kun en rang, når artiklens link viser publikationsstedet."
+  },
+  "optResultsAsk": {
+    "message": "Knappen “Find rang”, hvor navnet er skåret af"
+  },
+  "optResultsAskHint": {
+    "message": "Læser hele navnet i Scholars egen henvisning til artiklen (det, “Citér” viser): én anmodning til Scholar pr. klik, ingen uden klik."
+  },
+  "resultsAsk": {
+    "message": "Find rang"
+  },
+  "resultsAskTip": {
+    "message": "Scholar har skåret publikationsstedets navn af. Læser hele navnet i Scholars henvisning til artiklen."
+  },
+  "resultsNoVenue": {
+    "message": "Scholars henvisning til denne artikel nævner intet publikationssted"
+  },
+  "resultsUnreadable": {
+    "message": "Stoppet: Scholars henvisning kunne ikke læses. Prøv igen senere."
+  },
+  "resultsReading": {
+    "message": "Læser… $N1$ af $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Find rang ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Læser de fulde navne, som Scholar har skåret af på denne side, cirka ét i sekundet."
+  },
   "optPanelOrder": {
     "message": "Rækkefølge af dele"
   },
@@ -1430,6 +1482,17 @@
   },
   "ruleMine": {
     "message": "Egen kobling (Indstillinger → Tjek et publikationssted), ikke listens regel"
+  },
+  "ruleLink": {
+    "message": "Matchet på artiklens link"
+  },
+  "ruleCited": {
+    "message": "Hele navnet fra Scholars henvisning: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Tilknyt det til et publikationssted fra listen…"

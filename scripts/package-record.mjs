@@ -72,6 +72,7 @@ replace this record (part A).
 | Against \`src/\` | the same files, byte for byte |
 | Content script 1 | ${n(manifest.content_scripts[0].js.length)} JS files on ${manifest.content_scripts[0].matches.length} patterns |
 | Content script 2 | ${manifest.content_scripts[1].js.length} JS files on ${manifest.content_scripts[1].matches.length} patterns |
+| Content script 3 | ${manifest.content_scripts[2].js.length} JS files on ${manifest.content_scripts[2].matches.length} patterns |
 
 By folder:
 

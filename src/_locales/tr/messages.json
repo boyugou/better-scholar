@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "Google Scholar profillerinde: profil sahibinin yazar rolü, her makalenin yayın yerinin CCF ve CORE sıralaması, tek tabloda sayılır."
+    "message": "Google Scholar profillerinde ve arama sonuçlarında CCF ve CORE sıralamaları; profilde sahibinin yazar rolü de tek tabloda."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -1130,6 +1130,58 @@
   "optChipsHint": {
     "message": "Makalenin yayın yerinden sonra gelen küçük etiketler: sıralaması, ödüller veya sunumlar."
   },
+  "optResultsTitle": {
+    "message": "Arama sonuçları"
+  },
+  "optResultsHint": {
+    "message": "Aynı etiketler Scholar'ın sonuç sayfalarında: arama, “Alıntılanma sayısı” ve “İlgili makaleler”."
+  },
+  "optResultsShow": {
+    "message": "Arama sonuçlarında etiketler"
+  },
+  "optResultsShowHint": {
+    "message": "Yazarların ve yayın yerinin bulunduğu satırdan sonra gelir. Scholar burada yayın yerinin adını sık sık keser. Böyle bir sonuç, yalnızca makalenin bağlantısı yayın yerini gösteriyorsa sıralama alır."
+  },
+  "optResultsAsk": {
+    "message": "Adın kesildiği yerde “Sıralamayı bul” düğmesi"
+  },
+  "optResultsAskHint": {
+    "message": "Tam adı Scholar'ın kendi alıntı bilgisinden okur (“Alıntı yap”ın gösterdiği): her basışta Scholar'a bir istek, basılmadan hiç istek yok."
+  },
+  "resultsAsk": {
+    "message": "Sıralamayı bul"
+  },
+  "resultsAskTip": {
+    "message": "Scholar yayın yerinin adını kesti. Tam adı makalenin Scholar alıntı bilgisinden okur."
+  },
+  "resultsNoVenue": {
+    "message": "Bu makalenin Scholar alıntı bilgisinde yayın yeri yok"
+  },
+  "resultsUnreadable": {
+    "message": "Durduruldu: Scholar'ın alıntı bilgisi okunamadı. Daha sonra tekrar deneyin."
+  },
+  "resultsReading": {
+    "message": "Okunuyor… $N1$ / $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Sıralamaları bul ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Bu sayfada kesilen yayın yerlerinin tam adlarını saniyede yaklaşık bir tane olmak üzere okur."
+  },
   "optPanelOrder": {
     "message": "Bölümlerin sırası"
   },
@@ -1430,6 +1482,17 @@
   },
   "ruleMine": {
     "message": "Kendi eşlemen (ayarlar → Yayın yerini kontrol et), listenin kuralı değil"
+  },
+  "ruleLink": {
+    "message": "Makalenin bağlantısına göre eşleşti"
+  },
+  "ruleCited": {
+    "message": "Scholar'ın alıntı bilgisindeki tam ad: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Listedeki bir yayın yerine ata…"

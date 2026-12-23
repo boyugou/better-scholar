@@ -89,6 +89,17 @@ The ICORE export is a live file: the portal rewrites rows now and then (between 
 of the 800 kept conferences did). So when its sha-256 differs, the check reads it and compares the names, acronyms and ranks of the kept
 conferences: the same is current, and a difference fails the run with the conferences that changed.
 
+## The volumes that addresses name — `links-2026.json`
+
+| | |
+|---|---|
+| What | The number under which a publisher files a volume or a journal, with the publisher's own title of it. A paper's address holds that number, so it tells the venue of a search result whose name Scholar cut |
+| Sources | [Crossref](https://api.crossref.org)'s public records of the ACM (`10.1145`), Springer's conference series (`10.1007`), the IEEE (`10.1109`) and the journals of the CCF list; the venue pages of the [ACL Anthology](https://aclanthology.org); the volume list of [PMLR](https://proceedings.mlr.press). Read once by `scripts/links/pull.mjs`; the extension asks none of them |
+| Kept | `acm`, `springer`, `pmlr`, `codes` (`acl:<volume>` and the letters of a journal's DOIs), `issn`, `springerJournals`: volumes whose title `lib/venues.js` ranks, and the workshops and companions of listed venues, which keep a rank away. `acmOther`: the ACM's other volumes, by number. `ieee`: runs of paper numbers of one volume |
+| Written by | `scripts/links/build.mjs`; `scripts/build-data.mjs` reads every title with the matcher and packs the result into `src/data/links.js` |
+
+A volume that is missing only means that the result shows a *Find rank* button. How to renew the file: [CONTRIBUTING.md](../CONTRIBUTING.md#the-addresses-of-papers).
+
 ## Paper awards — `awards-2026.json`
 
 Award-winning papers, so a paper can carry a ★ chip even when its author did not write the award on

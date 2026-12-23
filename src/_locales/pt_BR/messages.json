@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "Nos perfis do Google Scholar: a posição de autoria do dono do perfil e o ranking CCF e CORE do veículo por artigo, em uma só tabela."
+    "message": "Rankings CCF e CORE em perfis e resultados do Google Scholar; no perfil, também a posição de autoria do dono, em uma só tabela."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -1130,6 +1130,58 @@
   "optChipsHint": {
     "message": "As pequenas etiquetas após o veículo de cada artigo: o ranking, e prêmios ou apresentações."
   },
+  "optResultsTitle": {
+    "message": "Resultados da pesquisa"
+  },
+  "optResultsHint": {
+    "message": "As mesmas etiquetas nas páginas de resultados do Scholar: uma pesquisa, “Citado por” e “Artigos relacionados”."
+  },
+  "optResultsShow": {
+    "message": "Etiquetas nos resultados da pesquisa"
+  },
+  "optResultsShowHint": {
+    "message": "Vêm depois da linha com os autores e o veículo. O Scholar costuma cortar ali o nome do veículo. Um resultado assim só recebe ranking se o link do artigo indicar o veículo."
+  },
+  "optResultsAsk": {
+    "message": "Botão “Buscar ranking” onde o nome está cortado"
+  },
+  "optResultsAskHint": {
+    "message": "Lê o nome completo na citação que o Scholar dá do artigo (o que “Citar” mostra): uma solicitação ao Scholar por clique, nenhuma sem clique."
+  },
+  "resultsAsk": {
+    "message": "Buscar ranking"
+  },
+  "resultsAskTip": {
+    "message": "O Scholar cortou o nome do veículo. Lê o nome completo na citação que o Scholar dá do artigo."
+  },
+  "resultsNoVenue": {
+    "message": "A citação do Scholar para este artigo não indica o veículo"
+  },
+  "resultsUnreadable": {
+    "message": "Interrompido: não foi possível ler a citação do Scholar. Tente novamente mais tarde."
+  },
+  "resultsReading": {
+    "message": "Lendo… $N1$ de $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Buscar rankings ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Lê os nomes completos dos veículos que o Scholar cortou nesta página, cerca de um por segundo."
+  },
   "optPanelOrder": {
     "message": "Ordem das partes"
   },
@@ -1430,6 +1482,17 @@
   },
   "ruleMine": {
     "message": "Mapeamento próprio (Configurações → Verificar um veículo), não a regra da lista"
+  },
+  "ruleLink": {
+    "message": "Identificado pelo link do artigo"
+  },
+  "ruleCited": {
+    "message": "Nome completo na citação do Scholar: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Atribuir a um veículo da lista…"

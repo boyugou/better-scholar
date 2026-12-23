@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "In Profilen auf Google Scholar: Autorenrolle des Profilinhabers, CCF- und CORE-Rang der Venue je Paper, in einer Tabelle gezählt."
+    "message": "CCF- und CORE-Ränge auf Google-Scholar-Profilen und in Suchergebnissen; im Profil auch die Autorenrolle, in einer Tabelle."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -1130,6 +1130,58 @@
   "optChipsHint": {
     "message": "Die kleinen Kennzeichen hinter der Venue eines Papers: seine Ränge sowie Auszeichnungen oder Vorträge."
   },
+  "optResultsTitle": {
+    "message": "Suchergebnisse"
+  },
+  "optResultsHint": {
+    "message": "Dieselben Kennzeichen auf den Ergebnisseiten von Scholar: Suche, „Zitiert von“ und „Ähnliche Artikel“."
+  },
+  "optResultsShow": {
+    "message": "Kennzeichen bei Suchergebnissen"
+  },
+  "optResultsShowHint": {
+    "message": "Sie stehen hinter der Zeile mit den Autoren und der Venue. Scholar schneidet den Venue-Namen dort oft ab. Ein solches Ergebnis bekommt nur dann einen Rang, wenn der Link des Papers die Venue verrät."
+  },
+  "optResultsAsk": {
+    "message": "Schaltfläche „Rang suchen“, wo der Name abgeschnitten ist"
+  },
+  "optResultsAskHint": {
+    "message": "Liest den vollständigen Namen aus Scholars eigener Zitierangabe des Papers (was „Zitieren“ zeigt): eine Anfrage an Scholar je Klick, ohne Klick keine."
+  },
+  "resultsAsk": {
+    "message": "Rang suchen"
+  },
+  "resultsAskTip": {
+    "message": "Scholar hat den Venue-Namen abgeschnitten. Liest den vollständigen Namen aus Scholars Zitierangabe des Papers."
+  },
+  "resultsNoVenue": {
+    "message": "Scholars Zitierangabe dieses Papers nennt keine Venue"
+  },
+  "resultsUnreadable": {
+    "message": "Angehalten: Scholars Zitierangabe konnte nicht gelesen werden. Versuche es später erneut."
+  },
+  "resultsReading": {
+    "message": "Wird gelesen… $N1$ von $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Ränge suchen ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Liest die auf dieser Seite abgeschnittenen Venue-Namen vollständig, etwa einen pro Sekunde."
+  },
   "optPanelOrder": {
     "message": "Reihenfolge der Teile"
   },
@@ -1430,6 +1482,17 @@
   },
   "ruleMine": {
     "message": "Eigene Zuordnung (Einstellungen → Venue prüfen), nicht die Regel der Liste"
+  },
+  "ruleLink": {
+    "message": "Über den Link des Papers zugeordnet"
+  },
+  "ruleCited": {
+    "message": "Vollständiger Name aus Scholars Zitierangabe: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Einer gelisteten Venue zuordnen…"

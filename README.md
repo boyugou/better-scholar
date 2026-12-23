@@ -31,6 +31,8 @@ Better Scholar is a free Chrome extension for [Google Scholar](https://scholar.g
 | **The venue rank**: from the CCF (2026, 7th edition) and CORE (ICORE 2026) lists | A chip beside the venue: `CCF A`, `CORE A*`. |
 | **Awards and talks**: from official award pages and from the authors' own words | A chip: `★ Best paper`, `Oral`, `Spotlight`, `Highlight`. |
 
+The rank and award chips are on Scholar's **search results** too, also where Scholar cuts the venue's name.
+
 A panel beside the list counts your papers by role and by rank. It also shows citation totals and papers by year, and it has a search box and copy buttons. Press its star to track a profile: on a later day it shows the citations gained and the papers added since your last visit.
 
 - **No guesses.** A venue that the lists do not hold for certain gets no chip. The panel lists the venues that neither list holds (a preprint, a track such as a workshop or a demo, a report is counted in the table's "–" column, not listed). The tooltip of each chip names the venue, the rule that found it and the list's edition. You may tie such a venue to a listed one yourself; its chip is then dashed and every copy that gives a rank says "(your mapping)".
@@ -148,6 +150,15 @@ Real examples. The middle column is what the lists give; by default the panel dr
 - **Linked lists.** The two lists often name one venue in two ways (*ACM SIGCHI Conference on Designing Interactive Systems* and *Designing Interactive Systems*). The extension knows these pairs. A match in one list brings the other list's row of the same venue.
 - **Today's ranks.** The ranks come from the current lists, not from the year of the paper. The panel and every tooltip say this.
 
+### Search results
+
+Scholar cuts most venue names in a list of results: `Proceedings of the …, 2020`. A cut name alone gives no rank, because it is often the start of another venue's name too. The extension then looks at two other things:
+
+1. **The paper's link.** Many addresses hold the number of the volume (`dl.acm.org/doi/10.1145/3318464.3386134`). The extension knows the numbers of the ranked volumes. It does not open the link.
+2. **Scholar's own citation**, the text behind *Cite*, which has the full name. The extension asks for it only when you press **Find rank** on a result, or **Find ranks** above the list (about one a second). When you open *Cite* yourself, it reads the citation on the screen.
+
+The tooltip of the chip says which of these gave the rank. A venue on neither list says *Not ranked* after you asked. *Settings → Search results* turns the chips or the buttons off.
+
 ### Awards and talks
 
 - **The award list.** The extension holds 11,875 paper awards from official pages: best papers, best student papers, outstanding and distinguished papers, honorable mentions and test-of-time awards. The sources are the ACL Anthology's award data, the Computer Vision Foundation, and the award pages of the conferences and their societies (NeurIPS, ICML, ICLR, CVPR, ICCV, ECCV, ACL, EMNLP, NAACL, AAAI, IJCAI, KDD, SIGCOMM, S&P, CCS, USENIX Security, SIGMOD, VLDB, ICDE, OSDI, SOSP, EuroSys, HPCA, PLDI, POPL, OOPSLA, ICFP, STOC, FOCS, CRYPTO, EUROCRYPT, CHI, IEEE VIS, IEEE VR, AAMAS, ICAPS and many more). A paper matches an award only when the titles are identical, the award's first author is one of the paper's authors and the paper's year fits the award's (for a test-of-time award or its honorable mention, the paper's own year where the award page prints it).
@@ -168,6 +179,7 @@ Real examples. The middle column is what the lists give; by default the panel dr
 - **Status lines**: how many papers are loaded; the roles that cut author lists hide (**Read full lists**); duplicate entries; papers at venues neither list holds, with **Copy list**, **Report**, and a **Check** link for each venue.
 - **The whole list.** Scholar shows the first papers of a profile, and more when you press its **Show more** button. By default the extension presses that button for you until the list is complete: one press at a time, about once a second, and only in the tab that you look at. It stops at the first press that brings no new papers. With **Load all papers automatically** off, the panel shows a **Load all** button.
 - A bar at the top of the panel says how many papers the filters show, and clears them. `Escape` on the page clears all filters too.
+- **Search results**: the rank and award chips on Scholar's result pages, with a **Find rank** button where the venue's name is cut. See [Search results](#search-results).
 - **Toolbar popup**: the table, the award counts and the copy buttons, for the profile in the open tab. Off a profile it lists the profiles you track. On a profile still loading it says *Reading…* and asks again; it says when not all papers are loaded, and when the paper copies are only the papers the page's filters show. Off a profile it offers *Open my profile*; right after an install or update it says that a profile already open needs a reload.
 
 ### The settings page
@@ -357,10 +369,10 @@ What the extension is made of, counted from its code and its data. Nothing here 
 <!-- numbers:begin -->
 | Number | What | Counted from |
 |---:|---|---|
-| **176** | settings you can change, in 19 cards: 98 switches, 56 names you can set, and 22 colours, choices, orders and languages | the settings tree (`src/lib/prefs.js`) |
-| **195** | nodes in that tree, 5 levels deep: card, panel switch, part switch, item, sub-item | cards and rows; each row hangs on its part's switch |
+| **178** | settings you can change, in 20 cards: 100 switches, 56 names you can set, and 22 colours, choices, orders and languages | the settings tree (`src/lib/prefs.js`) |
+| **198** | nodes in that tree, 5 levels deep: card, panel switch, part switch, item, sub-item | cards and rows; each row hangs on its part's switch |
 | **10 · 12 · 13 · 6 · 4** | panel parts, copy formats and quick filters (each with a switch, most in an order you set), then chip looks and presets | `SECTIONS`, `COPY_BUTTONS`, `PILLS`, `CHIP_THEMES`, `PRESETS` |
-| **30** | interface languages: 427 strings each, 29 translated from English | `src/_locales/*/messages.json` |
+| **30** | interface languages: 442 strings each, 29 translated from English | `src/_locales/*/messages.json` |
 | **1,178** | ranked venues in 1,481 rows of the two lists (386 CCF conferences, 295 CCF journals, 800 CORE conferences); 299 venues have a row in both | the rows of `src/data/ccf.js` and `src/data/core.js`, linked by `idx.partners` |
 | **400+** | venue names that Scholar prints but the lists do not have, in 320+ curated entries: old and renamed venues, other spellings, the lists' own typos, and look-alike events that get no chip | `src/data/aliases.js` |
 | **2,500+** · **1,100+** | name forms and acronyms that the matcher looks up | the keys of its indexes |
@@ -368,7 +380,7 @@ What the extension is made of, counted from its code and its data. Nothing here 
 | **5 · 27** | recognition stages (name, journal word set, acronym, start of a cut name, name with subtitle) and guards that stop a weaker reading from beating a stronger one | the labelled stages of `src/lib/venues.js` and the guard table of `docs/ARCHITECTURE.md` |
 | **8,265** | award-winning papers, plus 3,469 with an honorable mention or a runner-up place (11,875 awards in all), from 272 venues and series, 1990–2026 | `src/data/awards.js` |
 | **22,744** | real venue lines from Scholar; each result was looked at and recorded | `test/fixtures/venues.expected.json` |
-| **600+ · 110+ · 16** | unit tests, end-to-end checks in Chromium with the extension loaded, and checks of the web demo | `test/*.test.js`, `test/e2e/` |
+| **700+ · 110+ · 16** | unit tests, end-to-end checks in Chromium with the extension loaded, and checks of the web demo | `test/*.test.js`, `test/e2e/` |
 | **0** | dependencies, and no build step | `package.json` |
 
 `npm run numbers` counts these from the code and the data, and a test keeps the table true. Counts that grow with each fix are rounded down.
@@ -424,7 +436,7 @@ Everything in `src/lib/` is pure: no DOM and no `chrome.*`. In the extension eac
 
 What is checked, and how. This is not a claim of conformance to a WCAG level.
 
-- `node scripts/axe-audit.mjs` runs the default rules of axe-core 4.10 over the panel on the local Scholar stand-in, the settings page and the toolbar popup. It covers light and dark mode, a filtered list, every part on, the narrow-window layout, the settings page in the states that a person puts it in (a part hovered, a name being renamed, the tray open, a venue checked), and four languages (Arabic, Japanese, Thai and German). It exits with 1 on any violation. It runs in CI (Linux and Windows) and in `scripts/check-all.sh`.
+- `node scripts/axe-audit.mjs` runs the default rules of axe-core 4.10 over the panel on the local Scholar stand-in, the settings page and the toolbar popup. It covers light and dark mode, a filtered list, every part on, the narrow-window layout, the settings page in the states that a person puts it in (a part hovered, a name being renamed, the tray open, a venue checked), and four languages (Arabic, Japanese, Thai and German). It exits with 1 on any violation. It runs in CI (Linux and Windows) and in `scripts/check.mjs`.
 - A unit test keeps the faint text colours of the panel, the settings page and the popup, the last-author name on its tint, and Scholar's grey lines on the row tints at a contrast of 4.5:1 or more.
 - Each row's bar stands out from Scholar's white page at 3:1 or more, whatever the colour: a colour too light is drawn darker in the bar (`lib/palette.js` `bar`; a unit test and an end-to-end check).
 
@@ -437,13 +449,13 @@ better-scholar/
 ├── src/                    The extension (load unpacked from here)
 │   ├── manifest.json       Manifest V3; one permission (storage); scripts on Scholar pages
 │   ├── background.js       Opens the settings page for the panel; serves the chosen language's strings; notes an install or update (reloadHint)
-│   ├── content/            On Scholar: page reader, panel, chips, picture of the table, storage, page events, paper pages, Semantic Scholar, language redirect, styles
-│   ├── lib/                Pure logic: names, venues, marks, awards, metrics, query, formats, prefs, palette, agent, analysis, duplicates, i18n
-│   ├── data/               The bundled CCF and CORE lists, the award list, the curated venue aliases
+│   ├── content/            On Scholar: page reader, panel, chips, picture of the table, storage, page events, paper pages, Semantic Scholar, result pages, language redirect, styles
+│   ├── lib/                Pure logic: names, venues, marks, awards, metrics, query, formats, prefs, palette, agent, analysis, duplicates, search results, paper addresses, i18n
+│   ├── data/               The bundled CCF and CORE lists, the award list, the volumes that paper addresses name, the curated venue aliases
 │   ├── options/            The settings page, with a live preview
 │   ├── popup/              The toolbar popup: the summary table and the copy buttons
 │   └── _locales/           The strings of the 30 interface languages
-├── data/                   Source datasets (CCF PDF extract, ICORE export, awards) and their provenance
+├── data/                   Source datasets (CCF PDF extract, ICORE export, awards, volumes) and their provenance
 ├── scripts/                Data builders, CCF extractor, award readers, checks, packaging, accessibility audit
 ├── test/                   Unit tests; e2e/ runs the end-to-end checks in Chromium against a Scholar stand-in
 ├── docs/                   Architecture and roadmap

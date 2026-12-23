@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "Op profielen van Google Scholar: auteursrol van de profieleigenaar en CCF- en CORE-rang van de venue per paper, geteld in één tabel."
+    "message": "CCF- en CORE-rangen op profielen en in zoekresultaten van Google Scholar; op een profiel ook de auteursrol, in één tabel."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -1130,6 +1130,58 @@
   "optChipsHint": {
     "message": "De kleine labels na de venue van een paper: de rangen, en prijzen of talks."
   },
+  "optResultsTitle": {
+    "message": "Zoekresultaten"
+  },
+  "optResultsHint": {
+    "message": "Dezelfde labels op de resultatenpagina's van Scholar: een zoekopdracht, ‘Geciteerd door’ en ‘Verwante artikelen’."
+  },
+  "optResultsShow": {
+    "message": "Labels bij zoekresultaten"
+  },
+  "optResultsShowHint": {
+    "message": "Ze staan na de regel met de auteurs en de venue. Scholar kapt de naam van de venue daar vaak af. Zo'n resultaat krijgt alleen een rang als de link van het paper de venue verraadt."
+  },
+  "optResultsAsk": {
+    "message": "Knop ‘Rang zoeken’ waar de naam is afgekapt"
+  },
+  "optResultsAskHint": {
+    "message": "Leest de volledige naam uit Scholars eigen bronvermelding van het paper (wat ‘Citeren’ toont): één verzoek aan Scholar per klik, zonder klik geen."
+  },
+  "resultsAsk": {
+    "message": "Rang zoeken"
+  },
+  "resultsAskTip": {
+    "message": "Scholar heeft de naam van de venue afgekapt. Leest de volledige naam uit Scholars bronvermelding van het paper."
+  },
+  "resultsNoVenue": {
+    "message": "Scholars bronvermelding van dit paper noemt geen venue"
+  },
+  "resultsUnreadable": {
+    "message": "Gestopt: Scholars bronvermelding kon niet worden gelezen. Probeer het later opnieuw."
+  },
+  "resultsReading": {
+    "message": "Bezig met lezen… $N1$ van $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Rangen zoeken ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Leest de volledige venuenamen die Scholar op deze pagina heeft afgekapt, ongeveer één per seconde."
+  },
   "optPanelOrder": {
     "message": "Volgorde van de onderdelen"
   },
@@ -1430,6 +1482,17 @@
   },
   "ruleMine": {
     "message": "Je eigen koppeling (Instellingen → Venue controleren), niet de regel van de lijsten"
+  },
+  "ruleLink": {
+    "message": "Gevonden via de link van het paper"
+  },
+  "ruleCited": {
+    "message": "Volledige naam uit Scholars bronvermelding: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Koppelen aan een venue op de lijst…"

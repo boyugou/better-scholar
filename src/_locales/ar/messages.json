@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "في ملفات Google Scholar: دور صاحب الملف في التأليف وتصنيف CCF وCORE لمنصة نشر كل بحث، في جدول واحد."
+    "message": "تصنيفات CCF وCORE لمنصات النشر في ملفات Google Scholar ونتائج البحث، ودور صاحب الملف في التأليف، في جدول واحد."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -1130,6 +1130,58 @@
   "optChipsHint": {
     "message": "الشارات الصغيرة بعد منصة نشر الورقة: تصنيفاتها، وكذلك الجوائز أو العروض."
   },
+  "optResultsTitle": {
+    "message": "نتائج البحث"
+  },
+  "optResultsHint": {
+    "message": "الشارات نفسها في صفحات نتائج Scholar: البحث و«تم اقتباسها في» و«مقالات ذات صلة»."
+  },
+  "optResultsShow": {
+    "message": "الشارات في نتائج البحث"
+  },
+  "optResultsShowHint": {
+    "message": "تأتي بعد السطر الذي فيه المؤلفون ومنصة النشر. كثيرًا ما يقصّ Scholar اسم المنصة هناك، ولا تحصل نتيجة كهذه على تصنيف إلا إذا دلّ رابط الورقة على المنصة."
+  },
+  "optResultsAsk": {
+    "message": "زر «ابحث عن التصنيف» حيث يكون الاسم مقصوصًا"
+  },
+  "optResultsAskHint": {
+    "message": "يقرأ الاسم الكامل من صيغة الاقتباس التي يعطيها Scholar نفسه للورقة (ما يعرضه «اقتباس»): طلب واحد إلى Scholar عند كل ضغطة، ولا طلب من دونها."
+  },
+  "resultsAsk": {
+    "message": "ابحث عن التصنيف"
+  },
+  "resultsAskTip": {
+    "message": "قصّ Scholar اسم منصة النشر. يقرأ هذا الزر الاسم الكامل من صيغة الاقتباس في Scholar."
+  },
+  "resultsNoVenue": {
+    "message": "لا تذكر صيغة الاقتباس في Scholar لهذه الورقة أي منصة نشر"
+  },
+  "resultsUnreadable": {
+    "message": "توقّف: تعذّرت قراءة صيغة الاقتباس في Scholar. أعد المحاولة لاحقًا."
+  },
+  "resultsReading": {
+    "message": "جارٍ القراءة… $N1$ من $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "ابحث عن التصنيفات ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "يقرأ الأسماء الكاملة للمنصات المقصوصة في هذه الصفحة، نحو اسم واحد في الثانية."
+  },
   "optPanelOrder": {
     "message": "ترتيب الأجزاء"
   },
@@ -1430,6 +1482,17 @@
   },
   "ruleMine": {
     "message": "ربطك الخاص (الإعدادات ← تحقّق من منصة النشر)، لا قاعدة القائمة"
+  },
+  "ruleLink": {
+    "message": "طابق برابط الورقة"
+  },
+  "ruleCited": {
+    "message": "الاسم الكامل من صيغة الاقتباس في Scholar: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "ربطه بمنصة مدرجة…"

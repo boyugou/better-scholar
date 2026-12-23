@@ -271,9 +271,7 @@
         if (before && before.rrSpace) before.remove();                                       // (the space put before the chips)
         n.remove();
       });
-      const chips = [], { shown, hidden } = B.prefs.chipLists(prefs, a.venue);
-      for (const k of shown) chips.push(chip.tierChip(k, a.venue[k], edition[k], hidden.length ? { kind: hidden[0], info: a.venue[hidden[0]] } : null));
-      chips.push(...chip.markChips(B.prefs.chipMarks(prefs, a.marks)));
+      const chips = chip.paperChips(prefs, a.venue, a.marks);
       if (change && history.isFresh(change)) chips.push(chip.newChip(changes.since));
       if (chips.length) {
         // the chips of a row stay together (they wrap to the next line as one) and start at the text's edge there: a real space before them, no margin

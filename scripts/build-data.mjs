@@ -62,4 +62,34 @@ emit("awards.js", "awards", {
   ...awardsLib.pack(awards.entries.map((e) => [awardsLib.titleKey(e.title), awardsLib.surnameKey(e.authors[0]), e.venue, e.year, e.award, e.awardLabel || "", ...(e.paperYear ? [e.paperYear] : [])]))          // (the paper's own year, where the award page gives it: a test-of-time award is for that publication)
 }, "data/awards-2026.json");
 
+// ---- the volumes that addresses of papers name (lib/links.js), each by the publisher's own title of it: what the matcher makes of that title is the venue
+const linkFile = JSON.parse(readFileSync(join(root, "data", "links-2026.json"), "utf8"));
+const links = require(join(root, "src", "lib", "links.js"));
+const resolver = require(join(root, "src", "lib", "venues.js")).createResolver({ ccf: ccf.venues, core: core.venues, aliases: require(join(root, "src", "data", "aliases.js")), strict: true });
+{
+  const rowOf = (list) => { const at = new Map(list.map((v, i) => [(v.kind || "") + "|" + v.name, i])); return (b) => (b ? at.get((b.kind || "") + "|" + b.name) ?? at.get("|" + b.name) ?? -1 : -1); };
+  const ccfRow = rowOf(ccf.venues.map((v) => ({ kind: v.kind, name: v.name }))), coreRow = rowOf(core.venues.map((v) => ({ name: v.name })));
+  const venues = [], at = new Map(), seen = new Map();
+  // a title → 0 for a volume that is no listed venue's papers, else its place in `venues`, counted from 1
+  const place = (title) => {
+    if (seen.has(title)) return seen.get(title);
+    const m = resolver.resolve(title), a = ccfRow(m.ccf), b = coreRow(m.core), key = a + "," + b;
+    if ((m.ccf && a < 0) || (m.core && b < 0)) throw new Error("no row for " + title);
+    let n = 0;
+    if (a >= 0 || b >= 0) { n = at.get(key); if (!n) at.set(key, (n = venues.push([a, b]))); }
+    seen.set(title, n);
+    return n;
+  };
+  const table = (rows, id) => links.pack(Object.entries(rows).map(([k, title]) => [id(k), place(title)]).filter(([k]) => k));
+  const codes = {};
+  for (const [k, title] of Object.entries(linkFile.codes)) codes[k] = place(title);
+  const payload = {
+    meta: { read: linkFile.meta.read },
+    acm: links.pack([...Object.entries(linkFile.acm).map(([k, title]) => [+k, place(title)]), ...linkFile.acmOther.map((k) => [k, 0])]),
+    springer: table(linkFile.springer, links.bookNumber), springerJournals: table(linkFile.springerJournals, Number), issn: table(linkFile.issn, links.issnNumber), pmlr: table(linkFile.pmlr, Number),
+    ieee: links.packRanges(linkFile.ieee.map(([from, to, title]) => [from, to, place(title)]).filter((r) => r[2])), codes, venues
+  };
+  emit("links.js", "links", payload, "data/links-2026.json");
+}
+
 if (check && stale) process.exit(1);

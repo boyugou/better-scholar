@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "Google Scholar-profilokon: tulajdonos szerzőségi szerepe, valamint cikkenként a venue CCF- és CORE-rangja, egy táblázatban."
+    "message": "CCF- és CORE-rangok a Google Scholar profiljain és találatai között; a profilon a tulajdonos szerzői szerepe is, táblázatban."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -1130,6 +1130,58 @@
   "optChipsHint": {
     "message": "A cikk venue-ja után álló kis címkék: a rangjai, valamint díjak vagy előadások."
   },
+  "optResultsTitle": {
+    "message": "Keresési találatok"
+  },
+  "optResultsHint": {
+    "message": "Ugyanezek a címkék a Scholar találati oldalain: keresés, „Idézetek száma” és „Kapcsolódó cikkek”."
+  },
+  "optResultsShow": {
+    "message": "Címkék a keresési találatokon"
+  },
+  "optResultsShowHint": {
+    "message": "A szerzőket és a venue-t tartalmazó sor után állnak. A Scholar ott gyakran levágja a venue nevét. Az ilyen találat csak akkor kap rangot, ha a cikk linkje elárulja a venue-t."
+  },
+  "optResultsAsk": {
+    "message": "„Rang keresése” gomb, ahol a név le van vágva"
+  },
+  "optResultsAskHint": {
+    "message": "A teljes nevet a Scholar saját hivatkozásából olvassa ki (amit az „Idézés” mutat): kattintásonként egy kérés a Scholarhoz, kattintás nélkül egy sem."
+  },
+  "resultsAsk": {
+    "message": "Rang keresése"
+  },
+  "resultsAskTip": {
+    "message": "A Scholar levágta a venue nevét. A teljes nevet a cikk Scholar-hivatkozásából olvassa ki."
+  },
+  "resultsNoVenue": {
+    "message": "A cikk Scholar-hivatkozása nem nevez meg venue-t"
+  },
+  "resultsUnreadable": {
+    "message": "Leállítva: a Scholar hivatkozását nem sikerült beolvasni. Próbáld újra később."
+  },
+  "resultsReading": {
+    "message": "Olvasás… $N1$ / $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Rangok keresése ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Kiolvassa az ezen az oldalon levágott venue-k teljes nevét, másodpercenként körülbelül egyet."
+  },
   "optPanelOrder": {
     "message": "A részek sorrendje"
   },
@@ -1430,6 +1482,17 @@
   },
   "ruleMine": {
     "message": "Saját hozzárendelés (Beállítások → Venue ellenőrzése), nem a listák szabálya"
+  },
+  "ruleLink": {
+    "message": "A cikk linkje alapján egyeztetve"
+  },
+  "ruleCited": {
+    "message": "Teljes név a Scholar hivatkozásából: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Hozzárendelés listán szereplő venue-hez…"

@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "Pe profilurile Google Scholar: rolul de autor al titularului și rangul CCF și CORE al venue-ului fiecărei lucrări, într-un tabel."
+    "message": "Rangurile CCF și CORE pe profiluri și în rezultatele Google Scholar; pe profil și rolul de autor al titularului, într-un tabel."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -1130,6 +1130,58 @@
   "optChipsHint": {
     "message": "Etichetele mici de după venue-ul unei lucrări: rangul, și premiile sau prezentările."
   },
+  "optResultsTitle": {
+    "message": "Rezultatele căutării"
+  },
+  "optResultsHint": {
+    "message": "Aceleași etichete pe paginile de rezultate Scholar: o căutare, „Citat de” și „Articole cu conținut similar”."
+  },
+  "optResultsShow": {
+    "message": "Etichete la rezultatele căutării"
+  },
+  "optResultsShowHint": {
+    "message": "Urmează după rândul cu autorii și venue-ul. Scholar taie des numele venue-ului acolo. Un astfel de rezultat primește rang doar dacă linkul lucrării arată venue-ul."
+  },
+  "optResultsAsk": {
+    "message": "Butonul „Caută rangul” unde numele este tăiat"
+  },
+  "optResultsAskHint": {
+    "message": "Citește numele complet din citarea lucrării dată chiar de Scholar (ce arată „Citați”): o cerere către Scholar la fiecare apăsare, niciuna fără apăsare."
+  },
+  "resultsAsk": {
+    "message": "Caută rangul"
+  },
+  "resultsAskTip": {
+    "message": "Scholar a tăiat numele venue-ului. Citește numele complet din citarea Scholar a lucrării."
+  },
+  "resultsNoVenue": {
+    "message": "Citarea Scholar a acestei lucrări nu numește niciun venue"
+  },
+  "resultsUnreadable": {
+    "message": "Oprit: citarea Scholar nu a putut fi citită. Încearcă din nou mai târziu."
+  },
+  "resultsReading": {
+    "message": "Se citește… $N1$ din $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Caută rangurile ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Citește numele complete ale venue-urilor tăiate pe această pagină, cam unul pe secundă."
+  },
   "optPanelOrder": {
     "message": "Ordinea părților"
   },
@@ -1430,6 +1482,17 @@
   },
   "ruleMine": {
     "message": "Maparea ta proprie (setări → Verifică un venue), nu regula listei"
+  },
+  "ruleLink": {
+    "message": "Potrivit după linkul lucrării"
+  },
+  "ruleCited": {
+    "message": "Numele complet din citarea Scholar: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Atribuie-l unui venue din listă…"

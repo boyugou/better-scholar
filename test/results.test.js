@@ -1,0 +1,120 @@
+"use strict";
+// Google Scholar's result pages: the source line, the paper's address and Scholar's citation put together (lib/results.js, lib/links.js, data/links.js).
+// test/fixtures/results.json holds real results (searches of 2026-12-22 on nine subjects): the source line without the authors, the address (without what follows the
+// part that names the volume) and the reviewed reading.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const results = require("../src/lib/results.js");
+const links = require("../src/lib/links.js");
+const venues = require("../src/lib/venues.js");
+const ccf = require("../src/data/ccf.js").venues, core = require("../src/data/core.js").venues;
+
+const resolver = venues.createResolver({ ccf, core, aliases: require("../src/data/aliases.js"), strict: true });
+const table = require("../src/data/links.js");
+const index = links.createIndex(table, resolver, { ccf, core });
+const FILE = path.join(__dirname, "fixtures", "results.json");
+const ranks = (m) => [m.ccf && `CCF ${m.ccf.tier} ${m.ccf.abbr || m.ccf.name}`, m.core && `CORE ${m.core.rank} ${m.core.abbr}`].filter(Boolean).join(" · ");
+const at = (url) => { const m = index.find(url); return m && (m.track ? "track" : ranks(m)); };
+
+test("the source line of a result: authors, venue, year, publisher, and whether the venue is cut", () => {
+  const read = (s) => { const r = results.parseSource(s); return [r.authors, r.venue, r.year, r.publisher, r.cut]; };
+  assert.deepEqual(read("F Scarselli, M Gori, AC Tsoi\u00a0…\u00a0- …\u00a0on neural networks, 2008 - ieeexplore.ieee.org"), ["F Scarselli, M Gori, AC Tsoi …", "… on neural networks", 2008, "ieeexplore.ieee.org", true]);
+  assert.deepEqual(read("K Kim, DR Jeong - NDSS, 2020 - lifeasageek.github.io"), ["K Kim, DR Jeong", "NDSS", 2020, "lifeasageek.github.io", false]);
+  assert.deepEqual(read("V Vapnik - 1998 - Wiley"), ["V Vapnik", "", 1998, "Wiley", false]);
+  assert.deepEqual(read("A Author - ICC 2019 - 2019 IEEE International\u00a0…, 2019 - ieeexplore.ieee.org"), ["A Author", "ICC 2019 - 2019 IEEE International …", 2019, "ieeexplore.ieee.org", true], "a venue with a dash of its own");
+  assert.deepEqual(read("A Author - Journal of Things, 1987"), ["A Author", "Journal of Things", 1987, "", false], "a citation Scholar found in another paper has no publisher");
+  assert.deepEqual(read("A Author - people.seas.harvard.edu"), ["A Author", "", null, "people.seas.harvard.edu", false]);
+  assert.deepEqual(read("A Author"), ["A Author", "", null, "", false]);
+  assert.deepEqual(read(null), ["", "", null, "", false]);
+});
+
+test("Scholar's citation as a venue line: volume, issue, pages and year; a book has no venue", () => {
+  assert.equal(results.citedVenue('Scarselli, Franco, et al. "The graph neural network model." ', "IEEE transactions on neural networks", " 20.1 (2008): 61-80."), "IEEE transactions on neural networks 20 (1), 61-80, 2008");
+  assert.equal(results.citedVenue('He, Kaiming, et al. "Deep residual learning for image recognition." ', "Proceedings of the IEEE conference on computer vision and pattern recognition", ". 2016."), "Proceedings of the IEEE conference on computer vision and pattern recognition, 2016");
+  assert.equal(results.citedVenue('Carion, Nicolas, et al. "End-to-end object detection with transformers." ', "European conference on computer vision", ". Cham: Springer International Publishing, 2020."), "European conference on computer vision, 2020");
+  assert.equal(results.citedVenue('Corso, Gabriele, et al. "Graph neural networks." ', "Nature Reviews Methods Primers", " 4.1 (2024): 17."), "Nature Reviews Methods Primers 4 (1), 17, 2024");
+  assert.equal(results.citedVenue("Vapnik, Vladimir. ", "The nature of statistical learning theory", ". Springer science & business media, 2013."), "");
+  assert.equal(results.citedVenue('A. "T." ', "", ""), "");
+});
+
+test("a citation is taken from Scholar's window only for the paper whose title it has", () => {
+  const before = 'Xu, Keyulu, et al. "How powerful are graph neural networks?." ';
+  assert.ok(results.citesTitle(before, "arXiv preprint arXiv:1810.00826", "How powerful are graph neural networks?"));
+  assert.ok(!results.citesTitle(before, "arXiv preprint arXiv:1810.00826", "Graph neural networks"), "a title that only lies in the other");
+  assert.ok(results.citesTitle(before, "x", "How powerful are graph neural …"), "a title that the result cuts");
+  assert.ok(results.citesTitle("Vapnik, Vladimir. ", "The nature of statistical learning theory", "The Nature of Statistical Learning Theory"), "a book: its title is what is slanted");
+  assert.ok(results.citesTitle('Author, A. "On the \'best\' of things." ', "Venue", "On the “best” of things"), "quotation marks in the title");
+  for (const t of ["", null, "…"]) assert.ok(!results.citesTitle(before, "x", t));
+});
+
+test("a cut name gives no rank by itself; the address or the citation does; where they disagree nothing is guessed", () => {
+  const decide = (line, url, cited = null) => { const d = results.decide(results.parseSource("A Author - " + line), index.find(url || ""), cited, resolver); return [ranks(d), d.by, d.open]; };
+  assert.deepEqual(decide("International Conference on Computer Vision\u00a0…, 2020 - Springer"), ["", "", true], "also the start of another conference's name");
+  assert.deepEqual(decide("Proceedings of the\u00a0…, 2020 - dl.acm.org", "https://dl.acm.org/doi/abs/10.1145/3318464.3386134"), ["CCF A SIGMOD · CORE A* SIGMOD", "link", false]);
+  assert.deepEqual(decide("NDSS, 2020 - x.org"), ["CCF A NDSS · CORE A* NDSS", "line", false]);
+  assert.deepEqual(decide("NDSS, 2020 - dl.acm.org", "https://dl.acm.org/doi/abs/10.1145/3318464.3386134"), ["", "", true], "the line and the address name two venues");
+  assert.deepEqual(decide("ICML 2020 Workshop on Graphs, 2020 - x.org", "https://proceedings.mlr.press/v119/x20a.html").slice(0, 2), ["", "line"], "the line says that it is a workshop");
+  assert.deepEqual(decide("arXiv preprint arXiv\u00a0…, 2020 - arxiv.org"), ["", "line", false], "a preprint is nothing to ask about");
+  assert.deepEqual(decide("Nature Reviews\u00a0…, 2024 - nature.com", "", "Nature Reviews Methods Primers 4 (1), 17, 2024"), ["", "cited", false]);
+  assert.deepEqual(decide("…\u00a0on neural networks, 2008 - ieeexplore.ieee.org", "", "IEEE transactions on neural networks 20 (1), 61-80, 2008").slice(1), ["cited", false]);
+  assert.match(decide("…\u00a0on neural networks, 2008 - ieeexplore.ieee.org", "", "IEEE transactions on neural networks 20 (1), 61-80, 2008")[0], /^CCF B/);
+  assert.deepEqual(decide("Proceedings of the\u00a0…, 2020 - x.org", "", ""), ["", "cited", false], "a citation without a venue is an answer too");
+});
+
+test("the packed table: numbers with their venue, ranges, and the numbers that ISBNs and ISSNs make", () => {
+  const rows = [[3318464, 5], [28395, 2], [28396, 2], [3447582, 0], [978, 40]];
+  assert.deepEqual([...links.unpack(links.pack(rows))], rows.slice().sort((a, b) => a[0] - b[0]));
+  assert.deepEqual([...links.unpack("")], []);
+  const ranges = [[9000000, 9000120, 3], [100, 104, 1], [105, 200, 2]];
+  assert.deepEqual(links.unpackRanges(links.packRanges(ranges)), ranges.slice().sort((a, b) => a[0] - b[0]));
+  assert.equal(links.bookNumber("978-3-030-58452-8"), 9783030584528);
+  assert.equal(links.bookNumber("11681878"), 11681878);
+  assert.ok(links.bookNumber("3-540-45748-X") > 1e14 && links.bookNumber("3-540-45748-X") !== links.bookNumber("3-540-45748-8"));
+  assert.equal(links.bookNumber("nonsense"), 0);
+  assert.equal(links.issnNumber("0004-3702"), links.issnNumber("00043702"));
+  assert.equal(links.issnNumber("0004-37"), 0);
+});
+
+test("addresses: the publishers' own numbers, and sites that name the venue in the path", () => {
+  const acl = "CCF A ACL · CORE A* ACL", nips = "CCF A NeurIPS · CORE A* NeurIPS";
+  assert.equal(at("https://aclanthology.org/2023.acl-long.830/"), acl);
+  assert.equal(at("https://www.aclanthology.org/P19-1001.pdf"), acl);
+  assert.equal(at("https://aclanthology.org/2023.findings-acl.67/"), "track");
+  assert.equal(at("https://aclanthology.org/P11-3001/"), "track", "the student session is not ACL's main volume");
+  assert.equal(at("https://aclanthology.org/N19-2001/"), "track", "NAACL's industry papers");
+  assert.equal(at("https://aclanthology.org/W14-5001/"), null, "a joint session of two");
+  assert.equal(at("https://proceedings.mlr.press/v80/pham18a.html"), "CCF A ICML · CORE A* ICML");
+  assert.equal(at("https://proceedings.neurips.cc/paper_files/paper/2021/hash/abc-Abstract.html"), nips);
+  assert.equal(at("https://papers.nips.cc/paper/7181-attention-is-all-you-need"), nips);
+  assert.equal(at("https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/hash/abc.html"), "track");
+  assert.equal(at("http://openaccess.thecvf.com/content_cvpr_2016/html/He_Deep_CVPR_2016_paper.html"), "CCF A CVPR · CORE A* CVPR");
+  assert.equal(at("https://openaccess.thecvf.com/content/CVPR2021W/NTIRE/html/x.html"), "track");
+  assert.equal(at("https://openaccess.thecvf.com/content_cvpr_2018_workshops/w1/html/x.html"), "track");
+  assert.equal(at("https://www.usenix.org/conference/osdi16/technical-sessions/presentation/abadi"), "CCF A OSDI · CORE A* OSDI");
+  assert.equal(at("https://www.usenix.org/conference/hotcloud10/spark"), null);
+  assert.equal(at("https://ojs.aaai.org/index.php/AAAI/article/view/6319"), "CCF A AAAI · CORE A* AAAI");
+  assert.equal(at("https://dl.acm.org/doi/abs/10.1145/28395.28419"), "CCF A STOC · CORE A* STOC");
+  assert.equal(at("https://dl.acm.org/doi/pdf/10.1145/3318464.3386134"), "CCF A SIGMOD · CORE A* SIGMOD");
+  assert.equal(at("https://www.sciencedirect.com/science/article/pii/S0004370218305988"), "CCF A AI");
+  assert.equal(at("https://doi.org/10.1016/S0004-3702(97)00043-X"), "CCF A AI");
+  for (const u of ["", "not an address", "ftp://dl.acm.org/doi/10.1145/28395.28419", "https://arxiv.org/abs/1810.00826", "https://dl.acm.org/doi/10.1145/99999999999.1", "https://example.org/%E0%A4%A", "https://aclanthology.org.example.com/P19-1001/", "https://notusenix.org/conference/osdi16/presentation/x"]) assert.equal(at(u), null, u);
+});
+
+test("every venue of the table is a row of a list, and every site of lib/links.js names a venue the matcher ranks", () => {
+  for (const [a, b] of table.venues) { assert.ok(a >= 0 || b >= 0); assert.ok(a < ccf.length && b < core.length && a >= -1 && b >= -1); }
+  const src = fs.readFileSync(path.join(__dirname, "..", "src", "lib", "links.js"), "utf8"), block = src.slice(src.indexOf("const NEURIPS"), src.indexOf("const lower"));
+  const names = [...block.matchAll(/(?:: |= )"([^"]{12,})"/g)].map((m) => m[1]);
+  assert.ok(names.length > 30, "the scan finds the names: " + names.length);
+  for (const n of names) { const m = resolver.resolve(n); assert.ok(m.ccf || m.core, n + " is not ranked: the site's address would say nothing"); }
+});
+
+test("real results read as reviewed", () => {
+  const rows = JSON.parse(fs.readFileSync(FILE, "utf8"));
+  const read = ([line, url]) => { const d = results.decide(results.parseSource("A Author, B Writer\u00a0…\u00a0- " + line), index.find(url), null, resolver); return ranks(d) ? `${ranks(d)} (${d.by})` : d.open ? "ask" : ""; };
+  if (process.env.UPDATE_SNAPSHOTS) { fs.writeFileSync(FILE, "[\n" + rows.map((r) => " " + JSON.stringify([r[0], r[1], read(r)])).join(",\n") + "\n]\n"); return; }
+  assert.ok(rows.length > 80);
+  const changed = rows.filter((r) => read(r) !== r[2]).map((r) => `${r[0]}\n  was: ${r[2]}\n  now: ${read(r)}`);
+  assert.equal(changed.length, 0, "readings changed (review, then npm run test:update):\n" + changed.join("\n"));
+});

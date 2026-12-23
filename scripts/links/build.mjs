@@ -1,0 +1,125 @@
+// Dev tool: writes data/links-2026.json from what scripts/links/pull.mjs saved and from the two volume lists that scripts/page-cache.mjs saved (the ACL Anthology's venue pages and
+// PMLR's front page). The file says which volume a paper's address names, by the publisher's own title of the volume; scripts/build-data.mjs reads each title with
+// lib/venues.js and packs the answers into src/data/links.js, so a change of the matcher changes the table too.
+//
+//   node scripts/links/build.mjs             write the file, and say what went in
+//   node scripts/links/build.mjs --odd       list the titles that say more than their venue's name, for a person to read (do so after every pull)
+//
+// What goes in: a volume whose title the matcher gives a rank, and a volume of a listed venue that is not its papers' own ("… Workshops", "… Companion"), which keeps
+// a rank off a result whose line names the conference only. Of the ACM's volumes the others go in too, by number alone: their titles are all known, so the address says
+// that no list has the venue, and nobody needs to ask Scholar.
+import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const require = createRequire(import.meta.url);
+const read = (name) => { const f = path.join(root, ".cache", "links", name + ".json"); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null; };
+const need = (name) => { const v = read(name); if (!v || v.done === false) { console.error(`.cache/links/${name}.json is not complete: run node scripts/links/pull.mjs ${name.replace(/-\d+$/, "")}`); process.exit(1); } return v; };
+const venues = require(path.join(root, "src/lib/venues.js")), links = require(path.join(root, "src/lib/links.js"));
+const ccf = require(path.join(root, "src/data/ccf.js")).venues, core = require(path.join(root, "src/data/core.js")).venues;
+const resolver = venues.createResolver({ ccf, core, aliases: require(path.join(root, "src/data/aliases.js")) });
+const text = (s) => String(s || "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;|&rsquo;/g, "'").replace(/&ndash;/g, "–").replace(/\s+/g, " ").trim();
+const ranked = (t) => { const m = resolver.resolve(t); return !!(m.ccf || m.core); };
+const beside = (t) => { const m = resolver.resolve(t); return !!(m.refused || m.secondary); };
+
+const out = { meta: { read: new Date().toISOString().slice(0, 10), sources: ["api.crossref.org", "aclanthology.org", "proceedings.mlr.press"] }, acm: {}, acmOther: [], springer: {}, springerJournals: {}, issn: {}, pmlr: {}, codes: {}, ieee: [] };
+
+// ---- the ACM's volumes. A few titles name a listed venue and are something else: read by a person, with the reason
+const NOT = {
+  800014: "the Computer Science Conference of 1984, held with the SIGCSE symposium", 800187: "the SIGGRAPH Core System's specification", 131341: "the program of SIGGRAPH '92", 73877: "the catalogue of an art show",
+  265973: "a video tape", 281388: "a catalogue of art and animation"
+};
+for (const [doi, title] of need("acm").rows) {
+  const id = (/^10\.1145\/(\d+)$/.exec(doi) || [])[1], t = text(title);
+  if (!id || !t) continue;
+  if (ranked(t) && !NOT[id]) out.acm[id] = t; else out.acmOther.push(+id);
+}
+// …and the issues of its journals, numbered from the same row: every article's DOI begins with its issue's (10.1145/3386569.3392400 is of the Transactions on Graphics)
+for (const [id, title] of Object.entries(read("acm-journals") ? need("acm-journals").issues : {})) if (!out.acm[id]) { if (ranked(title)) out.acm[id] = title; else out.acmOther.push(+id); }
+out.acmOther.sort((a, b) => a - b);
+
+// ---- Springer's volumes, by the number in the DOI. The conference is often in the subtitle ("Computer Vision – ECCV 2020" has it in the title, "Automated Deduction" does not).
+for (let i = 0; read("springer-" + i); i++) for (const [doi, title, subtitle] of need("springer-" + i).rows) {
+  const id = doi.replace(/^10\.1007\//, ""), a = text(title), b = text(subtitle);
+  if (!links.bookNumber(id)) continue;
+  // (a subtitle that names the event decides: "… : 16th European Conference, Glasgow, UK, August 23–28, 2020, Proceedings, Part I" adds nothing the title lacks)
+  const t = [a, b && `${a}: ${b}`, b].filter(Boolean);
+  if (t.some(beside)) { if (t.some(ranked) || resolver.resolve(a).refused) out.springer[id] = t.find(beside); } else { const hit = t.find(ranked); if (hit) out.springer[id] = hit; }
+}
+
+// ---- journals: how the addresses of each one's papers name it. A pattern counts when nine in ten of the journal's sampled papers have it, and no other journal's.
+{
+  const claims = new Map();          // "kind|value" → Map(journal → share)
+  for (const [name, items] of Object.entries(need("journals"))) {
+    const own = items.filter(([, ct]) => { const m = resolver.resolve(text(ct) + " 12 (3), 123-145, 2019"); return m.ccf && m.ccf.name === name; });
+    if (own.length < 3) continue;
+    const seen = new Map();
+    for (const [doi, , issn] of own) {
+      const d = doi.toLowerCase(), m = /^10\.(?:1007|1186|1140|1057)\/s(\d{5})-/.exec(d), c = /^(10\.\d{4,9}\/(?:j\.)?[a-z]{2,})[.\d_]/.exec(d);          // (one letter is a publisher's, not a journal's: 10.1016/s0004-3702(97)…, 10.1111/j.1467-8659.…, which the ISSN after it tells)
+      if (m) seen.set("springerJournals|" + m[1], (seen.get("springerJournals|" + m[1]) || 0) + 1);
+      else if (c && !/^10\.(?:1109|1145|1007|1137)\/|palgrave/.test(d)) seen.set("codes|" + c[1], (seen.get("codes|" + c[1]) || 0) + 1);
+      for (const s of issn) seen.set("issn|" + s.toUpperCase(), (seen.get("issn|" + s.toUpperCase()) || 0) + 1);
+    }
+    for (const [k, n] of seen) { if (!claims.has(k)) claims.set(k, new Map()); claims.get(k).set(name, n / own.length); }
+  }
+  for (const [k, by] of [...claims].sort()) {
+    const [kind, value] = k.split("|"), top = [...by].sort((a, b) => b[1] - a[1])[0];
+    // (a publisher changes its codes over the years: a third of the sample is enough where no other listed journal has the pattern — it is that journal's, for a part of its papers)
+    if (by.size > 1 || top[1] < 0.1) { if (by.size > 1) console.error("two journals:", k, [...by.keys()].join(" / ")); continue; }
+    out[kind][value] = top[0];
+  }
+  out.codes["10.14778"] = "Proceedings of the VLDB Endowment";
+}
+
+// ---- the ACL Anthology and PMLR. Volumes whose title says another thing than what is in them, read by a person
+const OTHER = {
+  "W99-07": "Conference on Computational Natural Language Learning (CoNLL), 1999",          // ("EACL 1999: CoNLL-99 Computational Natural Language Learning")
+  "N07-4": "Human Language Technologies: Demonstrations",                                   // (NAACL 2007's system demonstrations, under the conference's own title)
+  "W14-50": null                                                                            // (a joint session of INLG and SIGDIAL)
+};
+const pages = fs.readdirSync(path.join(root, ".cache", "pages")).filter((f) => f.endsWith(".html")).map((f) => fs.readFileSync(path.join(root, ".cache", "pages", f), "utf8"));
+for (const p of pages) {
+  if (/ACL Anthology/.test(p)) for (const m of p.matchAll(/href="?\/volumes\/([^\/">]+)\/"?[^>]*>([\s\S]*?)<\/a>/g)) {
+    const t = OTHER[m[1]] || text(m[2]);
+    if (m[1] in OTHER && !OTHER[m[1]]) continue;
+    if (/^[A-Z]\d\d-\d+$|^\d{4}\.[a-z0-9]+-[a-z0-9]+$/.test(m[1]) && (ranked(t) || beside(t))) out.codes["acl:" + m[1]] = t;
+  }
+  if (/Proceedings of Machine Learning Research/i.test(p)) for (const m of p.matchAll(/<li><a href="v(\d+)"><b>Volume \d+<\/b><\/a>([\s\S]*?)<\/li>/g)) {
+    // (only a title that is the conference and its year: "TerraBytes at ICML 2025" and "Proceedings of Audio-AAAI 2026" are workshops that do not say so)
+    const t = text(m[2]);
+    if (ranked(t) && /^(?:Proceedings of )?[A-Z][A-Za-z]+ \d{4}(?: Proceedings)?$/.test(t)) out.pmlr[m[1]] = t;
+    else if (/workshop|competition|challenge| at |bridge program/i.test(t)) out.pmlr[m[1]] = t.replace(/^(?!.*workshop)/i, "Workshop: ");
+  }
+}
+
+// ---- the IEEE's papers have numbers that go through a volume without a gap in most volumes: a run of them, whole, is a range
+if (read("ieee-docs")) for (const [title, docs] of Object.entries(read("ieee-docs"))) {
+  const t = text(title);
+  if (!ranked(t) || docs.length < 5) continue;
+  // (a gap of more than sixty numbers starts another run; a run of under five papers is left out)
+  let run = [docs[0]];
+  const close = () => { if (run.length >= 5) out.ieee.push([run[0], run[run.length - 1], t]); };
+  for (const n of docs.slice(1)) { if (n - run[run.length - 1] > 60) { close(); run = []; } run.push(n); }
+  close();
+}
+out.ieee.sort((a, b) => a[0] - b[0]);
+// (two volumes whose ranges cross: neither says for certain which one a paper is in)
+{ const bad = new Set(); let top = null; for (const r of out.ieee) { if (top && r[0] <= top[1] && r[2] !== top[2]) { bad.add(r); bad.add(top); } if (!top || r[1] > top[1]) top = r; } console.error(bad.size, "crossing IEEE ranges left out"); out.ieee = out.ieee.filter((r) => !bad.has(r)); }
+
+if (process.argv.includes("--odd")) {
+  const COMMON = /^(?:proceedings?|the|annual|international|national|conference|symposium|workshop|meeting|acm|ieee|ifip|usenix|on|of|and|in|for|with|held|jointly|joint|sig[a-z]*|part|volume|vol|edition|revised|selected|papers|full|research|technical|advances|european|asian|asia|pacific|world|congress|\w*(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|teenth|tieth|ty)|st|nd|rd|th|january|february|march|april|may|june|july|august|september|october|november|december|usa|china|uk)$/;
+  for (const kind of ["acm", "springer"]) for (const [id, t] of Object.entries(out[kind])) {
+    const m = resolver.resolve(t), names = new Set([m.ccf, m.core].filter(Boolean).flatMap((b) => `${b.name} ${b.abbr}`.toLowerCase().split(/[^a-z]+/)));
+    const extra = t.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2 && !names.has(w) && !COMMON.test(w));
+    if (names.size && extra.length) console.log([kind, id, (m.ccf || m.core).abbr || (m.ccf || m.core).name, (m.ccf || m.core).rule, extra.join(" "), t].join("\t"));
+  }
+  process.exit(0);
+}
+const sorted = (o) => Object.fromEntries(Object.entries(o).sort((a, b) => a[0].localeCompare(b[0], "en", { numeric: true })));
+for (const k of ["acm", "springer", "springerJournals", "issn", "pmlr", "codes"]) out[k] = sorted(out[k]);
+// (one volume a line, so that a change can be read)
+const body = Object.entries(out).map(([k, v]) => `${JSON.stringify(k)}: ` + (k === "meta" || k === "acmOther" ? JSON.stringify(v) : Array.isArray(v) ? `[\n${v.map((r) => JSON.stringify(r)).join(",\n")}\n]` : `{\n${Object.entries(v).map(([a, b]) => `${JSON.stringify(a)}: ${JSON.stringify(b)}`).join(",\n")}\n}`)).join(",\n");
+fs.writeFileSync(path.join(root, "data", "links-2026.json"), `{\n${body}\n}\n`);
+console.log(Object.fromEntries(Object.entries(out).filter(([k]) => k !== "meta").map(([k, v]) => [k, Array.isArray(v) ? v.length : Object.keys(v).length])));

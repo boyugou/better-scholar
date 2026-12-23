@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "בפרופילים ב-Google Scholar: תפקיד בעל הפרופיל כמחבר ודירוג CCF ו-CORE של הבמה של כל מאמר, בטבלה אחת."
+    "message": "דירוגי CCF ו-CORE בפרופילים ובתוצאות החיפוש של Google Scholar, ובפרופיל גם תפקיד הבעלים כמחבר, בטבלה אחת."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -1130,6 +1130,58 @@
   "optChipsHint": {
     "message": "התגיות הקטנות אחרי הבמה של המאמר: הדירוגים שלו, וכן פרסים או הרצאות."
   },
+  "optResultsTitle": {
+    "message": "תוצאות חיפוש"
+  },
+  "optResultsHint": {
+    "message": "אותן תגיות בדפי התוצאות של Scholar: חיפוש, ”צוטט על ידי“ ו”מאמרים קשורים“."
+  },
+  "optResultsShow": {
+    "message": "תגיות בתוצאות חיפוש"
+  },
+  "optResultsShowHint": {
+    "message": "הן מופיעות אחרי השורה עם המחברים והבמה. לעיתים קרובות Scholar קוטע שם את שם הבמה. תוצאה כזו מקבלת דירוג רק כשהקישור של המאמר מגלה את הבמה."
+  },
+  "optResultsAsk": {
+    "message": "כפתור ”מצא דירוג“ במקום שבו השם קטוע"
+  },
+  "optResultsAskHint": {
+    "message": "קורא את השם המלא מהציטוט ש-Scholar עצמו נותן למאמר (מה ש”צטט“ מציג): בקשה אחת ל-Scholar לכל לחיצה, ואף אחת בלי לחיצה."
+  },
+  "resultsAsk": {
+    "message": "מצא דירוג"
+  },
+  "resultsAskTip": {
+    "message": "Scholar קטע את שם הבמה. קורא את השם המלא מהציטוט של Scholar למאמר."
+  },
+  "resultsNoVenue": {
+    "message": "הציטוט של Scholar למאמר הזה אינו מציין במה"
+  },
+  "resultsUnreadable": {
+    "message": "הופסק: לא ניתן היה לקרוא את הציטוט של Scholar. נסו שוב מאוחר יותר."
+  },
+  "resultsReading": {
+    "message": "קורא… $N1$ מתוך $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "מצא דירוגים ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "קורא את השמות המלאים של הבמות שנקטעו בדף הזה, בערך אחד בשנייה."
+  },
   "optPanelOrder": {
     "message": "סדר החלקים"
   },
@@ -1430,6 +1482,17 @@
   },
   "ruleMine": {
     "message": "שיוך עצמי (הגדרות ← בדיקת במה), לא כלל הרשימה"
+  },
+  "ruleLink": {
+    "message": "הותאם לפי הקישור של המאמר"
+  },
+  "ruleCited": {
+    "message": "השם המלא מהציטוט של Scholar: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "שיוך לבמה מהרשימה…"

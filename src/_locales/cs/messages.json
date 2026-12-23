@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "Na profilech Google Scholar: autorská role majitele a rank CCF a CORE místa publikace u každé práce, sečtené v jedné tabulce."
+    "message": "Ranky CCF a CORE na profilech a ve výsledcích hledání Google Scholar; na profilu i autorská role majitele, v jedné tabulce."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -1130,6 +1130,58 @@
   "optChipsHint": {
     "message": "Malé štítky za místem publikace práce: její ranky a ocenění nebo přednesy."
   },
+  "optResultsTitle": {
+    "message": "Výsledky vyhledávání"
+  },
+  "optResultsHint": {
+    "message": "Stejné štítky na stránkách výsledků Scholaru: vyhledávání, „Citováno“ a „Související články“."
+  },
+  "optResultsShow": {
+    "message": "Štítky u výsledků vyhledávání"
+  },
+  "optResultsShowHint": {
+    "message": "Stojí za řádkem s autory a místem publikace. Scholar tam název místa často zkracuje. Takový výsledek dostane rank jen tehdy, když místo prozradí odkaz práce."
+  },
+  "optResultsAsk": {
+    "message": "Tlačítko „Najít rank“ tam, kde je název zkrácený"
+  },
+  "optResultsAskHint": {
+    "message": "Přečte celý název z citace práce, kterou uvádí sám Scholar (to, co ukáže „Citovat“): jeden požadavek na Scholar za kliknutí, bez kliknutí žádný."
+  },
+  "resultsAsk": {
+    "message": "Najít rank"
+  },
+  "resultsAskTip": {
+    "message": "Scholar zkrátil název místa publikace. Přečte celý název z citace této práce ve Scholaru."
+  },
+  "resultsNoVenue": {
+    "message": "Citace této práce ve Scholaru neuvádí místo publikace"
+  },
+  "resultsUnreadable": {
+    "message": "Zastaveno: citaci ve Scholaru se nepodařilo přečíst. Zkuste to později."
+  },
+  "resultsReading": {
+    "message": "Čtení… $N1$ z $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Najít ranky ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Přečte celé názvy míst, které Scholar na této stránce zkrátil, zhruba jeden za sekundu."
+  },
   "optPanelOrder": {
     "message": "Pořadí částí"
   },
@@ -1430,6 +1482,17 @@
   },
   "ruleMine": {
     "message": "Vlastní přiřazení (Nastavení → Ověřit místo publikace), ne pravidlo seznamu"
+  },
+  "ruleLink": {
+    "message": "Nalezeno podle odkazu práce"
+  },
+  "ruleCited": {
+    "message": "Celý název z citace ve Scholaru: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Přiřadit k místu ze seznamu…"

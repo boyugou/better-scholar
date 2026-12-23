@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "På Google Scholar-profiler: profilägarens författarroll och CCF- och CORE-rank för varje artikels publiceringsställe, i en tabell."
+    "message": "CCF- och CORE-rank på Google Scholar-profiler och i sökresultat; på en profil även ägarens författarroll, i en tabell."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -1130,6 +1130,58 @@
   "optChipsHint": {
     "message": "De små etiketterna efter publiceringsstället: artikelns rank, samt priser eller presentationer."
   },
+  "optResultsTitle": {
+    "message": "Sökresultat"
+  },
+  "optResultsHint": {
+    "message": "Samma etiketter på Scholars resultatsidor: en sökning, ”Citerat av” och ”Relaterade artiklar”."
+  },
+  "optResultsShow": {
+    "message": "Etiketter på sökresultat"
+  },
+  "optResultsShowHint": {
+    "message": "De följer raden med författarna och publiceringsstället. Scholar kapar ofta namnet där. Ett sådant resultat får en rank bara när artikelns länk visar publiceringsstället."
+  },
+  "optResultsAsk": {
+    "message": "Knappen ”Hitta rank” där namnet är kapat"
+  },
+  "optResultsAskHint": {
+    "message": "Läser hela namnet i Scholars egen källhänvisning till artikeln (det som ”Citera” visar): en förfrågan till Scholar per klick, ingen utan klick."
+  },
+  "resultsAsk": {
+    "message": "Hitta rank"
+  },
+  "resultsAskTip": {
+    "message": "Scholar kapade publiceringsställets namn. Läser hela namnet i Scholars källhänvisning till artikeln."
+  },
+  "resultsNoVenue": {
+    "message": "Scholars källhänvisning till artikeln anger inget publiceringsställe"
+  },
+  "resultsUnreadable": {
+    "message": "Stoppat: Scholars källhänvisning gick inte att läsa. Försök igen senare."
+  },
+  "resultsReading": {
+    "message": "Läser… $N1$ av $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Hitta ranker ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Läser de fullständiga namn som Scholar kapade på sidan, ungefär ett i sekunden."
+  },
   "optPanelOrder": {
     "message": "Ordning på delarna"
   },
@@ -1430,6 +1482,17 @@
   },
   "ruleMine": {
     "message": "Din egen koppling (inställningar → Kontrollera ett publiceringsställe), inte listans regel"
+  },
+  "ruleLink": {
+    "message": "Matchad via artikelns länk"
+  },
+  "ruleCited": {
+    "message": "Hela namnet enligt Scholars källhänvisning: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Koppla till ett listat publiceringsställe…"

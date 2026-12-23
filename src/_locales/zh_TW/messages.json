@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "在 Google Scholar 作者頁面上，顯示本人在每篇論文的位次，以及發表處的 CCF 與 CORE 等級，並彙整成一張表。"
+    "message": "在 Google Scholar 作者頁面和搜尋結果上顯示發表處的 CCF 與 CORE 等級；在作者頁面上還顯示本人在每篇論文的位次，並彙整成一張表。"
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -1130,6 +1130,58 @@
   "optChipsHint": {
     "message": "論文發表處後的小標籤：等級，以及獲獎或報告形式。"
   },
+  "optResultsTitle": {
+    "message": "搜尋結果"
+  },
+  "optResultsHint": {
+    "message": "在 Scholar 的結果頁上顯示同樣的標籤：搜尋、「被引用次數」和「相關文章」。"
+  },
+  "optResultsShow": {
+    "message": "在搜尋結果上顯示標籤"
+  },
+  "optResultsShowHint": {
+    "message": "標籤接在作者和發表處那一行之後。Scholar 常在這裡截斷發表處的名稱；這樣的結果只有在論文連結能說明發表處時才標示等級。"
+  },
+  "optResultsAsk": {
+    "message": "名稱被截斷時顯示「查等級」按鈕"
+  },
+  "optResultsAskHint": {
+    "message": "從 Scholar 自己的引用資訊（即「引用」顯示的內容）讀取完整名稱：每按一次向 Scholar 請求一次，不按就不請求。"
+  },
+  "resultsAsk": {
+    "message": "查等級"
+  },
+  "resultsAskTip": {
+    "message": "Scholar 截斷了發表處的名稱。按下後從 Scholar 對這篇論文的引用資訊中讀取完整名稱。"
+  },
+  "resultsNoVenue": {
+    "message": "Scholar 對這篇論文的引用資訊沒有寫明發表處"
+  },
+  "resultsUnreadable": {
+    "message": "已停止：無法讀取 Scholar 的引用資訊，請稍後再試。"
+  },
+  "resultsReading": {
+    "message": "正在讀取… $N1$ / $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "查等級（$N1$）",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "讀取本頁被 Scholar 截斷的發表處完整名稱，約每秒一篇。"
+  },
   "optPanelOrder": {
     "message": "各部分的順序"
   },
@@ -1430,6 +1482,17 @@
   },
   "ruleMine": {
     "message": "你自己設定的對應（設定 → 檢查發表處），而非清單的規則"
+  },
+  "ruleLink": {
+    "message": "依論文連結比對"
+  },
+  "ruleCited": {
+    "message": "Scholar 引用資訊中的完整名稱：$N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "關聯到清單中的發表處…"

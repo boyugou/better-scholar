@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "Na profilach Google Scholar: rola autorska właściciela profilu i ranking CCF i CORE miejsc publikacji prac, zliczone w tabeli."
+    "message": "Rankingi CCF i CORE na profilach i w wynikach Google Scholar; na profilu także rola autorska właściciela, w jednej tabeli."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -1130,6 +1130,58 @@
   "optChipsHint": {
     "message": "Małe etykiety za miejscem publikacji: ranking, a także nagrody lub wystąpienia."
   },
+  "optResultsTitle": {
+    "message": "Wyniki wyszukiwania"
+  },
+  "optResultsHint": {
+    "message": "Te same etykiety na stronach wyników Scholar: wyszukiwanie, „Cytowane przez” i „Powiązane artykuły”."
+  },
+  "optResultsShow": {
+    "message": "Etykiety przy wynikach wyszukiwania"
+  },
+  "optResultsShowHint": {
+    "message": "Stoją za wierszem z autorami i miejscem publikacji. Scholar często obcina tam nazwę miejsca. Taki wynik dostaje ranking tylko wtedy, gdy link do pracy wskazuje miejsce publikacji."
+  },
+  "optResultsAsk": {
+    "message": "Przycisk „Znajdź ranking” tam, gdzie nazwa jest obcięta"
+  },
+  "optResultsAskHint": {
+    "message": "Odczytuje pełną nazwę z cytowania pracy podawanego przez Scholar (to, co pokazuje „Cytuj”): jedno zapytanie do Scholar na kliknięcie, bez kliknięcia żadnego."
+  },
+  "resultsAsk": {
+    "message": "Znajdź ranking"
+  },
+  "resultsAskTip": {
+    "message": "Scholar obciął nazwę miejsca publikacji. Odczytuje pełną nazwę z cytowania tej pracy w Scholar."
+  },
+  "resultsNoVenue": {
+    "message": "Cytowanie tej pracy w Scholar nie podaje miejsca publikacji"
+  },
+  "resultsUnreadable": {
+    "message": "Zatrzymano: nie udało się odczytać cytowania w Scholar. Spróbuj ponownie później."
+  },
+  "resultsReading": {
+    "message": "Odczytywanie… $N1$ z $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Znajdź rankingi ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Odczytuje pełne nazwy miejsc publikacji obcięte na tej stronie, mniej więcej jedną na sekundę."
+  },
   "optPanelOrder": {
     "message": "Kolejność części"
   },
@@ -1430,6 +1482,17 @@
   },
   "ruleMine": {
     "message": "Własne przypisanie (Ustawienia → Sprawdź miejsce publikacji), a nie reguła listy"
+  },
+  "ruleLink": {
+    "message": "Dopasowano po linku do pracy"
+  },
+  "ruleCited": {
+    "message": "Pełna nazwa z cytowania w Scholar: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Przypisz do miejsca z listy…"

@@ -1326,9 +1326,9 @@ input.key:focus-visible {
   .side .toc-bar .toc-arrow { display: none; }
   .toc-bar { position: relative; z-index: auto; flex: 1 1 auto; min-height: 0; display: flex; margin: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .side .toc-bar .toc { flex: 1; flex-direction: column; gap: 1px; padding: 2px; margin: -2px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; -webkit-mask-image: none; mask-image: none; }
-  .toc-group { display: block; flex: none; padding: 12px 10px 3px; font-size: 11.5px; font-weight: 700; color: var(--faint); }
+  .toc-group { display: block; flex: none; padding: 10px 10px 2px; font-size: 11.5px; font-weight: 700; color: var(--faint); }
   .toc-group[hidden] { display: none; }
-  .toc a { padding: 5px 10px; border: 0; border-radius: 8px; background: none; box-shadow: none; font-size: 13px; font-weight: 500; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
+  .toc a { padding: 4px 10px; border: 0; border-radius: 8px; background: none; box-shadow: none; font-size: 13px; font-weight: 500; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
   .toc a:hover { background: var(--hover); transform: none; }
   .toc a[aria-current] { background: var(--accent-tint); box-shadow: none; }
   .toc a:focus-visible { outline-offset: -2px; }

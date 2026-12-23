@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "Trên hồ sơ Google Scholar: vai trò tác giả của chủ hồ sơ và hạng CCF & CORE của venue mỗi bài báo, tổng hợp trong một bảng."
+    "message": "Hạng CCF và CORE trên hồ sơ và kết quả tìm kiếm Google Scholar; trên hồ sơ còn có vai trò tác giả của chủ hồ sơ, trong một bảng."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -1130,6 +1130,58 @@
   "optChipsHint": {
     "message": "Nhãn nhỏ sau venue của bài báo: hạng, và giải thưởng hoặc báo cáo."
   },
+  "optResultsTitle": {
+    "message": "Kết quả tìm kiếm"
+  },
+  "optResultsHint": {
+    "message": "Cùng các nhãn đó trên trang kết quả của Scholar: tìm kiếm, “Trích dẫn” và “Bài viết có liên quan”."
+  },
+  "optResultsShow": {
+    "message": "Nhãn trên kết quả tìm kiếm"
+  },
+  "optResultsShowHint": {
+    "message": "Nhãn đứng sau dòng ghi tác giả và venue. Scholar thường cắt tên venue ở đó. Kết quả như vậy chỉ có hạng khi liên kết của bài báo cho biết venue."
+  },
+  "optResultsAsk": {
+    "message": "Nút “Tìm hạng” ở nơi tên bị cắt"
+  },
+  "optResultsAskHint": {
+    "message": "Đọc tên đầy đủ từ trích dẫn do chính Scholar đưa ra (nội dung mà “Trích dẫn” hiển thị): mỗi lần nhấn là một yêu cầu tới Scholar, không nhấn thì không có yêu cầu nào."
+  },
+  "resultsAsk": {
+    "message": "Tìm hạng"
+  },
+  "resultsAskTip": {
+    "message": "Scholar đã cắt tên venue. Nút này đọc tên đầy đủ từ trích dẫn của Scholar cho bài báo."
+  },
+  "resultsNoVenue": {
+    "message": "Trích dẫn của Scholar cho bài báo này không nêu venue"
+  },
+  "resultsUnreadable": {
+    "message": "Đã dừng: không thể đọc trích dẫn của Scholar. Hãy thử lại sau."
+  },
+  "resultsReading": {
+    "message": "Đang đọc… $N1$ / $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Tìm hạng ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Đọc tên đầy đủ của các venue bị cắt trên trang này, khoảng một tên mỗi giây."
+  },
   "optPanelOrder": {
     "message": "Thứ tự các phần"
   },
@@ -1430,6 +1482,17 @@
   },
   "ruleMine": {
     "message": "Ánh xạ riêng của bạn (cài đặt → Kiểm tra venue), không phải quy tắc của danh sách"
+  },
+  "ruleLink": {
+    "message": "Khớp theo liên kết của bài báo"
+  },
+  "ruleCited": {
+    "message": "Tên đầy đủ từ trích dẫn của Scholar: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Gán cho một venue trong danh sách…"

@@ -6,12 +6,12 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { PROFILE, PAPER } = require("../scripts/check-scholar-markup.js");
+const { PROFILE, PAPER, RESULTS } = require("../scripts/check-scholar-markup.js");
 
 const content = path.join(__dirname, "..", "src", "content");
 const sources = fs.readdirSync(content).filter((f) => /\.(js|css)$/.test(f)).map((f) => fs.readFileSync(path.join(content, f), "utf8")).join("\n");
 const names = (s) => new Set(s.match(/[#.]gsc?_[A-Za-z_]+/g) || []);
-const listed = names([...PROFILE, ...PAPER].map(([selector]) => selector).join(" "));
+const listed = names([...PROFILE, ...PAPER, ...RESULTS].map(([selector]) => selector).join(" "));
 const used = names(sources);
 
 test("every Scholar class or id in the check list is one the extension's code uses", () => {
@@ -25,7 +25,7 @@ test("every Scholar class or id the extension's code uses is in the check list (
 });
 
 test("the check list names a way to count each kind of expectation", () => {
-  for (const [selector, what, expect] of [...PROFILE, ...PAPER]) {
+  for (const [selector, what, expect] of [...PROFILE, ...PAPER, ...RESULTS]) {
     assert.ok(selector && what, "every entry has a selector and a description");
     assert.ok(["some", "rows", "rows2", "maybe"].includes(expect), `${selector}: unknown expectation ${expect}`);
   }

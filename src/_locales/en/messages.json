@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "On Google Scholar profiles: the profile owner's author role and the venue's CCF and CORE rank on each paper, counted in one table."
+    "message": "CCF and CORE venue ranks on Google Scholar profiles and search results; on a profile also the owner's author role, in one table."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -1130,6 +1130,58 @@
   "optChipsHint": {
     "message": "The small labels after a paper's venue: its ranks, and awards or talks."
   },
+  "optResultsTitle": {
+    "message": "Search results"
+  },
+  "optResultsHint": {
+    "message": "The same chips on Scholar's result pages: a search, “Cited by” and “Related articles”."
+  },
+  "optResultsShow": {
+    "message": "Chips on search results"
+  },
+  "optResultsShowHint": {
+    "message": "They follow the line with the authors and the venue. Scholar often cuts the venue's name there. Such a result gets a rank only when the paper's link tells the venue."
+  },
+  "optResultsAsk": {
+    "message": "“Find rank” button where the name is cut"
+  },
+  "optResultsAskHint": {
+    "message": "Reads the full name from Scholar's own citation of the paper (what “Cite” shows): one request to Scholar for each press, and none without one."
+  },
+  "resultsAsk": {
+    "message": "Find rank"
+  },
+  "resultsAskTip": {
+    "message": "Scholar cut the venue's name. This reads the full name from Scholar's citation of the paper."
+  },
+  "resultsNoVenue": {
+    "message": "Scholar's citation of this paper names no venue"
+  },
+  "resultsUnreadable": {
+    "message": "Stopped: Scholar's citation could not be read. Try again later."
+  },
+  "resultsReading": {
+    "message": "Reading… $N1$ of $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Find ranks ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Reads the full venue names that Scholar cut on this page, about one per second."
+  },
   "optPanelOrder": {
     "message": "Order of the parts"
   },
@@ -1430,6 +1482,17 @@
   },
   "ruleMine": {
     "message": "Your own mapping (settings → Check a venue), not the list's rule"
+  },
+  "ruleLink": {
+    "message": "Matched by the paper's link"
+  },
+  "ruleCited": {
+    "message": "Full name from Scholar's citation: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Assign it to a listed venue…"

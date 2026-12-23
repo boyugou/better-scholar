@@ -13,17 +13,17 @@
 
 - 点 **Add new item**，上传 `dist/better-scholar-chrome-2.42.0.zip`。
 - 标题（Better Scholar）、摘要、版本都来自安装包，页面上是只读的，不用填。
-- 摘要（只读，供核对，130 字符，上限 132）：
+- 摘要（只读，供核对，128 字符，上限 132）：
 
 ```text
-On Google Scholar profiles: the profile owner's author role and the venue's CCF and CORE rank on each paper, counted in one table.
+CCF and CORE venue ranks on Google Scholar profiles and search results; on a profile also the owner's author role, in one table.
 ```
 
 ---
 
 ## 页签 2：Store listing
 
-### Description（必填，3423 字符，纯文本，原样粘贴）
+### Description（必填，3746 字符，纯文本，原样粘贴）
 
 ```text
 Better Scholar adds two things to Google Scholar profile pages: the profile owner's authorship role in each paper, and the rank of the venue it appeared in. A panel counts them in one table.
@@ -32,6 +32,7 @@ Better Scholar adds two things to Google Scholar profile pages: the profile owne
 • Ranks: venues on the China Computer Federation list (7th edition, 2026) or the ICORE 2026 conference ranking get a rank chip whose tooltip says how it was matched. Venues it cannot match get no chip, and the panel lists them (preprints and secondary tracks aside); you can tie such a venue to a listed one yourself, and its chip then says it is your own mapping.
 • Summary: a role × rank table (click a cell to list those papers), citation totals and h-index of the highlighted papers, and a chart by year.
 • Awards and talks: chips for awards on a bundled list (11,875 paper awards, nearly all at major conferences) and for the Oral, Spotlight and Highlight labels authors write in the title or venue.
+• Search results: the same rank and award chips on Scholar's result pages. Scholar cuts most venue names there; the extension then takes the venue from the paper's link, or offers "Find rank", which reads the full name from Scholar's own citation, only when you press it.
 • Changes: press the star on a profile to track it, and on a later day see the citations gained and the papers added since. The counts stay on your device.
 • Search: press / and type, for example role:first ccf:a cites:>100; up to three searches of your own can be buttons under the box.
 • Copy and export: the summary or the papers shown, as plain text, a table, APA, BibTeX, Markdown, JSON or CSV, and, when switched on, IEEE, ACM, GB/T 7714 or the table as a picture; the table and the papers also paste into Word or Docs as a real table, APA, IEEE and ACM with real italics, and the papers, APA, IEEE, ACM and GB/T 7714 with the profile owner's name in bold. The toolbar button and page events for scripts or AI agents give the same data.
@@ -40,7 +41,7 @@ Better Scholar adds two things to Google Scholar profile pages: the profile owne
 The ranks come from today's CCF and CORE lists, not the rank a venue had when the paper was published. CCF states that its list is not a basis for academic evaluation.
 
 • By default it presses the page's own "Show more" button about once a second, only while the tab is in front, until the whole list is loaded. It stops if no more rows arrive; a setting turns it off.
-• When a long author list is cut off, "Read full lists" reads each paper's own page on the same site, only when you click it, about once a second, and stops at the first CAPTCHA.
+• When a long author list is cut off, "Read full lists" reads each paper's own page on the same site, only when you click it, about once a second, and stops at the first CAPTCHA. "Find rank" on a search result works the same way.
 • An option, off by default, asks Semantic Scholar's public API for those lists first. Each request's only content is the paper's title (and your API key, if you add one); no cookies are sent.
 
 Everything else runs in your browser: no account, no analytics, no ads. Settings, and the name spellings and venue mappings you add, are kept in Chrome's storage; author lists it has read stay on this device for 90 days, and the counts of the profiles you track until you stop. Its one permission is storage, and it runs only on Scholar's pages.
@@ -110,24 +111,24 @@ https://github.com/boyugou/better-scholar/issues
 
 页面上每个文本框上限 1,000 字符，下面的内容都已在限制内。
 
-### Single purpose description（必填，535 字符）
+### Single purpose description（必填，576 字符）
 
 ```text
-Better Scholar shows, on Google Scholar profile pages, the profile owner's authorship role in each paper (first, co-first, second or last author) and the CCF and CORE rank of the paper's venue, and counts the papers by role and rank in one table. Everything else serves that view: loading the whole paper list so that the count is complete, reading author lists that Scholar cuts off so that a hidden role can be found, filters, citation totals and copy or export of the same data, and settings for what is shown and in which language.
+Better Scholar shows the CCF and CORE rank of each paper's venue on Google Scholar, on profile pages and in search results, and on a profile the owner's authorship role in each paper (first, co-first, second or last author), and counts the profile's papers by role and rank in one table. Everything else serves that view: loading the whole paper list so that the count is complete, reading author lists that Scholar cuts off so that a hidden role can be found, filters, citation totals and copy or export of the same data, and settings for what is shown and in which language.
 ```
 
-### storage justification（必填，974 字符）
+### storage justification（必填，1041 字符）
 
 ```text
 storage keeps the user's settings and the extension's working data; nothing in it is sent to the developer. chrome.storage.sync: the settings (what to show, order, colours, chip looks, the user's own names for titles and buttons, language), extra spellings of a profile owner's name that the user adds, and the user's own venue mappings, so they follow the user's Chrome profile. chrome.storage.local, on this device only: how the panel was left (folded, which ranking); for a profile whose star the user pressed (or that the user imported from a file the extension had exported), the citation counts seen there, to show what changed, until the user stops it; the author lists, venue text and page ranges read with "Read full lists" (at most 3,000 papers, kept 90 days, viewable and clearable on the settings page); an optional Semantic Scholar API key the user may enter; a venue text (at most 300 characters) that the user asked the settings page to check; and a flag that lets the popup say an open profile needs a reload after an update.
 ```
 
-### Host permission justification（必填，964 字符）
+### Host permission justification（必填，952 字符）
 
 页面上方的橙色提示（“可能需要深入审核”）是正常的，不用处理。
 
 ```text
-Site access comes only from two content scripts, both limited to Google Scholar. (1) The main script matches https://scholar.google.<domain>/citations*, the path of Scholar's author pages, and draws only on a profile page (it checks for the profile's name and paper table and leaves other pages alone). (2) A small script, content/lang-redirect.js (with lib/i18n.js, the list of languages it checks), matches https://scholar.google.<domain>/* at document start. It acts only on /scholar and /citations, and only if the user chose a language under "Open Scholar in" (off by default): it reopens the page with that hl= value. It reads no page content. Both list the same 187 domains because Scholar is served under Google's country domains (scholar.google.co.uk, scholar.google.com.sg and so on) and a match pattern cannot wildcard a top-level domain. The list is generated from Google's own list (https://www.google.com/supported_domains). No other site is matched.
+Site access comes only from three content scripts, all limited to Google Scholar. (1) The main script matches https://scholar.google.<domain>/citations*, the path of Scholar's author pages, and draws only on a profile page. (2) content/results.js matches https://scholar.google.<domain>/scholar?*, Scholar's result pages, and adds the same rank chips to the results. (3) A small script, content/lang-redirect.js, matches https://scholar.google.<domain>/* at document start. It acts only on /scholar and /citations, and only if the user chose a language under "Open Scholar in" (off by default): it reopens the page with that hl= value and reads no page content. All list the same 187 domains because Scholar is served under Google's country domains (scholar.google.co.uk and so on) and a match pattern cannot wildcard a top-level domain. The list is generated from Google's own list (https://www.google.com/supported_domains). No other site is matched.
 ```
 
 ### Are you using remote code?（如果页面有这一项）
@@ -227,7 +228,7 @@ Note: Google Scholar sometimes answers automated or data-center traffic with a C
 
 - 一般几天，新开发者或敏感权限可能更久；超过三周没消息，联系开发者支持。
 - 页面里的橙色提示“Due to the Host Permission…”是因为我们声明了 187 个 Scholar 域名的访问，会触发更深入的审核，**会拖慢发布，但不是错误**。
-  - 我们的权限理由（Host permission justification）已经写明：主脚本只在 Scholar 的 /citations 页面运行，另一个小脚本在 Scholar 各页面的 document_start 运行（只处理 /scholar 和 /citations，用于“在…中打开 Scholar”的语言跳转），域名清单来自 Google 官方的 supported_domains。
+  - 我们的权限理由（Host permission justification）已经写明：主脚本只在 Scholar 的 /citations 页面运行，结果页脚本只在 /scholar? 页面运行，另一个小脚本在 Scholar 各页面的 document_start 运行（只处理 /scholar 和 /citations，用于“在…中打开 Scholar”的语言跳转），域名清单来自 Google 官方的 supported_domains。
 - 通知只发邮件，没有状态页。
 - 被拒：邮件会写明违反的政策。可以在 Item 详情页点 **Appeal** 申诉，或改正后重新提交；被拒不会通知用户，已有的版本不变。
 - 不允许混淆代码；压缩过的可以。本扩展的源码没有混淆，也没有构建步骤。

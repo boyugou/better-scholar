@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "Google Scholar の著者プロフィール：プロフィール本人の著者順と、論文ごとの掲載先の CCF / CORE ランクを 1つの表に集計します。"
+    "message": "Google Scholar の著者プロフィールと検索結果に、掲載先の CCF / CORE ランクを表示。プロフィールでは本人の著者順も 1つの表に集計します。"
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -1130,6 +1130,58 @@
   "optChipsHint": {
     "message": "論文の掲載先の後ろに付く小さなラベル：そのランク、および受賞と発表形式。"
   },
+  "optResultsTitle": {
+    "message": "検索結果"
+  },
+  "optResultsHint": {
+    "message": "Scholar の結果ページ（検索、「引用元」、「関連記事」）にも同じラベルを付けます。"
+  },
+  "optResultsShow": {
+    "message": "検索結果にラベルを表示"
+  },
+  "optResultsShowHint": {
+    "message": "著者と掲載先の行の後ろに付きます。Scholar はここで掲載先の名前をよく省略します。その場合は、論文のリンクから掲載先が分かるときだけランクが付きます。"
+  },
+  "optResultsAsk": {
+    "message": "名前が省略されているとき「ランクを調べる」ボタンを表示"
+  },
+  "optResultsAskHint": {
+    "message": "Scholar 自身の引用情報（「引用」で表示される内容）から完全な名前を読み取ります。1 回押すごとに Scholar へのリクエストは 1 件で、押さなければ何も送りません。"
+  },
+  "resultsAsk": {
+    "message": "ランクを調べる"
+  },
+  "resultsAskTip": {
+    "message": "Scholar が掲載先の名前を省略しています。この論文の Scholar の引用情報から完全な名前を読み取ります。"
+  },
+  "resultsNoVenue": {
+    "message": "この論文の Scholar の引用情報には掲載先がありません"
+  },
+  "resultsUnreadable": {
+    "message": "中止しました。Scholar の引用情報を読み込めませんでした。しばらくしてから、もう一度お試しください。"
+  },
+  "resultsReading": {
+    "message": "読み込み中… $N1$ / $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "ランクを調べる（$N1$）",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "このページで省略されている掲載先の完全な名前を、1 秒に約 1 件ずつ読み取ります。"
+  },
   "optPanelOrder": {
     "message": "各部分の順序"
   },
@@ -1430,6 +1482,17 @@
   },
   "ruleMine": {
     "message": "自分の割り当て（設定 → 掲載先を確認）。リストのルールではありません"
+  },
+  "ruleLink": {
+    "message": "論文のリンクで一致"
+  },
+  "ruleCited": {
+    "message": "Scholar の引用情報にある完全な名前：$N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "リストの掲載先に割り当てる…"

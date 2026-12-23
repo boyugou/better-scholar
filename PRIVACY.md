@@ -9,7 +9,7 @@ The file names in parentheses point at the code that does each thing, in the ext
 |---|---|
 | Account, analytics, tracking of you, advertising? | None. |
 | Where does the work happen? | In your browser. The rank lists and the award list are inside the extension. |
-| What goes over the network? | Requests to the Google Scholar site that you have open: Scholar's own *Show more* button, and the paper pages that *Read full lists* asks for after your click. A paper's title to Semantic Scholar, only if you turn that on (it is off by default). |
+| What goes over the network? | Requests to the Google Scholar site that you have open: Scholar's own *Show more* button, the paper pages that *Read full lists* asks for after your click, and on a page of search results the citation that *Find rank* asks for after your click. A paper's title to Semantic Scholar, only if you turn that on (it is off by default). |
 | What is stored? | Your settings, your name spellings and your venue mappings (Chrome's synced storage). The full author lists that *Read full lists* found (for 90 days), the Semantic Scholar API key if you enter one, and, for each profile whose star you pressed, its citation counts and the days on which you opened it (all three on this device only). |
 | What is never sent? | Your settings, your name spellings, your venue mappings, the saved paper details, the profiles whose star you pressed and their counts, and anything from your clipboard. |
 | Which permissions? | One: `storage`. (Chrome also lists the Scholar sites that the content scripts run on, as site access, when you install.) |
@@ -19,7 +19,9 @@ The file names in parentheses point at the code that does each thing, in the ext
 - **The main script** runs on Google Scholar profile pages: addresses `https://scholar.google.<domain>/citations…` on the Scholar
   domains listed in `manifest.json`. It does nothing unless the page shows a profile's name and paper list (`content/main.js`,
   `content/scholar.js`).
-- **A second, small script** runs when a page of the same Scholar domains starts to load. It acts only on the paths `/scholar`
+- **The script for result pages** runs on `https://scholar.google.<domain>/scholar?…`, the pages with a list of results (a search, *Cited by*,
+  *Related articles*). It draws the rank chips there, and nothing with *Settings → Search results* off (`content/results.js`).
+- **A small script** runs when a page of the same Scholar domains starts to load. It acts only on the paths `/scholar`
   (search results) and `/citations` (profiles, author search, paper pages). It reads one setting, *Open Scholar in*. If you
   chose a language there, it opens the page again with that language's `hl=` value. It reads the page's address, and nothing of
   its content (`content/lang-redirect.js`).
@@ -31,6 +33,10 @@ On a profile page, it reads the profile's name. For each paper in the list it re
 the year, the citation count and the link to the paper's own Scholar page (`content/scholar.js`). It also reads the page's layout:
 where the side column is, and whether Scholar's *Show more* button is enabled. It reads nothing else from the page. From other
 sites it reads only the answers described under *What it sends*.
+
+On a result page, it reads each result's title, the line with the authors, the venue and the year, the address that the title links to, and Scholar's id of the
+result. The address is compared with a table in the package and is not opened (`lib/links.js`). When you open Scholar's own *Cite* window, it reads the
+citation shown there (`content/results.js`). It does not read what you searched for, and it stores nothing of the results but the key `rr-cited` below.
 
 ## What it stores
 
@@ -70,6 +76,8 @@ In the Scholar site's own browser storage:
   old (`content/scholar.js`).
 - `sessionStorage` of the settings page, key `rr-config-report`: what *Apply configuration* applied and left out, kept only across the
   reload that a new interface language makes, and removed when the page shows it (`options/options.js`).
+- `sessionStorage`, key `rr-cited`: the venue, volume, pages and year from the citations that were read on result pages, by Scholar's id of the paper (at most 400), so that a page you go
+  back to asks nothing again. It is gone when you close the tab (`content/results.js`).
 - `sessionStorage`, key `rr-hl`: a language code and a time. It is written when *Open Scholar in* reopens a page, so that a page
   is never reopened in a loop. It is removed once the page is in that language (`content/lang-redirect.js`).
 
@@ -99,6 +107,11 @@ Requests to Google Scholar, the site of the page that you have open:
   request that fails (Google's block page is on another site: the browser follows Scholar's redirect there, and the request
   fails), when two pages in a row give no author list, and when the extension is switched off or removed. From each page it reads
   the author list, the venue and the page range (`content/detail.js`). What it read is saved as it goes, ten papers at a time.
+- **Find rank** (only after you click it on a result page). Scholar cuts most venue names in a list of results. Where the paper's address does not tell the venue
+  either, the button requests Scholar's own citation of that paper, the text that its *Cite* link shows. *Find ranks* above the results does so for every
+  such result on the page, one to 1.6 seconds after each other. The request goes to the same Scholar site, with the paper's Scholar id and `hl=en`, and carries your Scholar
+  cookies, as any request to that site does. It stops at the first CAPTCHA page, HTTP error or failed request, when you press *Cancel*, and when the extension is switched off or
+  removed (`content/results.js`). Without a click nothing is requested.
 - **Open Scholar in** (only when you choose a language). It reopens a Scholar search or author page with the chosen `hl=` value:
   an ordinary page load at Scholar.
 

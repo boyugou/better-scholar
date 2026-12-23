@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "บนโปรไฟล์ Google Scholar: บทบาทผู้เขียนของเจ้าของโปรไฟล์ และอันดับ CCF และ CORE ของ venue ในแต่ละงานวิจัย นับในตารางเดียว"
+    "message": "อันดับ CCF และ CORE ของ venue บนโปรไฟล์และผลการค้นหาของ Google Scholar และบทบาทผู้เขียนของเจ้าของโปรไฟล์ ในตารางเดียว"
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -1130,6 +1130,58 @@
   "optChipsHint": {
     "message": "ป้ายเล็ก ๆ ที่อยู่หลัง venue ของงานวิจัย: อันดับ และรางวัลหรือการนำเสนอ"
   },
+  "optResultsTitle": {
+    "message": "ผลการค้นหา"
+  },
+  "optResultsHint": {
+    "message": "ป้ายเดียวกันบนหน้าผลลัพธ์ของ Scholar: การค้นหา “อ้างโดย” และ “บทความที่เกี่ยวข้อง”"
+  },
+  "optResultsShow": {
+    "message": "ป้ายกำกับบนผลการค้นหา"
+  },
+  "optResultsShowHint": {
+    "message": "ป้ายอยู่หลังบรรทัดที่มี venue และผู้แต่ง ซึ่ง Scholar มักตัดชื่อ venue ให้สั้นลง ผลลัพธ์แบบนี้จะมีอันดับก็ต่อเมื่อลิงก์ของงานวิจัยบอก venue ได้"
+  },
+  "optResultsAsk": {
+    "message": "ปุ่ม “ค้นหาอันดับ” เมื่อชื่อถูกตัด"
+  },
+  "optResultsAskHint": {
+    "message": "อ่านชื่อเต็มจากข้อมูลอ้างอิงของ Scholar เอง (สิ่งที่ “อ้างอิง” แสดง): หนึ่งคำขอไปยัง Scholar ต่อการกดหนึ่งครั้ง ถ้าไม่กดก็ไม่มีคำขอ"
+  },
+  "resultsAsk": {
+    "message": "ค้นหาอันดับ"
+  },
+  "resultsAskTip": {
+    "message": "Scholar ตัดชื่อ venue ปุ่มนี้อ่านชื่อเต็มจากข้อมูลอ้างอิงของ Scholar สำหรับงานวิจัยนี้"
+  },
+  "resultsNoVenue": {
+    "message": "ข้อมูลอ้างอิงของ Scholar สำหรับงานวิจัยนี้ไม่ได้ระบุ venue"
+  },
+  "resultsUnreadable": {
+    "message": "หยุดแล้ว: ไม่สามารถอ่านข้อมูลอ้างอิงของ Scholar ได้ โปรดลองอีกครั้งภายหลัง"
+  },
+  "resultsReading": {
+    "message": "กำลังอ่าน… $N1$ จาก $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "ค้นหาอันดับ ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "อ่านชื่อเต็มของ venue ที่ถูกตัดในหน้านี้ ประมาณหนึ่งชื่อต่อวินาที"
+  },
   "optPanelOrder": {
     "message": "ลำดับของแต่ละส่วน"
   },
@@ -1430,6 +1482,17 @@
   },
   "ruleMine": {
     "message": "การจับคู่ของคุณเอง (การตั้งค่า → ตรวจสอบ venue) ไม่ใช่กฎของรายชื่อ"
+  },
+  "ruleLink": {
+    "message": "จับคู่จากลิงก์ของงานวิจัย"
+  },
+  "ruleCited": {
+    "message": "ชื่อเต็มจากข้อมูลอ้างอิงของ Scholar: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "เชื่อมกับ venue ในรายชื่อ…"

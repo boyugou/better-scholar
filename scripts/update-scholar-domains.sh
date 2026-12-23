@@ -9,7 +9,8 @@
 # published list, keeping scholar.google.com first. The extension only acts on
 # profile pages, so each pattern of the main content script is scoped to /citations*;
 # the small "Open Scholar in" redirect script (content/lang-redirect.js) lists the same
-# domains with /* (it checks the path itself and does nothing else).
+# domains with /* (it checks the path itself and does nothing else), and the script of the
+# result pages (content/results.js) with /scholar?*.
 #
 # Run it when Google adds a country domain; the diff is the review.
 #
@@ -41,6 +42,7 @@ with open(manifest_path) as f:
 
 manifest["content_scripts"][0]["matches"] = patterns
 manifest["content_scripts"][1]["matches"] = ["https://scholar.%s/*" % d for d in ordered]
+manifest["content_scripts"][2]["matches"] = ["https://scholar.%s/scholar?*" % d for d in ordered]
 
 with open(manifest_path, "w") as f:
     json.dump(manifest, f, indent=2, ensure_ascii=False)

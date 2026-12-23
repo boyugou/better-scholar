@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "在 Google Scholar 学者主页上显示主页作者在每篇论文中的角色，以及发表场所的 CCF 与 CORE 等级，并汇总成一张表。"
+    "message": "在 Google Scholar 学者主页和搜索结果上显示发表场所的 CCF 与 CORE 等级；在主页上还显示主页作者在每篇论文中的角色，并汇总成一张表。"
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -1130,6 +1130,58 @@
   "optChipsHint": {
     "message": "论文发表场所后的小标签：等级，以及获奖或报告形式。"
   },
+  "optResultsTitle": {
+    "message": "搜索结果"
+  },
+  "optResultsHint": {
+    "message": "在 Scholar 的结果页上显示同样的标签：搜索、“被引用次数”和“相关文章”。"
+  },
+  "optResultsShow": {
+    "message": "在搜索结果上显示标签"
+  },
+  "optResultsShowHint": {
+    "message": "标签跟在作者和发表场所那一行之后。Scholar 常在这里截断发表场所的名称；这样的结果只有在论文链接能说明发表场所时才标等级。"
+  },
+  "optResultsAsk": {
+    "message": "名称被截断时显示“查等级”按钮"
+  },
+  "optResultsAskHint": {
+    "message": "从 Scholar 自己的引用信息（即“引用”显示的内容）读取完整名称：每按一次向 Scholar 请求一次，不按就不请求。"
+  },
+  "resultsAsk": {
+    "message": "查等级"
+  },
+  "resultsAskTip": {
+    "message": "Scholar 截断了发表场所的名称。点击后从 Scholar 对这篇论文的引用信息中读取完整名称。"
+  },
+  "resultsNoVenue": {
+    "message": "Scholar 对这篇论文的引用信息没有写明发表场所"
+  },
+  "resultsUnreadable": {
+    "message": "已停止：无法读取 Scholar 的引用信息，请稍后再试。"
+  },
+  "resultsReading": {
+    "message": "正在读取… $N1$ / $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "查等级（$N1$）",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "读取本页被 Scholar 截断的发表场所完整名称，约每秒一篇。"
+  },
   "optPanelOrder": {
     "message": "各部分的顺序"
   },
@@ -1430,6 +1482,17 @@
   },
   "ruleMine": {
     "message": "你自己设定的对应（设置 → 核对发表场所），而非名录的规则"
+  },
+  "ruleLink": {
+    "message": "按论文链接匹配"
+  },
+  "ruleCited": {
+    "message": "Scholar 引用信息中的完整名称：$N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "关联到名录中的发表场所…"

@@ -58,9 +58,9 @@ test("manifest: MV3, least privilege, nothing in the background but the options-
   assert.ok(Number(manifest.minimum_chrome_version) >= 110);
 });
 
-test("manifest: the panel runs only on Scholar profile pages, the language redirect on Scholar's search and profile pages; both on every Scholar domain", () => {
+test("manifest: the panel runs only on Scholar profile pages, the language redirect on Scholar's search and profile pages, the chips on its result pages; each on every Scholar domain", () => {
   const cs = manifest.content_scripts;
-  assert.equal(cs.length, 2);
+  assert.equal(cs.length, 3);
   const m = cs[0].matches;
   assert.equal(m.length, 187);
   assert.equal(new Set(m).size, m.length, "no duplicate patterns");
@@ -72,6 +72,14 @@ test("manifest: the panel runs only on Scholar profile pages, the language redir
   assert.deepEqual(r.js, ["lib/i18n.js", "content/lang-redirect.js"]);
   assert.equal(r.run_at, "document_start");
   assert.equal(r.css, undefined);
+  // the result pages: the chips on them, without the panel's scripts
+  const s = cs[2];
+  assert.deepEqual(s.matches, m.map((p) => p.replace(/\/citations\*$/, "/scholar?*")));
+  assert.equal(s.js.at(-1), "content/results.js");
+  assert.ok(!s.js.includes("content/panel.js") && !s.js.includes("content/main.js"));
+  // (one order for the files both load: a file never comes before one it needs)
+  const shared = (list, other) => list.filter((f) => other.includes(f));
+  assert.deepEqual(shared(s.js, cs[0].js), shared(cs[0].js, s.js));
 });
 
 test("manifest: every referenced file exists, and scripts load in dependency order", () => {

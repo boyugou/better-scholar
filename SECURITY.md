@@ -33,7 +33,7 @@ answer from Scholar or Semantic Scholar:
 - read or change the settings, the Semantic Scholar API key, the name spellings or the saved paper details;
 - make the extension send a request to any address other than the Scholar site of the open page and
   `api.semanticscholar.org`, send the API key anywhere else, or send Semantic Scholar more than a paper's title;
-- make the extension request Scholar pages without a click on *Read full lists*, press *Show more* when
+- make the extension request Scholar pages without a click on *Read full lists* or *Find rank*, press *Show more* when
   *Load all papers automatically* is off and *Load all* was not clicked, or go on after a CAPTCHA page or an HTTP
   429 or 503 answer;
 - make *Open Scholar in* leave Scholar, change anything in the address but `hl=`, or reload a page in a loop;

@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **Ranks on Scholar's search results.** The rank and award chips now follow the source line of each result of a search, of *Cited by* and of *Related articles*. Scholar cuts most venue
+  names there, and a cut name alone gives no rank: it is too often the start of another venue's name. The paper's link tells the venue of many of these results: the extension has the numbers of the
+  ranked volumes of the ACM, Springer, the IEEE, the ACL Anthology and PMLR, and it opens no link. For the others there is a **Find rank** button, and **Find ranks** over the list: they read the full name from Scholar's own
+  citation of the paper (what *Cite* shows), about one a second and only when pressed. *Settings → Search results* has a switch for the chips and one for the buttons.
+- **Matching: volumes beside the main one.** ICSE's own volumes for software engineering in practice, in society and for education (ICSE-SEIP, SEIS, SEET), OOPSLA's Addendum, CHI's Conference Summary, a conference's PhD symposium,
+  an industry or shared-task volume, INLG's generation challenges and SIGGRAPH's programs other than its papers (Mobile, Dailies, XR, Visual Proceedings …) no longer get the conference's rank. FPGA World is not FPGA.
+- **Matching: two journals that are a conference's proceedings.** *IACR Transactions on Cryptographic Hardware and Embedded Systems* is CHES (since 2018), *IACR Transactions on Symmetric Cryptology* is Fast Software Encryption (since 2017).
+- **References: a workshop or another track of a listed conference is a conference paper.** `PAAR@ IJCAR` and `ACM SIGGRAPH 2005 Courses` came out as "other" (`[Z]` in GB/T 7714, `@misc` in BibTeX).
+
 ## 2.42.0 — 2026-12-22
 
 - **What changed on a profile.** Press the star in the panel's title bar to track a profile. When you open it again on a later day, the panel

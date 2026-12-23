@@ -102,6 +102,10 @@
     terminal: () => s("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-linecap": "round", "stroke-linejoin": "round" },
       s("polyline", { points: "4 17 10 11 4 5" }),
       s("line", { x1: "12", y1: "19", x2: "20", y2: "19" })),
+    results: () => s("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-linecap": "round", "stroke-linejoin": "round" },
+      s("path", { d: "M21 6H3M10 12H3M10 18H3" }),
+      s("circle", { cx: "17", cy: "15", r: "3" }),
+      s("path", { d: "m21 19-1.9-1.9" })),
     search: () => s("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-linecap": "round", "stroke-linejoin": "round" },
       s("circle", { cx: "11", cy: "11", r: "7" }),
       s("line", { x1: "21", y1: "21", x2: "16.65", y2: "16.65" })),
@@ -129,6 +133,7 @@
     highlight: { icon: "users", color: "#2563eb" },
     colors: { icon: "palette", color: "#9333ea" },
     chips: { icon: "star", color: "#ca8a04" },
+    results: { icon: "results", color: "#2563eb" },
     panel: { icon: "chart", color: "#0891b2" },
     table: { icon: "columns", color: "#d97706" },
     changes: { icon: "history", color: "#9333ea" },
@@ -1136,7 +1141,7 @@
   const cards = [...$("controls").querySelectorAll(":scope > section.card")];
   const GROUPS = [
     [null, ["language"]],
-    ["navPapers", ["highlight", "colors", "chips"]],
+    ["navPapers", ["highlight", "colors", "chips", "results"]],
     ["navPanel", ["panel", ...B.prefs.SECTIONS]],
     ["navPage", ["hide", "merge", "load", "semantic"]],
     ["navTools", ["venue", "agent", "config", "data"]]

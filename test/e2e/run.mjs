@@ -21,7 +21,7 @@ const repo = path.join(here, "..", "..");
 const require = createRequire(import.meta.url);
 
 // ---- locate Playwright + Chromium (see find-browser.mjs) ----------------------
-const { pw, chromiumPath } = await import("./find-browser.mjs");
+const { pw, chromiumPath, inEnglish, ENGLISH_ARGS } = await import("./find-browser.mjs");
 if (!pw || !chromiumPath) {
   console.log("e2e skipped: Playwright or a Chromium build was not found (set PLAYWRIGHT_PATH / CHROMIUM_PATH).");
   process.exit(0);
@@ -63,6 +63,7 @@ const manifestPath = path.join(extDir, "manifest.json");
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 manifest.content_scripts[0].matches = ["http://127.0.0.1/citations*"];
 manifest.content_scripts[1].matches = ["http://127.0.0.1/*"];
+manifest.content_scripts[2].matches = ["http://127.0.0.1/scholar?*"];          // (the result pages have their own test: results.mjs)
 fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
 // Give the test copy a small award list aimed at the synthetic "marks-demo" profile (the shipped list is
 // checked by test/awards.test.js; these entries only exercise the page behaviour).
@@ -92,11 +93,12 @@ const ok = (msg) => console.log(`  ✓ ${String(++step).padStart(2)}  ${process.
 async function launch({ folded = false } = {}) {
   const ctx = await pw.chromium.launchPersistentContext(path.join(tmp, "profile-" + Math.random().toString(36).slice(2)), {
     executablePath: chromiumPath,
+    ...inEnglish,
     headless: !process.env.E2E_HEADED,                              // E2E_HEADED=1 shows the window (background tabs then behave like a real browser's)
     viewport: { width: 1360, height: 900 },
     deviceScaleFactor: parseFloat(process.env.E2E_SCALE || "1"),   // E2E_SCALE=2 for sharp README screenshots
     permissions: ["clipboard-read", "clipboard-write"],
-    args: [`--disable-extensions-except=${extDir}`, `--load-extension=${extDir}`, "--no-first-run", ...(process.env.CI ? ["--no-sandbox"] : [])]
+    args: [`--disable-extensions-except=${extDir}`, `--load-extension=${extDir}`, "--no-first-run", ...ENGLISH_ARGS, ...(process.env.CI ? ["--no-sandbox"] : [])]
   });
   // chrome.storage.sync takes 120 writes a minute from a profile and refuses the rest (the settings page then writes again 10 s later): the extension's pages report each
   // write they make (a message in the console), so that the tests can wait while the minute's allowance is nearly used (see budget())
@@ -120,7 +122,7 @@ async function launch({ folded = false } = {}) {
     } catch (e) { /* no clipboard here */ }
   });
   if (!idRead) {
-    // (60 s: a loaded machine — check-all's four lanes at once, beside other browser runs — once took more than 15 s to start the worker, and the lane failed
+    // (60 s: a loaded machine — four parts at once, beside other browser runs — once took more than 15 s to start the worker, and the part failed
     // before any check ran)
     const sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent("serviceworker", { timeout: 60000 });
     extId = new URL(sw.url()).host; optionsUrl = `chrome-extension://${extId}/options/options.html`; idRead = true;
@@ -235,7 +237,7 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
 
 (async () => {
   // E2E_PART=1 runs the long profile's sections 1–16 and S1–S6, E2E_PART=3 its settings-page sections S7–S8 (from a setup of their own: the state S1–S6 leave),
-  // E2E_PART=2 the sections with profiles of their own from 17 to 25, E2E_PART=4 those from 26 on (the very large profile and after); unset, all in one run. The parts share nothing, so they can run at the same time (scripts/check-all.sh
+  // E2E_PART=2 the sections with profiles of their own from 17 to 25, E2E_PART=4 those from 26 on (the very large profile and after); unset, all in one run. The parts share nothing, so they can run at the same time (scripts/check.mjs
   // and CI do). (The blocks below keep their old indentation: the gates are all that changed.)
   const PART = process.env.E2E_PART || "";
   if (!["", "1", "2", "3", "4"].includes(PART)) throw new Error(`E2E_PART=${PART}: the parts are 1 to 4 (unset: all)`);

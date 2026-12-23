@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "Di profil Google Scholar: peran penulis pemilik serta peringkat CCF dan CORE dari venue tiap makalah, dihitung dalam satu tabel."
+    "message": "Peringkat CCF dan CORE di profil dan hasil penelusuran Google Scholar; di profil juga peran penulis pemilik, dalam satu tabel."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -1130,6 +1130,58 @@
   "optChipsHint": {
     "message": "Label kecil setelah venue makalah: peringkatnya, serta penghargaan atau presentasi."
   },
+  "optResultsTitle": {
+    "message": "Hasil penelusuran"
+  },
+  "optResultsHint": {
+    "message": "Label yang sama di halaman hasil Scholar: penelusuran, “Dirujuk” dan “Artikel terkait”."
+  },
+  "optResultsShow": {
+    "message": "Label pada hasil penelusuran"
+  },
+  "optResultsShowHint": {
+    "message": "Label muncul setelah baris penulis dan venue. Scholar sering memotong nama venue di sana. Hasil seperti itu hanya mendapat peringkat jika tautan makalah menunjukkan venue-nya."
+  },
+  "optResultsAsk": {
+    "message": "Tombol “Cari peringkat” saat nama terpotong"
+  },
+  "optResultsAskHint": {
+    "message": "Membaca nama lengkap dari kutipan makalah milik Scholar sendiri (yang ditampilkan “Kutip”): satu permintaan ke Scholar per klik, tidak ada tanpa klik."
+  },
+  "resultsAsk": {
+    "message": "Cari peringkat"
+  },
+  "resultsAskTip": {
+    "message": "Scholar memotong nama venue. Tombol ini membaca nama lengkap dari kutipan Scholar untuk makalah ini."
+  },
+  "resultsNoVenue": {
+    "message": "Kutipan Scholar untuk makalah ini tidak menyebut venue"
+  },
+  "resultsUnreadable": {
+    "message": "Dihentikan: kutipan Scholar tidak dapat dibaca. Coba lagi nanti."
+  },
+  "resultsReading": {
+    "message": "Membaca… $N1$ dari $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Cari peringkat ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Membaca nama lengkap venue yang terpotong di halaman ini, sekitar satu per detik."
+  },
   "optPanelOrder": {
     "message": "Urutan bagian"
   },
@@ -1430,6 +1482,17 @@
   },
   "ruleMine": {
     "message": "Pemetaan sendiri (Pengaturan → Periksa venue), bukan aturan daftar"
+  },
+  "ruleLink": {
+    "message": "Cocok menurut tautan makalah"
+  },
+  "ruleCited": {
+    "message": "Nama lengkap dari kutipan Scholar: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Tetapkan ke venue dalam daftar…"

@@ -2,13 +2,14 @@
 //
 // Paste this whole file into the DevTools console (Chrome: F12 → Console) of
 //   - a Scholar profile page (scholar.google.com/citations?user=…), and
-//   - a paper's own page (click a paper title: "View article"),
+//   - a paper's own page (click a paper title: "View article"), and
+//   - a page of search results (scholar.google.com/scholar?q=…; press "Cite" under a result first to have the citation window checked too),
 // each time. It lists every element the extension relies on on that kind of page, with how many it found,
 // and says which are missing. It reads the page you have open and sends nothing anywhere.
 //
 // `npm test` checks that every selector below is still the one the source uses (test/markup-check.test.js),
 // so this list cannot drift from the code. Last confirmed against Scholar's live markup on 2026-10-13
-// (a profile with 13 papers and one of its paper pages).
+// (a profile with 13 papers and one of its paper pages), the search results on 2026-12-22.
 (function () {
   // [selector, what it is, how many are expected: "some" (at least one) | "rows" (one per paper row, two for the author / venue lines) | "maybe" (may be absent)]
   const PROFILE = [
@@ -34,10 +35,21 @@
     ["#gsc_oci_table .gs_scl .gsc_oci_field", "…each field's name", "some"],
     ["#gsc_oci_table .gs_scl .gsc_oci_value", "…each field's value", "some"]
   ];
-  if (typeof module !== "undefined" && module.exports) { module.exports = { PROFILE, PAPER }; return; }
+  const RESULTS = [
+    ["#gs_res_ccl", "the results", "some"],
+    [".gs_r.gs_or[data-cid]", "a result", "some"],
+    [".gs_r.gs_or .gs_rt", "…its title", "some"],
+    [".gs_r.gs_or .gs_a", "…its line with the authors, the venue and the year", "some"],
+    [".gs_r.gs_or .gs_or_cit", "…its Cite button", "some"],
+    [".gs_rt .gs_ctu", "the mark before a title ([CITATION], [BOOK])", "maybe"],
+    [".gs_rt .gs_ctc", "…and the mark of a file ([PDF])", "maybe"],
+    ["#gs_ab_md .gs_ab_mdw", "the line above the results", "some"],
+    ["#gs_cit .gs_citr", "the citations in the window that Cite opens", "maybe"]
+  ];
+  if (typeof module !== "undefined" && module.exports) { module.exports = { PROFILE, PAPER, RESULTS }; return; }
 
-  const isPaper = !!document.querySelector("#gsc_oci_table");
-  const checks = isPaper ? PAPER : PROFILE;
+  const isPaper = !!document.querySelector("#gsc_oci_table"), isResults = !!document.querySelector("#gs_res_ccl");
+  const checks = isPaper ? PAPER : isResults ? RESULTS : PROFILE;
   const rows = document.querySelectorAll("#gsc_a_b tr.gsc_a_tr").length;
   const result = checks.map(([selector, what, expect]) => {
     const found = document.querySelectorAll(selector).length;
@@ -50,5 +62,5 @@
   }
   console.table(result);
   const bad = result.filter((r) => /^MISSING/.test(r.ok));
-  console.log(bad.length ? "Missing: " + bad.map((r) => r.selector).join(", ") + ". Scholar's markup has changed: see CONTRIBUTING.md." : "Everything the extension reads on this " + (isPaper ? "paper" : "profile") + " page is there.");
+  console.log(bad.length ? "Missing: " + bad.map((r) => r.selector).join(", ") + ". Scholar's markup has changed: see CONTRIBUTING.md." : "Everything the extension reads on this " + (isPaper ? "paper" : isResults ? "results" : "profile") + " page is there.");
 })();

@@ -205,6 +205,14 @@
       color("colors.talk", "Colour of the talk chips (Oral, Spotlight, Highlight), \"#rrggbb\"; \"\" is the built-in slate.", { label: "markTalks", group: "optChipColors" })
     ]),
 
+    // Scholar's result pages: the same chips after the source line of a result
+    card("results", "optResultsTitle", "optResultsHint", [
+      bool("results.show", true, "The rank and award chips on Scholar's result pages too (a search, \"Cited by\", \"Related articles\"), after the line with the authors and the venue. Which chips are drawn, and how, is as on a profile (rows.*, chips.*, colors.*). A venue name that Scholar cut short gets a rank only where the paper's address or the citation tells the whole name.",
+        { label: "optResultsShow", hint: "optResultsShowHint" }),
+      bool("results.ask", true, "Where Scholar cut the venue's name on a result and the address does not tell it: a \"Find rank\" button that reads the whole name from Scholar's own citation of the paper (one request to Scholar for each press, none without), and one button for all the cut names of the page.",
+        { label: "optResultsAsk", hint: "optResultsAskHint", parent: "results.show" })
+    ]),
+
     // the panel, top to bottom
     card("panel", "optPanelTitle", null, [
       bool("panel.show", true, "The panel in the right-hand column of the profile page: off hides all of it. The settings of the table, of the awards and talks counts and of the copy buttons still decide what the toolbar popup shows; every other panel.* setting has no effect then.", { label: "optPanelShow", hint: "optPanelShowHint" }),

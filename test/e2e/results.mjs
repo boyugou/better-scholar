@@ -1,0 +1,202 @@
+#!/usr/bin/env node
+// End-to-end test of Google Scholar's result pages: the real extension in Chromium on a local stand-in for a page of search results, with the source lines, the addresses
+// and the citations Scholar really prints (seen on 2026-12-22).
+//
+//   node test/e2e/results.mjs          (or: node scripts/check.mjs results)
+//
+// Needs Playwright and a Chromium build, as test/e2e/run.mjs does (see find-browser.mjs); without them it prints a notice and exits 0.
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const repo = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const { pw, chromiumPath, inEnglish, ENGLISH_ARGS } = await import("./find-browser.mjs");
+if (!pw || !chromiumPath) {
+  console.log("e2e skipped: Playwright or a Chromium build was not found (set PLAYWRIGHT_PATH / CHROMIUM_PATH).");
+  process.exit(0);
+}
+
+// ---- the page -------------------------------------------------------------------------------------------------------------------------------
+// id, title, authors, "venue, year - publisher", address, Scholar's MLA line in three pieces (null: a request for it fails the test)
+const N = "\u00a0", E = N + "…";
+const RESULTS = [
+  ["gnn1", "The graph neural network model", `F Scarselli, M Gori, AC Tsoi${E}`, `…${N}on neural networks, 2008 - ieeexplore.ieee.org`, "https://ieeexplore.ieee.org/abstract/document/4700287/",
+    ['Scarselli, Franco, et al. "The graph neural network model." ', "IEEE transactions on neural networks", " 20.1 (2008): 61-80."]],
+  ["tidb", "TiDB: a Raft-based HTAP database", `D Huang, Q Liu, Q Cui, Z Fang, X Ma${E}`, `Proceedings of the${E}, 2020 - pages.cs.wisc.edu`, "https://pages.cs.wisc.edu/~yxy/cs764-f20/papers/tidb.pdf",
+    ['Huang, Dongxu, et al. "TiDB: a Raft-based HTAP database." ', "Proceedings of the VLDB Endowment", " 13.12 (2020): 3072-3084."]],
+  ["sigmod", "CockroachDB: The resilient geo-distributed SQL database", `R Taft, I Sharif, A Matei, N VanBenschoten${E}`, `Proceedings of the${E}, 2020 - dl.acm.org`, "https://dl.acm.org/doi/abs/10.1145/3318464.3386134", null],
+  ["ndss", "HFL: Hybrid fuzzing on the linux kernel", "K Kim, DR Jeong, CH Kim, Y Jang, I Shin, B Lee", "NDSS, 2020 - lifeasageek.github.io", "https://lifeasageek.github.io/papers/kim-hfl.pdf", null],
+  ["findings", "Towards reasoning in large language models: A survey", "J Huang, KCC Chang", `Findings of the association for${E}, 2023 - aclanthology.org`, "https://aclanthology.org/2023.findings-acl.67/", null],
+  ["arxiv", "How powerful are graph neural networks?", "K Xu, W Hu, J Leskovec, S Jegelka", "arXiv preprint arXiv:1810.00826, 2018 - arxiv.org", "https://arxiv.org/abs/1810.00826", null],
+  ["natrev", "Graph neural networks", `G Corso, H Stark, S Jegelka, T Jaakkola${E}`, `Nature Reviews${E}, 2024 - nature.com`, "https://www.nature.com/articles/s43586-024-00294-7",
+    ['Corso, Gabriele, et al. "Graph neural networks." ', "Nature Reviews Methods Primers", " 4.1 (2024): 17."]],
+  ["resnet", "Deep residual learning for image recognition", "K He, X Zhang, S Ren, J Sun", `Proceedings of the IEEE${E}, 2016 - openaccess.thecvf.com`, "http://openaccess.thecvf.com/content_cvpr_2016/html/He_Deep_Residual_Learning_CVPR_2016_paper.html", null],
+  ["sensors", "A sensor paper with its whole venue", "A Author, B Writer", "Sensors, 2025 - mdpi.com", "https://www.mdpi.com/1424-8220/25/19/6025", ['Author, A., and B. Writer. "A sensor paper with its whole venue." ', "Sensors", " 25.19 (2025): 6025."]],
+  // a result with no address: a citation Scholar found in another paper
+  ["cite1", "Statistical learning theory", "V Vapnik", "1998 - Wiley", "", null]
+];
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const row = ([id, title, authors, rest, url]) => `<div class="gs_r gs_or gs_scl" data-cid="${id}" data-did="${id}" data-lid="" data-aid="${id}" data-rp="0"><div class="gs_ri">
+<h3 class="gs_rt" ontouchstart="">${url ? `<a id="${id}" href="${esc(url)}">${esc(title)}</a>` : `<span class="gs_ctu"><span class="gs_ct1">[BOOK]</span><span class="gs_ct2">[B]</span></span> <span id="${id}">${esc(title)}</span>`}</h3>
+<div class="gs_a">${esc(authors)}${N}- ${esc(rest)}</div><div class="gs_rs">A few lines of the abstract of the paper, as they are on the page.</div>
+<div class="gs_fl gs_flb"><a href="javascript:void(0)" class="gs_or_sav gs_or_btn" role="button">Save</a> <a href="javascript:void(0)" class="gs_or_cit gs_or_btn gs_nph" role="button" aria-controls="gs_cit" aria-haspopup="true">Cite</a> <a href="/scholar?cites=1">Cited by 12345</a></div></div></div>`;
+const mla = ([before, slanted, after]) => `<div id="gs_citt"><table><tr><th scope="row" class="gs_cith">MLA</th><td><div tabindex="0" class="gs_citr">${esc(before)}<i>${esc(slanted)}</i>${esc(after)}</div></td></tr></table></div>`;
+const page = (rows) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>graph neural networks - Google Scholar</title><style>
+body{margin:0;font:13px/1.24 Arial,sans-serif;color:#222}#gs_ab{padding:12px 32px;color:#777;font-size:13px;border-bottom:1px solid #eee}#gs_res_ccl{padding:16px 32px;max-width:720px}
+.gs_r{margin-bottom:22px}.gs_rt{font:400 17px/20px Arial;margin:0}.gs_rt a{color:#1a0dab;text-decoration:none}.gs_a{color:#006621;line-height:19px}.gs_fl a{color:#1a0dab;margin-right:12px;text-decoration:none}#gs_cit{position:fixed;right:0;top:0;width:380px;background:#fff}</style></head><body>
+<div id="gs_ab"><div id="gs_ab_md"><div class="gs_ab_mdw">About 3,630,000 results (<b>0.05</b> sec)</div></div></div><div id="gs_res_ccl"><div id="gs_res_ccl_mid">${rows.map(row).join("\n")}</div></div><div id="gs_cit"></div>
+<script>document.addEventListener("click", (e) => { const c = e.target.closest(".gs_or_cit"); if (!c) return; const id = c.closest("[data-cid]").dataset.cid;
+fetch("/window?id=" + id).then((r) => r.text()).then((t) => { document.querySelector("#gs_cit").innerHTML = t; }); });</script></body></html>`;
+
+const asked = [];          // the citations the extension asked for
+let answer = null;         // how the next request for one is answered instead: "captcha" | "error"
+const server = http.createServer((req, res) => {
+  const u = new URL(req.url, "http://x");
+  const send = (code, body) => { res.writeHead(code, { "content-type": "text/html; charset=utf-8" }); res.end(body); };
+  const cite = (id) => { const r = RESULTS.find((x) => x[0] === id); return r && r[5] ? mla(r[5]) : null; };
+  if (u.pathname === "/window") return setTimeout(() => send(200, cite(u.searchParams.get("id")) || ""), u.searchParams.get("id") === "tidb" ? 400 : 60);
+  if (u.pathname !== "/scholar") return send(404, "");
+  const info = /^info:([^:]+):scholar\.google\.com\/$/.exec(u.searchParams.get("q") || "");
+  if (!info) return send(200, page(u.searchParams.get("q") === "none" ? [] : RESULTS));
+  asked.push(info[1]);
+  if (answer === "captcha") return send(429, "<form id=captcha-form></form>");
+  if (answer === "error") return send(200, "<p>nothing here</p>");
+  const body = cite(info[1]);
+  return body ? send(200, body) : send(500, "");
+});
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const origin = `http://127.0.0.1:${server.address().port}`;
+
+// ---- the extension, for this address -------------------------------------------------------------------------------------------------------
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rr-e2e-results-")), extDir = path.join(tmp, "ext");
+fs.cpSync(path.join(repo, "src"), extDir, { recursive: true });
+const manifest = JSON.parse(fs.readFileSync(path.join(extDir, "manifest.json"), "utf8"));
+for (const [i, m] of ["/citations*", "/*", "/scholar?*"].entries()) manifest.content_scripts[i].matches = ["http://127.0.0.1" + m];
+fs.writeFileSync(path.join(extDir, "manifest.json"), JSON.stringify(manifest));
+
+const t0 = Date.now();
+let step = 0;
+const ok = (msg) => console.log(`  ✓ ${String(++step).padStart(2)}  ${msg}`);
+const ctx = await pw.chromium.launchPersistentContext(path.join(tmp, "profile"), {
+  executablePath: chromiumPath, headless: !process.env.E2E_HEADED, viewport: { width: 1100, height: 900 }, deviceScaleFactor: parseFloat(process.env.E2E_SCALE || "1"), ...inEnglish,
+  args: [`--disable-extensions-except=${extDir}`, `--load-extension=${extDir}`, "--no-first-run", ...ENGLISH_ARGS, ...(process.env.CI ? ["--no-sandbox"] : [])]
+});
+let failed = false;
+try {
+  const sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent("serviceworker", { timeout: 60000 });
+  for (let i = 0; i < 200 && !(await sw.evaluate(() => !!(globalThis.chrome && chrome.storage))); i++) await new Promise((r) => setTimeout(r, 50));
+  const setPrefs = (prefs) => sw.evaluate((p) => chrome.storage.sync.set({ prefs: p }), prefs);
+  const p = await ctx.newPage(), errors = [];
+  p.on("pageerror", (e) => errors.push(String(e)));
+  // (nothing but this server is asked for anything)
+  const outside = [];
+  p.on("request", (r) => { if (!r.url().startsWith(origin) && !r.url().startsWith("chrome-extension:") && !r.url().startsWith("data:")) outside.push(r.url()); });
+  const at = (id) => p.locator(`.gs_or[data-cid="${id}"]`);
+  const chips = (id) => at(id).locator(".gs_a > .rr-chips > *").allTextContents();
+  const until = async (id, want) => { for (let i = 0; ; i++) { const now = await chips(id); if (JSON.stringify(now) === JSON.stringify(want)) return; if (i > 100) assert.deepEqual(now, want, id); await p.waitForTimeout(100); } };
+  const open = async (q = "gnn") => { await p.goto(`${origin}/scholar?q=${q}`); if (q === "gnn") await at("ndss").locator(".rr-chip").first().waitFor({ timeout: 20000 }); };
+
+  await open();
+  assert.deepEqual(await chips("ndss"), ["CCF A"]);
+  assert.deepEqual(await chips("sigmod"), ["CCF A"], "a cut name, and the address of a volume of SIGMOD");
+  assert.deepEqual(await chips("resnet"), ["CCF A", "Best paper", "Test of time"], "a cut name, and the address of CVPR's own site; its awards are in the bundled list");
+  for (const id of ["findings", "arxiv", "sensors", "cite1"]) assert.deepEqual(await chips(id), [], id);
+  for (const id of ["gnn1", "tidb", "natrev"]) assert.deepEqual(await chips(id), ["Find rank"], id);
+  assert.match(await at("sigmod").locator(".rr-chip").first().getAttribute("title"), /Matched by the paper's link/);
+  assert.match(await at("ndss").locator(".rr-chip").first().getAttribute("title"), /Matched by acronym/);
+  assert.deepEqual(asked, [], "nothing was asked for by itself");
+  if (process.env.E2E_OUT) await p.screenshot({ path: path.join(process.env.E2E_OUT, "results.png") });
+  ok("ranks by the line and by the paper's address; a cut name that neither tells gets a button; nothing is requested without a press");
+
+  // the line of a result keeps its height: the chips do not push the page apart
+  const heights = await p.locator(".gs_a").evaluateAll((all) => all.map((a) => a.getBoundingClientRect().height));
+  assert.ok(heights.every((x) => x <= 19 * 2 + 1 && x % 19 < 1.5), "whole lines of 19 px: " + heights);
+  ok("the chips fit the line: no result is taller for them than its text");
+
+  await at("gnn1").locator("button.rr-ask").focus();
+  await p.keyboard.press("Enter");
+  await until("gnn1", ["CCF B"]);
+  assert.deepEqual(asked, ["gnn1"]);
+  assert.match(await at("gnn1").locator(".rr-chip").getAttribute("title"), /Full name from Scholar's citation: IEEE transactions on neural networks 20 \(1\), 61-80, 2008/);
+  assert.ok(await at("gnn1").evaluate((el) => el.contains(document.activeElement)), "the keyboard stays at the result");
+  ok("Find rank reads that paper's citation, one request, and the tooltip has the whole name; the keyboard focus stays");
+
+  await p.locator('[data-act="results-ask-all"]').waitFor();
+  assert.equal(await p.locator('[data-act="results-ask-all"]').textContent(), "Find ranks (2)");
+  await p.locator('[data-act="results-ask-all"]').click();
+  await until("tidb", ["CCF A"]);
+  await until("natrev", ["Not ranked"]);
+  assert.deepEqual(asked, ["gnn1", "tidb", "natrev"]);
+  assert.match(await at("natrev").locator(".rr-chip").getAttribute("title"), /Nature Reviews Methods Primers/);
+  assert.equal(await p.locator(".rr-results-bar").count(), 0, "nothing is left to ask");
+  ok("the button above the results reads the rest; a venue on neither list says so");
+
+  await open();
+  assert.deepEqual([await chips("gnn1"), await chips("tidb"), await chips("natrev")], [["CCF B"], ["CCF A"], ["Not ranked"]]);
+  assert.equal(asked.length, 3, "the same page again asks nothing");
+  ok("what was read is kept while the tab is open");
+
+  // two presses in a row: the second joins the first
+  await p.evaluate(() => sessionStorage.clear()); asked.length = 0;
+  await open();
+  await at("natrev").locator("button.rr-ask").click(); await at("gnn1").locator("button.rr-ask").click();
+  await until("natrev", ["Not ranked"]); await until("gnn1", ["CCF B"]);
+  assert.deepEqual(asked, ["natrev", "gnn1"]);
+  ok("a second press waits for its turn");
+
+  // Scholar's own window: read from the screen. Two presses in a row, the first answered last: each paper gets its own citation
+  await p.evaluate(() => sessionStorage.clear()); asked.length = 0;
+  await open();
+  await at("tidb").locator(".gs_or_cit").click(); await at("gnn1").locator(".gs_or_cit").click();
+  await until("gnn1", ["CCF B"]); await until("tidb", ["CCF A"]);
+  await at("sensors").locator(".gs_or_cit").click(); await p.waitForTimeout(500);
+  assert.deepEqual(await chips("sensors"), [], "a line with its whole venue says nothing new");
+  assert.deepEqual(asked, [], "no request of the extension's own");
+  ok("the person's own Cite is read from the screen, each paper its own, without a request");
+
+  // a CAPTCHA ends the run: nothing more is asked
+  await p.evaluate(() => sessionStorage.clear()); asked.length = 0; answer = "captcha";
+  await open();
+  await p.locator('[data-act="results-ask-all"]').click();
+  await p.locator(".rr-results-msg").waitFor();
+  assert.match(await p.locator(".rr-results-msg").textContent(), /CAPTCHA/);
+  assert.equal(asked.length, 1);
+  for (const id of ["gnn1", "tidb", "natrev"]) assert.deepEqual(await chips(id), ["Find rank"], id);
+  answer = "error";
+  await at("gnn1").locator("button.rr-ask").click();
+  await p.locator(".rr-results-msg", { hasText: "could not be read" }).waitFor();
+  answer = null;
+  await at("gnn1").locator("button.rr-ask").click();
+  await until("gnn1", ["CCF B"]);
+  ok("a CAPTCHA or a page that is no citation ends the run with a word, and the buttons are back");
+
+  // the settings, live
+  await setPrefs({ results: { ask: false } }); await until("tidb", []);
+  assert.deepEqual(await chips("sigmod"), ["CCF A"]);
+  await setPrefs({ rows: { prefer: "both" } }); await until("sigmod", ["CCF A", "CORE A*"]); await until("tidb", ["Find rank"]);
+  await setPrefs({ rows: { ccf: false, core: false } }); await until("sigmod", []); await until("tidb", []);
+  await setPrefs({ results: { show: false } }); await until("ndss", []);
+  assert.equal(await p.locator(".rr-chips, .rr-results-bar").count(), 0);
+  await setPrefs({ language: "zh_CN" }); await until("tidb", ["查等级"]);
+  await setPrefs({}); await until("tidb", ["Find rank"]);
+  ok("the settings work at once: the button, the lists, the whole part, the language");
+
+  await open("none");
+  await p.waitForTimeout(300);
+  assert.equal(await p.locator(".rr-chips, .rr-results-bar").count(), 0);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(outside, [], "no other site is asked for anything");
+  ok("a page without results stays as it is; no error on any page, and no other site was asked");
+  console.log(`results page: ${step} checks passed in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+} catch (e) {
+  failed = true;
+  console.error("\nE2E FAILED\n" + (e.stack || e));
+} finally {
+  await ctx.close().catch(() => {});
+  server.close();
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+process.exit(failed ? 1 : 0);

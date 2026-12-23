@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "Google Scholar प्रोफ़ाइल पर: प्रोफ़ाइल स्वामी की लेखक भूमिका और हर पेपर के venue की CCF व CORE रैंक, उनकी गिनती एक तालिका में।"
+    "message": "Google Scholar प्रोफ़ाइल और खोज परिणामों में venue की CCF व CORE रैंक; प्रोफ़ाइल पर स्वामी की लेखक भूमिका भी, एक तालिका में।"
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -1130,6 +1130,58 @@
   "optChipsHint": {
     "message": "किसी पेपर के venue के बाद के छोटे टैग: उसकी रैंक, और पुरस्कार या टॉक।"
   },
+  "optResultsTitle": {
+    "message": "खोज परिणाम"
+  },
+  "optResultsHint": {
+    "message": "वही टैग Scholar के परिणाम पेजों पर: खोज, “द्वारा उल्लिखित” और “संबंधित लेख”।"
+  },
+  "optResultsShow": {
+    "message": "खोज परिणामों पर टैग"
+  },
+  "optResultsShowHint": {
+    "message": "ये लेखकों और venue वाली पंक्ति के बाद आते हैं। Scholar वहाँ अक्सर venue का नाम काट देता है। ऐसे परिणाम को रैंक तभी मिलती है जब पेपर के लिंक से venue पता चले।"
+  },
+  "optResultsAsk": {
+    "message": "जहाँ नाम कटा हो वहाँ “रैंक खोजें” बटन"
+  },
+  "optResultsAskHint": {
+    "message": "पूरा नाम Scholar के अपने उद्धरण से पढ़ता है (जो “उद्धरण दें” दिखाता है): हर बार दबाने पर Scholar को एक अनुरोध, बिना दबाए कोई नहीं।"
+  },
+  "resultsAsk": {
+    "message": "रैंक खोजें"
+  },
+  "resultsAskTip": {
+    "message": "Scholar ने venue का नाम काट दिया है। यह पेपर के Scholar उद्धरण से पूरा नाम पढ़ता है।"
+  },
+  "resultsNoVenue": {
+    "message": "इस पेपर के Scholar उद्धरण में कोई venue नहीं है"
+  },
+  "resultsUnreadable": {
+    "message": "रुक गया: Scholar का उद्धरण पढ़ा नहीं जा सका। बाद में दोबारा कोशिश करें।"
+  },
+  "resultsReading": {
+    "message": "पढ़ रहे हैं… $N2$ में से $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "रैंक खोजें ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "इस पेज पर कटे हुए venue के पूरे नाम पढ़ता है, लगभग एक प्रति सेकंड।"
+  },
   "optPanelOrder": {
     "message": "भागों का क्रम"
   },
@@ -1430,6 +1482,17 @@
   },
   "ruleMine": {
     "message": "अपनी मैपिंग (सेटिंग्स → Venue जाँचें), सूची का नियम नहीं"
+  },
+  "ruleLink": {
+    "message": "पेपर के लिंक से मिलान"
+  },
+  "ruleCited": {
+    "message": "Scholar के उद्धरण से पूरा नाम: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "सूचीबद्ध venue से जोड़ें…"

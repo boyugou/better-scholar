@@ -1,9 +1,9 @@
 # Architecture
 
-This is a Manifest V3 extension built for Chrome: **two content scripts, a toolbar popup and a settings page**,
+This is a Manifest V3 extension built for Chrome: **three content scripts, a toolbar popup and a settings page**,
 one permission (`storage`), and a small service worker whose only jobs are to open the settings page for the
 panel's button, to hand over the strings of the chosen interface language, and to note an install or update (`reloadHint`). It has no network access of its own
-except the user-triggered read of a paper's own page on Scholar (*Read full lists*) and, only if switched on, a
+except two user-triggered reads on Scholar itself (a paper's own page with *Read full lists*, a paper's citation with *Find rank*) and, only if switched on, a
 title lookup at Semantic Scholar's public API. (It also presses Scholar's own *Show more* button for you, by
 default — the page's script makes that request, see [Loading the whole list](#loading-the-whole-list).) The same
 `src/` loads unmodified in other Chromium browsers; Safari is best-effort (see
@@ -52,6 +52,8 @@ code on real Scholar data, and why there is no build step.
 | `lib/prefs.js` | The screen, described once: `CARDS`, a card for each part of what the extension draws in the order it is drawn (`{ id, title, hint, rows }`; the settings page lists them in that order beside the preview), and `SETTINGS`, the cards' rows in one list `{ path, kind, def, doc, label, … }` (kind: `bool`, `choice`, `color`, `language`, `order`, `text`). Derived from it: `defaults()`, `normalize(raw)` (a complete, well-typed record; unknown keys dropped, wrong values back to the default; an order is always a whole permutation), `apply(current, patch)` → `{ prefs, applied, unchanged, ignored }` (imports, presets, the editor), `compact(prefs)` (what is stored: only what differs from the defaults), `flatten()`. A part of the panel added later goes to its place in a stored or imported order (`ADDED`: the part it follows), and is left out of the stored one while it stands there: an older version on another computer would refuse an order with a word it does not know. Also `NAMES` (the texts a person can name (55; `npm run numbers` counts them): where each is drawn and its English words, checked against the catalogue), `PRESETS` (`all`, `last`, `first`, `minimal`), `CHIP_THEMES`, `normalizeUi`, and the rules: what is drawn (`listShown`, `lists`, `markShown`, `visibleMarks` for the search and the exports, `chipMarks` for the rows, `panelMarks` for the counts), which list's rank stands alone where both rank a venue (`winner` for the venue list and the notes of the copies, `chipLists` for the chips: `rows.prefer`, CCF first by default; between lists that are drawn only; the table, the search and the table copies keep both), the quick filters that are drawn (`pills`), which ranking the table uses (`sources`, `source`) and which copy buttons are on, in order (`copyButtons`). |
 | `lib/palette.js` | The chips' colours from one colour per family (`ccf`, `core`, `award`, `talk`): `vars(family, hex)` → the custom properties (`--rr-ccf-1-ink`, …; the tiers fade, the text on a solid fill is white or near black by contrast), `on`, `mix`, `contrast`. `styles.css` reads them with the built-in colours as the fallback of each. Also the row bar's shade of a role colour: `bar(hex)` darkens a colour too light to stand out from the white page until it is 3:1 (`dom.js` sets it as `--rr-b-<role>`; the built-in amber of Second is `#c38500` in its bar). |
 | `lib/agent.js` | The calls of the page events and the popup: `METHODS` (`ping`, `summary`, `papers`, `export`, `filter`, `clearFilters`, each with its parameters and result), `validate(method, params)`, `EVENTS` (`better-scholar:request`, `better-scholar:response`, the marker `data-rr-ready`), `FORMATS` (= `COPY_BUTTONS`), and `guide({ current, version })`: the Markdown guide for AI agents, written from `SETTINGS`, `PRESETS`, `METHODS` and `OPERATORS`. |
+| `lib/links.js` | What the address of a paper says about its venue: `createIndex(data, resolver, lists).find(url)` → the rows of a listed venue, `{ track: true }` for a volume that is none, or null; the packed form of the table (`pack`, `packRanges`) and the sites whose paths name a venue (`SITES`). |
+| `lib/results.js` | One result of a Scholar search: `parseSource` (authors, venue, year, publisher, cut or not), `citedVenue` (Scholar's MLA citation as a venue line), `citesTitle` (is this citation that paper's?), `decide` (line, address and citation together; see [Search results](#search-results)). |
 | `lib/i18n.js` | The 30 interface languages, Scholar's `hl=` value for each, and Chrome's message format (`format`). |
 | `content/dom.js` | `h()` (elements and text nodes, never `innerHTML`), `t` / `tn` (a name the person gave the thing first, then the chosen language's strings from the service worker, then `chrome.i18n`; `setLabels`, `tDefault` for what a machine reads), `useLanguage()`, the role colours as CSS custom properties `--rr-c-<role>` on `<html>` (`applyColors`), the row style (`applyRowStyle`), the chips' look and colours (`applyChips`), `copyText`, `downloadFile`, `issueUrl`, and the copy buttons' labels (`COPY_LABEL`). |
 | `content/chips.js` | The rank and award / talk chips (what the panel marks for the editor: `data-rr-label`); shared by the Scholar page and the settings page's preview. A rank chip that stands for both lists (`rows.prefer`) carries `data-also` and names the other rank in its tooltip. |
@@ -63,11 +65,12 @@ code on real Scholar data, and why there is no build step.
 | `content/image.js` | "Copy as image": draws the panel's role × rank table on an `OffscreenCanvas` (the role colours, mirrored for a right-to-left language) and returns a PNG; `main.js` puts it on the clipboard with the summary text, and the `export` call returns it as a data: address. |
 | `content/bridge.js` | Carries the calls of `lib/agent.js` on two transports — the extension's own messages (`{ type: "rr:call", method, params }`, the popup) and page events — after `validate`; answers `{ id, ok: true, result }` or `{ id, ok: false, error }`; sets `data-rr-ready="true"` on `<html>`. What a call does is in `main.js`. |
 | `content/main.js` | Wires it together: settings, filters, decoration, duplicate merging, observers, the keys (`/`, `Escape`), the calls (`methods`, handed to `bridge.install`). Also applies the language (`B.dom.useLanguage()` before anything is drawn; a changed language or Scholar language reloads the page) and the role colours. |
-| `content/lang-redirect.js` | The setting *Open Scholar in*: a second, tiny content script (run at document start on `scholar.google.*/*`, checks the path itself: `/scholar` and `/citations` only — search, profiles, author search, paper details — never downloads or redirects) that reopens a page with the chosen `hl=`, once per tab and language. It reads one setting and nothing else. |
+| `content/results.js` | Scholar's result pages: the chips after each source line, the *Find rank* buttons, the queue that reads citations (see [Search results](#search-results)). |
+| `content/lang-redirect.js` | The setting *Open Scholar in*: a tiny content script of its own (run at document start on `scholar.google.*/*`, checks the path itself: `/scholar` and `/citations` only — search, profiles, author search, paper details — never downloads or redirects) that reopens a page with the chosen `hl=`, once per tab and language. It reads one setting and nothing else. |
 | `options/*` | The settings page (below): `options.js` builds it from `CARDS`, `editor.js` makes the preview a place to edit. |
 | `popup/*` | The toolbar popup: asks the active tab for `summary` and reads the settings itself, then draws the table, the awards and talks line and the copy buttons the settings leave on, in their order and under their names; a button asks for `export` and copies the text (CSV: a file). |
 | `background.js` | Opens the settings page when the panel asks (a content script cannot), hands a page the strings of the chosen language from the extension's own `_locales`, and on an install or update sets `reloadHint` (local), so that the popup can say that a profile already open needs a reload. Nothing else. |
-| `data/*.js` | **Generated** from `data/*.json` by `scripts/build-data.mjs` (`ccf.js`, `core.js`, `awards.js`); `aliases.js` is curated by hand. |
+| `data/*.js` | **Generated** from `data/*.json` by `scripts/build-data.mjs` (`ccf.js`, `core.js`, `awards.js`, `links.js`); `aliases.js` is curated by hand. |
 
 ## Script order
 
@@ -85,7 +88,8 @@ content/panel.js → content/image.js → content/bridge.js → content/main.js
 `prefs` needs `i18n` and `query`; `history` needs `metrics`; `awards` needs `names`; `duplicates` needs `names` and `awards`; `analysis` needs `names`,
 `marks` and `query`; `agent` needs `prefs`, `i18n` and `query`; the `content/` files need `dom`; `main.js` comes last
 and calls `bridge.install`. The second content script — `lib/i18n.js`, `content/lang-redirect.js` — runs at
-`document_start` on every page of the same domains. The popup loads `lib/i18n.js`, `lib/query.js`, `lib/prefs.js`, `lib/marks.js`,
+`document_start` on every page of the same domains. The third runs at `document_idle` on the result pages (`/scholar?*`): the files above that the chips need, `lib/links.js`, `lib/results.js`,
+`data/links.js` and `content/results.js`. The popup loads `lib/i18n.js`, `lib/query.js`, `lib/prefs.js`, `lib/marks.js`,
 `lib/metrics.js`, `lib/history.js`, `content/dom.js`, `content/store.js`, `popup/popup.js`; the settings page loads `lib/i18n.js`, `lib/query.js`, `lib/prefs.js`,
 `lib/palette.js`, `lib/agent.js`, `lib/marks.js`, `lib/metrics.js`, `lib/history.js`, `lib/venues.js` with `data/aliases.js`, `data/ccf.js` and
 `data/core.js` (for *Check a venue*, which runs the page's own resolver on a text), `content/dom.js`, `content/chips.js`,
@@ -299,6 +303,10 @@ export (`scripts/core/build-core.mjs`; 800 ranked conferences). `scripts/build-d
 official CCF file or ICORE export no longer matches the checksum the data was built from, is gone, or a newer
 edition is offered (exit 1), and when a source cannot be reached or refuses the check (exit 2, no verdict).
 
+`data/links-2026.json` holds the volumes that addresses of papers name, by the publishers' own titles: the ACM's proceedings and journal issues, Springer's conference series, the IEEE's volumes and the journals of
+the CCF list from Crossref's public records, the ACL Anthology's and PMLR's from their own pages (`scripts/links/`). `scripts/build-data.mjs` reads each title with the matcher and packs the result into
+`src/data/links.js`, so a change of the matcher changes the table with it.
+
 Tiers are those of the current lists. They are *not* the tier at publication time, which the
 UI says in the panel note and in every chip tooltip.
 
@@ -434,6 +442,27 @@ every bar a pixel wide. The papers before the first bar are counted (`byYearOlde
 
 Layout: in the wide layout (window narrow, panel above the list) the parts are set in CSS columns (`columns: 2 280px`, `rr-onecol` when the panel is one column wide); the
 arrangement is redone when the window crosses the breakpoint. When Scholar's layout has changed (`layoutBroken`) only the warning (top slot) and the loading status are shown.
+
+## Search results
+
+`content/results.js` runs on Scholar's result pages (`/scholar?…`: a search, *Cited by*, *Related articles*, *My library*) and puts a profile's chips after the source line of each result. It has no
+panel and counts nothing. The difficulty is the source line: Scholar cuts the venue after a few words (`Proceedings of the …, 2020`), and **a cut line gives no rank by itself**. Cut
+where Scholar cuts a result, a quarter to a half of the badges the matcher finds on 52,000 real titles are another venue's (measured 2026-12-22: at 25 characters 399 right and 308 wrong, at 45
+1,547 and 759). So `lib/results.js` (`decide`) puts three readings together:
+
+1. **The line**, when it is whole: `lib/venues.js`, as on a profile.
+2. **The address of the paper** (`lib/links.js`). Many addresses name the volume: `dl.acm.org/doi/10.1145/3318464.3386134` is a paper of volume 3318464, `aclanthology.org/2020.acl-main.5` one of ACL's
+   main volume, `sciencedirect.com/…/pii/S0004370218305988` one of the journal with the ISSN 0004-3702. `data/links.js` is a table of such numbers, made from the publishers' own titles of the volumes, which
+   `scripts/build-data.mjs` reads with the matcher of the day; a few sites name the venue in the path (`SITES`). Volumes known to be something else, a conference's workshops or its companion, are in the table too
+   and keep a rank away. No address is opened.
+3. **Scholar's citation of the paper**, the text of its *Cite* window, whose MLA line has the whole venue name in italics. It is requested only when the person presses *Find rank* on a result, or *Find ranks* over the
+   list (one after another, 1 to 1.6 s apart, an end at the first CAPTCHA, error or *Cancel*), and read from the screen without a request when they open *Cite* themselves, if its title is the result's.
+
+Where the line and the address name different venues, nothing is drawn until the citation settles it. A result nobody can place gets a *Find rank* button only when its line is cut: a whole line that is on no list is
+answered already. After a citation was read, a venue on neither list says *Not ranked*, because the person asked. The tooltip says which reading gave the rank (*Matched by the paper's link*, or the whole name from the citation).
+
+What was read is kept in the tab's `sessionStorage` (`rr-cited`). The chips, their look and the lists follow the settings of the profile rows (`rows.*`, `chips.*`); `results.show` and `results.ask` are the two switches of
+this part.
 
 ## Tracked profiles
 
@@ -597,6 +626,7 @@ Six buttons put a second flavour on the clipboard: *Copy as table* (`summaryHtml
 | `chrome.storage.local` | `askVenue` | A venue text and the time, from the unranked list's *Check* link, until the settings page takes it (it then fills *Check a venue*; an entry older than 30 s is ignored) | the Scholar page; the settings page removes it |
 | `chrome.storage.local` | `reloadHint` | `true` from an install or update until a profile answers the popup (the popup then says that a profile already open needs a reload) | the service worker; the popup removes it |
 | Scholar's `localStorage` | `rr-load-lock` | `{ id, t }` while an automatic load presses *Show more* | `content/scholar.js` |
+| Scholar's `sessionStorage` | `rr-cited` | `{ paperId: venue line }` from the citations read on result pages, at most 400, "" where one names no venue | `content/results.js` |
 | Scholar's `sessionStorage` | `rr-hl` | The language code and time of the last redirect, the guard against a loop | `content/lang-redirect.js` |
 | the settings page's `sessionStorage` | `rr-config-report` | What *Apply configuration* applied and left out, kept across the reload a new interface language makes; removed when shown | `options/options.js` |
 
@@ -607,7 +637,7 @@ Six buttons put a second flavour on the clipboard: *Copy as table* (`summaryHtml
 - No persistence beyond the table above, no remote code, no third-party requests except the opt-in Semantic Scholar lookup.
   *Read full lists* fetches `scholar.google.*` itself, same-origin, about once a second, only after a click, and stops at the first
   CAPTCHA, HTTP 403/429/503 or failed request (Google's block page is on another site), at two pages in a row without an author list,
-  and when the extension is switched off or removed under the page. [`PRIVACY.md`](../PRIVACY.md) has the user-facing account.
+  and when the extension is switched off or removed under the page. *Find rank* on a result page does the same for a paper's citation, and stops at the first answer that is none. [`PRIVACY.md`](../PRIVACY.md) has the user-facing account.
 
 ## Testing
 
@@ -633,9 +663,11 @@ Six buttons put a second flavour on the clipboard: *Copy as table* (`summaryHtml
 | `test/demo-build.test.js` | the web demo's builder: the files it copies and the order of the page's scripts, and what it refuses (an inline script, a remote file, a folder that holds the repository) |
 | `test/loader.test.js`, `test/robustness.test.js`, `test/markup-check.test.js` | the *Show more* loader; hostile input; the list of Scholar selectors that `scripts/check-scholar-markup.js` checks |
 | `test/e2e/run.mjs` | the real extension in Chromium against a local Scholar stand-in: placement, matrix = library result, filters, search, the h-index and i10 buttons, the whole list loading by itself, *Load all*, *Read full lists*, Semantic Scholar, clipboard and downloads, persistence, popup, settings page (every setting has its control), presets and the configuration editor, the agent guide, the page events, i18n |
+| `test/results.test.js` | result pages: source lines, citations, addresses, and real results of nine searches (`test/fixtures/results.json`) with their reviewed readings |
+| `test/e2e/results.mjs` | the real extension in Chromium on a page of search results: chips by line, address and citation, one request for each press, the queue, a CAPTCHA, Scholar's own *Cite* window, the settings |
 | `test/e2e/demo.mjs` | the web demo (`scripts/build-demo.mjs`) in a plain Chromium page, no extension: the build's contents, the cards and the real panel, in a same-origin frame as on the website, a switch changes the preview and survives a reload, a second tab follows, presets, the configuration editor, the clipboard, a download and a dialog, `?lang=` (hyphen and underscore forms, right to left), no `localStorage`, no console error and no request to another origin |
 | `scripts/check-saved-profile.mjs` | not part of `npm test`: the same real extension on a *real saved* Scholar profile page (offline) — selector contract plus tints / chips / marks against the libraries. Run it when Scholar's markup may have changed. |
-| `scripts/axe-audit.mjs` | in CI (Linux and Windows) and `scripts/check-all.sh`: axe-core 4.10's default rules over the panel (light, dark system, filtered, every part on, narrow window, four languages), the settings page (light, dark) and the popup without a profile; exit 1 on any violation |
+| `scripts/axe-audit.mjs` | in CI (Linux and Windows) and `scripts/check.mjs`: axe-core 4.10's default rules over the panel (light, dark system, filtered, every part on, narrow window, four languages), the settings page (light, dark) and the popup without a profile; exit 1 on any violation |
 | `scripts/diff-matcher.mjs` | not part of CI: the matcher of a commit (default `HEAD`) against the working tree over the corpus lines and the 50,000+ titles of `test/fixtures/real-titles.txt` (Crossref and OpenAlex, refreshed by `scripts/pull-real-titles.mjs`): LOST / MOVED / GAIN lines — the check that sees what the snapshot cannot (a badge lost or moved on a title that is not in the corpus) |
 | `scripts/measure-cut-lines.mjs` | not part of CI: each real title of `test/fixtures/real-titles.txt` cut where Scholar cuts a profile's line (about 76 characters, at a word) and read again; counts the cut lines whose badge is not the whole title's — another listed venue's, one a hidden track word explains, or an unlisted venue's whose name begins a listed one's (what an `edition` anchor can refuse). `--list` prints them |
 
