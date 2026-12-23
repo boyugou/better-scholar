@@ -214,7 +214,8 @@ of HotStorage, and the year written with a hyphen or jammed onto a mixed-case wo
   ICER's "Volume 2", UbiComp 2015's joint proceedings), CSEET's "… Software Engineering: Education and …" (New Zealand's "… and Practice"),
   AIME's "… Artificial Intelligence for Medicine …" (ISAIMS: AIME went from every two years to every year in 2019, so no one numbering
   holds); one pair of listed venues (CSCWD's "… Computer Supported Cooperative Work …" read as CSCW, its "in Design" cut away; their numbering
-  is one apart); and the 100 lines whose cut hides a track word ("… Workshops", "… Companion": only Read full lists sees it).
+  is one apart); and the 100 lines whose cut hides a track word ("… Workshops", "… Companion": only Read full lists sees it). On 2026-12-23,
+  with the names read since: 962 cut lines keep their badge, 27 have one that the whole title lacks, and the same 100 hide a track word.
 - **End-to-end pictures at other display scalings** (Chromium only — other engines are out of scope by the platform
   policy). Measured since 2026-11-05: the overflow audit takes `--scale` (clean at 125, 150 and 175 % in 30 languages; CI runs Linux at
   150 %, Windows at 125 % and 150 %), and the panel's end-to-end part 2 passes at `E2E_SCALE=1.5`. Left: comparing the pictures themselves.

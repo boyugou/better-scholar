@@ -27,6 +27,7 @@
   follows. The volumes of *Formal Methods Europe* are FM, SYMSAC is ISSAC, and TAI is ICTAI.
 - **A name with a track's word in it is no track.** *IEEE Communications Surveys & Tutorials*, the IEEE's SSCI, conferences on satellites or on emerging technologies and "A Companion to …" were taken for tutorials, companions and the like: the venue check
   in the settings gave that as the reason for their having no rank, and you could not give them a rank of your own.
+- **Matching: two conferences held as one.** ACL's joint years (with IJCNLP in 2009, 2015 and 2021, with COLING in 1998 and 2006) are ACL, by the whole title and as "ACL-IJCNLP 2021", which was IJCNLP; IJCNLP's joint years with AACL are IJCNLP.
 - **Matching: a name that goes on after a comma is another name**, a *Forum* or *Colloquium* held at a conference is not the conference, and FSCD (RTA), MSN, PETS, IPEC and UMAP are found under earlier names.
 - **References: a workshop or another track of a listed conference is a conference paper.** `PAAR@ IJCAR` and `ACM SIGGRAPH 2005 Courses` came out as "other" (`[Z]` in GB/T 7714, `@misc` in BibTeX).
 

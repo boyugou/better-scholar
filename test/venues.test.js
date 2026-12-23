@@ -2522,3 +2522,19 @@ test("words of a name that are no track: a satellite in orbit, a book that is a 
     ["Companion to the 23rd ACM SIGPLAN conference on Object-oriented programming systems languages and applications", "companion"], ["Special Interest Group on Computer Graphics and Interactive Techniques Conference Emerging Technologies", "emerging technologies"]
   ]) { const m = resolver.resolve(s); assert.deepEqual([m.ccf, m.core, m.secondary], [null, null, word], s); }
 });
+
+test("two conferences held as one: ACL's years with IJCNLP and COLING, IJCNLP's with AACL", () => {
+  const read = (s) => { const m = resolver.resolve(s); return [m.ccf && m.ccf.abbr, m.core && m.core.abbr].filter(Boolean).join("+"); };
+  for (const [s, abbr] of [
+    ["Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics and the 11th International Joint Conference on Natural Language Processing (Volume 1: Long Papers), 2021", "ACL+ACL"],
+    ["Proceedings of the Joint Conference of the 47th Annual Meeting of the ACL and the 4th International Joint Conference on Natural Language Processing of the AFNLP: Volume 1-Volume 1", "ACL+ACL"],
+    ["Proceedings of the Joint Conference of the 47th Annual Meeting of the ACL …, 2009", "ACL+ACL"], ["Proceedings of the 21st International Conference on Computational Linguistics and 44th Annual Meeting of the Association for Computational Linguistics", "ACL+ACL"],
+    ["ACL-IJCNLP 2021", "ACL+ACL"], ["ACL/IJCNLP (1), 1-10, 2021", "ACL+ACL"], ["COLING-ACL 2006", "ACL+ACL"], ["LREC-COLING 2024", "COLING+LREC"], ["EMNLP-IJCNLP 2019", "EMNLP+EMNLP"], ["IJCNLP-AACL 2023", "IJCNLP"], ["IJCNLP 2017", "IJCNLP"],
+    ["Proceedings of the 13th International Joint Conference on Natural Language Processing and the 3rd Conference of the Asia-Pacific Chapter of the Association for Computational Linguistics (Volume 1: Long Papers), 2023", "IJCNLP"],
+    ["Proceedings of the 1st conference of the asia-pacific chapter of the …, 2020", "IJCNLP"], ["Proceedings 13th International Parallel Processing Symposium and 10th Symposium on Parallel and Distributed Processing. IPPS/SPDP 1999", "IPDPS+IPDPS"],
+    // a track of the joint event is a track, and two conferences whose papers share a volume are no joint event: the volume does not say which of the two a paper is from
+    ["Findings of the Association for Computational Linguistics: ACL-IJCNLP 2021", ""], ["Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics and the 11th International Joint Conference on Natural Language Processing: System Demonstrations", ""],
+    ["Smart Cities, Green Technologies, and Intelligent Transport Systems: 13th International Conference, SMARTGREENS 2024, and 10th International Conference, VEHITS 2024, Angers, France, May 2–4, 2024, Revised Selected Papers", ""],
+    ["2010 7th International Conference on Ubiquitous Intelligence & Computing and 7th International Conference on Autonomic & Trusted Computing", ""]
+  ]) assert.equal(read(s), abbr, s);
+});

@@ -72,6 +72,19 @@
 
     // ---- NLP
     { ccf: "ACL", core: "ACL", names: ["Association for Computational Linguistics", "Annual Meeting of the Association for Computational Linguistics"] },
+    // (held as one event with another conference of the field: ACL's own meeting in 1998 and 2006 with COLING, in 2009, 2015 and 2021 with IJCNLP — DBLP files these years under ACL —, and IJCNLP's since 2020 with AACL, which no list has)
+    { ccf: "ACL", core: "ACL", abbrs: ["ACL-IJCNLP", "IJCNLP-ACL", "COLING-ACL", "ACL-COLING"], exact: [
+      "Annual Meeting of the Association for Computational Linguistics and the International Joint Conference on Natural Language Processing",
+      "Joint Conference of the Annual Meeting of the ACL and the International Joint Conference on Natural Language Processing of the AFNLP",
+      "International Conference on Computational Linguistics and Annual Meeting of the Association for Computational Linguistics",
+      "Annual Meeting of the Association for Computational Linguistics and International Conference on Computational Linguistics"
+    ], starts: ["Joint Conference of the Annual Meeting of the ACL"] },
+    { core: "IJCNLP", exact: [
+      "Conference of the Asia-Pacific Chapter of the Association for Computational Linguistics and the International Joint Conference on Natural Language Processing",
+      "International Joint Conference on Natural Language Processing and the Conference of the Asia-Pacific Chapter of the Association for Computational Linguistics",
+      "Conference of the Asia-Pacific Chapter of the Association for Computational Linguistics"
+    ], starts: ["Conference of the Asia-Pacific Chapter of the", "Conference of the Asia-Pacific Chapter of the Association"] },
+    { ccf: "IPDPS", core: "IPDPS", exact: ["International Parallel Processing Symposium and Symposium on Parallel and Distributed Processing"] },
     { ccf: "EMNLP", core: "EMNLP", names: [
       "Joint SIGDAT Conference on Empirical Methods in Natural Language Processing and Very Large Corpora",
       "Empirical Methods in Natural Language Processing and the International Joint Conference on Natural Language Processing",
