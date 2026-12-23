@@ -13,6 +13,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { writeRows } from "./rows.mjs";
+import { IEEE_MEANT } from "./meant.mjs";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const require = createRequire(import.meta.url);
@@ -42,7 +43,9 @@ const MEANT = {
   509907: "ACM Symposium on Theory of Computing, 2002", 36206: "International Conference on Architectural Support for Programming Languages and Operating Systems, 1987", 3610661: "International Conference on Multimodal Interaction, 2023",
   3678957: "International Conference on Multimodal Interaction, 2024", 888251: "ACM SIGPLAN International Conference on Principles and Practice of Declarative Programming, 2003", 343048: "Annual Conference on Innovation and Technology in Computer Science Education, 2000",
   968363: "Eye Tracking Research and Applications, 2004", 1973009: "Great Lakes Symposium on VLSI, 2011", 3625468: "ACM Multimedia Systems Conference, 2024", 3688351: "ACM International Systems and Storage Conference, 2024", 2725494: "Foundations of Genetic Algorithms, 2015",
-  800056: "ACM SIGCOMM Conference, 1984"
+  800056: "ACM SIGCOMM Conference, 1984",
+  // (MIR, whose workshops are ICMR's already, in its two years as a conference)
+  1460096: "International Conference on Multimedia Retrieval, 2008", 1743384: "International Conference on Multimedia Retrieval, 2010"
 };
 for (const [doi, title] of need("acm").rows) {
   const id = (/^10\.1145\/(\d+)$/.exec(doi) || [])[1], t = text(title);
@@ -81,17 +84,38 @@ const sameTitle = (a) => {
   if (said.length !== 1 || !said[0] || said[0] === NOTHING) return "";
   return [a, ...JSON.parse(said[0]).reverse()].find((t) => t && answer(t) === said[0]) || "";
 };
+// Volumes whose title says "Workshops" because the listed venue is one, or two of them held together; and one that holds a conference and its workshops, of which nothing is said.
+const SSPR = "Structural, Syntactic, and Statistical Pattern Recognition", FMICS = "International Workshop on Formal Methods for Industrial Critical Systems";
+const MAIN = { "3-540-44522-6": SSPR, 11815921: SSPR, "978-3-540-89689-0": SSPR, "978-3-030-73973-7": SSPR, "978-3-031-23028-8": SSPR, "978-3-031-80507-3": SSPR, "978-3-319-45943-1": FMICS, "978-3-319-67113-0": FMICS,
+  "978-3-030-72376-7": "International Workshop on Coordination, Organizations, Institutions, Norms, and Ethics for Governance of Multi-Agent Systems" };
+const MIXED = new Set(["978-3-642-38027-3"]);          // (GPC 2013)
+// The records of a volume's chapters name their conference, and that name is what Scholar prints for each of them, whichever volume it is: "International Conference on Business Process Management" for
+// the main volume, the BPM Forum's and the workshops'. So a volume beside a listed conference is written down too where only its chapters' line would say so, and a few conferences whose volumes
+// never have their name in the title are known by it (`--chapters` prints both kinds, to be read).
+const conferences = read("conferences") || {}, byChapters = [];
+const KNOWN_BY_CHAPTERS = new Set(["DigitalForensics", "Diagrams", "FAW", "WorldCIST", "SEA"]);
+// (the forums of BPM and CAiSE, MICCAI's challenges, the services federation, ARES's cross-domain track, and a volume of WorldS4 whose records say WorldCIST)
+const OF_ANOTHER = /\bForum\b|\bChallenges?\b|\bHeld (?:as Part of|in Conjunction)\b|\bCD-ARES\b|\bWorldS4\b/i;
 for (const [doi, title, subtitle] of springer) {
   const id = doi.replace(/^10\.1007\//, ""), a = text(title), b = text(subtitle);
   if (!links.bookNumber(id)) continue;
-  const line = b ? `${a}: ${b}` : a;
-  if (BESIDE.has(id)) out.books[id] = "Workshop: " + line;
-  else if (beside(line)) { if ([line, a, b].some((t) => t && ranked(t)) || resolver.resolve(a).refused) out.books[id] = line; }
-  else if (!b && !EVENT.test(a)) { const v = sameTitle(a); if (v) out.books[id] = v; }
+  const line = b ? `${a}: ${b}` : a, [name, sign] = conferences[doi] || [], acronym = (sign || "").replace(/['’ ]*(?:20)?\d\d$/, "");
+  const said = name ? text(acronym && !name.includes("(") ? `${name} (${acronym})` : name) : "", printed = !!said && named(said);
+  if (MIXED.has(id)) continue;
+  if (MAIN[id]) out.books[id] = MAIN[id];
+  else if (BESIDE.has(id)) out.books[id] = "Workshop: " + line;
+  else if (beside(line)) { if (printed || [line, a, b].some((t) => t && ranked(t)) || resolver.resolve(a).refused) out.books[id] = line; }
+  else if (!b && !EVENT.test(a) && sameTitle(a)) out.books[id] = sameTitle(a);
   else if (ranked(line) && !journal(line)) out.books[id] = line;
   else if (b && /\b(?:conference|symposium|workshop)\b/i.test(a) && named(a)) out.books[id] = a;
   else if (b && /\b(?:conference|meeting)\b/i.test(b) && !/\b(?:forum|challenges?)\b|\(MS-17\)/i.test(b) && named(b)) out.books[id] = b;
+  else if (printed) {
+    const kind = KNOWN_BY_CHAPTERS.has(acronym) && !/\bWorldS4\b/.test(line) ? "known" : OF_ANOTHER.test(line) ? "beside" : "left";
+    if (kind !== "left") out.books[id] = kind === "known" ? said : "Workshop: " + line;
+    byChapters.push(`${kind}  ${id}  ${said}  <=  ${line}`);
+  }
 }
+if (process.argv.includes("--chapters")) console.log(byChapters.join("\n"));
 
 // …and SIAM's, which have an ISBN in the DOI too (10.1137/1.9781611977073.5 is a paper of SODA)
 for (const [id, title] of [0, 1].flatMap((i) => need("siam-" + i).rows)) { const t = text(title); if (ranked(t) || beside(t)) out.books[id] = t; }
@@ -179,7 +203,7 @@ for (const p of pages) {
     out[kind] = Object.fromEntries([...by].map(([line, numbers]) => [line, writeRows(numbers)]));
     console.error(kind, by.size, "volumes", of.size - twice.size, "papers;", twice.size, "claimed twice");
   };
-  papers("ieee", ["ieee-papers", "ieee-journals"].flatMap((source) => Object.entries(read(source) || {}).map(([t, rows]) => [text(t), rows.map((r) => r[0])])).filter(([t]) => !/^ACE '90/.test(t)));          // (the annual convention of the IEEE in India, 1990)
+  papers("ieee", ["ieee-papers", "ieee-journals"].flatMap((source) => Object.entries(read(source) || {}).map(([t, rows]) => [IEEE_MEANT[t] || text(t), rows.map((r) => r[0])])).filter(([t]) => !/^ACE '90/.test(t)));          // (the annual convention of the IEEE in India, 1990)
   // (the issue of the Proceedings of the ACM on … says which conference a paper is of: "Proceedings of the ACM on Programming Languages 5 (POPL)")
   const lines = new Map();
   for (const [n, t, volume, issue] of (read("acm-papers") || { rows: [] }).rows) {
@@ -188,6 +212,15 @@ for (const p of pages) {
     lines.get(line).push(n);
   }
   papers("acmPapers", lines);
+  // (the journals on neither list, by number alone: all the ACM's journal papers were read, so these are known to be nothing — a number that was not read stays unknown)
+  const listed = new Set([...lines].filter(([line]) => ranked(line)).flatMap(([, numbers]) => numbers));
+  out.acmPapersOther = writeRows([...new Set([...lines].filter(([line]) => !ranked(line)).flatMap(([, numbers]) => numbers))].filter((n) => !listed.has(n)).sort((a, b) => a - b));
+  // The IEEE's other papers were not read. But where every volume of every listed venue was, a number that is in none of them is on neither list; the newest hundredth of the numbers says nothing,
+  // since a volume may have come to the site and not yet to Crossref.
+  const volumes = read("ieee-papers") || {}, missing = ((read("ieee") || {}).rows || []).filter(([doi, t]) => /^10\.1109\//.test(doi) && ranked(IEEE_MEANT[t] || t) && !volumes[t]);
+  const numbers = [...Object.values(volumes), ...Object.values(read("ieee-journals") || {})].flatMap((rows) => rows.map((r) => r[0])).sort((a, b) => a - b);
+  out.ieeeTo = missing.length ? 0 : numbers[Math.floor(numbers.length * 0.99)] || 0;
+  if (missing.length) console.error("ieee: volumes not read yet:", missing.length);
   papers("papers", Object.entries(read("papers") || {}).map(([t, rows]) => [text(t), rows.map((r) => r[0])]));
 }
 
@@ -203,6 +236,6 @@ if (process.argv.includes("--odd")) {
 const sorted = (o) => Object.fromEntries(Object.entries(o).sort((a, b) => a[0].localeCompare(b[0], "en", { numeric: true })));
 for (const k of ["acm", "books", "springerJournals", "issn", "pmlr", "codes", "ieee", "acmPapers", "papers"]) out[k] = sorted(out[k]);
 // (one volume a line, so that a change can be read)
-const body = Object.entries(out).map(([k, v]) => `${JSON.stringify(k)}: ` + (k === "meta" || k === "acmBeside" || k === "acmOther" ? JSON.stringify(v) : Array.isArray(v) ? `[\n${v.map((r) => JSON.stringify(r)).join(",\n")}\n]` : `{\n${Object.entries(v).map(([a, b]) => `${JSON.stringify(a)}: ${JSON.stringify(b)}`).join(",\n")}\n}`)).join(",\n");
+const body = Object.entries(out).map(([k, v]) => `${JSON.stringify(k)}: ` + (["meta", "acmBeside", "acmOther", "acmPapersOther", "ieeeTo"].includes(k) ? JSON.stringify(v) : Array.isArray(v) ? `[\n${v.map((r) => JSON.stringify(r)).join(",\n")}\n]` : `{\n${Object.entries(v).map(([a, b]) => `${JSON.stringify(a)}: ${JSON.stringify(b)}`).join(",\n")}\n}`)).join(",\n");
 fs.writeFileSync(path.join(root, "data", "links-2026.json"), `{\n${body}\n}\n`);
 console.log(Object.fromEntries(Object.entries(out).filter(([k]) => k !== "meta").map(([k, v]) => [k, Array.isArray(v) ? v.length : Object.keys(v).length])));

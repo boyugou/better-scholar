@@ -168,6 +168,26 @@ test("a journal of Springer's or Elsevier's that is not in the table is on neith
   assert.deepEqual([...new Set(ccf.filter((v, i) => v.kind === "J" && !ccf.some((w, k) => known.has(k) && w.name === v.name)).map((v) => v.abbr))].sort(), ["JMLR", "PACM PL", "PACMHCI"]);
 });
 
+// Springer's records give every paper the name of its conference, so Scholar prints the papers of a forum's, a challenge's or the workshops' volume as the conference's own: only the address tells them apart.
+test("a paper of a volume beside a conference is not the conference's, though Scholar prints the conference's name; a volume whose title says nothing is known by its chapters", () => {
+  const read = (l, u) => { const d = results.decide(results.parseSource("A Author\u00a0- " + l), index.find(u), null, resolver); return [ranks(d) || "", d.open]; };
+  const paper = (isbn) => `https://link.springer.com/chapter/10.1007/${isbn}_5`;
+  for (const [line, isbn] of [["International conference on business process …, 2022 - Springer", "978-3-031-16171-1"], ["International Conference on Business Process Management, 2022 - Springer", "978-3-031-16171-1"],
+    ["International Conference on Advanced Information Systems Engineering, 2020 - Springer", "978-3-030-58135-0"], ["International Conference on Conceptual Modeling, 2022 - Springer", "978-3-031-22036-4"],
+    ["Joint European Conference on Machine Learning and Knowledge Discovery in Databases, 2023 - Springer", "978-3-031-74630-7"]]) {
+    assert.equal(at(paper(isbn)), "track", line);
+    assert.deepEqual(read(line, paper(isbn)), ["", false], line);
+  }
+  // (the main volumes beside them)
+  assert.equal(at(paper("978-3-031-43415-0")), "CCF B ECML-PKDD · CORE A ECML PKDD");
+  assert.equal(at(paper("978-3-030-54249-8")), "CORE C DIAGRAMS");
+  assert.equal(at(paper("978-3-031-04826-5")), "CORE C WorldCIST");
+  assert.equal(at(paper("978-981-99-8111-3")), "track", "WorldS4, whose records say WorldCIST");
+  // (volumes that say Workshops because that is what the listed venue is)
+  assert.equal(at(paper("978-3-030-73973-7")), "CORE B SSPR");
+  assert.equal(at(paper("978-3-319-67113-0")), "CORE C FMICS");
+});
+
 test("every venue of the table is a row of a list, and every site of lib/links.js names a venue the matcher ranks", () => {
   let nowhere = 0;          // (one row for the ACM's volumes of no listed venue)
   for (const [a, b] of table.venues) { assert.ok(a >= 0 || b >= 0 || (a === -1 && b === -1 && nowhere++ === 0)); assert.ok(a < ccf.length && b < core.length && a >= -1 && b >= -1); }

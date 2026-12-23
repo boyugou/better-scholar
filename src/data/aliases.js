@@ -9,6 +9,7 @@
 //   ccfTier       disambiguates two CCF rows with the same abbreviation (FSE)
 //   ccfName       the same by the row's official name, where the tier is the same too (SEC: edge computing, and IFIP's information security)
 //   coreRank      like ccfTier, for ICORE
+//   coreName      like ccfName, for ICORE (ISC: information security, and industrial simulation)
 //   abbrs         extra abbreviations, for both rows (CCF calls it "SIGKDD", CORE and everyone else "KDD")
 //   exact         extra names for whole strings only: the start of a cut-off string is never read as one of them
 //                 (a name that is also the start of other venues' names, "Machine Learning and …")
@@ -43,6 +44,9 @@
 //                 the acronym only counts when the string also holds that word ("ICCC" is ranked too, the Computational Creativity conference)
 //                 It may also be { name }: an unranked event whose whole name, organisations included, boils down to words of a ranked venue's ("ACM Symposium on Applied Computing" is
 //                 not CORE's Applied Computing Conference; "Proceedings of the ACM on Computer Graphics and Interactive Techniques" is a journal for I3D, HPG and SCA, not SIGGRAPH).
+//                 With { name, since }: only for a line of that year or later. (Since 2018 a federation of services conferences, with Springer, has the names of the IEEE's: "International
+//                 Conference on Web Services, 1-15, 2021" is as much its ICWS as theirs, whose lines say "IEEE"). With { name, not }: not where the string also has the word `not`
+//                 ("International Conference on Information Security and Cryptology" is Inscrypt and Seoul's ICISC: only its acronym tells)
 //                 Or { text, not }: words, as written (lower case, "in" is not "and"), that only an unranked event has; not where the string also has the word `not` ("International Conference
 //                 on Bioinformatics Research and Applications" is ICBRA, ISBRA is a symposium; "Artificial Intelligence and Education" is not AIED)
 //   periodicals   (an entry of its own, no ccf / core) whole titles of journals, magazines and newsletters that are on neither list and boil down to the words, or begin with the
@@ -326,7 +330,6 @@
     { ccf: "PG", names: ["Pacific Conference on Computer Graphics and Applications", "Pacific Graphics"] },
     { ccf: "PASTE", names: ["ACM SIGPLAN-SIGSOFT Workshop on Program Analysis for Software Tools and Engineering"] },
     { ccf: "HotStorage", names: ["Hot Topics in Storage and File Systems", "USENIX Workshop on Hot Topics in Storage and File Systems"] },
-    { ccf: "JCC", names: ["International Conference on Joint Cloud Computing"] },
     { ccf: "SAC", core: "SAC", noBareAcronym: true, names: ["Selected Areas in Cryptography"] },
     // Read with scripts/journal-names.mjs, which puts every journal's name to the matcher. (The IEEE's magazines, the ACM's newsletters, and journals beside the conference of their subject:
     // LREC, ICCAM, ICAIL, FIE, AROB, ICMLA, RECOMB; the sister journals "… : X", which are journals of their own; journals whose name is that of a listed one in another order)
@@ -551,6 +554,197 @@
     { ccf: "ANCS", names: ["ACM/IEEE Symposium on Architectures for Networking and Communications Systems"] },
     { core: "ICSoft", names: ["International Conference on Software Technologies", "International Joint Conference on Software Technologies"] },
 
+    // (2026-12-23: the names venues had, as CORE's own notes in brackets give them — "(previously TPHOLs, changed in 2009)", "(was ECDL until 2010)" —, spelled out. Not taken: venues made of several others
+    // (CNSM of DSOM "and related workshops", EMAS, ICIDS, ACE's DIMEA), and names that are another event's today: ICOIN still meets beside AINA, "International Conference on Cloud Computing" is CLOUD)
+    { core: "DISC", abbrs: ["WDAG"], former: ["International Workshop on Distributed Algorithms"] },
+    { ccf: "ICPC", core: "ICPC", abbrs: ["IWPC"], former: ["International Workshop on Program Comprehension", "IEEE Workshop on Program Comprehension"] },
+    { ccf: "INTERSPEECH", core: "Interspeech", abbrs: ["ICSLP", "EUROSPEECH"], exact: ["International Conference on Spoken Language Processing", "European Conference on Speech Communication and Technology"] },
+    { ccf: "MoDELS", core: "MODELS", names: ["International Conference on the Unified Modeling Language"] },
+    { core: "EWSN", names: ["European Conference on Wireless Sensor Networks"], former: ["European Workshop on Wireless Sensor Networks"] },
+    { ccf: "ICSSP", core: "ICSSP", names: ["International Conference on Software Process"] },
+    { ccf: "SSE", core: "IEEE SSE", fullOnly: ["IEEE International Conference on Services Computing"] },          // (with the IEEE only: Springer's SCC, since 2018, is the services federation's own, as its CLOUD is)
+    { core: "IPEC", abbrs: ["IWPEC"], former: ["International Workshop on Parameterized and Exact Computation"] },
+    { core: "ITP", abbrs: ["TPHOLs"], names: ["International Conference on Theorem Proving in Higher Order Logics"] },
+    { ccf: "PacificVis", core: "PacificVis", names: ["Asia-Pacific Symposium on Visualization", "International Asia-Pacific Symposium on Visualization"] },
+    { core: "PADS", former: ["Workshop on Parallel and Distributed Simulation"] },
+    { core: "PRIMA", former: ["Pacific Rim International Workshop on Multi-Agents"] },
+    { ccf: "RV", core: "RV", former: ["International Workshop on Runtime Verification"] },
+    { core: "TPDL", abbrs: ["ECDL"], names: ["European Conference on Research and Advanced Technology for Digital Libraries", "European Conference on Digital Libraries"] },
+    { core: "VL/HCC", names: ["IEEE Symposium on Visual Languages"], former: ["IEEE Workshop on Visual Languages"] },
+    { core: "ABZ", volumeAcronyms: ["ZB"], names: ["International Conference of B and Z Users"] },
+    { core: "AofA", names: ["International Conference on Analysis of Algorithms"] },
+    { core: "ArtsIT", names: ["International Conference on Arts and Technology"] },
+    { core: "ATC", names: ["International Conference on Autonomic and Trusted Computing"] },
+    { core: "CIAC", names: ["Italian Conference on Algorithms and Complexity"] },
+    { core: "COG", exact: ["IEEE Conference on Computational Intelligence and Games", "IEEE Symposium on Computational Intelligence and Games"] },
+    { core: "CSEET", names: ["Conference on Software Engineering Education"] },
+    { core: "CW", names: ["International Symposium on Cyberworlds"] },
+    { core: "ECDG", names: ["European Conference on e-Government"] },
+    { core: "GPC", names: ["International Conference on Grid and Pervasive Computing"] },
+    { core: "HealthCom", former: ["International Workshop on Enterprise Networking and Computing in Health Care Industry"] },
+    { core: "IES", former: ["Australia-Japan Joint Workshop on Intelligent and Evolutionary Systems"] },
+    { core: "IJCRS (was RSCTC)", abbrs: ["RSCTC"], names: ["International Conference on Rough Sets and Current Trends in Computing"] },
+    { core: "ISGC", names: ["International Symposium on Grid Computing"] },
+    { core: "MPLR", abbrs: ["PPPJ", "ManLang"], names: ["International Conference on Principles and Practice of Programming in Java", "International Conference on Principles and Practices of Programming on the Java Platform", "International Conference on Managed Languages and Runtimes"] },
+    { core: "OPENSYM", names: ["International Symposium on Wikis"] },
+    { ccf: "QRS", core: "QRS", abbrs: ["QSIC"], names: ["International Conference on Quality Software"] },
+    { core: "Qshine", names: ["International Conference on Quality of Service in Heterogeneous Wired/Wireless Networks"] },
+    { core: "RAMiCS", abbrs: ["RelMiCS"], names: ["International Conference on Relational Methods in Computer Science"] },
+    { ccf: "SACMAT", core: "SACMAT", former: ["ACM Workshop on Role-Based Access Control"] },
+    { core: "SoMeT", names: ["International Conference on Software Methods and Tools"] },
+    { core: "UC", names: ["International Conference on Unconventional Computation"] },
+    // (CCF has it under its old name, CORE under the new one)
+    { ccf: "WICSA", core: "ICSA", names: ["Working IEEE/IFIP Conference on Software Architecture", "International Conference on Software Architecture"] },
+
+    // (2026-12-23: the names under which venues began, from the titles of their own volumes: the years they were a workshop, or another "Symposium on". Of two conferences that became one, both, as
+    // with AAMAS: ICAPS is AIPS and ECP, SANER is WCRE — whose numbering it goes on with — and CSMR, CODES+ISSS and IH&MMSec have both halves in their names)
+    { ccf: "ALT", core: "ALT", former: ["International Workshop on Algorithmic Learning Theory"] },
+    { ccf: "ASAP", names: ["International Conference on Application Specific Array Processors"] },
+    { ccf: "AVI", core: "AVI", former: ["Workshop on Advanced Visual Interfaces"] },
+    { ccf: "CAV", core: "CAV", former: ["International Workshop on Computer Aided Verification"] },
+    { ccf: "CODES+ISSS", names: ["International Symposium on Hardware/Software Codesign", "International Symposium on System Synthesis"], former: ["International Workshop on Hardware/Software Codesign", "International Workshop on Hardware/Software Co-Design"] },
+    { ccf: "COLT", core: "COLT", former: ["Annual Workshop on Computational Learning Theory"] },
+    { ccf: "CP", core: "CP", former: ["International Workshop on Principles and Practice of Constraint Programming"] },
+    { ccf: "DAC", core: "DAC", former: ["Design Automation Workshop"] },
+    { ccf: "DSN", core: "DSN", names: ["International Symposium on Fault-Tolerant Computing"] },
+    { core: "ECMFA", names: ["European Conference on Model Driven Architecture - Foundations and Applications"] },
+    { core: "ECRTS", former: ["Euromicro Workshop on Real-Time Systems"] },
+    { core: "EKAW", former: ["European Knowledge Acquisition Workshop", "European Workshop on Knowledge Acquisition, Modeling and Management"] },
+    { ccf: "EMSOFT", former: ["International Workshop on Embedded Software"] },
+    { ccf: "ETS", core: "ETS", former: ["IEEE European Test Workshop"] },
+    { ccf: "FCCM", names: ["IEEE Symposium on FPGAs for Custom Computing Machines"], former: ["IEEE Workshop on FPGAs for Custom Computing Machines"] },
+    { ccf: "FPL", core: "FPL", former: ["International Workshop on Field-Programmable Logic and Applications"] },
+    { ccf: "GROUP", core: "Group", names: ["Conference on Organizational Computing Systems"] },
+    { ccf: "ICAPS", core: "ICAPS", names: ["International Conference on Artificial Intelligence Planning Systems", "International Conference on Artificial Intelligence Planning and Scheduling"], exact: ["European Conference on Planning"] },
+    { core: "ICER", former: ["International Workshop on Computing Education Research"] },
+    { core: "ICFHR", names: ["International Conference on Frontiers in Handwriting Recognition"], former: ["International Workshop on Frontiers in Handwriting Recognition"] },
+    { core: "IFSA", names: ["International Fuzzy Systems Association World Congress"] },
+    { ccf: "IH&MMSec", core: "IH&MMSec", names: ["International Conference on Information Hiding"], former: ["International Workshop on Information Hiding", "ACM Workshop on Multimedia and Security"] },
+    { ccf: "ILP", core: "ILP", former: ["International Workshop on Inductive Logic Programming"] },
+    { ccf: "IMC", core: "IMC", former: ["ACM SIGCOMM Workshop on Internet Measurement", "ACM SIGCOMM Internet Measurement Workshop"] },
+    { ccf: "IROS", core: "IROS", former: ["IEEE/RSJ International Workshop on Intelligent Robots and Systems"] },
+    { ccf: "ISLPED", core: "ISLPED", names: ["International Symposium on Low Power Design"] },
+    { core: "ISMM", former: ["International Workshop on Memory Management"] },
+    { ccf: "ISSTA", core: "ISSTA", names: ["Symposium on Testing, Analysis, and Verification", "Symposium on Software Testing, Analysis, and Verification"] },
+    { ccf: "LISA", names: ["Large Installation Systems Administration Conference"], exact: ["Systems Administration Conference"] },
+    { core: "MABS", names: ["International Workshop on Multi-Agent-Based Simulation", "International Workshop on Multi-Agent Systems and Agent-Based Simulation"] },
+    { ccf: "MICRO", core: "MICRO", former: ["Annual Workshop on Microprogramming", "Annual Workshop on Microprogramming and Microarchitecture"] },
+    { ccf: "MobileHCI", core: "MobileHCI", names: ["International Symposium on Human-Computer Interaction with Mobile Devices"] },
+    { ccf: "MSWiM", core: "MSWIM", former: ["ACM International Workshop on Modeling, Analysis and Simulation of Wireless and Mobile Systems"] },
+    { ccf: "NOSSDAV", core: "NOSSDAV", names: ["International Workshop on Network and Operating Systems Support for Digital Audio and Video"] },
+    { ccf: "NSPW", core: "NSPW", names: ["Workshop on New Security Paradigms"] },
+    { ccf: "PAM", core: "PAM", former: ["Passive and Active Measurement Workshop", "International Workshop on Passive and Active Network Measurement"] },
+    { core: "PRDC", names: ["Pacific Rim International Symposium on Fault-Tolerant Systems"] },
+    { ccf: "SAC", core: "SAC", former: ["International Workshop on Selected Areas in Cryptography"] },
+    { ccf: "SANER", core: "SANER", names: ["Working Conference on Reverse Engineering", "European Conference on Software Maintenance and Reengineering", "IEEE Conference on Software Maintenance, Reengineering, and Reverse Engineering"] },
+    { core: "SEA", former: ["International Workshop on Experimental and Efficient Algorithms", "International Workshop on Experimental Algorithms"] },
+    { ccf: "SIGSPATIAL", core: "SIGSPATIAL", former: ["ACM Workshop on Advances in Geographic Information Systems", "ACM International Workshop on Advances in Geographic Information Systems"] },
+    { core: "SPIRE", former: ["South American Workshop on String Processing"] },
+    { ccf: "SSDBM", core: "SSDBM", names: ["International Conference on Statistical and Scientific Database Management"] },
+    { ccf: "SSTD", core: "SSTD", names: ["International Symposium on Large Spatial Databases", "International Symposium on Spatial Databases"] },
+    { core: "TACAS", former: ["International Workshop on Tools and Algorithms for the Construction and Analysis of Systems"] },
+    { ccf: "UbiComp", names: ["International Symposium on Handheld and Ubiquitous Computing"] },
+    { ccf: "UIST", core: "UIST", names: ["ACM SIGGRAPH Symposium on User Interface Software"] },
+    { ccf: "WINE", former: ["International Workshop on Internet and Network Economics"] },
+
+    // (2026-12-23: the names Springer gives the conferences of its volumes, which Scholar prints for their papers, where the lists word them another way: scripts/links/names.mjs. Not taken: names that
+    // are another event's too — "International Conference on Extended Reality" is XR Salento more often than ICXR)
+    { core: "AAIM", names: ["International Conference on Algorithmic Applications in Management"] },
+    { core: "ABZ", names: ["International Conference on Rigorous State-Based Methods", "International Conference on Abstract State Machines, Alloy, B, TLA, VDM, and Z"] },
+    { core: "ADBIS", names: ["European Conference on Advances in Databases and Information Systems", "East European Conference on Advances in Databases and Information Systems"] },
+    { core: "Algosensors", names: ["International Symposium on Algorithms and Experiments for Wireless Sensor Networks", "International Symposium on Algorithms and Experiments for Sensor Systems, Wireless Networks and Distributed Robotics"], former: ["International Workshop on Algorithmic Aspects of Wireless Sensor Networks"] },
+    { ccf: "APPT", names: ["International Symposium on Advanced Parallel Processing Technologies"], former: ["International Workshop on Advanced Parallel Processing Technologies"] },
+    { ccf: "BlockSys", names: ["International Conference on Blockchain and Trustworthy Systems", "International Conference on Blockchain, Metaverse and Trustworthy Systems"] },
+    { core: "CAINE", names: ["International Conference on Computer Applications in Industry and Engineering"] },
+    { core: "CASC", former: ["International Workshop on Computer Algebra in Scientific Computing"] },
+    { core: "CICLING", names: ["International Conference on Computational Linguistics and Intelligent Text Processing"] },
+    { core: "CiE", names: ["Conference on Computability in Europe"] },
+    { core: "CPAIOR", names: ["International Conference on Integration of Constraint Programming, Artificial Intelligence, and Operations Research", "International Conference on Integration of AI and OR Techniques in Constraint Programming"] },
+    { core: "CRITIS", names: ["International Workshop on Critical Information Infrastructure Security", "International Conference on Critical Information Infrastructures Security"] },
+    { core: "DATA", names: ["International Conference on Data Management Technologies and Applications"] },
+    { core: "DaWaK", names: ["International Conference on Big Data Analytics and Knowledge Discovery"] },
+    { core: "DBSEC", names: ["IFIP Annual Conference on Data and Applications Security and Privacy", "Working Conference on Data and Applications Security"] },
+    { ccf: "ECIR", core: "ECIR", names: ["European Conference on IR Research"] },
+    { core: "ECSQARU", names: ["European Conference on Symbolic and Quantitative Approaches with Uncertainty"] },
+    { core: "EDOC", names: ["International Conference on Enterprise Design, Operations, and Computing"] },
+    { core: "ETHICOMP", names: ["International Conference on the Ethical and Social Impacts of ICT"] },
+    { core: "EvoMUSART", reach: "music", names: ["International Conference on Computational Intelligence in Music, Sound, Art and Design", "International Conference on Evolutionary and Biologically Inspired Music, Sound, Art and Design"] },
+    { core: "FASE", names: ["International Conference on Foundations and Formal Methods for Software and Systems"] },          // (its name since 2026)
+    { ccf: "FC", core: "FC", names: ["International Conference on Financial Cryptography"] },
+    { ccf: "FORTE", core: "FORTE", names: ["International Conference on Formal Techniques for Networked and Distributed Systems", "Formal Techniques for Distributed Systems"] },
+    { core: "GD", names: ["International Symposium on Graph Drawing and Network Visualization"] },
+    { core: "ICEC", coreName: "International Conference on Entertainment Computing", names: ["Joint International Conference on Entertainment Computing and Serious Games"] },
+    { core: "ICGT", names: ["International Conference on Graph Transformation"] },
+    { ccf: "ICSR", core: "ICSR", names: ["International Conference on Software and Software Reuse", "International Conference on Software and Systems Reuse"] },
+    { core: "IEA/AIE", names: ["International Conference on Industrial, Engineering and Other Applications of Applied Intelligent Systems"] },
+    { core: "IIWAS", names: ["International Conference on Information Integration and Web Intelligence"] },
+    { core: "IJCRS (was RSCTC)", abbrs: ["IJCRS"] },
+    { ccf: "IJTCS-FAW", names: ["International Conference on Frontiers in Algorithmics"], former: ["International Workshop on Frontiers in Algorithmics"] },
+    { core: "iLRN", names: ["International Conference on Immersive Learning"] },
+    { core: "IPMU", names: ["International Conference on Information Processing and Management of Uncertainty in Knowledge-Based Systems"] },
+    { ccf: "ISC", core: "ISC", coreName: "Information Security Conference", exact: ["International Conference on Information Security"] },
+    { core: "ISMIS", names: ["International Symposium on Methodologies for Intelligent Systems"] },
+    { core: "IWCIA", names: ["International Workshop on Combinatorial Image Analysis"] },
+    { core: "IWDW", names: ["International Workshop on Digital Forensics and Watermarking"] },
+    { core: "IWOCA", names: ["International Workshop on Combinatorial Algorithms"] },
+    { core: "JELIA", former: ["European Workshop on Logics in Artificial Intelligence"] },
+    { core: "LPNMR", names: ["International Conference on Logic Programming and Nonmonotonic Reasoning"] },
+    { core: "MEDES", exact: ["International Conference on Management of Digital"] },          // (so it is printed: "… EcoSystems" is cut off)
+    { core: "MIG", names: ["International Conference on Motion in Games"], former: ["International Workshop on Motion in Games"] },
+    { core: "MODELSWARD", names: ["International Conference on Model-Based Software and Systems Engineering"] },
+    { core: "MOMM", names: ["International Conference on Advances in Mobile Computing and Multimedia Intelligence"] },
+    { core: "NeSy", names: ["International Conference on Neural-Symbolic Learning and Reasoning"] },
+    { core: "NLDB", names: ["International Conference on Applications of Natural Language to Information Systems"] },
+    { ccf: "NLPCC", names: ["National CCF Conference on Natural Language Processing and Chinese Computing"] },
+    { core: "Petri Nets", names: ["International Conference on Applications and Theory of Petri Nets and Concurrency"] },
+    { core: "PKAW", names: ["Principle and Practice of Data and Knowledge Acquisition Workshop"] },
+    { ccf: "PKC", core: "PKC", names: ["International Conference on Practice and Theory in Public Key Cryptography"] },
+    { core: "ProvSec", names: ["International Conference on Provable and Practical Security"] },
+    { core: "Qshine", names: ["International Conference on Quality, Reliability, Security and Robustness in Heterogeneous Systems", "International Conference on Quality, Reliability, Security and Robustness in Heterogeneous Networks"] },
+    { core: "RAMiCS", names: ["International Conference on Relational and Algebraic Methods in Computer Science"] },
+    { core: "RC", former: ["International Workshop on Reversible Computation"] },
+    { ccf: "REFSQ", core: "REFSQ", names: ["International Working Conference on Requirements Engineering: Foundation for Software Quality"] },
+    { core: "RoboCup", names: ["Robot World Cup"] },
+    { core: "SASHIMI", former: ["International Workshop on Simulation and Synthesis in Medical Imaging"] },
+    { core: "SECRYPT", exact: ["International Conference on Security and Cryptography"] },
+    { ccf: "SecureComm", core: "SecureComm", names: ["International Conference on Security and Privacy in Communication Systems"] },
+    { ccf: "SETTA", names: ["International Symposium on Dependable Software Engineering: Theories, Tools, and Applications"] },
+    { core: "SOFSEM", names: ["International Conference on Current Trends in Theory and Practice of Informatics"] },
+    { core: "SSPR", former: ["Joint IAPR International Workshops on Statistical Techniques in Pattern Recognition and Structural and Syntactic Pattern Recognition", "Joint IAPR International Workshop on Structural, Syntactic, and Statistical Pattern Recognition"] },
+    { core: "SSS", names: ["International Symposium on Stabilizing, Safety, and Security of Distributed Systems", "International Symposium on Self-Stabilizing Systems"] },
+    { core: "TABLEAUX", names: ["International Conference on Automated Reasoning with Analytic Tableaux and Related Methods"] },
+    { core: "TrustBus", names: ["International Conference on Trust and Privacy in Digital Business"] },
+    { core: "WALCOM", names: ["International Conference and Workshops on Algorithms and Computation"], former: ["International Workshop on Algorithms and Computation"] },
+    { ccf: "WASA", names: ["International Conference on Wireless Algorithms, Systems, and Applications"] },
+    { ccf: "WebDB", former: ["International Workshop on the World Wide Web and Databases"] },
+    { core: "WISTP", names: ["IFIP International Conference on Information Security Theory and Practice"] },
+    { core: "XP", names: ["International Conference on Agile Processes in Software Engineering and Extreme Programming"] },
+
+    // (2026-12-23: the IEEE's own titles, read off a list of its unranked volumes that are near a listed name; ASE's volumes are counted from the first Knowledge-Based Software Assistant conference)
+    { ccf: "S&P", core: "SP", names: ["IEEE Computer Society Symposium on Research in Security and Privacy"] },
+    { ccf: "ASE", core: "ASE", names: ["Knowledge-Based Software Engineering Conference"] },
+    { ccf: "SECON", core: "SECON", names: ["IEEE Communications Society Conference on Sensor and Ad Hoc Communications and Networks", "IEEE Communications Society on Sensor and Ad Hoc Communications and Networks"] },
+    { ccf: "MSST", names: ["IEEE Symposium on Mass Storage Systems", "IEEE Conference on Mass Storage Systems and Technologies"] },
+    { ccf: "ACSAC", core: "ACSAC", names: ["Aerospace Computer Security Applications Conference"] },
+    { ccf: "LCN", core: "LCN", names: ["IEEE Local Computer Network Conference"] },
+    { ccf: "WISA", names: ["Web Information System and Application Conference"] },
+    { ccf: "JCC", names: ["IEEE International Conference on Joint Cloud Computing"] },
+    { ccf: "MASCOTS", core: "MASCOTS", names: ["IEEE International Symposium on Modeling, Analysis, and Simulation"] },
+    { core: "HSI", names: ["International Conference on Human System Interactions"] },
+    { core: "AICCSA", exact: ["IEEE International Conference on Computer Systems and Applications"] },
+    { core: "AVSS", names: ["IEEE International Conference on Video and Signal Based Surveillance"] },
+    { core: "DeSE", names: ["Developments in E-systems Engineering"] },
+    { core: "VTC", names: ["IEEE Vehicular Technology Conference Fall", "IEEE Vehicular Technology Conference Spring"] },
+    { core: "DSD", names: ["Euromicro Symposium on Digital Systems Design"] },
+    { core: "FDL", names: ["Forum on Specification, Verification and Design Languages"] },
+    { core: "ICCSA", names: ["International Conference on Computational Sciences and Its Applications"] },
+    { core: "Mobiquitous", names: ["International Conference on Mobile and Ubiquitous Systems: Networking and Services"] },
+    { core: "LANMAN", names: ["IEEE International Symposium on Local and Metropolitan Area Networks"], former: ["IEEE Workshop on Local and Metropolitan Area Networks"] },
+    { ccf: "IJCNN", core: "IJCNN", names: ["IEEE-INNS-ENNS International Joint Conference on Neural Networks"] },
+    { ccf: "IROS", core: "IROS", names: ["IEEE/RSJ International Conference on Intelligent Robot and Systems"] },
+    { core: "KES", names: ["International Conference on Knowledge-Based Intelligent Electronic Systems"] },
+    { core: "CLEI", names: ["Conferencia Latinoamericana en Informática"] },
+
     // (2026-12-23: the ACM's own titles of listed conferences' volumes that no name above fits, read off a list of its unranked volumes that are near a listed name)
     { core: "MIG", names: ["ACM SIGGRAPH Conference on Motion in Games", "International Conference on Motion, Interaction, and Games", "Motion, Interaction and Games"] },
     { core: "CHIIR", names: ["Conference on Human Information Interaction and Retrieval"] },
@@ -623,14 +817,19 @@
     { core: "ETHICOMP", names: ["Ethical and Social Impacts of Information and Communication Technology"] },
     { core: "WAW", names: ["Modelling and Mining Networks"] },
     // unranked events that a ranked venue's name would otherwise claim (found by running the names of the most-cited conferences through the matcher);
-    // JCC is the exception that proves the rule: CCF ranks the JointCloud conference, but the words of "IEEE … Joint Cloud Computing (JCC)" boil down to IEEE CLOUD's — no badge is better than that one
     { ccf: "SCIS", kind: "J", volumeYear: [2023, 66] },
     { ccf: "JCST", kind: "J", volumeYear: [2019, 34] },
+    // (the services federation's conferences, at Springer since 2018; "International Conference on Cloud Computing" was before that, and is, the name of the EAI's CloudComp and once of CloudCom)
+    { shadow: [{ name: "International Conference on Web Services", since: 2018 }, { name: "International Conference on Big Data", since: 2018 }, { name: "World Congress on Services", since: 2018 }, { name: "International Conference on Cloud Computing" }] },
+    // (2026-12-23: from the names of the 2,264 conferences of Springer's volumes: scripts/links/names.mjs)
+    { shadow: [{ name: "Computer Vision Conference" }, { name: "Intelligent Systems Conference" }, { name: "International Conference on Intelligent Systems", not: "(is" }, { name: "International Conference on Security and Privacy" }, { name: "International Conference on Information Security and Cryptology", not: "inscrypt" },
+      { acronym: "ICCCN", with: "computing and communication networks" }, { acronym: "CIS", with: "congress on intelligent systems" }, { acronym: "ICBC", with: "conference on blockchain (icbc" }, { acronym: "CIT", with: "intelligent information technology" },
+      { acronym: "ISDA", with: "digital applications" }, { acronym: "ICMLA", with: "machine learning algorithms" }] },
     { shadow: [{ name: "AI" }, { name: "IoT" }, { acronym: "FPGA", with: "fpga world" }, // (2026-12-22: events that share an acronym and a word of the subject with a listed venue, from the titles of Springer's volumes)
       { acronym: "DIS", with: "dynamics of information" }, { acronym: "ACC", with: "computing and communications" }, { acronym: "CISIS", with: "security for information systems" }, { acronym: "CISIS", with: "soco" }, { acronym: "ICIP", with: "on information processing" },
       { acronym: "HSI", with: "social issues" }, { acronym: "ACSAC", with: "architecture" }, { acronym: "PST", with: "kdd" }, { acronym: "PACT", with: "parallel computing technologies" }, { acronym: "BigData", with: "ccf conference" }, { acronym: "WISE", with: "information security education" }, { acronym: "WISE", with: "ifip" },
       { acronym: "ICIS", with: "intelligence science" }, { acronym: "BigData", with: "held as part of the services" }, { acronym: "ITC", with: "teletraffic" }, { acronym: "ALIFE", with: "cooperative intelligent" }, { acronym: "IDEAS", with: "geoinformatics" }, { acronym: "IPEC", with: "conference proceedings ipec" }, { name: "Multi-Agent Systems" }, { name: "Multiagent Systems" }, { name: "Digital Games Research Association" }, { acronym: "CIDM", with: "international conference on cidm" }, { acronym: "ISI", with: "intelligent informatics" }, { acronym: "ICALP", with: "arabic" }, { acronym: "ICIS", with: "communications security" }, { acronym: "ICCI", with: "computing and information" }, { acronym: "CISIS", with: "iceute" }, { acronym: "CVC", with: "computer vision conference" }, { acronym: "ISPA", with: "image and signal" }, { acronym: "ICCS", with: "on computer systems" }, { name: "Symposium on Computer Systems" },
-      { name: "Computer Animation" }, { name: "Conference on Computer Animation" }, { text: "bioinformatics research and applications", not: "symposium" }, { text: "artificial intelligence and education" }, { text: "artificial intelligence for education" }, { acronym: "SSS", with: "systems security" }, { acronym: "IES", with: "embedded systems" }, { acronym: "SDM", with: "secure data management" }, { acronym: "ICECCS", with: "communication systems" }, { acronym: "ARES", with: "cross domain" }, "ICISC", "NCVPRIPG", { name: "Privacy, Security, and Trust in KDD" }, { name: "Computer Vision, Pattern Recognition, Image Processing, and Graphics" },
-      { acronym: "WISA", with: "security" }, { acronym: "ISC", with: "supercomputing" }, { acronym: "ISC", with: "cryptology" }, { acronym: "ICCC", with: "communications" }, { acronym: "ICCC", with: "cybernetics" }, { acronym: "SPIN", with: "physics" }, { name: "ACM Symposium on Applied Computing" }, { name: "Symposium on Applied Computing" }, { acronym: "ICCC", with: "cognitive" }, { acronym: "ICWS", with: "held as part of the services" }, { acronym: "CLOUD", with: "held as part of the services" }, { acronym: "CLOUD", with: "smart computing frontier" }, { acronym: "ICBC", with: "smart computing frontier" }, { acronym: "ICWS", with: "smart computing frontier" }, { acronym: "SERVICES", with: "held as part of the services" }, { acronym: "SERVICES", with: "smart computing frontier" }, { acronym: "ICST", with: "on science" }, { acronym: "ACE", with: "ace '90" }, { acronym: "NPC", with: "personal communications" }, { acronym: "ICDS", with: "power system" }, { acronym: "ICICS", with: "communications and signal processing" }, { acronym: "ISCC", with: "creative computing" }, { acronym: "ICBC", with: "held as part of the services" }, { name: "Annual Technical Conference" }, { name: "Virtual Reality International Conference" }, { name: "International Conference on Virtual Reality" }, { name: "International Symposium on Computer Vision" }, { name: "International Symposium on Computers in Education" }, { name: "IEEE Region 10 Symposium" }, { name: "Annual Information Security Symposium" }, { name: "International Conference on Communications" }, { name: "International Conference on Networking" }, { acronym: "BigData", with: "congress" }, { acronym: "ICDM", with: "industrial" }, { acronym: "IAS", with: "industry" }, { acronym: "ICC", with: "cartographic" }, { acronym: "EURO", with: "asic" }, { acronym: "CIS", with: "cybernetic intelligent" }, { acronym: "ICIS", with: "systems" }, { acronym: "ICCE", with: "consumer" }, { acronym: "ICCE", with: "berlin" }, { name: "Proceedings of the ACM on Computer Graphics and Interactive Techniques" }, "SIGIR-AP", "ICAI", "ICAIE", "SIIE", "ISCTURKEY", "ISCTurkiye", "ICONIC", "ICSyS", { acronym: "ICCS", with: "circuits" }, { acronym: "ICCAS", with: "circuits" }, "ANNSIM", { acronym: "MAS", with: "simulation" }, "CISP", "TENSYMP", "ASYU", "CAI", "ICTIR", "ISCISC", "ICCIT", "COMM", "ICNLP", "MODSIM", "ONCON", "IntelliSys", "ICALTE", "ICSOFT-PT", { acronym: "JCC", with: "joint cloud" }, { acronym: "ICICS", with: "communication systems" }, "ICOIN", { acronym: "SOCC", with: "soc conference" }, { acronym: "SOCC", with: "system-on-chip" }] }
+      { name: "Computer Animation" }, { name: "Conference on Computer Animation" }, { text: "dagstuhl seminar" }, { text: "new trends in databases and information systems" }, { text: "bioinformatics research and applications", not: "symposium" }, { text: "artificial intelligence and education" }, { text: "artificial intelligence for education" }, { acronym: "SSS", with: "systems security" }, { acronym: "IES", with: "embedded systems" }, { acronym: "SDM", with: "secure data management" }, { acronym: "ICECCS", with: "communication systems" }, { acronym: "ARES", with: "cross domain" }, "ICISC", "NCVPRIPG", { name: "Privacy, Security, and Trust in KDD" }, { name: "Computer Vision, Pattern Recognition, Image Processing, and Graphics" },
+      { acronym: "WISA", with: "security" }, { acronym: "ISC", with: "supercomputing" }, { acronym: "ISC", with: "cryptology" }, { acronym: "ICCC", with: "communications" }, { acronym: "ICCC", with: "cybernetics" }, { acronym: "SPIN", with: "physics" }, { name: "ACM Symposium on Applied Computing" }, { name: "Symposium on Applied Computing" }, { acronym: "ICCC", with: "cognitive" }, { acronym: "ICWS", with: "held as part of the services" }, { acronym: "CLOUD", with: "held as part of the services" }, { acronym: "CLOUD", with: "smart computing frontier" }, { acronym: "ICBC", with: "smart computing frontier" }, { acronym: "ICWS", with: "smart computing frontier" }, { acronym: "SERVICES", with: "held as part of the services" }, { acronym: "SERVICES", with: "smart computing frontier" }, { acronym: "ICST", with: "on science" }, { acronym: "ACE", with: "ace '90" }, { acronym: "NPC", with: "personal communications" }, { acronym: "ICDS", with: "power system" }, { acronym: "ICICS", with: "communications and signal processing" }, { acronym: "ISCC", with: "creative computing" }, { acronym: "ICBC", with: "held as part of the services" }, { name: "Annual Technical Conference" }, { name: "Virtual Reality International Conference" }, { name: "International Conference on Virtual Reality" }, { name: "International Symposium on Computer Vision" }, { name: "International Symposium on Computers in Education" }, { name: "IEEE Region 10 Symposium" }, { name: "Annual Information Security Symposium" }, { name: "International Conference on Communications" }, { name: "International Conference on Networking" }, { acronym: "BigData", with: "congress" }, { acronym: "ICDM", with: "industrial" }, { acronym: "IAS", with: "industry" }, { acronym: "ICC", with: "cartographic" }, { acronym: "EURO", with: "asic" }, { acronym: "CIS", with: "cybernetic intelligent" }, { acronym: "ICIS", with: "systems" }, { acronym: "ICCE", with: "consumer" }, { acronym: "ICCE", with: "berlin" }, { name: "Proceedings of the ACM on Computer Graphics and Interactive Techniques" }, "SIGIR-AP", "ICAI", "ICAIE", "SIIE", "ISCTURKEY", "ISCTurkiye", "ICONIC", "ICSyS", { acronym: "ICCS", with: "circuits" }, { acronym: "ICCAS", with: "circuits" }, "ANNSIM", { acronym: "MAS", with: "simulation" }, "CISP", "TENSYMP", "ASYU", "CAI", "ICTIR", "ISCISC", "ICCIT", "COMM", "ICNLP", "MODSIM", "ONCON", "IntelliSys", "ICALTE", "ICSOFT-PT", { acronym: "ICICS", with: "communication systems" }, "ICOIN", { acronym: "SOCC", with: "soc conference" }, { acronym: "SOCC", with: "system-on-chip" }] }
   ];
 });

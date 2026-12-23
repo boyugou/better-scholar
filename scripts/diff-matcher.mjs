@@ -39,6 +39,8 @@ try {
   const titles = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(root, "test/fixtures/venues.expected.json"), "utf8"))));
   const extra = path.join(root, "test/fixtures/real-titles.txt");
   if (fs.existsSync(extra)) for (const line of fs.readFileSync(extra, "utf8").split("\n")) if (line) titles.add(line);
+  const springer = path.join(root, "test/fixtures/springer-conferences.json");
+  if (fs.existsSync(springer)) for (const [name, acronym] of JSON.parse(fs.readFileSync(springer, "utf8"))) { titles.add(`${name}, 100-115, 2021`); if (acronym) titles.add(`${name} (${acronym}), 100-115, 2021`); }
 
   const brief = (r) => [r.ccf && `CCF ${r.ccf.tier} ${r.ccf.abbr || r.ccf.name}`, r.core && `CORE ${r.core.rank} ${r.core.abbr}`].filter(Boolean).join(" · ");
   const lost = [], moved = [], gained = [];

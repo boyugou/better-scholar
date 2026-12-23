@@ -82,16 +82,17 @@ const resolver = require(join(root, "src", "lib", "venues.js")).createResolver({
     return n;
   };
   const table = (rows, id) => links.pack(Object.entries(rows).map(([k, title]) => [id(k), place(title)]).filter(([k]) => k));
-  const rows = (kind) => links.packRows(Object.entries(kind).flatMap(([title, text]) => { const v = place(title); return v ? readRows(text).map(([from, to]) => [from, to, v]) : []; }).sort((a, b) => a[0] - b[0]));
   // (a volume of no listed venue at all: a row of `venues` with neither list)
   const nowhere = venues.push([-1, -1]);
+  const rows = (kind, others = "") => links.packRows([...Object.entries(kind).flatMap(([title, text]) => { const v = place(title); return v ? readRows(text).map(([from, to]) => [from, to, v]) : []; }),
+    ...readRows(others).map(([from, to]) => [from, to, nowhere])].sort((a, b) => a[0] - b[0]));
   const codes = {};
   for (const [k, title] of Object.entries(linkFile.codes)) codes[k] = place(title);
   const payload = {
     meta: { read: linkFile.meta.read },
     acm: links.pack([...Object.entries(linkFile.acm).map(([k, title]) => [+k, place(title)]), ...linkFile.acmBeside.map((k) => [k, 0]), ...linkFile.acmOther.map((k) => [k, nowhere])]),
     books: table(linkFile.books, links.bookNumber), springerJournals: table(linkFile.springerJournals, Number), issn: table(linkFile.issn, links.issnNumber), pmlr: table(linkFile.pmlr, Number),
-    ieee: rows(linkFile.ieee), acmPapers: rows(linkFile.acmPapers), papers: rows(linkFile.papers), codes, venues
+    ieee: rows(linkFile.ieee), ieeeTo: linkFile.ieeeTo, acmPapers: rows(linkFile.acmPapers, linkFile.acmPapersOther), papers: rows(linkFile.papers), codes, venues
   };
   emit("links.js", "links", payload, "data/links-2026.json");
 }

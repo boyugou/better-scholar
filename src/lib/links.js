@@ -240,7 +240,7 @@
         return m.ccf || m.core ? resolver.rows(m.ccf && m.ccf.name, m.core && m.core.name, "link", m.ccf && m.ccf.kind) : { unlisted: true };          // (the whole name, and no list has it)
       }
       let m;
-      if (host === "ieeexplore.ieee.org" && (m = /\/document\/(\d+)/.exec(path))) return paperAt("ieee", +m[1]);
+      if (host === "ieeexplore.ieee.org" && (m = /\/document\/(\d+)/.exec(path))) return paperAt("ieee", +m[1]) || (data && +m[1] <= data.ieeeTo ? { unlisted: true } : null);          // (up to that number, every paper of a listed venue is in the table)
       if (host === "aclanthology.org" && (m = /^\/(?:anthology\/)?(?:(\d{4}\.[a-z0-9]+-[a-z0-9]+)\.\d+|(W\d{2}-\d{2})\d{2}|([A-Z]\d{2}-\d)\d{3})/.exec(path))) return code("acl:" + (m[1] || m[2] || m[3]));          // (the old numbers of workshops, W14-5001, have two digits for the volume)
       if (host === "proceedings.mlr.press" && (m = /^\/v(\d+)\//.exec(path))) return venueAt(table("pmlr").get(+m[1]));
       if (/(?:^|\.)(?:sciencedirect|elsevier)\.com$/.test(host) && (m = /\/pii\/S?(\d{7}[\dX])\d/i.exec(path))) return isIssn(m[1]) ? journalAt("issn", issnNumber(m[1])) : null;

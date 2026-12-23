@@ -114,7 +114,7 @@ Most entries are right as they are; the errors are among them, the largest group
 
 **The differential is a script.** `test/fixtures/real-titles.txt` holds 50,000+ more real titles from the two public
 sources above (one per line, no expected answer) and `npm run diff:matcher [<commit>]` (`scripts/diff-matcher.mjs`)
-resolves those and the 22,000+ corpus lines with the matcher of that commit (default `HEAD`) and with the working tree:
+resolves those, the conference names of `test/fixtures/springer-conferences.json` and the 22,000+ corpus lines with the matcher of that commit (default `HEAD`) and with the working tree:
 *LOST* (a badge gone), *MOVED* (another venue's badge) and, with `--gains`, *GAIN*. Each LOST and MOVED line is a wrong
 badge removed on purpose or a regression; the unit tests never see the second kind. `npm run pull:titles`
 (`scripts/pull-real-titles.mjs`) refreshes the file from Crossref and OpenAlex, resumably, into the git-ignored
@@ -227,6 +227,8 @@ pushes `gh-pages` (no CI involved). Its build reads this repository (`EXT_DIR`, 
    It goes on where it was stopped, and it counts every year of a source against Crossref's own total: a line that says `SHORT` means *run it again*. The ACL Anthology's venue pages and PMLR's front page are read with `node scripts/page-cache.mjs <address>`.
 2. `node scripts/links/build.mjs --odd` lists the titles that say more than their venue's name. Read them: a companion volume that does not say so goes into `NOT` in that file, a
    word that marks one into `SECONDARY` in `src/lib/venues.js`.
+   `node scripts/links/build.mjs --chapters` lists the volumes that only the records of their chapters place at a listed conference: `beside` it, `known` by it, or `left` out for you to decide (`KNOWN_BY_CHAPTERS`, `OF_ANOTHER` in that file).
+   `node scripts/links/names.mjs` compares each conference name in those records with the ranks of its volumes: a name under `missed` wants an alias, one under `other` has another venue's rank and may want a `shadow`. With `--write` it renews `test/fixtures/springer-conferences.json`; read what `npm run test:update` then puts there.
 3. `node scripts/links/build.mjs`, `npm run data`, then `node scripts/links/check.mjs`: it measures the table on random papers that were not used to build it and lists every one where
    the address and the paper's own venue disagree.
 

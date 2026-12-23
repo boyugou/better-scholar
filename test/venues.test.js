@@ -237,7 +237,7 @@ test("every alias points at a real dataset row", () => {
       assert.ok(hit.length, `CCF row not found for alias ${JSON.stringify(a.ccf)} (${kind})`);
     }
     if (a.core) {
-      const hit = core.venues.filter((v) => venues.squash(v.acronym) === venues.squash(a.core) && (!a.coreRank || v.rank === a.coreRank));
+      const hit = core.venues.filter((v) => venues.squash(v.acronym) === venues.squash(a.core) && (!a.coreRank || v.rank === a.coreRank) && (!a.coreName || v.name === a.coreName));
       assert.ok(hit.length, `CORE row not found for alias ${JSON.stringify(a.core)}`);
     }
     assert.ok(a.ccf || a.core, "alias needs a target");
@@ -270,6 +270,18 @@ test("snapshot: every venue string in the real-profile corpora", () => {
   }
   for (const raw of Object.keys(expected)) if (!(raw in actual)) diffs.push(`gone    ${JSON.stringify(raw)}`);
   assert.equal(diffs.length, 0, "venue results changed (review, then run `npm run test:update`):\n" + diffs.slice(0, 40).join("\n"));
+});
+
+// test/fixtures/springer-conferences.json: the 2,264 conferences of Springer's volumes since 2016 by the names and acronyms Springer gives them, which are what Scholar prints for their papers
+// (scripts/links/names.mjs --write). Each has the ranks its line gets and, where they differ, those of the line with the acronym behind the name. Most are on neither list: a rank is as wrong there
+// as a missing one is at the others.
+test("snapshot: the conferences of Springer's volumes, by the names Springer gives them", () => {
+  const file = path.join(FIX, "springer-conferences.json"), rows = JSON.parse(fs.readFileSync(file, "utf8"));
+  assert.ok(rows.length > 2200, `${rows.length} conferences`);
+  const now = rows.map(([name, acronym]) => { const a = brief(`${name}, 100-115, 2021`), b = acronym ? brief(`${name} (${acronym}), 100-115, 2021`) : a; return a === b ? [name, acronym, a] : [name, acronym, a, b]; });
+  if (process.env.UPDATE_SNAPSHOTS) { fs.writeFileSync(file, "[\n" + now.map((r) => " " + JSON.stringify(r)).join(",\n") + "\n]\n"); return; }
+  const diffs = now.filter((r, i) => JSON.stringify(r) !== JSON.stringify(rows[i])).map((r) => `${r[0]} (${r[1]}): ${JSON.stringify(rows.find((x) => x[0] === r[0] && x[1] === r[1]).slice(2))} -> ${JSON.stringify(r.slice(2))}`);
+  assert.equal(diffs.length, 0, "results changed (review, then run `npm run test:update`):\n" + diffs.slice(0, 40).join("\n"));
 });
 
 // Scholar's own DOM prints truncated venues as "… California …, 2009" (a no-break space
@@ -516,7 +528,7 @@ test("an unranked event named by its own acronym gets no badge from the ranked v
     "International Conference on Computer and Information Technology (ICCIT)"
   ]) assert.equal(brief(x), "", x);
   // the ranked venues themselves, with and without their own acronym
-  assert.equal(brief("2022 IEEE International Conference on Joint Cloud Computing (JCC), 79-88, 2022"), "");   // two real rows of the corpora: not IEEE CLOUD (CCF's own JCC is the same event, but its words boil down to CLOUD's)
+  assert.equal(brief("2022 IEEE International Conference on Joint Cloud Computing (JCC), 79-88, 2022"), "CCF C JCC");   // two real rows of the corpora: CCF's own JCC, not IEEE CLOUD
   assert.equal(brief("International Conference on Computational Creativity (ICCC)"), "CORE C ICCC");
   assert.equal(brief("IEEE Region 10 Conference (TENCON)"), "CORE C Tencon");
   assert.equal(brief("IEEE Conference on Computer Communications (INFOCOM)"), "CCF A INFOCOM · CORE A* INFOCOM");
@@ -529,7 +541,9 @@ test("an unranked event's acronym inside the name shadows it too: the Iranian IS
   assert.equal(brief("2014 11th International ISC Conference on Information Security and Cryptology"), "");
   assert.equal(brief("2013 10th International ISC Conference on Information Security and Cryptology (ISCISC)"), "");
   // Inscrypt itself, and the Information Security Conference (ISC) of Springer's series, keep theirs
-  assert.equal(brief("International Conference on Information Security and Cryptology, 2018"), "CCF C Inscrypt");
+  assert.equal(brief("International Conference on Information Security and Cryptology, 2018"), "", "Springer's records have the name for 11 volumes of Inscrypt and 10 of ICISC, Seoul's");
+  assert.equal(brief("International Conference on Information Security and Cryptology (Inscrypt), 2018"), "CCF C Inscrypt");
+  assert.equal(brief("International Conference on Information Security and Cryptology (ICISC), 2018"), "");
   assert.equal(brief("Information Security and Cryptology: 15th International Conference, Inscrypt 2019"), "CCF C Inscrypt");
   assert.match(brief("Information Security: 23rd International Conference, ISC 2020, Bali, Indonesia"), /^CCF C ISC/);
 });
@@ -952,7 +966,9 @@ test("Springer's series form 'Series–ACRONYM YEAR' names the event by its acro
 });
 
 test("two lists that read the same words as different venues claim neither; an event word never decides for a name read without its organisation", () => {
-  assert.equal(brief("International Conference on Information Security, 237-254, 2014"), "", "IFIP's SEC (CCF) and Springer's ISC (CORE) share it once the organisation is dropped");
+  // (ISC, by the name Springer gives it, at volume after volume; IFIP's SEC says "IFIP", and never only this)
+  assert.equal(brief("International Conference on Information Security, 237-254, 2014"), "CCF C ISC · CORE C ISC");
+  assert.doesNotMatch(brief("IFIP International Conference on Information Security, 1-10, 2005"), /ISC/);
   assert.equal(brief("Proceedings of the 21st International Symposium on Principles and Practice …, 2019"), "", "CCF's PPoPP and CORE's PPDP both begin so");
   assert.equal(brief("Proceedings of 16th International Conference on Distributed Computing …, 1996"), "", "CORE has ICDCS and DCOSS, CCF only ICDCS: the visible words fit both");
   assert.equal(brief("Proceedings of the second International Conference on Web Information …, 2001"), "CCF B WISE · CORE B WISE");
@@ -988,7 +1004,7 @@ test("review: a series title announces a conference, a sponsor names the communi
 test("an acronym in a cut-off name whose other words are not the venue's is not the venue; a place and a publisher is no venue; names Scholar prints in another form", () => {
   assert.equal(brief("Proceedings of the 14th annual ACM SIGCSE conference on Innovation and …, 2009"), "CORE B ITiCSE", "not the SIGCSE Technical Symposium");
   assert.equal(brief("Proceedings of the 14th annual ACM SIGCSE conference on Innovation and technology in computer science education, 2009"), "CORE B ITiCSE");
-  assert.equal(brief("Proceedings of the 2011 ACM SIGCOMM conference on Internet measurement …, 2011"), "", "IMC");
+  assert.equal(brief("Proceedings of the 2011 ACM SIGCOMM conference on Internet measurement …, 2011"), "CCF B IMC · CORE A IMC", "not SIGCOMM");
   assert.equal(brief("Proceedings of the 1st ACM SIGCOMM symposium on software defined networking …, 2015"), "", "SOSR");
   assert.equal(brief("Proceedings of the SIGMETRICS symposium on Parallel and distributed tools …, 1998"), "", "SPDT");
   assert.equal(brief("Proceedings of the 2020 ACM SIGCOMM conference on …, 2020"), "CCF A SIGCOMM · CORE A* SIGCOMM", "nothing but the acronym's own words is cut");
@@ -1763,8 +1779,8 @@ test("real prints that missed a badge: a cut IEEE citation form, joint proceedin
   eq("Proceedings of the 18th ACM/SIGEVO Conference on Foundations of Genetic Algorithms", "CORE A FOGA");
   eq("SIGGRAPH Asia 2018 Technical Papers on   - SIGGRAPH Asia '18", "CORE A* SiggraphA");
   none("ACM SIGGRAPH 2004 Computer animation festival on - SIGGRAPH '04");
-  // an event that says "Joint" is not a venue whose names never do (Joint Cloud Computing, the Japanese Joint Symposium on Parallel Processing); the years a venue was held jointly say so in the title
-  none("2020 IEEE international conference on joint cloud computing, 86-93, 2020");
+  // an event that says "Joint" is not a venue whose names never do (the Japanese Joint Symposium on Parallel Processing); the years a venue was held jointly say so in the title
+  eq("2020 IEEE international conference on joint cloud computing, 86-93, 2020", "CCF C JCC");
   none("9th Joint Symposium on Parallel Processing, 136-198, 1997");
   none("Joint Pattern Recognition Symposium");
   eq("Proceedings IEEE Joint International Conference on Requirements Engineering …, 2002", "CCF B RE · CORE A RE");
@@ -2020,7 +2036,7 @@ test("two venues read as different by the lists: the whole name as spelled beats
   assert.equal(brief("Proceedings of the 2019 Conference on X"), "");
 });
 
-test("every ranked venue's own official name gets its own list's badge — except the five that cannot: the two journal-first 'Proceedings of the ACM on …', the ACL Anthology's publisher string and two names that are also a journal's", () => {
+test("every ranked venue's own official name gets its own list's badge — except the six that cannot: the two journal-first 'Proceedings of the ACM on …', the ACL Anthology's publisher string, two names that are also a journal's and one that is another conference's", () => {
   const sq = (x) => String(x || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
   const rows = [...ccf.venues.map((v) => ({ src: "ccf", abbr: v.abbr, name: v.name, kind: v.kind })), ...core.venues.map((v) => ({ src: "core", abbr: v.acronym, name: v.name, kind: "C" }))];
   const missed = [], other = [];
@@ -2035,8 +2051,8 @@ test("every ranked venue's own official name gets its own list's badge — excep
     }
   }
   assert.deepEqual(other, [], "another venue's badge for a venue's own name");
-  // (PACM PL and PACMHCI: papers of POPL, CSCW … in their journal form; ACL: the Anthology's publisher is printed for ACL, NAACL, EMNLP …; IDA and FIE: also the journals of those titles)
-  assert.deepEqual([...new Set(missed)].sort(), ["ccf:PACM PL", "ccf:PACMHCI", "core:ACL", "core:FIE", "core:IDA"]);
+  // (PACM PL and PACMHCI: papers of POPL, CSCW … in their journal form; ACL: the Anthology's publisher is printed for ACL, NAACL, EMNLP …; IDA and FIE: also the journals of those titles; Inscrypt: also ICISC)
+  assert.deepEqual([...new Set(missed)].sort(), ["ccf:Inscrypt", "ccf:PACM PL", "ccf:PACMHCI", "core:ACL", "core:FIE", "core:IDA"]);
 });
 
 test("partner rows (one venue under the two lists' names): the official name of either brings the other's row — also where only one list's name holds the track word (NOSSDAV, REFSQ, FSE are 'Workshop's to one list)", () => {
@@ -2624,7 +2640,8 @@ test("IFIP's SEC is a row of both lists, not the other SEC; without the IFIP, 'I
     "ICT Systems Security and Privacy Protection: 29th IFIP TC 11 International Conference, SEC 2014, Marrakech, Morocco, June 2-4, 2014. Proceedings",
   ]) assert.equal(brief(s), "CCF C SEC · CORE B IFIP SEC", s);
   assert.equal(brief("2021 IEEE/ACM Symposium on Edge Computing (SEC), 178-191, 2021"), "CCF C SEC");
-  for (const s of ["Information Security and Privacy", "Information Security and Privacy, 45-60, 2019", "International Conference on Information Security and Privacy, 2016", "Proceedings of the 5th International Conference on Information Security and Privacy, 2016", "IFIP Annual Conference on Data and Applications Security and Privacy, 2018", "International Conference on ICT Systems …, 2020"]) assert.doesNotMatch(brief(s), /SEC/, s);
+  for (const s of ["Information Security and Privacy", "Information Security and Privacy, 45-60, 2019", "International Conference on Information Security and Privacy, 2016", "Proceedings of the 5th International Conference on Information Security and Privacy, 2016", "International Conference on ICT Systems …, 2020"]) assert.doesNotMatch(brief(s), /SEC/, s);
+  assert.equal(brief("IFIP Annual Conference on Data and Applications Security and Privacy, 2018"), "CORE B DBSEC");
   assert.equal(brief("Australasian Conference on Information Security and Privacy, 2019"), "CCF C ACISP");
   assert.equal(brief("Information Security and Privacy: 21st Australasian Conference, ACISP 2016, Melbourne, VIC, Australia, July 4-6, 2016, Proceedings, Part I"), "CCF C ACISP");
 });
@@ -2651,4 +2668,53 @@ test("the periodicals of the alias table are on neither list", () => {
   assert.ok(all.length >= 9 && new Set(all).size === all.length);
   // (but for one: "Frontiers in Education" is CORE's name of the conference FIE, and since 2016 a journal with thousands of papers; the conference's lines say "Conference", "FIE" or "Annual")
   assert.deepEqual(all.filter((n) => listed.has(n.toLowerCase())), ["Frontiers in Education"]);
+});
+
+test("the names venues had, and the names under which they began, are the venue's (CORE's notes, the publishers' older titles, 2026-12-23)", () => {
+  const eq = (s, want) => assert.equal(brief(s), want, s);
+  eq("Proceedings. 1991 IEEE Computer Society Symposium on Research in Security and Privacy, 1991", "CCF A S&P · CORE A* SP");
+  eq("International Conference on Theorem Proving in Higher Order Logics, 50-65, 2005", "CORE B ITP");
+  eq("European Conference on Digital Libraries, 1-12, 2005", "CORE B TPDL");
+  eq("European Conference on Research and Advanced Technology for Digital Libraries, 1-10, 2005", "CORE B TPDL");
+  eq("Knowledge-Based Software Engineering Conference, 1994", "CCF A ASE · CORE A* ASE");
+  eq("Proceedings of the 10th ACM workshop on Multimedia and security, 1-10, 2008", "CCF C IH&MMSec · CORE C IH&MMSec");
+  eq("IEEE Workshop on Local and Metropolitan Area Networks, 2004", "CORE C LANMAN");
+  eq("2011 Ninth Working IEEE/IFIP Conference on Software Architecture", "CCF C WICSA · CORE A ICSA");
+  eq("Digest of Papers. Twenty-Eighth Annual International Symposium on Fault-Tolerant Computing (Cat. No.98CB36224), 1998", "CCF B DSN · CORE A DSN");
+  eq("2010 IEEE International Conference on Services Computing, 9-16, 2010", "CCF C SSE · CORE B IEEE SSE");
+  // (the services federation's conference of that name, at Springer, is another)
+  for (const s of ["International Conference on Services Computing, 1-8, 2019", "Services Computing – SCC 2018: 15th International Conference, Held as Part of the Services Conference Federation, SCF 2018",
+    // events that only share words with a venue's earlier name
+    "Joint Conference on Knowledge-Based Software Engineering, 2010", "Joint Pattern Recognition Symposium, 100-110, 2006", "IEEE International Symposium on Industrial Electronics, 2005", "International Conference on Information Networking (ICOIN), 2015",
+    "International Workshop on Spoken Language Translation, 2005", "IEEE Symposium on Information Visualization, 2003", "Computational Intelligence and …, 2009", "IEEE Workshop on Services Computing Applications, 2010"]) eq(s, "");
+});
+
+test("a cut line keeps the venue whose official name has its subject before the word Workshop, also beside names it had (IH&MMSec)", () => {
+  assert.equal(brief("Proceedings of the 2021 ACM Workshop on Information Hiding and Multimedia …, 2021"), "CCF C IH&MMSec · CORE C IH&MMSec");
+  assert.equal(brief("IH&MMSec Workshop on Deep Learning, 2021"), "");
+});
+
+test("a sponsor in front of an acronym in small letters, a word the IEEE's records glue to 'on', and WALCOM's own workshops", () => {
+  const eq = (s, want) => assert.equal(brief(s), want, s);
+  eq("IEEE Globecom 2010", "CCF C GLOBECOM · CORE B GLOBECOM");
+  eq("Proc. IEEE Icassp", "CCF B ICASSP");
+  eq("ACM Mobicom, 2005", "CCF A MobiCom · CORE A* MOBICOM");
+  for (const s of ["IEEE Micro, 2005", "IEEE Cloud, 2015", "IEEE Software, 2015", "IEEE Computer, 2005"]) eq(s, "");          // (magazines)
+  eq("Seventh IEEE International Symposium onObject-Oriented Real-Time Distributed Computing, 2004", "CORE C ISORC");
+  eq("International Conference and Workshops on Algorithms and Computation, 1-10, 2019", "CORE B WALCOM");
+  eq("ISC 2021", "CCF C ISC · CORE C ISC");
+});
+
+test("namesakes at Springer: the conference of a listed venue's words that is another one gets no badge, the venue itself keeps its own (2026-12-23)", () => {
+  const eq = (s, want) => assert.equal(brief(s), want, s);
+  eq("International Conference on Web Services, 1-10, 2011", "CCF B ICWS · CORE A ICWS");
+  eq("International Conference on Web Services, 1-10, 2021", "");          // (the services federation's, since 2018)
+  eq("IEEE International Conference on Web Services, 1-10, 2021", "CCF B ICWS · CORE A ICWS");
+  eq("IEEE International Conference on Cloud Computing, 1-10, 2011", "CCF C IEEE CLOUD · CORE B CLOUD");
+  eq("2018 International Conference on Intelligent Systems (IS), 1-6, 2018", "CORE C IEEE IS");
+  for (const s of ["International Conference on Cloud Computing, 1-10, 2015", "Computer Vision Conference, 1-10, 2019", "International Conference on Security and Privacy, 1-10, 2021", "Intelligent Systems Conference, 1-10, 2021",
+    "International Conference on Computing and Communication Networks (ICCCN), 1-10, 2021", "International Conference on Computational Intelligence …, 2015",
+    "Entertainment Computing and Serious Games: International GI-Dagstuhl Seminar 15283, Dagstuhl Castle, Germany, July 5-10, 2015, Revised Selected Papers",
+    "New Trends in Databases and Information Systems: 17th East European Conference on Advances in Databases and Information Systems"]) eq(s, "");
+  eq("International Conference on Computational Intelligence in Music, Sound, Art …, 2018", "CORE C EvoMUSART");
 });

@@ -5,6 +5,8 @@
 //   acm-journals  every issue of the ACM's journals: its number and the journal's name
 //   springer   every volume of the book series that carry conference proceedings: its DOI (10.1007/<ISBN>) and its title
 //   ieee       every proceedings volume of the IEEE: its DOI and its title
+//   conferences  what Springer calls the conference of each of those volumes, in the records of their chapters since about 2017 ("International Conference on Graph Transformation", ICGT):
+//              the words Scholar prints for a chapter. For scripts/links/names.mjs, not for the table
 //   journals   each journal of the CCF list: ISSNs, DOIs and landing addresses of articles Crossref finds under its official name
 //   acm-papers  each paper of the ACM's journals that has a number of its own: its journal, volume and issue, and how often it is cited
 //   ieee-papers  each IEEE volume of a ranked venue: the numbers of its papers (ieeexplore.ieee.org/document/<number>) and how often each is cited
@@ -17,6 +19,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { IEEE_MEANT } from "./meant.mjs";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const require = createRequire(import.meta.url);
@@ -100,6 +103,23 @@ const SOURCES = {
   async springer() {
     for (const [i, s] of SERIES.entries()) await all("springer-" + i, `prefix:10.1007,type:book,${s.startsWith("issn:") ? s : "container-title:" + encodeURIComponent(s)}`, "DOI,title,subtitle", (w) => [w.DOI, first(w.title), first(w.subtitle)]);
   },
+  // (a volume's first chapter says it for all; where there is no first chapter — a second part whose numbers go on, a volume that begins with a preface — the next few are asked for)
+  async conferences() {
+    const out = load("conferences", {}), value = (w, name) => ((w.assertion || []).find((a) => a.name === name) || {}).value || "";
+    const recent = (r) => { const y = Math.max(0, ...[...`${r[1]} ${r[2]}`.matchAll(/\b20\d\d\b/g)].map((m) => +m[0])); return y ? y >= 2016 : /^10\.1007\/978-(?:3-03|981)/.test(r[0]); };
+    const volumes = SERIES.flatMap((_, i) => load("springer-" + i, { rows: [] }).rows).filter(recent).map((r) => r[0]);
+    for (const chapter of [1, 2, 3, 10, 30]) {
+      const left = volumes.filter((v) => !out[v]);
+      for (let i = 0; i < left.length; i += 80) {
+        const m = await get(`works?filter=${left.slice(i, i + 80).map((v) => `doi:${v}_${chapter}`).join(",")}&rows=100&select=DOI,assertion`);
+        await sleep(1000);
+        if (!m) { console.error("skip", chapter, i); continue; }
+        for (const w of m.items) out[w.DOI.replace(/_\d+$/, "")] = [value(w, "conference_name"), value(w, "conference_acronym"), value(w, "conference_id")];
+        save("conferences", out);
+      }
+      console.error("conferences: chapter", chapter, "·", Object.keys(out).length, "of", volumes.length, "volumes");
+    }
+  },
   async journals() {
     const out = load("journals", {});
     for (const v of require(path.join(root, "src/data/ccf.js")).venues.filter((x) => x.kind === "J")) {
@@ -129,7 +149,7 @@ const SOURCES = {
   },
   async "ieee-papers"() {
     const out = load("ieee-papers", {}), resolver = resolverOf();
-    const titles = [...new Set(load("ieee", { rows: [] }).rows.filter((r) => /^10\.1109\//.test(r[0])).map((r) => r[1]))].filter((t) => { const m = resolver.resolve(t); return m.ccf || m.core; });
+    const titles = [...new Set(load("ieee", { rows: [] }).rows.filter((r) => /^10\.1109\//.test(r[0])).map((r) => r[1]))].filter((t) => { const m = resolver.resolve(IEEE_MEANT[t] || t); return m.ccf || m.core; });
     // Several volumes in one question (Crossref takes some seconds for each, however much it holds), page after page until all the papers it counts are there: a walk that ends short is asked again,
     // volume by volume the second time. The newest volumes first: they are what a search shows most.
     // A title with a comma cannot be asked for that way (the comma ends the filter): it is searched for, the papers of that very title come first, and the first page without one is the end.

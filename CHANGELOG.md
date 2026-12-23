@@ -40,6 +40,14 @@
   Linguistics*, and NAACL 2019's main volume, "Volume 1 (Long and Short Papers)", which was taken for short papers. The *International Conference on Bioinformatics Research and Applications* (ICBRA) is not ISBRA, a symposium, and *Artificial Intelligence and
   Education* is not AIED.
 - **Matching: a name that goes on after a comma is another name**, a *Forum* or *Colloquium* held at a conference is not the conference, and FSCD (RTA), MSN, PETS, IPEC and UMAP are found under earlier names.
+- **Matching: the names venues had, and the names under which they began.** SANER's papers from its years as WCRE and CSMR, ASE's as the Knowledge-Based Software Engineering Conference, QRS's as QSIC, S&P's as "Symposium on Research in Security and Privacy",
+  DSN's as the Symposium on Fault-Tolerant Computing, ITP's as TPHOLs, TPDL's as ECDL, WINE's as "Internet and Network Economics", UbiComp's as "Handheld and Ubiquitous Computing", SCC as SSE, and many more have their venue's rank now. WICSA (CCF's row) and ICSA (CORE's) are one conference.
+- **Matching: the names Springer prints.** Since about 2017 Springer's records name the conference of every paper, and those are the words Scholar prints: "International Conference on Graph Transformation" where CORE has "Graph Transformations". All
+  2,264 of these names were put to the matcher; some 330 are listed venues' and are read as such.
+- **Matching: more namesakes without a rank.** From the same names: the Computer Vision Conference (CVC) was taken for ICCV, a new "International Conference on Security and Privacy" for S&P, the Intelligent Systems Conference (IntelliSys) for IEEE IS, the services federation's
+  conferences on web services, big data and services for the IEEE's, and seven others for a venue with their acronym. "International Conference on Cloud Computing" and "International Conference on Information Security and Cryptology" are each the name of several conferences and give no rank alone.
+- **Search results: a paper in the volume of a forum, a challenge or the workshops is not the conference's.** Scholar prints it under the conference's own name (a paper of the BPM Forum reads "International Conference on Business Process Management"), but the address says which volume it is in: more
+  than 200 such volumes of BPM, CAiSE, ER, ICPR, ECML PKDD, MICCAI, INTERACT, ESORICS and others are known now.
 - **References: a workshop or another track of a listed conference is a conference paper.** `PAAR@ IJCAR` and `ACM SIGGRAPH 2005 Courses` came out as "other" (`[Z]` in GB/T 7714, `@misc` in BibTeX).
 
 ## 2.42.0 — 2026-12-22
