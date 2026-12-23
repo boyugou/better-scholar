@@ -42,17 +42,17 @@ gives another file hash from the same commit; the digest of the contents is what
 <!-- record:start (written by scripts/package-record.mjs) -->
 ## B. Record: better-scholar-chrome-2.42.0.zip
 
-Built from `src/` as of commit `3f7aa9df`, version 2.42.0; written by `scripts/package-record.mjs` on 2026-12-22. When `src/` changes, build again and
+Built from `src/` as of commit `46860de1`, version 2.42.0; written by `scripts/package-record.mjs` on 2026-12-22. When `src/` changes, build again and
 replace this record (part A).
 
 | | |
 |---|---|
 | File | `dist/better-scholar-chrome-2.42.0.zip` |
-| Size | 1,073,897 bytes |
-| SHA-256 of the file | `676fe51730aba0f87eaddbb80afcaea8a7152e0ac05f028199a6550739002297` |
-| Digest of the contents | `3c2cccfeb16f50fc872052d99873dfbbe425c23cb335896b9c084dfd1804326f` |
+| Size | 1,074,425 bytes |
+| SHA-256 of the file | `04a053cf7e9f46de971802c3fddd236648e4f115dca1ce28657d4684c1c16b51` |
+| Digest of the contents | `63607fc67c85f119cf205fad11363768cab0c2a6b1c9029ea05c1c38ab5fb1d2` |
 | Entries | 110: 73 files and 37 folders |
-| Uncompressed | 3,696,605 bytes |
+| Uncompressed | 3,698,096 bytes |
 | `unzip -t` | no errors |
 | Against `src/` | the same files, byte for byte |
 | Content script 1 | 28 JS files on 187 patterns |
@@ -63,14 +63,14 @@ By folder:
 | Folder | Files | Uncompressed bytes |
 |---|---|---|
 | `data/` | 4 | 1,484,671 (40%) |
-| `_locales/` | 30 | 1,308,563 (35%) |
-| `lib/` | 14 | 396,048 (11%) |
+| `_locales/` | 30 | 1,308,567 (35%) |
+| `lib/` | 14 | 397,187 (11%) |
 | `content/` | 12 | 269,373 (7%) |
-| `options/` | 4 | 178,418 (5%) |
+| `options/` | 4 | 178,766 (5%) |
 | `popup/` | 3 | 30,516 (1%) |
 | `(root)` | 2 | 19,924 (1%) |
 | `icons/` | 4 | 9,092 (0%) |
-| Total | 73 | 3,696,605 |
+| Total | 73 | 3,698,096 |
 
 The files, with their sizes in bytes (the 30 files `_locales/<code>/messages.json` are 37,397 to 61,840 bytes each):
 
@@ -101,7 +101,7 @@ The files, with their sizes in bytes (the 30 files `_locales/<code>/messages.jso
     7605  lib/awards.js
     4043  lib/duplicates.js
    54366  lib/formats.js
-   10872  lib/history.js
+   12011  lib/history.js
     4035  lib/i18n.js
    21027  lib/marks.js
    10865  lib/metrics.js
@@ -114,7 +114,7 @@ The files, with their sizes in bytes (the 30 files `_locales/<code>/messages.jso
    14784  options/editor.js
    57842  options/options.css
     2323  options/options.html
-  103469  options/options.js
+  103817  options/options.js
    14143  popup/popup.css
      901  popup/popup.html
    15472  popup/popup.js
