@@ -21,6 +21,8 @@
 - **Matching: what is printed around a whole name.** The conference is found in PubMed's "Proceedings of the... AAAI Conference on Artificial Intelligence. AAAI Conference on Artificial Intelligence" (the dots stand for the edition, nothing is cut), with
   the place behind it ("International Conference on Machine Learning, Lille, France"; up to a country or a state of the USA, since other words after a comma go on with the subject), and after a book's title ("Advances in Digital Forensics VI: Sixth IFIP
   WG 11.9 International Conference on …"). "Machine Learning: ECML-2004" is ECML, not the journal. More earlier names: CCNC, TASE, MSWiM, SI3D, SPDP, CoopIS, NDSS, CIFEr, HPSR, SIGCOMM's of 2020. The 75,000 real lines gained 64 ranks and lost none.
+- **Matching: namesakes.** Read off a list of the ranks that rest on an acronym alone: the *Smart Computing Frontier* (the services federation's new name) has its own CLOUD and ICBC, and "International Conference on Science (ICST)",
+  the ICICS on signal processing, the ICDS on power systems, NPC'94, ACE '90 and ISPAN-FCST-ISCC share only the letters with a listed conference.
 - **Matching: a name that goes on after a comma is another name**, a *Forum* or *Colloquium* held at a conference is not the conference, and FSCD (RTA), MSN, PETS, IPEC and UMAP are found under earlier names.
 - **References: a workshop or another track of a listed conference is a conference paper.** `PAAR@ IJCAR` and `ACM SIGGRAPH 2005 Courses` came out as "other" (`[Z]` in GB/T 7714, `@misc` in BibTeX).
 

@@ -2481,3 +2481,15 @@ test("what is printed around a whole name: dots for the edition, the name twice,
   // a book of ECML is never the journal Machine Learning
   assert.equal(resolver.resolve("Machine Learning: ECML-2004").ccf.kind, "C");
 });
+
+test("namesakes in the publishers' titles: the services federation under its new name, ACE in India, ICDS on power systems", () => {
+  for (const s of [
+    "CLOUD Computing – CLOUD 2026: 19th International Conference, Held as Part of the Smart Computing Frontier, SCF 2026, Kuala Lumpur, Malaysia, August 22–25, 2026, Proceedings",
+    "Services – SERVICES 2021: 17th World Congress, Held as Part of the Services Conference Federation, SCF 2021, Virtual Event, December 10–14, 2021, Proceedings",
+    "Proceeding International Conference on Science (ICST)", "ACE '90. Proceedings of [XVI Annual Convention and Exhibition of the IEEE In India]", "Proceedings of Networks for Personal Communications - NPC'94",
+    "ICDS '95. First International Conference on Digital Power System Simulators", "Proceedings of ICICS, 1997 International Conference on Information, Communications and Signal Processing. Theme: Trends in Information Systems Engineering and Wireless Multimedia Communications",
+    "2017 14th International Symposium on Pervasive Systems, Algorithms and Networks & 2017 11th International Conference on Frontier of Computer Science and Technology & 2017 Third International Symposium of Creative Computing (ISPAN-FCST-ISCC)"
+  ]) { const m = resolver.resolve(s); assert.deepEqual([m.ccf, m.core], [null, null], s); }
+  assert.equal(resolver.resolve("2021 IEEE World Congress on Services (SERVICES)").core.abbr, "SERVICES");
+  assert.equal(resolver.resolve("IEEE International Conference on Software Testing, Verification and Validation (ICST)").core.abbr, "ICST");
+});

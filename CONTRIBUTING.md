@@ -21,6 +21,7 @@ npm run numbers                       # rewrite the "By the numbers" blocks of R
 npm run check:profile -- page.html    # the extension on a real saved Scholar page (see below)
 node scripts/axe-audit.mjs            # axe-core over the panel, the settings page and the popup (see below)
 npm run diff:matcher                  # what a change to the matcher does to 75,000 real titles (LOST / MOVED / GAIN against a commit)
+node scripts/review-matcher.mjs missed   # real lines without a rank that hold a listed conference's whole name; `doubtful`: ranks by an acronym whose line says other words (two lists to read, see below)
 node scripts/bench-matcher.mjs        # how fast the matcher is: its index (built on every profile page) and a venue line (read once per paper)
 npm run audit:overflow                # does anything on the settings page run out of its box or scroll sideways? 30 languages × 7 widths (the two narrowest are the website's frame on a phone) × light/dark (`--long-names spaced|cjk|wide` stress-tests the names; the one known limit, reported and not counted: a chip keeps its name on one line, so a chip named with 30 characters is cut in a preview of 330 px or less); CI runs all 30 at 1360 / 700 / 330 px in light, and `--long-names spaced` in six languages at 700 / 330 px
 npm run check:claims                  # every quote in store/chrome/claims.md still exists in the code it names
@@ -105,6 +106,10 @@ Every rule added after such a finding had a side effect somewhere else at least 
 title a badge, an extension rule that refused a name CORE words differently): run the snapshot diff, the old-versus-new
 differential and a generated sweep of every official name in several forms before the commit, and ask an independent
 reviewer to read the diff.
+
+**To find what to work on**, `node scripts/review-matcher.mjs missed` lists the real lines without a rank that hold a listed
+conference's whole name, and `doubtful` the ranks that rest on an acronym while the line's other words are not the venue's.
+Most entries are right as they are; the errors are among them, the largest groups first.
 
 **The differential is a script.** `test/fixtures/real-titles.txt` holds 50,000+ more real titles from the two public
 sources above (one per line, no expected answer) and `npm run diff:matcher [<commit>]` (`scripts/diff-matcher.mjs`)
