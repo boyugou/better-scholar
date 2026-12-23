@@ -7,8 +7,8 @@
  ["Graph neural networks: foundations …, 2022 - Springer","https://link.springer.com/chapter/10.1007/978-981-16-6054-2_3","ask"],
  ["Current Opinion in Structural Biology, 2023 - Elsevier","https://sciencedirect.com/science/article/pii/S0959440X2300012X",""],
  ["2022 - books.google.com","https://books.google.com/books",""],
- ["European conference on …, 2020 - Springer","https://link.springer.com/chapter/10.1007/978-3-030-58452-8_7","ask"],
- ["European conference on computer vision, 2022 - Springer","https://link.springer.com/chapter/10.1007/978-3-031-20077-9_7","CCF B ECCV · CORE A* ECCV (line)"],
+ ["European conference on …, 2020 - Springer","https://link.springer.com/chapter/10.1007/978-3-030-58452-8_7","CCF B ECCV · CORE A* ECCV (link)"],
+ ["European conference on computer vision, 2022 - Springer","https://link.springer.com/chapter/10.1007/978-3-031-20077-9_7","CCF B ECCV · CORE A* ECCV (link)"],
  ["Engineering Applications of …, 2023 - Elsevier","https://sciencedirect.com/science/article/pii/S0952197623012","CCF C EAAI (link)"],
  ["Multimedia Tools and …, 2023 - Springer","https://link.springer.com/article/10.1007/s11042-022-13801-3","CCF C MTA (link)"],
  ["arXiv preprint arXiv …, 2020 - arxiv.org","https://arxiv.org/abs/2012.09958",""],
@@ -60,7 +60,7 @@
  ["ACM Computing …, 2021 - dl.acm.org","https://dl.acm.org/doi/abs/10.1145/3447582","ask"],
  ["Journal of Machine Learning Research, 2019 - jmlr.org","https://jmlr.org/papers/v20/18-598.html","CCF A JMLR (link)"],
  ["arXiv preprint arXiv:1611.01578, 2016 - arxiv.org","https://arxiv.org/abs/1611.01578",""],
- ["European conference on …, 2018 - Springer","https://link.springer.com/chapter/10.1007/978-3-030-01246-5_7","ask"],
+ ["European conference on …, 2018 - Springer","https://link.springer.com/chapter/10.1007/978-3-030-01246-5_7","CCF B ECCV · CORE A* ECCV (link)"],
  ["… conference on machine …, 2018 - proceedings.mlr.press","https://proceedings.mlr.press/v80/pham18a.html","CCF A ICML · CORE A* ICML (link)"],
  ["… transactions on neural …, 2021 - ieeexplore.ieee.org","https://ieeexplore.ieee.org/abstract/document/9508774/","ask"],
  ["… conference on machine …, 2021 - proceedings.mlr.press","https://proceedings.mlr.press/v139/mellor21a.html","CCF A ICML · CORE A* ICML (link)"],
@@ -80,6 +80,6 @@
  ["Expert Systems with …, 2022 - Elsevier","https://sciencedirect.com/science/article/pii/S0957417422010","CCF C ESWA (link)"],
  ["Intelligent Industrial …, 2015 - Springer","https://link.springer.com/article/10.1007/s40903-015-0032-7","ask"],
  ["Proceedings of the 27th ACM …, 2019 - dl.acm.org","https://dl.acm.org/doi/abs/10.1145/3343031.3350539","CCF A ACM MM · CORE A* ACMMM (link)"],
- ["European Conference on Computer Vision, 2024 - Springer","https://link.springer.com/chapter/10.1007/978-3-031-72627-9_7","CCF B ECCV · CORE A* ECCV (line)"],
+ ["European Conference on Computer Vision, 2024 - Springer","https://link.springer.com/chapter/10.1007/978-3-031-72627-9_7","CCF B ECCV · CORE A* ECCV (link)"],
  ["","https://people.seas.harvard.edu/~salil/research/phdthesis.pdf",""]
 ]
