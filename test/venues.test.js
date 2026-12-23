@@ -240,7 +240,7 @@ test("every alias points at a real dataset row", () => {
       assert.ok(hit.length, `CORE row not found for alias ${JSON.stringify(a.core)}`);
     }
     assert.ok(a.ccf || a.core, "alias needs a target");
-    assert.ok((a.names && a.names.length) || (a.former && a.former.length) || (a.exact && a.exact.length) || (a.fullOnly && a.fullOnly.length) || (a.volume && a.volume.length) || (a.uncut && a.uncut.length) || (a.starts && a.starts.length) || a.trackVolume === true || (Array.isArray(a.edition) && a.edition.length >= 2) || (Array.isArray(a.volumeYear) && a.volumeYear.length === 2) || ([].concat(a.reach).length > 0 && [].concat(a.reach).every((w) => typeof w === "string" && /^[a-z]+$/i.test(w))));
+    assert.ok((a.names && a.names.length) || (a.abbrs && a.abbrs.length) || (a.volumeAcronyms && a.volumeAcronyms.length) || (a.former && a.former.length) || (a.exact && a.exact.length) || (a.fullOnly && a.fullOnly.length) || (a.volume && a.volume.length) || (a.uncut && a.uncut.length) || (a.starts && a.starts.length) || a.trackVolume === true || (Array.isArray(a.edition) && a.edition.length >= 2) || (Array.isArray(a.volumeYear) && a.volumeYear.length === 2) || ([].concat(a.reach).length > 0 && [].concat(a.reach).every((w) => typeof w === "string" && /^[a-z]+$/i.test(w))));
   }
 });
 
@@ -2356,4 +2356,30 @@ test("Springer's volume titles: the acronym is the venue's only when the subject
     ["Rewriting Techniques and Applications: 14th International Conference, RTA 2003 Valencia, Spain, June 9–11, 2003 Proceedings", "FSCD"], ["Reuse of Off-the-Shelf Components: 9th International Conference on Software Reuse, ICSR 2006 Turin, Italy, June 12-15, 2006 Proceedings", "ICSR"],
     ["Business Process Management: 18th International Conference, BPM 2020, Seville, Spain, September 13–18, 2020, Proceedings", "BPM"]
   ]) assert.equal(read(s), abbr, s);
+  // the event's own words decide, not the title in front of them: another conference on the same subject, by its acronym
+  for (const s of [
+    "Information and Communications Security: First International Conference, ICIS '97 Beijing, China, November 11–14, 1997 Proceedings", "Computational Learning Theory: 4th European Conference, EuroCOLT’99 Nordkirchen, Germany, March 29–31, 1999 Proceedings",
+    "Service-Oriented Computing: 15th Symposium and Summer School, SummerSOC 2021, Virtual Event, September 13–17, 2021, Proceedings", "Computing Education Research: 17th Annual ACM India Compute Conference, COMPUTE 2024, Gandhinagar, India, December 5–7, 2024, Proceedings",
+    // …namesakes, whose acronym is a listed venue's
+    "Parallel Computing Technologies: 18th International Conference, PaCT 2025, Almaty, Kazakhstan, October 6–10, 2025, Proceedings", "Big Data: 9th CCF Conference, BigData 2021, Guangzhou, China, January 8–10, 2022, Revised Selected Papers",
+    "Information Security Education for Cyber Resilience: 14th IFIP WG 11.8 World Conference, WISE 2021, Virtual Event, June 22–24, 2021, Proceedings", "Intelligence Science III: 4th IFIP TC 12 International Conference, ICIS 2020, Durgapur, India, February 24–27, 2021, Revised Selected Papers",
+    "Secure Data Management: 10th VLDB Workshop, SDM 2013, Trento, Italy, August 30, 2013, Proceedings", "Eco-friendly Computing and Communication Systems: International Conference, ICECCS 2012, Kochi, India, August 9-11, 2012. Proceedings",
+    // …and a double acronym is one event's, unless the event is a joint one
+    "Knowledge Discovery from Sensor Data: Second International Workshop, Sensor-KDD 2008, Las Vegas, NV, USA, August 24-27, 2008, Revised Selected Papers",
+    "Big Data Innovations and Applications: 5th International Conference, Innovate-Data 2019, Istanbul, Turkey, August 26–28, 2019, Proceedings"
+  ]) assert.equal(read(s), "", s);
+  // the workshop a conference was, joint events, earlier acronyms, short acronyms whose words are the title's, no comma in front of the acronym
+  assert.equal(resolver.resolve("Multi-Agent Systems: 22nd European Conference, EUMAS 2025, Bucharest, Romania, September 3–5, 2025, Proceedings").ccf, null, "EUMAS is CORE's; not CCF's AAMAS");
+  for (const [s, abbr] of [
+    ["Multi-Agent Systems: 22nd European Conference, EUMAS 2025, Bucharest, Romania, September 3–5, 2025, Proceedings", "EUMAS"], ["Computer Aided Verification: Fourth International Workshop, CAV '92 Montreal, Canada, June 29 – July 1, 1992 Proceedings", "CAV"], ["Selected Areas in Cryptography: 8th Annual International Workshop, SAC 2001 Toronto, Ontario, Canada, August 16–17, 2001 Revised Papers", "SAC"],
+    ["Service-Oriented Computing: 7th International Joint Conference, ICSOC-ServiceWave 2009, Stockholm, Sweden, November 24-27, 2009. Proceedings", "ICSOC"], ["Web and Big Data: 9th International Joint Conference, APWeb-WAIM 2025, Shenyang, China, August 28–30, 2025, Proceedings, Part II", "APWeb"],
+    ["Engineering Applications of Neural Networks: 24th International Conference, EAAAI/EANN 2023, León, Spain, June 14–17, 2023, Proceedings", "EANN"], ["Adaptive Hypermedia and Adaptive Web-Based Systems: 4th International Conference, AH 2006, Dublin, Ireland, June 21-23, 2006. Proceedings", "UMAP"],
+    ["Privacy Enhancing Technologies: 6th International Workshop, PET 2006, Cambridge, UK, June 28-30, 2006, Revised Selected Papers", "PETS"], ["Unconventional Computation and Natural Computation: 22nd International Conference, UCNC 2025, Nice, France, September 1–5, 2025, Proceedings", "UC"],
+    ["Conceptual Modeling: 44th International Conference, ER 2025, Poitiers, France, October 20–23, 2025, Proceedings", "ER"], ["Formal Methods: 26th International Symposium, FM 2024, Milan, Italy, September 9–13, 2024, Proceedings, Part I", "FM"],
+    ["Network and Parallel Computing: IFIP International Conference, NPC 2007, Dalian, China, September 18-21, 2007. Proceedings", "NPC"], ["High Performance Computing and Communications: Second International Conference, HPCC 2006, Munich, Germany, September 13-15, 2006. Proceedings", "HPCC"],
+    ["Computer Science Logic: 17th International Workshop CSL 2003, 12th Annual Conference of the EACSL, 8th Kurt Gödel Colloquium, KGC 2003, Vienna, Austria, August 25-30, 2003. Proceedings", "CSL"]
+  ]) assert.equal(read(s), abbr, s);
+  // workshops held at the conference stay tracks of it
+  for (const s of ["Financial Cryptography and Data Security: FC 2019 International Workshops, VOTING and WTSC, St. Kitts, St. Kitts and Nevis, February 18–22, 2019, Revised Selected Papers", "Computer Safety, Reliability, and Security: SAFECOMP 2019 Workshops, ASSURE, DECSoS, SASSUR, STRIVE, and WAISE, Turku, Finland, September 10, 2019, Proceedings"])
+    assert.ok(resolver.resolve(s).refused && !read(s), s);
 });

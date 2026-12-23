@@ -17,6 +17,7 @@
 //   fullOnly      extra names whose organisation is part of what they say ("USENIX ATC"): read whole, never as the bare acronym that is left once the organisation is dropped ("ATC")
 //   noBareAcronym the acronym alone proves nothing: another, unranked venue is called the same ("SAC" is also ACM's Symposium on
 //                 Applied Computing) — only the name counts
+//   volumeAcronyms  acronyms the venue had that say nothing alone ("AH", UMAP's before 2009): read only in the title of a Springer volume whose words are the venue's
 //   starts        visible starts of a cut-off string that are read as this venue although other venues begin the same way
 //                 (the ACL Anthology's "Proceedings of the 23rd International Conference on Computational …" is COLING, not ICCSA);
 //                 "annual" and any sponsor the start names (IEEE, ACM, a SIG) are part of the start: the IEEE's "… Conference on
@@ -27,7 +28,7 @@
 //   trackVolume   the venue's proceedings come in two volumes and the second holds posters, panels, workshops or demos ("V. 2", "Vol. 2", "Volume 2", "Volume B"): a line that names
 //                 that volume gets no rank (checked against ACM's own records, 2026-10-29: SIGCSE TS 2022–25, ITiCSE 2023, ICER 2022–26 — one- or two-page items —, SPLC 2011–25 — workshops,
 //                 demos, tutorials)
-//   edition       [a year, the edition held that year, every how many years (1 if left out)]: the venue's numbering, checked against the venue's own lines in the corpora; a line whose
+//   edition       [a year, the edition held that year, every how many years (1 if left out), the first year the numbering holds for (if it was another before)]: the venue's numbering, checked against the venue's own lines in the corpora; a line whose
 //                 edition number is more than two from it, for the line's year, is another venue's ("2015 18th International Conference on Computer and Information Technology" is
 //                 Bangladesh's ICCIT, IEEE's CIT held its 15th). Only for venues whose names other events share
 //   reach         a word of the venue's name, as written (or a list: any of them), that the visible start of a cut-off line must reach for the line to be this venue: before
@@ -119,8 +120,10 @@
     { ccf: "CSCW", core: "CSCW", names: ["ACM Conference on Computer Supported Cooperative Work", "ACM Conference on Computer-Supported Cooperative Work and Social Computing", "Computer Supported Cooperative Work"] },
     // ESWC was the European Semantic Web Conference until 2014; UMAP is spelled "Modeling" by its own publishers (CORE: "Modelling")
     { ccf: "ESWC", core: "ESWC", names: ["European Semantic Web Conference"] },
+    { core: "UC", abbrs: ["UCNC"] },
+    { core: "ICT4AWE", abbrs: ["ICT4AgeingWell"] },
     // (UM and AH merged into UMAP in 2009)
-    { core: "UMAP", names: ["International Conference on User Modeling, Adaptation, and Personalization", "International Conference on User Modeling", "International Conference on Adaptive Hypermedia and Adaptive Web-Based Systems"] },
+    { core: "UMAP", volumeAcronyms: ["AH"], names: ["International Conference on User Modeling, Adaptation, and Personalization", "International Conference on User Modeling", "International Conference on Adaptive Hypermedia and Adaptive Web-Based Systems"] },
     // Hot Chips is one venue under two acronyms (CCF "HOT CHIPS", CORE "HOTCHIPS (HCS)"): not a disagreement between the lists
     { ccf: "HOT CHIPS", core: "HOTCHIPS (HCS)", names: ["Symposium on High Performance Chips"] },
     // more venues the two lists give different acronyms (CSFW was the workshop, CSF is the symposium; CCF has two cloud rows)
@@ -294,7 +297,9 @@
     // earlier or sponsor-carrying names Scholar prints (the lists give the current ones)
     { ccf: "SPAA", core: "SPAA", names: ["ACM Symposium on Parallel Algorithms and Architectures", "Symposium on Parallel Algorithms and Architectures"] },
     // PETS was the International Workshop on Privacy Enhancing Technologies (CORE's note says "of"; the proceedings say "on")
-    { core: "PETS", names: ["International Workshop on Privacy Enhancing Technologies"] },
+    { ccf: "PETS", core: "PETS", volumeAcronyms: ["PET"], names: ["International Workshop on Privacy Enhancing Technologies"] },
+    { core: "IPEC", volumeAcronyms: ["IWPEC"] },          // (International Workshop on Parameterized and Exact Computation, until 2009)
+    { ccf: "CP", core: "CP", volumeAcronyms: ["PPCP"] },          // (the workshop of 1993 and 1994)
     { ccf: "SenSys", names: ["ACM Conference on Embedded Network Sensor Systems", "ACM International Conference on Embedded Networked Sensor Systems", "International Conference on Embedded Networked Sensor Systems"] },
     { ccf: "CoNEXT", core: "CoNEXT", names: ["ACM CoNEXT Conference", "CoNEXT Conference"] },
     { ccf: "SECON", core: "SECON", names: ["IEEE Communications Society Conference on Sensor, Mesh and Ad Hoc Communications and Networks", "Sensor, Mesh and Ad Hoc Communications and Networks"] },
@@ -409,7 +414,7 @@
     { ccf: "ICML", core: "ICML", edition: [2008, 25] },
     { ccf: "RECOMB", core: "RECOMB", edition: [1997, 1] },
     { ccf: "ICIG", edition: [2011, 6, 2] },
-    { ccf: "HPCC", core: "HPCC", edition: [2008, 10] },
+    { ccf: "HPCC", core: "HPCC", edition: [2008, 10, 1, 2008] },          // (its second was in 2006 and its third in 2007)
     { ccf: "CSCloud", edition: [2015, 2] },
     { core: "IEEE IS", edition: [2006, 3, 2] },
     { core: "ISDA", edition: [2009, 9] },
@@ -522,7 +527,8 @@
     { ccf: "JCST", kind: "J", volumeYear: [2019, 34] },
     { shadow: [{ name: "AI" }, { name: "IoT" }, { acronym: "FPGA", with: "fpga world" }, // (2026-12-22: events that share an acronym and a word of the subject with a listed venue, from the titles of Springer's volumes)
       { acronym: "DIS", with: "dynamics of information" }, { acronym: "ACC", with: "computing and communications" }, { acronym: "CISIS", with: "security for information systems" }, { acronym: "CISIS", with: "soco" }, { acronym: "ICIP", with: "on information processing" },
-      { acronym: "HSI", with: "social issues" }, { acronym: "ACSAC", with: "architecture" }, { acronym: "PST", with: "kdd" }, "ICISC", "NCVPRIPG", { name: "Privacy, Security, and Trust in KDD" }, { name: "Computer Vision, Pattern Recognition, Image Processing, and Graphics" },
+      { acronym: "HSI", with: "social issues" }, { acronym: "ACSAC", with: "architecture" }, { acronym: "PST", with: "kdd" }, { acronym: "PACT", with: "parallel computing technologies" }, { acronym: "BigData", with: "ccf conference" }, { acronym: "WISE", with: "information security education" }, { acronym: "WISE", with: "ifip" },
+      { acronym: "ICIS", with: "intelligence science" }, { acronym: "ICIS", with: "communications security" }, { acronym: "SDM", with: "secure data management" }, { acronym: "ICECCS", with: "communication systems" }, { acronym: "ARES", with: "cross domain" }, "ICISC", "NCVPRIPG", { name: "Privacy, Security, and Trust in KDD" }, { name: "Computer Vision, Pattern Recognition, Image Processing, and Graphics" },
       { acronym: "WISA", with: "security" }, { acronym: "ISC", with: "supercomputing" }, { acronym: "ISC", with: "cryptology" }, { acronym: "ICCC", with: "communications" }, { acronym: "ICCC", with: "cybernetics" }, { acronym: "SPIN", with: "physics" }, { name: "ACM Symposium on Applied Computing" }, { name: "Symposium on Applied Computing" }, { acronym: "ICCC", with: "cognitive" }, { acronym: "ICWS", with: "held as part of the services" }, { acronym: "CLOUD", with: "held as part of the services" }, { acronym: "ICBC", with: "held as part of the services" }, { name: "Annual Technical Conference" }, { name: "Virtual Reality International Conference" }, { name: "International Conference on Virtual Reality" }, { name: "International Symposium on Computer Vision" }, { name: "International Symposium on Computers in Education" }, { name: "IEEE Region 10 Symposium" }, { name: "Annual Information Security Symposium" }, { name: "International Conference on Communications" }, { name: "International Conference on Networking" }, { acronym: "BigData", with: "congress" }, { acronym: "ICDM", with: "industrial" }, { acronym: "IAS", with: "industry" }, { acronym: "ICC", with: "cartographic" }, { acronym: "EURO", with: "asic" }, { acronym: "CIS", with: "cybernetic intelligent" }, { acronym: "ICIS", with: "systems" }, { acronym: "ICCE", with: "consumer" }, { acronym: "ICCE", with: "berlin" }, { name: "Proceedings of the ACM on Computer Graphics and Interactive Techniques" }, "SIGIR-AP", "ICAI", "ICAIE", "SIIE", "ISCTURKEY", "ISCTurkiye", "ICONIC", "ICSyS", { acronym: "ICCS", with: "circuits" }, { acronym: "ICCAS", with: "circuits" }, "ANNSIM", { acronym: "MAS", with: "simulation" }, "CISP", "TENSYMP", "ASYU", "CAI", "ICTIR", "ISCISC", "ICCIT", "COMM", "ICNLP", "MODSIM", "ONCON", "IntelliSys", "ICALTE", "ICSOFT-PT", { acronym: "JCC", with: "joint cloud" }, { acronym: "ICICS", with: "communication systems" }, "ICOIN", { acronym: "SOCC", with: "soc conference" }, { acronym: "SOCC", with: "system-on-chip" }] }
   ];
 });

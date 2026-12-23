@@ -9,6 +9,10 @@
 - **Matching: volumes beside the main one.** ICSE's own volumes for software engineering in practice, in society and for education (ICSE-SEIP, SEIS, SEET), OOPSLA's Addendum, CHI's Conference Summary, a conference's PhD symposium,
   an industry or shared-task volume, INLG's generation challenges and SIGGRAPH's programs other than its papers (Mobile, Dailies, XR, Visual Proceedings …) no longer get the conference's rank. FPGA World is not FPGA.
 - **Matching: two journals that are a conference's proceedings.** *IACR Transactions on Cryptographic Hardware and Embedded Systems* is CHES (since 2018), *IACR Transactions on Symmetric Cryptology* is Fast Software Encryption (since 2017).
+- **Matching: the titles of Springer's volumes**, checked on the 66,000 volume titles of Springer, the IEEE and the ACM. In "Conceptual Modeling: 44th International Conference, ER 2025, …" the acronym after the event is the event's own, so it decides and the
+  title in front is only its subject: volumes of ER, FM, NPC, GD, XP, PAKDD, NLPCC, APLAS, ACISP and others are read now, the years in which CAV, CSL, FSE or SAC was a workshop too, and EUMAS is no longer AAMAS, nor EuroCOLT COLT. Events that share a listed venue's
+  acronym get no rank by it (PaCT, CCF's BigData, IFIP's WISE, Social Robotics' ICSR, Health Information Science's HIS and others).
+- **Matching: a name that goes on after a comma is another name**, a *Forum* or *Colloquium* held at a conference is not the conference, and FSCD (RTA), MSN, PETS, IPEC and UMAP are found under earlier names.
 - **References: a workshop or another track of a listed conference is a conference paper.** `PAAR@ IJCAR` and `ACM SIGGRAPH 2005 Courses` came out as "other" (`[Z]` in GB/T 7714, `@misc` in BibTeX).
 
 ## 2.42.0 — 2026-12-22
