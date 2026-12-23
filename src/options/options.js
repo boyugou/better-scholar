@@ -1292,7 +1292,7 @@
         else seen.delete(e.target.id);
       }
       mark();
-    }, { rootMargin: "-70px 0px -55% 0px" });
+    }, { rootMargin: "-120px 0px -55% 0px" });          // (a section scrolled to begins 132 px down, and the one before it ends at 114: that one is no longer in view)
     cards.forEach((c) => io.observe(c));
     const ends = () => { const now = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2; if (now !== atEnd) { atEnd = now; mark(); } };
     window.addEventListener("scroll", ends, { passive: true });

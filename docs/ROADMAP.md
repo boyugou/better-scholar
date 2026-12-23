@@ -159,8 +159,8 @@ of HotStorage, and the year written with a hyphen or jammed onto a mixed-case wo
 
 ## Waiting on time (2026-11-05)
 
-- **The awards of the conferences of late 2026.** NeurIPS, SC and SIGGRAPH Asia are in (read on 2026-12-22). That day these had no list of winners to read: CCS's site has no awards page, CoRL's (`corl.org/program/awards`) arrives empty without its scripts, Asiacrypt's says "not yet available", IEEE VIS's and CIKM's addresses of last year's form lead nowhere, ICDM's series page ends at 2025, RTSS, ACM MM, ISSRE and ICASSP answer 404 at last year's address, and ICRA 2026's page lists the finalists only (a finalist is not a winner)
-  (Nov), NeurIPS (Dec), ICDM, SC, Middleware, FOCS and the others of late autumn — each from its own page once it is over, as in
+- **The awards of the conferences of late 2026.** NeurIPS, SC and SIGGRAPH Asia are in (read on 2026-12-22). That day these had no list of winners to read: CCS's site has no awards page, CoRL's (`corl.org/program/awards`) arrives empty without its scripts, Asiacrypt's says "not yet available", IEEE VIS's and CIKM's addresses of last year's form lead nowhere, ICDM's series page ends at 2025, RTSS, ACM MM, ISSRE and ICASSP answer 404 at last year's address, and ICRA 2026's page lists the finalists only (a finalist is not a winner).
+  Still to read: these, Middleware, FOCS and the others of late autumn — each from its own page once its winners are there, as in
   data/README.md (`scripts/awards/`, `merge-raw.mjs`). IJCAI-ECAI 2026 and MICRO 2026 had no paper awards on their pages on 2026-11-03.
   Held, but no winners on an official page on 2026-11-05 (finalists or nominees only, or nothing yet): ICRA and CASE 2026 (the RAS
   pages stop at 2025), EACL, ICASSP and Interspeech 2026, SOUPS, EC and SIGecom's test of time 2026, CRYPTO's test of time 2026, ASSETS,

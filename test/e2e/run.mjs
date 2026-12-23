@@ -127,7 +127,11 @@ async function launch({ folded = false } = {}) {
   }
   // (the copy formats after the first are folded away until "Other formats" is pressed: most checks look at the buttons themselves, so they start with them open; the
   // default has its own check, 35c)
-  if (!folded) { const sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent("serviceworker", { timeout: 60000 }); await sw.evaluate(() => chrome.storage.local.set({ ui: { formats: true } })); }
+  if (!folded) { const sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent("serviceworker", { timeout: 60000 }); 
+    // (Chromium 131, CI's: the worker is there a moment before its chrome.storage, and before its setTimeout: the waiting is done here)
+    for (let i = 0; i < 200 && !(await sw.evaluate(() => !!(globalThis.chrome && chrome.storage))); i++) await new Promise((r) => setTimeout(r, 50));
+    await sw.evaluate(() => chrome.storage.local.set({ ui: { formats: true } }));
+  }
   return ctx;
 }
 let idRead = false;
@@ -680,6 +684,7 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
     // (in a phone's width the preview fills the first screen: back at the top of the page the strip is at its start again, the first section marked)
     await opts.setViewportSize({ width: 390, height: 844 });
     await opts.mouse.move(195, 700); await opts.mouse.wheel(0, 200);          // (the wheel, as a person: a link pressed above is the current one until then)
+    await pollPage(opts, () => scrollY >= 150, null, 5000).catch(() => assert.fail("the wheel scrolls the page"));          // (Chromium 131 hands it over later than the next line would run)
     await opts.evaluate(() => document.querySelector("#card-filters").scrollIntoView());
     await pollPage(opts, () => document.querySelector('.toc a[data-card="card-filters"]').hasAttribute("aria-current") && document.querySelector(".toc").scrollLeft > 50, null, 5000).catch(() => assert.fail("the strip follows the section in view"));
     await opts.mouse.wheel(0, -200);
@@ -2002,7 +2007,7 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
       await opts.waitForTimeout(400);
       await setPref(second, "panel.years.show", false);
       await opts.bringToFront();
-      await opts.waitForFunction(() => !document.querySelector('input[data-pref="panel.years.show"]').checked, null, { timeout: 5000 });
+      await pollPage(opts, () => !document.querySelector('input[data-pref="panel.years.show"]').checked, null, 5000);
       await setPref(opts, "panel.venues.show", true);
       assert.equal((await stored(opts, "sync", "prefs")).panel.years.show, false, "the change of the other page is still there after this page wrote something else");
       await setPref(opts, "panel.venues.show", false);
@@ -4278,12 +4283,12 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
           const f = path.join(outDir, name); fs.writeFileSync(f, text);
           await opts.evaluate(() => { document.querySelector('[data-rr="tracks-status"]').textContent = ""; });
           await opts.locator('.tracks-keep input[type="file"]').setInputFiles(f);
-          await opts.waitForFunction(() => document.querySelector('[data-rr="tracks-status"]').textContent);
+          await pollPage(opts, () => !!document.querySelector('[data-rr="tracks-status"]').textContent);
           return note.textContent();
         };
         // another computer: nothing here yet
         await opts.evaluate(() => chrome.storage.local.remove("track:TEST"));
-        await opts.waitForFunction(() => !document.querySelector(".track") && document.querySelector('[data-act="tracks-export"]').disabled);
+        await pollPage(opts, () => !document.querySelector(".track") && document.querySelector('[data-act="tracks-export"]').disabled);
         assert.equal(await read("same.json", JSON.stringify(held)), "Profiles imported: 1");
         assert.deepEqual(await record(), here);
         await opts.waitForSelector('.track[data-track="TEST"] [data-act="track-stop"]');
