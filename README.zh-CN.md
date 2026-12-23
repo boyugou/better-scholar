@@ -152,6 +152,10 @@ flowchart LR
 
 ### 搜索结果
 
+<p align="center"><img src="assets/search-results.png" alt="Scholar 结果列表中的五篇虚构论文：两篇的场所名称被截断，由论文链接得到 CCF A 标签；一篇带有 Find rank（查等级）按钮；一篇由完整名称 NDSS 得到 CCF A；一篇 arXiv 预印本没有标签。" width="720"></p>
+
+<p align="center"><sub>虚构的论文、真实的发表场所，标签由扩展自己画出。</sub></p>
+
 在结果列表里，Scholar 会截断大多数发表场所的名称，例如 `Proceedings of the …, 2020`。单凭被截断的名称不给等级，因为它往往也是另一个场所名称的开头。这时扩展会看另外两样东西：
 
 1. **论文的链接。** 许多网址里含有论文集的编号（`dl.acm.org/doi/10.1145/3318464.3386134`）。扩展知道有等级的论文集的编号，不会打开这个链接。

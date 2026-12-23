@@ -152,6 +152,10 @@ Real examples. The middle column is what the lists give; by default the panel dr
 
 ### Search results
 
+<p align="center"><img src="assets/search-results.png" alt="Five made-up papers in a list of Scholar results: two with a cut venue name and the chip CCF A from the paper's link, one with the button Find rank, one with CCF A from the whole name NDSS, and an arXiv preprint with no chip." width="720"></p>
+
+<p align="center"><sub>Made-up papers at real venues, with the extension's own chips.</sub></p>
+
 Scholar cuts most venue names in a list of results: `Proceedings of the …, 2020`. A cut name alone gives no rank, because it is often the start of another venue's name too. The extension then looks at two other things:
 
 1. **The paper's link.** Many addresses hold the number of the volume (`dl.acm.org/doi/10.1145/3318464.3386134`). The extension knows the numbers of the ranked volumes. It does not open the link.

@@ -3,6 +3,7 @@
 // and the citations Scholar really prints (seen on 2026-12-22).
 //
 //   node test/e2e/results.mjs          (or: node scripts/check.mjs results)
+//   node test/e2e/results.mjs --picture assets/search-results.png     no test: the README's picture, of made-up papers (PICTURE below)
 //
 // Needs Playwright and a Chromium build, as test/e2e/run.mjs does (see find-browser.mjs); without them it prints a notice and exits 0.
 import assert from "node:assert/strict";
@@ -38,6 +39,16 @@ const RESULTS = [
   // a result with no address: a citation Scholar found in another paper
   ["cite1", "Statistical learning theory", "V Vapnik", "1998 - Wiley", "", null]
 ];
+// The README's picture: made-up papers and people at real venues, one for each way a rank is found and one of each kind of result without one
+const PICTURE = [
+  ["p1", "Joins that survive a slow disk", `E Lindqvist, M Okafor, T Brandt${E}`, `Proceedings of the${E}, 2020 - dl.acm.org`, "https://dl.acm.org/doi/abs/10.1145/3318464.9990001", null],
+  ["p2", "Small models that read long documents", `R Castellanos, J Whitfield${E}`, `Proceedings of the 58th${E}, 2020 - aclanthology.org`, "https://aclanthology.org/2020.acl-main.9999/", null],
+  ["p3", "Learning to route packets from ten examples", `N Haddad, S Virtanen, L Moreau${E}`, `IEEE Transactions on${E}, 2022 - example.edu`, "https://example.edu/papers/route.pdf",
+    ['Haddad, Noor, et al. "Learning to route packets from ten examples." ', "IEEE Transactions on Mobile Computing", " 21.4 (2022): 1201-1214."]],
+  ["p4", "Finding races in drivers without their source", "P Novak, A Silva", "NDSS, 2021 - ndss-symposium.org", "https://www.ndss-symposium.org/wp-content/uploads/races.pdf", null],
+  ["p5", "Notes on caching in the browser", "K Aaltonen, D Mbeki", "arXiv preprint arXiv:2105.99999, 2021 - arxiv.org", "https://arxiv.org/abs/2105.99999", null]
+];
+const picture = process.argv.includes("--picture") ? path.resolve(process.argv[process.argv.indexOf("--picture") + 1] || "search-results.png") : null;
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const row = ([id, title, authors, rest, url]) => `<div class="gs_r gs_or gs_scl" data-cid="${id}" data-did="${id}" data-lid="" data-aid="${id}" data-rp="0"><div class="gs_ri">
 <h3 class="gs_rt" ontouchstart="">${url ? `<a id="${id}" href="${esc(url)}">${esc(title)}</a>` : `<span class="gs_ctu"><span class="gs_ct1">[BOOK]</span><span class="gs_ct2">[B]</span></span> <span id="${id}">${esc(title)}</span>`}</h3>
@@ -60,7 +71,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/window") return setTimeout(() => send(200, cite(u.searchParams.get("id")) || ""), u.searchParams.get("id") === "tidb" ? 400 : 60);
   if (u.pathname !== "/scholar") return send(404, "");
   const info = /^info:([^:]+):scholar\.google\.com\/$/.exec(u.searchParams.get("q") || "");
-  if (!info) return send(200, page(u.searchParams.get("q") === "none" ? [] : RESULTS));
+  if (!info) return send(200, page(u.searchParams.get("q") === "none" ? [] : picture ? PICTURE : RESULTS));
   asked.push(info[1]);
   if (answer === "captcha") return send(429, "<form id=captcha-form></form>");
   if (answer === "error") return send(200, "<p>nothing here</p>");
@@ -81,11 +92,11 @@ const t0 = Date.now();
 let step = 0;
 const ok = (msg) => console.log(`  ✓ ${String(++step).padStart(2)}  ${msg}`);
 const ctx = await pw.chromium.launchPersistentContext(path.join(tmp, "profile"), {
-  executablePath: chromiumPath, headless: !process.env.E2E_HEADED, viewport: { width: 1100, height: 900 }, deviceScaleFactor: parseFloat(process.env.E2E_SCALE || "1"), ...inEnglish,
+  executablePath: chromiumPath, headless: !process.env.E2E_HEADED, viewport: picture ? { width: 720, height: 560 } : { width: 1100, height: 900 }, deviceScaleFactor: picture ? 2 : parseFloat(process.env.E2E_SCALE || "1"), ...inEnglish,
   args: [`--disable-extensions-except=${extDir}`, `--load-extension=${extDir}`, "--no-first-run", ...ENGLISH_ARGS, ...(process.env.CI ? ["--no-sandbox"] : [])]
 });
 let failed = false;
-try {
+checks: try {
   const sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent("serviceworker", { timeout: 60000 });
   for (let i = 0; i < 200 && !(await sw.evaluate(() => !!(globalThis.chrome && chrome.storage))); i++) await new Promise((r) => setTimeout(r, 50));
   const setPrefs = (prefs) => sw.evaluate((p) => chrome.storage.sync.set({ prefs: p }), prefs);
@@ -98,6 +109,16 @@ try {
   const chips = (id) => at(id).locator(".gs_a > .rr-chips > *").allTextContents();
   const until = async (id, want) => { for (let i = 0; ; i++) { const now = await chips(id); if (JSON.stringify(now) === JSON.stringify(want)) return; if (i > 100) assert.deepEqual(now, want, id); await p.waitForTimeout(100); } };
   const open = async (q = "gnn") => { await p.goto(`${origin}/scholar?q=${q}`); if (q === "gnn") await at("ndss").locator(".rr-chip").first().waitFor({ timeout: 20000 }); };
+
+  if (picture) {
+    await p.goto(`${origin}/scholar?q=picture`);
+    await at("p4").locator(".rr-chip").first().waitFor({ timeout: 20000 });
+    assert.deepEqual(await Promise.all(PICTURE.map(([id]) => chips(id))), [["CCF A"], ["CCF A"], ["Find rank"], ["CCF A"], []]);
+    const bottom = await at("p5").evaluate((el) => Math.ceil(el.getBoundingClientRect().bottom) + 14);
+    await p.screenshot({ path: picture, clip: { x: 0, y: 0, width: 720, height: bottom } });
+    console.log(`wrote ${path.relative(process.cwd(), picture)}`);
+    break checks;
+  }
 
   await open();
   assert.deepEqual(await chips("ndss"), ["CCF A"]);
