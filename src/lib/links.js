@@ -217,6 +217,9 @@
     const journalAt = (kind, n) => venueAt(table(kind).get(n)) || (data && data[kind] ? { unlisted: true } : null);
     const code = (s) => (data && data.codes && Object.hasOwn(data.codes, s) ? venueAt(data.codes[s]) : null);
 
+    // (the whole name of a venue, as an address tells it; one that no list has is `unlisted`)
+    const named = (line) => { const m = resolver.resolve(line); return m.ccf || m.core ? resolver.rows(m.ccf && m.ccf.name, m.core && m.core.name, "link", m.ccf && m.ccf.kind) : { unlisted: true }; };
+
     // a DOI, wherever it stands in the address: the publisher's prefix and the volume or the journal its suffix begins with
     function byDoi(doi) {
       let m;
@@ -225,6 +228,7 @@
       if ((m = /^10\.(?:1007|1186|1140|1057)\/s(\d{5})(?:-|\d{7}$)/i.exec(doi))) return journalAt("springerJournals", +m[1]);
       if ((m = /^10\.(?:1007\/(97[89][\d-]{10,14}|[\d-]{9,13}[\dX]|\d{8})(?:_|$)|1137\/1\.(97[89]\d{10})(?:\.|$))/i.exec(doi))) return venueAt(table("books").get(bookNumber(m[1] || m[2])));
       if (/^10\.14778\//.test(doi)) return code("10.14778");
+      if (/^10\.(?:1515|2478|56553)\/popets-/i.test(doi)) return named("Proceedings on Privacy Enhancing Technologies");          // (at De Gruyter, Sciendo and by itself: a conference's journal at publishers without a listed one)
       const n = paperIn(doi), issn = issnIn(doi), start = issnStart(doi);
       if (n) return paperAt("papers", n);
       if (issn) return journalAt("issn", issnNumber(issn));
@@ -245,8 +249,7 @@
         const line = read(path, host);
         if (line === null) return { track: true };
         if (line === undefined) break;          // (a path of another shape: a DOI in it may still say)
-        const m = resolver.resolve(line);
-        return m.ccf || m.core ? resolver.rows(m.ccf && m.ccf.name, m.core && m.core.name, "link", m.ccf && m.ccf.kind) : { unlisted: true };          // (the whole name, and no list has it)
+        return named(line);
       }
       let m;
       if (host === "ieeexplore.ieee.org" && (m = /\/document\/(\d+)/.exec(path))) return paperAt("ieee", +m[1]) || (data && +m[1] <= data.ieeeTo ? { unlisted: true } : null);          // (up to that number, every paper of a listed venue is in the table)

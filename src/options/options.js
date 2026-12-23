@@ -288,7 +288,7 @@
     // (the field has the focus before the pencil goes: a focused button that is hidden says that the focus left, and the field would fold again)
     const show = () => { asked = true; input.hidden = false; input.focus({ preventScroll: true }); sync(); };
     const reset = h("button", { type: "button", class: "name-reset", "data-act": "name-reset", "aria-label": B.dom.tDefault(key) + " — " + t(own ? "optNameResetWords" : "optNameReset"), title: t(own ? "optNameResetWords" : "optNameReset"),
-      onClick: (e) => { e.preventDefault(); e.stopPropagation(); put(path, ""); save(); } }, "↺");
+      onClick: (e) => { e.preventDefault(); e.stopPropagation(); input.focus({ preventScroll: true }); put(path, ""); save(); } }, "↺");          // (the button goes with the name, the keyboard to the field)
     // (your own quick filter's name: with none, its button shows its words, so the field shows them in grey)
     const box = h("span", { class: "name-edit" + (off ? "" : " free"), onFocusout: (e) => { if (!box.contains(e.relatedTarget)) { asked = false; sync(); } } }, input, reset, pencil);
     const sync = () => {

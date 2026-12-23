@@ -56,15 +56,21 @@ const PICTURE = [
   ["p5", "Notes on caching in the browser", "K Aaltonen, D Mbeki", "arXiv preprint arXiv:2105.99999, 2021 - arxiv.org", "https://arxiv.org/abs/2105.99999", null]
 ];
 const picture = process.argv.includes("--picture") ? path.resolve(process.argv[process.argv.indexOf("--picture") + 1] || "search-results.png") : null;
+// One paper alone, as a search for its whole title shows it (seen on 2026-12-23): the source line is there twice, and only the one with the whole venue is seen
+const ALONE = [["htap", "HTAP databases: What is new and what is next", "G Li, C Zhang", `Proceedings of the 2022 International Conference on${E}, 2022 - example.edu`, "https://example.edu/htap.pdf", null, "Proceedings of the 2022 International Conference on Management of Data, 2022"],
+  ["cot", "Chain-of-thought prompting elicits reasoning in large language models", `J Wei, X Wang, D Schuurmans${E}`, `Advances in neural${E}, 2022 - example.edu`, "https://example.edu/cot.pdf", null, "Advances in neural information processing systems, 2022"],
+  ["wacv", "A paper of a conference that one list has", `A Author, B Writer${E}`, `Proceedings of the IEEE${E}, 2021 - example.edu`, "https://example.edu/papers/wacv.pdf",
+    ['Author, Ann, and B. Writer. "A paper of a conference that one list has." ', "Proceedings of the IEEE/CVF winter conference on applications of computer vision", ". 2021."]]];
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
-const row = ([id, title, authors, rest, url]) => `<div class="gs_r gs_or gs_scl" data-cid="${id}" data-did="${id}" data-lid="" data-aid="${id}" data-rp="0"><div class="gs_ri">
+const row = ([id, title, authors, rest, url, , whole]) => `<div class="gs_r gs_or gs_scl${whole ? " gs_fmar" : ""}" data-cid="${id}" data-did="${id}" data-lid="" data-aid="${id}" data-rp="0"><div class="gs_ri">
 <h3 class="gs_rt" ontouchstart="">${url ? `<a id="${id}" href="${esc(url)}">${esc(title)}</a>` : `<span class="gs_ctu"><span class="gs_ct1">[BOOK]</span><span class="gs_ct2">[B]</span></span> <span id="${id}">${esc(title)}</span>`}</h3>
-<div class="gs_a">${esc(authors)}${N}- ${esc(rest)}</div><div class="gs_rs">A few lines of the abstract of the paper, as they are on the page.</div>
+<div class="gs_a${whole ? " gs_fma_s" : ""}">${esc(authors)}${N}- ${esc(rest)}</div>${whole ? `<div class="gs_a gs_fma_p"><div class="gs_fmaa">${esc(authors)}</div>${esc(whole)}<span class="gs_pdot">•</span>example.edu</div>` : ""}<div class="gs_rs">A few lines of the abstract of the paper, as they are on the page.</div>
 <div class="gs_fl gs_flb"><a href="javascript:void(0)" class="gs_or_sav gs_or_btn" role="button">Save</a> <a href="javascript:void(0)" class="gs_or_cit gs_or_btn gs_nph" role="button" aria-controls="gs_cit" aria-haspopup="true">Cite</a> <a href="/scholar?cites=1">Cited by 12345</a></div></div></div>`;
-const mla = ([before, slanted, after], id) => `<div id="gs_citt"><table><tr><th scope="row" class="gs_cith">MLA</th><td><div tabindex="0" class="gs_citr">${esc(before)}<i>${esc(slanted)}</i>${esc(after)}</div></td></tr></table></div>${id ? `<div id="gs_citi"><a class="gs_citi" href="https://scholar.googleusercontent.com/scholar.bib?q=info:${id}:scholar.google.com/&amp;output=citation&amp;hl=en">BibTeX</a></div>` : ""}`;
+const mla = ([before, slanted, after], id) => `<div id="gs_citt"><table>${gbFirst ? `<tr><th scope="row" class="gs_cith">GB/T 7714</th><td><div tabindex="0" class="gs_citr">${esc(before.replace(/["”]/g, "").trim())}[J]. ${esc(slanted)}, 2020.</div></td></tr>` : ""}<tr><th scope="row" class="gs_cith">MLA</th><td><div tabindex="0" class="gs_citr">${esc(before)}<i>${esc(slanted)}</i>${esc(after)}</div></td></tr></table></div>${id ? `<div id="gs_citi"><a class="gs_citi" href="https://scholar.googleusercontent.com/scholar.bib?q=info:${id}:scholar.google.com/&amp;output=citation&amp;hl=en">BibTeX</a></div>` : ""}`;
+let gbFirst = false;          // Scholar in Chinese: GB/T 7714, without anything slanted, stands before MLA
 const page = (rows) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>graph neural networks - Google Scholar</title><style>
 body{margin:0;font:13px/1.24 Arial,sans-serif;color:#222}#gs_ab{padding:12px 32px;color:#777;font-size:13px;border-bottom:1px solid #eee}#gs_res_ccl{padding:16px 32px;max-width:720px}
-.gs_r{margin-bottom:22px}.gs_rt{font:400 17px/20px Arial;margin:0}.gs_rt a{color:#1a0dab;text-decoration:none}.gs_a{color:#006621;line-height:19px}.gs_fl a{color:#1a0dab;margin-right:12px;text-decoration:none}#gs_cit{position:fixed;right:0;top:0;width:380px;background:#fff}</style></head><body>
+.gs_r{margin-bottom:22px}.gs_rt{font:400 17px/20px Arial;margin:0}.gs_rt a{color:#1a0dab;text-decoration:none}.gs_a{color:#006621;line-height:19px}.gs_fma_s.gs_a{display:none}@media(max-width:600px){.gs_fma_s.gs_a{display:block}.gs_fma_p{display:none}}.gs_fl a{color:#1a0dab;margin-right:12px;text-decoration:none}#gs_cit{position:fixed;right:0;top:0;width:380px;background:#fff}</style></head><body>
 <div id="gs_ab"><div id="gs_ab_md"><div class="gs_ab_mdw">About 3,630,000 results (<b>0.05</b> sec)</div></div></div><div id="gs_res_ccl"><div id="gs_res_ccl_mid">${rows.map(row).join("\n")}</div></div><div id="gs_cit"></div>
 <script>document.addEventListener("click", (e) => { const c = e.target.closest(".gs_or_cit"); if (!c) return; const id = c.closest("[data-cid]").dataset.cid;
 fetch("/window?id=" + id).then((r) => r.text()).then((t) => { document.querySelector("#gs_cit").innerHTML = t; }); });</script></body></html>`;
@@ -93,7 +99,7 @@ let answer = null;         // how the next request for one is answered instead: 
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, "http://x");
   const send = (code, body) => { res.writeHead(code, { "content-type": "text/html; charset=utf-8" }); res.end(body); };
-  const cite = (id, links = true) => { const r = [...RESULTS, ...TWINS].find((x) => x[0] === id); return r && r[5] ? mla(r[5], links && id) : null; };
+  const cite = (id, links = true) => { const r = [...RESULTS, ...TWINS, ...ALONE].find((x) => x[0] === id); return r && r[5] ? mla(r[5], links && id) : null; };
   if (u.pathname === "/window") return setTimeout(() => send(200, cite(u.searchParams.get("id"), answer !== "no links") || ""), /^(tidb|twin2)$/.test(u.searchParams.get("id")) ? 400 : 60);
   if (u.pathname === "/citations") {
     const view = u.searchParams.get("view_op");
@@ -101,7 +107,7 @@ const server = http.createServer((req, res) => {
   }
   if (u.pathname !== "/scholar") return send(404, "");
   const info = /^info:([^:]+):scholar\.google\.com\/$/.exec(u.searchParams.get("q") || "");
-  if (!info) return send(200, page(u.searchParams.get("q") === "none" ? [] : u.searchParams.get("q") === "twins" ? TWINS : picture ? PICTURE : RESULTS));
+  if (!info) return send(200, page(u.searchParams.get("q") === "none" ? [] : u.searchParams.get("q") === "twins" ? TWINS : u.searchParams.get("q") === "alone" ? ALONE : picture ? PICTURE : RESULTS));
   asked.push(info[1]);
   if (answer === "captcha") return send(429, "<form id=captcha-form></form>");
   if (answer === "error") return send(200, "<p>nothing here</p>");
@@ -137,7 +143,7 @@ checks: try {
   const outside = [];
   p.on("request", (r) => { if (!r.url().startsWith(origin) && !r.url().startsWith("chrome-extension:") && !r.url().startsWith("data:")) outside.push(r.url()); });
   const at = (id) => p.locator(`.gs_or[data-cid="${id}"]`);
-  const chips = (id) => at(id).locator(".gs_a > .rr-chips > *").allTextContents();
+  const chips = (id) => at(id).locator(".gs_a:not(.gs_fma_s) > .rr-chips > *").allTextContents();
   const until = async (id, want) => { for (let i = 0; ; i++) { const now = await chips(id); if (JSON.stringify(now) === JSON.stringify(want)) return; if (i > 100) assert.deepEqual(now, want, id); await p.waitForTimeout(100); } };
   const open = async (q = "gnn") => { await p.goto(`${origin}/scholar?q=${q}`); if (q === "gnn") await at("ndss").locator(".rr-chip").first().waitFor({ timeout: 20000 }); };
 
@@ -179,12 +185,13 @@ checks: try {
 
   await p.locator('[data-act="results-ask-all"]').waitFor();
   assert.equal(await p.locator('[data-act="results-ask-all"]').textContent(), "Find ranks (2)");
-  await p.locator('[data-act="results-ask-all"]').click();
+  await p.locator('[data-act="results-ask-all"]').press("Enter");
   await until("tidb", ["CCF A"]);
   await until("natrev", ["Not ranked"]);
   assert.deepEqual(asked, ["gnn1", "tidb", "natrev"]);
   assert.match(await at("natrev").locator(".rr-chip").getAttribute("title"), /Nature Reviews Methods Primers/);
-  assert.equal(await p.locator(".rr-results-bar").count(), 0, "nothing is left to ask");
+  assert.deepEqual([await p.locator(".rr-results-bar").innerText(), await p.locator(".rr-results-msg").count()], ["Done.", 0], "nothing is left to ask, and it says so");
+  assert.equal(await p.evaluate(() => document.activeElement.className), "rr-results-said", "the keyboard stays at the line");
   ok("the button above the results reads the rest; a venue on neither list says so");
 
   await open();
@@ -209,6 +216,24 @@ checks: try {
   assert.deepEqual(await chips("sensors"), [], "a line with its whole venue says nothing new");
   assert.deepEqual(asked, [], "no request of the extension's own");
   ok("the person's own Cite is read from the screen, each paper its own, without a request");
+
+  // Scholar in Chinese: the window begins with GB/T 7714, which names no venue in italics
+  await p.evaluate(() => sessionStorage.clear()); gbFirst = true;
+  await open();
+  await at("tidb").locator(".gs_or_cit").click(); await until("tidb", ["CCF A"]);
+  await at("natrev").locator("button.rr-ask").click(); await until("natrev", ["Not ranked"]);
+  assert.match(await at("natrev").locator(".rr-chip").getAttribute("title"), /Nature Reviews Methods Primers/);
+  gbFirst = false; asked.length = 0;
+  ok("the citation is the line MLA of the window, wherever it stands");
+
+  // one paper alone: the whole venue is on the page, and the chips are on the line that is seen, in a narrow window too
+  await open("alone"); await at("htap").locator(".gs_fma_p .rr-chip").waitFor();
+  assert.deepEqual([await chips("htap"), await chips("cot")], [["CCF A"], ["CCF A"]]);
+  await p.setViewportSize({ width: 560, height: 900 });
+  assert.deepEqual(await at("cot").locator(".rr-chip").evaluateAll((all) => all.map((c) => c.checkVisibility())), [true, false]);
+  await p.setViewportSize({ width: 1100, height: 900 });
+  assert.deepEqual(asked, []);
+  ok("a paper shown alone, spread out: ranked by its whole line, on the line that is seen");
 
   // two results of one title: the window still shows the first paper's citation when the second is pressed
   for (const how of [null, "no links"]) {
@@ -265,6 +290,27 @@ checks: try {
   await at("gnn1").locator("button.rr-ask").click();
   await until("gnn1", ["CCF B"]);
   ok("a CAPTCHA, a page that is no citation or no network ends the run with a word, and the buttons are back");
+
+  // both lists switched off while citations are read: no rank could be drawn, so nothing more is asked. One of them off: a paper that only the other ranks is answered "Not ranked", not by nothing
+  await p.evaluate(() => sessionStorage.clear()); asked.length = 0; answer = "slow"; await open();
+  await p.locator('[data-act="results-ask-all"]').click();
+  for (let i = 0; i < 100 && !asked.length; i++) await p.waitForTimeout(20);
+  await setPrefs({ rows: { ccf: false, core: false } }); await until("ndss", []);
+  await p.waitForTimeout(1000);
+  assert.equal(asked.length, 1);
+  answer = null; await setPrefs({ rows: { ccf: false } }); await until("gnn1", ["Find rank"]);
+  await setPrefs({ rows: { core: false } }); await open("alone");
+  await at("wacv").locator("button.rr-ask").focus(); await p.keyboard.press("Enter"); await until("wacv", ["Not ranked"]);
+  assert.ok(await at("wacv").evaluate((el) => el.contains(document.activeElement)));
+  await setPrefs({}); await until("wacv", ["CORE A"]); await open();
+  ok("no list left to draw: the reading stops; a paper that only the list switched off ranks says Not ranked");
+
+  // a page that Back brought to life again keeps what was read on the pages after it
+  await p.evaluate(() => sessionStorage.setItem("rr-cited", JSON.stringify({ later: "NDSS, 2020" })));
+  await at("tidb").locator("button.rr-ask").click(); await until("tidb", ["CCF A"]);
+  assert.deepEqual(await p.evaluate(() => Object.keys(JSON.parse(sessionStorage.getItem("rr-cited"))).sort()), ["later", "tidb", "wacv"]);
+  await p.evaluate(() => sessionStorage.clear()); await open();
+  ok("what was read on another page of the tab is kept");
 
   // the settings, live
   await setPrefs({ results: { ask: false } }); await until("tidb", []);
@@ -347,6 +393,16 @@ checks: try {
   assert.deepEqual(errors, []);
   assert.deepEqual(outside, [], "no other site is asked for anything");
   ok("a page without results stays as it is; no error on any page, and no other site was asked");
+
+  // the extension is updated under an open page: a press asks nothing and says why (last: in this test browser the extension stays off after it)
+  await p.evaluate(() => sessionStorage.clear()); asked.length = 0;
+  await open(); await at("gnn1").locator("button.rr-ask").waitFor();
+  await sw.evaluate(() => { setTimeout(() => chrome.runtime.reload(), 50); });
+  await p.waitForTimeout(1000);
+  await at("gnn1").locator("button.rr-ask").click();
+  await p.locator(".rr-results-msg", { hasText: "updated while this page was open" }).waitFor();
+  assert.deepEqual([asked, await chips("gnn1"), await p.locator(".rr-results-bar button:visible").count()], [[], ["Find rank"], 0]);
+  ok("updated under an open page: a press asks nothing and says why");
   console.log(`results page: ${step} checks passed in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 } catch (e) {
   failed = true;

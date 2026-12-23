@@ -46,7 +46,11 @@
     [".gs_rt .gs_ctu", "the mark before a title ([CITATION], [BOOK])", "maybe"],
     [".gs_rt .gs_ctc", "…and the mark of a file ([PDF])", "maybe"],
     ["#gs_ab_md .gs_ab_mdw", "the line above the results", "some"],
-    ["#gs_cit .gs_citr", "the citations in the window that Cite opens", "maybe"]
+    [".gs_fma_s", "a paper shown alone (a search for its whole title): its short source line", "maybe"],
+    [".gs_fma_p > .gs_fmaa", "…its whole source line, with the authors in a box of their own", "maybe"],
+    [".gs_fma_p > .gs_pdot", "…and the dot before the site", "maybe"],
+    ["#gs_cit .gs_citr", "the citations in the window that Cite opens", "maybe"],
+    ["#gs_cit .gs_cith", "…and the name of each style (MLA)", "maybe"]
   ];
   const RANKING = [
     ["#gsc_mvt_table", "Scholar Metrics' table", "some"],

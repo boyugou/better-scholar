@@ -11,6 +11,7 @@
 - **Find rank.** Where the link does not tell the venue, a button reads the full name from Scholar's own citation of the paper (what *Cite* shows), and **Find ranks** over the list reads all of them, about one a
   second. Nothing is read without a press. There is no button where it could only say "Not ranked": at a journal on neither list and at a publisher without a listed journal (Nature, Science, PNAS, most of
   medicine, physics and chemistry).
+- **A search for a paper's whole title**, which Scholar answers with that paper alone, has the whole venue on the page: its rank needs neither the link nor a request.
 - **A paper in the volume of a forum, a challenge or the workshops** is printed by Scholar under the conference's own name, but its address says which volume it is in. More than 200 such volumes of BPM, CAiSE, ER,
   ICPR, ECML PKDD, MICCAI, INTERACT, ESORICS and others are known and give no rank.
 - **Scholar Metrics and a paper's own page.** Each venue in Scholar's rankings by h5-index has its rank chip beside it, the list behind a venue's h5-index shows the venue's rank and its papers' awards, and the page

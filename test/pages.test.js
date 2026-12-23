@@ -29,7 +29,7 @@ test("a page with no journal or conference has its publisher in that place, a pa
     "Elsevier", "Elsevier BV", "Wiley", "John Wiley & Sons", "MIT Press", "The MIT Press", "Cambridge University Press", "Oxford University Press", "Morgan Kaufmann", "AAAI Press", "USENIX Association", "Association for Computational Linguistics", "PMLR", "Curran Associates, Inc.",
     "Now Publishers, Inc.", "IOS Press", "SIAM", "Society for Industrial and Applied Mathematics", "Internet Society", "Schloss Dagstuhl-Leibniz-Zentrum für Informatik", "CRC Press", "Taylor & Francis", "Packt Publishing Ltd", "O'Reilly Media, Inc.", "Prentice Hall", "Addison-Wesley",
     "Stanford University", "University of California, Berkeley", "Massachusetts Institute of Technology", "US", "arXiv", "Cited by 204933",
-    "ISCA", "AAAI", "ACL", "Eurographics", "ICST"
+    "ISCA", "ISCA Archive", "ESA", "UIC", "ISI", "CIS", "AAAI", "ACL", "Eurographics", "ICST"
   ]) { const { line } = pages.articleVenue(["A Author", "2012", p]), m = resolver.resolve(line); assert.deepEqual([m.ccf, m.core], [null, null], p); }
   const read = (...values) => ranks(resolver.resolve(pages.articleVenue(["A Author", "2015/3/10", ...values]).line));
   for (const v of [["KR", "101234567"], ["KR", "10-2012-0012345"], ["IE", "20150012A1", "13/456"], ["1-10", "ISCA"]]) assert.equal(read(...v), "", v.join());

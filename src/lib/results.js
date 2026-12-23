@@ -60,6 +60,8 @@
   // → { ccf, core, secondary, refused …: as lib/venues.js resolves a line, by: "line" | "link" | "cited" | "", open: the citation could still tell the venue }
   function decide(source, link, cited, resolver) {
     const none = { ccf: null, core: null, secondary: null, refused: false };
+    // (a citation without a venue says nothing against a line that has it whole)
+    if (cited === "" && !source.cut && source.venue) return { ...decide(source, link, null, resolver), open: false };
     // (a citation that was read has the whole name: nothing else is needed. The address still speaks where it knows the volume to be a workshop's)
     if (cited != null) {
       const m = cited ? resolver.resolve(cited) : none;

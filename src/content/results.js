@@ -28,19 +28,31 @@
   // What the citations read in this tab said, by Scholar's id of the paper ("" where one names no venue): kept until the tab is closed, so that a page
   // gone back to asks nothing again
   const KEY = "rr-cited";
-  const cited = (() => { try { const v = JSON.parse(sessionStorage.getItem(KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } })();
+  const kept = () => { try { const v = JSON.parse(sessionStorage.getItem(KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } };
+  const cited = kept();
   function keep(id, venue) {
-    cited[id] = venue;
+    Object.assign(cited, kept(), { [id]: venue });          // (a page that Back brought to life again does not know what was read on the pages after it)
     try { sessionStorage.setItem(KEY, JSON.stringify(Object.fromEntries(Object.entries(cited).slice(-400)))); } catch (e) { /* no storage: this page only */ }
   }
-  const citedOf = (id) => (Object.hasOwn(cited, id) && typeof cited[id] === "string" ? cited[id] : null);
+  const citedOf = (id) => (id && Object.hasOwn(cited, id) && typeof cited[id] === "string" ? cited[id] : null);
 
   // ---- a result ---------------------------------------------------------------------------------------------------------------------------
+  // A search for one paper's whole title gives that paper alone, spread out. Its line is there twice, and the width of the window decides which one is seen: the short one (.gs_fma_s) and one with
+  // the whole venue (.gs_fma_p), where the authors have a box of their own and a dot stands before the site ("Advances in neural information processing systems, 2022•proceedings.neurips.cc").
+  // The whole one is read, and the chips follow both.
+  const clean = (n) => { const c = n.cloneNode(true); c.querySelectorAll(".rr-chips, .gs_ctc, .gs_ctu").forEach((x) => x.remove()); return c; };
+  const words = (n) => n.textContent.replace(/\s+/g, " ").trim();
+  function sourceText(lines) {
+    const whole = lines.find((l) => l.querySelector(":scope > .gs_fmaa"));
+    if (!whole) return words(clean(lines[0]));
+    const c = clean(whole), authors = c.querySelector(".gs_fmaa");
+    authors.remove();
+    c.querySelectorAll(".gs_pdot").forEach((dot) => dot.replaceWith(" - "));
+    return `${words(authors)} - ${words(c)}`;
+  }
   function readResult(el) {
-    const line = el.querySelector(".gs_a"), link = el.querySelector(".gs_rt a");
-    const title = link || el.querySelector(".gs_rt");
-    const text = (n) => { const c = n.cloneNode(true); c.querySelectorAll(".rr-chips, .gs_ctc, .gs_ctu").forEach((x) => x.remove()); return c.textContent.replace(/\s+/g, " ").trim(); };
-    return { el, line, id: el.getAttribute("data-cid"), title: title ? text(title) : "", href: link ? link.href : "", source: B.results.parseSource(text(line)) };
+    const lines = [...el.querySelectorAll(".gs_a")], link = el.querySelector(".gs_rt a"), title = link || el.querySelector(".gs_rt");
+    return { el, lines, id: el.getAttribute("data-cid"), title: title ? words(clean(title)) : "", href: link ? link.href : "", source: B.results.parseSource(sourceText(lines)) };
   }
   const states = new WeakMap();          // element → { r, busy }
   const stateOf = (el) => { let s = states.get(el); if (!s) states.set(el, (s = { r: readResult(el), busy: false })); return s; };
@@ -54,31 +66,38 @@
     return { venue, marks, said, asked };
   }
 
+  const ranks = () => prefs.rows.ccf || prefs.rows.core;          // (is there a rank to draw at all?)
+  const mayAsk = () => !!(prefs.results.show && prefs.results.ask && ranks());
   function draw(el) {
     const s = stateOf(el), { r } = s;
-    const focused = !!r.line.querySelector(":scope > .rr-chips:focus-within");
-    B.chips.place(r.line, []);
+    const focused = r.lines.findIndex((l) => l.querySelector(":scope > .rr-chips:focus-within"));
+    for (const l of r.lines) B.chips.place(l, []);
     el.removeAttribute("data-rr-open");
     if (!prefs.results.show) return;
-    const { venue, marks, said, asked } = judge(r);
-    const chips = B.chips.paperChips(prefs, venue, marks, venue.by === "cited" && said ? t("ruleCited", [said]) : "");
-    const ranks = prefs.rows.ccf || prefs.rows.core;          // (is there a rank to draw at all?)
-    if (venue.open && prefs.results.ask && ranks) {
-      el.setAttribute("data-rr-open", "");
-      chips.unshift(h("button", { type: "button", class: "rr-chip rr-ask", dir: "auto", title: t("resultsAskTip"), "aria-label": `${t("resultsAsk")} ${r.title}`, "aria-disabled": s.busy ? "true" : null, onClick: (e) => { e.preventDefault(); ask([el]); } }, s.busy ? "…" : t("resultsAsk")));
-    } else if (asked && !venue.ccf && !venue.core && ranks) {
-      // (asked for, so answered: also when the answer is that no list has it)
+    const said = judge(r), open = said.venue.open && mayAsk() && !!r.id;
+    if (open) el.setAttribute("data-rr-open", "");
+    const groups = r.lines.map((l) => B.chips.place(l, chipsOf(s, said, open)));
+    // (the button that had the keyboard is a new element, or it is gone for its answer: the focus goes to what took its place)
+    const group = groups[focused];
+    if (group) { const next = group.querySelector("button.rr-ask") || group; if (next === group) group.setAttribute("tabindex", "-1"); next.focus({ preventScroll: true }); }
+  }
+  function chipsOf({ r, busy }, { venue, marks, said, asked }, open) {
+    const el = r.el, chips = B.chips.paperChips(prefs, venue, marks, venue.by === "cited" && said ? t("ruleCited", [said]) : "");
+    if (open) {
+      chips.unshift(h("button", { type: "button", class: "rr-chip rr-ask", dir: "auto", title: t("resultsAskTip"), "aria-label": `${t("resultsAsk")} ${r.title}`, "aria-disabled": busy ? "true" : null, onClick: (e) => { e.preventDefault(); ask([el]); } }, busy ? "…" : t("resultsAsk")));
+    } else if (asked && ranks() && !B.prefs.chipLists(prefs, venue).shown.length) {
+      // (asked for, so answered: also when the answer is that no list has it, or only the one that is switched off)
       chips.unshift(h("span", { class: "rr-chip rr-unranked", dir: "auto", title: said ? t("ruleCited", [said]) : t("resultsNoVenue") }, t("tipUnranked")));
     }
-    const group = B.chips.place(r.line, chips);
-    // (the button that had the keyboard is a new element, or it is gone for its answer: the focus goes to what took its place)
-    if (group && focused) { const next = group.querySelector("button.rr-ask") || group; if (next === group) group.setAttribute("tabindex", "-1"); next.focus({ preventScroll: true }); }
+    return chips;
   }
 
   // ---- Scholar's citation of a paper -------------------------------------------------------------------------------------------------------
-  // The first line of the window ("MLA"): the venue is the slanted part after the title in quotation marks. → { before, slanted, after }, null without a citation
+  // The window's line "MLA": the venue is the slanted part after the title in quotation marks. → { before, slanted, after }, null without that line.
+  // (It is not always the first: in Chinese GB/T 7714 stands before it, in Russian ГОСТ, and those have nothing slanted. Its name is the same in every language.)
   function mla(root) {
-    const cell = root && root.querySelector(".gs_citr"), slanted = cell && cell.querySelector("i");
+    const row = root && [...root.querySelectorAll("tr")].find((tr) => /^\s*MLA\b/.test((tr.querySelector(".gs_cith") || tr).textContent));
+    const cell = row && row.querySelector(".gs_citr"), slanted = cell && cell.querySelector("i");
     if (!cell) return null;
     if (!slanted) return { before: cell.textContent, slanted: "", after: "" };
     const upTo = document.createRange();
@@ -103,15 +122,20 @@
   }
 
   // One citation after another, about one a second; what is pressed meanwhile joins the queue. The first refusal ends the run, and so do Cancel and the setting switched off.
-  let run = null, message = "", last = 0;          // run: { queue, done, total, abort } while citations are read; last: when the last one was asked for
+  // run: { queue, done, total, abort } while citations are read; last: when the last one was asked for; message: what is said when none is read, { text, trouble }
+  let run = null, message = null, last = 0;
+  const trouble = (text) => { message = { text, trouble: true }; };
+  // (updated or removed under the page: this script can read, but not know the settings of now)
+  const updated = () => trouble(`${t("extUpdated")} ${t("reloadPage")}`);
   const pause = (ms, signal) => new Promise((go) => { const id = setTimeout(go, ms); signal.addEventListener("abort", () => { clearTimeout(id); go(); }, { once: true }); });
   async function ask(els) {
+    if (B.dom.orphaned()) { updated(); bar(); return; }
     const more = els.filter((el) => !stateOf(el).busy);
     if (!more.length) return;
     for (const el of more) { stateOf(el).busy = true; draw(el); }
     if (run) { run.queue.push(...more); run.total += more.length; bar(); return; }
     const now = run = { queue: more, done: 0, total: more.length, abort: new AbortController() }, { signal } = now.abort;
-    message = "";
+    message = null;
     bar();
     while (now.queue.length && !B.dom.orphaned()) {
       const el = now.queue[0], s = stateOf(el);
@@ -124,7 +148,7 @@
         try { const venue = await fetchCitation(s.r.id, signal); if (signal.aborted) return; keep(s.r.id, venue); } catch (e) {
           if (signal.aborted) return;
           // (a block page on another site fails the request itself: a TypeError, as does a computer without a network. Either way nothing more is asked.)
-          message = e.code === "unreadable" || (!e.code && !navigator.onLine) ? t("resultsUnreadable") : t("resolveCaptcha");
+          trouble(e.code === "unreadable" || (!e.code && !navigator.onLine) ? t("resultsUnreadable") : t("resolveCaptcha"));
           break;
         }
       }
@@ -133,6 +157,7 @@
       s.busy = false;
       draw(el); bar();
     }
+    if (B.dom.orphaned()) updated(); else if (!message && now.total > 1) message = { text: t("resolveDone") };          // (the line stays with that word: it may have the keyboard, and a screen reader hears it)
     end(now);
   }
   // The run is over at once, so that the next press begins a new one and does not join this
@@ -156,6 +181,7 @@
     const cite = e.target && e.target.closest && e.target.closest(".gs_or_cit"), el = cite && cite.closest(".gs_r.gs_or[data-cid]");
     if (!el || !prefs.results.show || !resolver) return;
     const { r } = stateOf(el), before = windowText();
+    if (!r.id) return;
     for (let i = 0; i < 50 && citedOf(r.id) === null; i++) {
       await sleep(100);
       const c = mla(document.querySelector("#gs_cit")), id = windowId();
@@ -180,11 +206,11 @@
       host.append(line.root);
     }
     const { said, all, stop } = line, focused = document.activeElement === all || document.activeElement === stop;
-    const text = run ? t("resultsReading", [String(run.done), String(run.total)]) : message;
+    const text = run ? t("resultsReading", [String(run.done), String(run.total)]) : message ? message.text : "";
     if (said.textContent !== text) said.textContent = text;
-    said.classList.toggle("rr-results-msg", !run && !!message);
+    said.classList.toggle("rr-results-msg", !run && !!message && !!message.trouble);
     all.textContent = t("resultsAskAll", [String(open.length)]); all.title = t("resultsAskAllTip"); stop.textContent = t("cancel");
-    all.hidden = !!run || open.length < 2; stop.hidden = !run;
+    all.hidden = !!run || open.length < 2 || B.dom.orphaned(); stop.hidden = !run;
     if (focused) { const to = [stop, all].find((b) => !b.hidden); if (to) to.focus({ preventScroll: true }); else { said.setAttribute("tabindex", "-1"); said.focus({ preventScroll: true }); } }
   }
 
@@ -197,9 +223,10 @@
   B.store.onPrefsChanged(async (next) => {
     const language = next.language !== prefs.language;
     prefs = next;
-    if (!prefs.results.show || !prefs.results.ask) end(run);          // (switched off: nothing more is asked)
+    if (!mayAsk()) end(run);          // (switched off, or no list is on whose rank could be drawn: nothing more is asked)
     if (language) await B.dom.useLanguage(); else { B.dom.applyColors(prefs.colors); B.dom.applyChips(prefs.chips, prefs.colors); }
     B.dom.setLabels(prefs.labels);
+    message = null;
     refresh();
   });
   B.store.onMineChanged((next) => { mine = next; if (resolver) { build(); refresh(); } });

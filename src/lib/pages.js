@@ -13,7 +13,7 @@
   // the conference or the book, its volume, its issue, the pages, the publisher. at: the venue's place in the list, -1 for none. A page without one has its publisher there, or a patent's office and number ("KR", "101234567"): neither is a venue, though a list
   // may have its letters. PUBLISHER: the publishers that have a listed conference's acronym and publish others too; last on the page, such a word may be either, so it says nothing.
   const DATE = /^((?:1[5-9]|20)\d{2})(?:\/\d{1,2}){0,2}$/, NUMBER = /^\d{1,4}$/, ISSUE = /^\d{1,3}(?:[-–]\d{1,3})?$/;
-  const PUBLISHER = /^(?:AAAI|ACL|Eurographics|GI|ICST(?: \(.*\))?|ISCA)$/i;
+  const PUBLISHER = /^(?:AAAI|ACL|Eurographics|GI|ICST(?: \(.*\))?|ISCA(?: Archive)?|ESA|UIC|ISI|CIS)$/i;
   const isPatent = (office, number = "") => /^[A-Z]{2}$/.test(office) && number.replace(/\D/g, "").length > 4 && !/^\d{1,5}(?:[-–]\d{1,5})?$/.test(number);
   function articleVenue(values) {
     const all = (values || []).map((v) => String(v == null ? "" : v).slice(0, 1000).replace(/\s+/g, " ").trim());

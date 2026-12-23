@@ -1,6 +1,6 @@
 "use strict";
 // Google Scholar's result pages: the source line, the paper's address and Scholar's citation put together (lib/results.js, lib/links.js, data/links.js).
-// test/fixtures/results.json holds real results (searches of 2026-12-22 on nine subjects): the source line without the authors, the address (without what follows the
+// test/fixtures/results.json holds real results (searches of 2026-12-22 on nine subjects, and two papers shown alone on 2026-12-23, without their addresses): the source line without the authors, the address (without what follows the
 // part that names the volume) and the reviewed reading.
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -61,6 +61,13 @@ test("a cut name gives no rank by itself; the address or the citation does; wher
   assert.deepEqual(decide("…\u00a0on neural networks, 2008 - ieeexplore.ieee.org", "", "IEEE transactions on neural networks 20 (1), 61-80, 2008").slice(1), ["cited", false]);
   assert.match(decide("…\u00a0on neural networks, 2008 - ieeexplore.ieee.org", "", "IEEE transactions on neural networks 20 (1), 61-80, 2008")[0], /^CCF B/);
   assert.deepEqual(decide("Proceedings of the\u00a0…, 2020 - x.org", "", ""), ["", "cited", false], "a citation without a venue is an answer too");
+  assert.deepEqual(decide("NDSS, 2020 - x.org", "", ""), ["CCF A NDSS · CORE A* NDSS", "line", false], "but it takes nothing from a line that has its venue whole");
+  assert.deepEqual(decide("Sensors, 2025 - x.org", "", ""), ["", "line", false]);
+});
+
+test("PoPETs has a rank at each of its publishers, two of which have no other listed venue", () => {
+  for (const url of ["https://www.degruyter.com/document/doi/10.1515/popets-2016-0015/html", "https://sciendo.com/article/10.2478/popets-2019-0001", "https://doi.org/10.56553/popets-2022-0046", "https://petsymposium.org/popets/2023/popets-2023-0001.php"]) assert.equal(at(url), "CCF C PETS · CORE A PETS", url);
+  assert.equal(at("https://www.degruyter.com/document/doi/10.1515/bmt-2016-0015/html"), "unlisted");
 });
 
 test("the packed table: numbers with their venue, rows of numbers, and the numbers that ISBNs and ISSNs make", () => {
