@@ -126,7 +126,7 @@ for (const [id, title] of [0, 1].flatMap((i) => need("siam-" + i).rows)) { const
   const isOf = (t, name) => [t + " 12 (3), 123-145, 2019", t].some((x) => { const m = resolver.resolve(x); return m.ccf && m.ccf.name === name; });
   const byName = new Map(), nameKey = (s) => titleKey(s.replace(/^the /i, "")) + (/\(\d{4}\)$/.exec(s) || [""])[0];
   for (const [t, papers, issn] of JSON.parse(fs.readFileSync(path.join(root, ".cache", "journals.json"), "utf8"))) if (t && issn && papers >= 100 && !((byName.get(nameKey(t)) || [])[0] >= papers)) byName.set(nameKey(t), [papers, issn]);
-  const largest = new Set([...byName.values()].map(([, issn]) => issn));
+  const largest = (ct, s) => (byName.get(nameKey(text(ct))) || [])[1] === s;          // (of that very name: MDPI's Journal of Cybersecurity and Privacy, the largest of its own, began as "Cybersecurity", which is SpringerOpen's)
   const sampled = (read("sample") || []).filter((w) => w.type === "journal-article" && w.ct[0]).map((w) => [links.codeIn(w.doi), text(w.ct[0])]).filter(([c]) => c);
   const claims = new Map();          // "kind|value" → Map(journal → share)
   for (const [name, items] of Object.entries(need("journals"))) {
@@ -135,12 +135,13 @@ for (const [id, title] of [0, 1].flatMap((i) => need("siam-" + i).rows)) { const
     // Elsevier's, not Nepal's; the list has the former names too: the IEEE Transactions on Neural Networks)
     const counts = new Map();
     for (const [, , issn] of listed) for (const s of issn) counts.set(s, (counts.get(s) || 0) + 1);
-    const most = [...counts].sort((x, y) => y[1] - x[1])[0], issns = new Set(listed.filter(([, , issn]) => issn.some((s) => (most && s === most[0]) || largest.has(s))).flatMap(([, , issn]) => issn));
+    const most = [...counts].sort((x, y) => y[1] - x[1])[0], issns = new Set(listed.filter(([, ct, issn]) => issn.some((s) => (most && s === most[0]) || largest(ct, s))).flatMap(([, , issn]) => issn));
     const own = listed.filter(([, , issn]) => !issn.length || issn.some((s) => issns.has(s)));
     if (own.length < 3) continue;
     const seen = new Map();
     for (const [doi, , issn, url] of own) {
       const d = doi.toLowerCase(), m = /^10\.(?:1007|1186|1140|1057)\/s(\d{5})(?:-|\d{7}$)/.exec(d), c = links.codeIn(d), inDoi = links.issnIn(d);          // (what lib/links.js reads out of a DOI)
+      if (links.OUTSIDE.test(d)) { console.error("lib/links.js, OUTSIDE: a listed journal is published there:", name, doi); process.exit(1); }
       if (m) seen.set("springerJournals|" + m[1], (seen.get("springerJournals|" + m[1]) || 0) + 1);
       else if (c && !/^10\.(?:1109|1145|1007|1137\/[a-z]|1016|1038\/sj|3724\/sp|1186\/preaccept|1371\/image|3390)/.test(c)) seen.set("codes|" + c, (seen.get("codes|" + c) || 0) + 1);
       // (a journal's former ISSN stands in the DOIs of its older papers, whatever the record says: 0376-5075, Computer Networks until 1984)

@@ -180,6 +180,15 @@
     [/(?:^|\.)isca-(?:archive|speech)\.org$/, (p) => (/\/interspeech_\d{4}\//i.test(p) ? "Annual Conference of the International Speech Communication Association (INTERSPEECH)" : undefined)]
   ];
 
+  // Publishers none of whose journals is on a list, by the prefix of their DOIs: medicine and the natural sciences, for the most part (JAMA, ACS, APA, Nature, RSC, NEJM, PNAS, IOP, Lippincott, the Royal
+  // Society, APS, Science, BMJ, Annual Reviews, AHA, Frontiers, MDPI, De Gruyter, eLife; PLOS but for its Computational Biology, INFORMS but for its Journal on Computing). Two listed journals were at two of them once: EJIS at Nature, JAMIA at the BMJ.
+  // scripts/links/build.mjs stops if a sample paper of a listed journal is met here.
+  const OUTSIDE = /^10\.(?:1001|1021|1037|1038(?!\/sj\.ejis)|1039|1056|1073|1088|1097|1098|1103|1126|1136(?!\/(?:jamia|amiajnl))|1146|1161|1287\/(?!ijoc)[a-z]{4}\.|1371\/journal\.p(?!cbi)|1515|3389|3390|7554)(?:\/|[a-z\d])/i;
+  // ... and the sites of the same publishers whose addresses have no DOI
+  const OUTSIDE_SITES = [[/^nature\.com$/, /^\/(?:articles|[a-z]+\/journal)\/(?!palgrave|sj\.ejis|ejis)/], [/^jamanetwork\.com$/, /^\/journals\//], [/^(?:(?!jamia)[a-z-]+\.)?bmj\.com$/, /^\/content\//],
+    [/^pubs\.rsc\.org$/, /\/content\/article/], [/^elifesciences\.org$/, /^\/articles\//], [/^journals\.plos\.org$/, /^\/(?!ploscompbiol\/)plos[a-z]+\/article/],
+    [/(?:^|\.)hindawi\.com$/, /^\/journals\/(?:cin|mpe|complexity|jhe|bmri|cmmm|js|sp|am|misy|acisc|jat)\//]];          // (Hindawi has listed journals too, `HINDAWI`)
+
   // data: data/links.js (null: the sites alone), whose `venues` are [row of the CCF list, row of the CORE list], -1 for none; resolver: lib/venues.js, whose rows answer;
   // lists: { ccf, core }, the rows. The table is unpacked when the first address asks for it.
   function createIndex(data, resolver, lists) {
@@ -220,7 +229,7 @@
       if (n) return paperAt("papers", n);
       if (issn) return journalAt("issn", issnNumber(issn));
       if (start) return venueAt(table("issn").get(+start + 1));
-      return code(codeIn(doi));
+      return code(codeIn(doi)) || (OUTSIDE.test(doi) ? { unlisted: true } : null);
     }
 
     function find(url) {
@@ -244,6 +253,9 @@
       if (host === "aclanthology.org" && (m = /^\/(?:anthology\/)?(?:(\d{4}\.[a-z0-9]+-[a-z0-9]+)\.\d+|(W\d{2}-\d{2})\d{2}|([A-Z]\d{2}-\d)\d{3})/.exec(path))) return code("acl:" + (m[1] || m[2] || m[3]));          // (the old numbers of workshops, W14-5001, have two digits for the volume)
       if (host === "proceedings.mlr.press" && (m = /^\/v(\d+)\//.exec(path))) return venueAt(table("pmlr").get(+m[1]));
       if (/(?:^|\.)(?:sciencedirect|elsevier)\.com$/.test(host) && (m = /\/pii\/S?(\d{7}[\dX])\d/i.exec(path))) return isIssn(m[1]) ? journalAt("issn", issnNumber(m[1])) : null;
+      // (Cell and The Lancet write the ISSN into the paper's number, S0092-8674(20)30820-6; MDPI begins the path with it)
+      if ((/(?:^|\.)(?:cell|thelancet)\.com$/.test(host) && (m = /\/S(\d{4}-\d{3}[\dX])\(\d\d\)/i.exec(path))) || (host === "mdpi.com" && (m = /^\/(\d{4}-\d{3}[\dX])\//i.exec(path)))) return isIssn(m[1]) ? journalAt("issn", issnNumber(m[1])) : null;
+      if (OUTSIDE_SITES.some(([site, shape]) => site.test(host) && shape.test(path))) return { unlisted: true };
       if (host === "academic.oup.com" && (m = /^\/([a-z_]+)\/(?:advance-)?article(?:-abstract|-pdf)?\//.exec(path))) return code("10.1093/" + m[1]);
       if ((m = /(?:^|\/)(10\.\d{4,9}\/[^\s?#]+)/.exec(path))) return byDoi(m[1].replace(/(?:\/(?:full|full-text|fulltext|abstract|summary|pdf|epdf|html|xml|meta|references|type\/journal_article))+\/?$|\.pdf$|\/$/i, ""));
       return null;
@@ -251,5 +263,5 @@
     return { find };
   }
 
-  return { createIndex, pack, unpack, packRows, unpackRows, bookNumber, issnNumber, isIssn, issnIn, codeIn, paperIn, SITES };
+  return { createIndex, pack, unpack, packRows, unpackRows, bookNumber, issnNumber, isIssn, issnIn, codeIn, paperIn, SITES, OUTSIDE };
 });

@@ -2114,7 +2114,7 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
     // -- S6. a stored record with a wrong part is read as far as it is right: the wrong part falls back to its default
     await opts.evaluate(async () => {
       await chrome.storage.sync.set({ prefs: { roles: { first: true, cofirst: true, second: true, last: false }, rows: { core: false, name: false, style: "stripes" }, panel: "no", bogus: 1 } });
-      await chrome.storage.local.set({ ui: { collapsed: true, source: "core" } });
+      await chrome.storage.local.set({ ui: { collapsed: true, source: "core", formats: true } });          // (`formats`: as at the start of the run; S7 reads the copy buttons)
     });
     await page.reload();
     await page.waitForSelector("#rr-panel");

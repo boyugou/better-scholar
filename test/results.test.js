@@ -99,9 +99,9 @@ test("addresses: the publishers' own numbers, and sites that name the venue in t
   assert.equal(at("https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/hash/abc.html"), nips);
   assert.equal(at("https://proceedings.neurips.cc/paper_files/paper/2022/hash/abc-Abstract-Datasets_and_Benchmarks.html"), nips);
   assert.equal(at("https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1005510"), "CCF B PLOS Computational Biology");
-  assert.equal(at("https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0130140"), null);
+  assert.equal(at("https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0130140"), "unlisted");
   assert.equal(at("https://doi.org/10.1371/journal.pcbi.1005510"), "CCF B PLOS Computational Biology");
-  assert.equal(at("https://doi.org/10.1371/journal.pone.0130140"), null, "PLOS ONE is another journal of the same publisher");
+  assert.equal(at("https://doi.org/10.1371/journal.pone.0130140"), "unlisted", "PLOS ONE is another journal of the same publisher");
   assert.equal(at("https://aclanthology.org/2025.findings-ijcnlp.5/"), "track", "a volume of Findings, whatever its title");
   assert.equal(at("https://aclanthology.org/J80-1001/"), "CCF B Computational Linguistics", "the journal under its first name");
   assert.equal(at("http://openaccess.thecvf.com/content_cvpr_2016/html/He_Deep_CVPR_2016_paper.html"), "CCF A CVPR · CORE A* CVPR");
@@ -136,6 +136,13 @@ test("a journal of Springer's or Elsevier's that is not in the table is on neith
     ["https://onlinelibrary.wiley.com/doi/abs/10.1002/(SICI)1097-024X(199904)29:4%3C341::AID-SPE1%3E3.0.CO;2-1", "CCF B SPE"], ["https://link.springer.com/article/10.1023/B:VISI.0000029664.99615.94", "CCF A IJCV"],
     ["https://link.springer.com/article/10.1007/s002360050048", "CCF C ACTA"], ["https://www.sciencedirect.com/science/article/pii/0376507579900503", "CCF B CN"], ["https://journals.sagepub.com/doi/full/10.1177/0926227X251330212", "CCF B JCS"],
     ["https://journals.sagepub.com/doi/abs/10.1177/0278364913491297", "unlisted"],
+    // (publishers without a listed journal, by the prefix of their DOIs, by their site, by the ISSN in the path; and the few listed journals that were or are with one of them)
+    ...["https://www.nature.com/articles/s43586-024-00294-7", "https://www.nature.com/articles/nature14539", "https://www.science.org/doi/abs/10.1126/science.aaa8415", "https://www.pnas.org/doi/abs/10.1073/pnas.1611835114",
+      "https://www.cell.com/cell/fulltext/S0092-8674(20)30820-6", "https://www.thelancet.com/article/S0140-6736(20)30183-5/fulltext", "https://www.mdpi.com/1424-8220/20/1/1", "https://www.frontiersin.org/articles/10.3389/fpsyg.2020.00001/full",
+      "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0118432", "https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.120.145301", "https://iopscience.iop.org/article/10.1088/1742-6596/1/1/1/meta",
+      "https://jamanetwork.com/journals/jama/article-abstract/2675024", "https://www.bmj.com/content/372/bmj.n71.abstract", "https://pubsonline.informs.org/doi/abs/10.1287/opre.2018.1234", "https://www.hindawi.com/journals/cin/2020/1/"].map((u) => [u, "unlisted"]),
+    ["https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1004263", "CCF B PLOS Computational Biology"], ["https://pubsonline.informs.org/doi/abs/10.1287/ijoc.10.4.384", "CCF B INFORMS"],
+    ["https://www.hindawi.com/journals/scn/2020/5429630/", "CCF C SCN"], ["https://jamia.bmj.com/doi/10.1136/jamia.1994.95153435", "CCF B JAMIA"], ["https://www.nature.com/articles/3000266", "unlisted"], ["https://doi.org/10.1038/sj.ejis.3000266", null],
     ["https://direct.mit.edu/neco/article-abstract/9/8/1735/6109", "CCF B Neural Computation"], ["https://direct.mit.edu/doi/abs/10.1162/neco.1997.9.8.1735", "CCF B Neural Computation"], ["https://direct.mit.edu/books/monograph/1", null],
     ["https://www.tandfonline.com/doi/abs/10.2753/MIS0742-1222280209", "unlisted"],
     // (Elsevier's own form of the address; a journal's former ISSN and its new name; a code of letters that two of Elsevier's journals have)

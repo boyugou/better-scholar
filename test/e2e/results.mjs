@@ -32,8 +32,10 @@ const RESULTS = [
   ["ndss", "HFL: Hybrid fuzzing on the linux kernel", "K Kim, DR Jeong, CH Kim, Y Jang, I Shin, B Lee", "NDSS, 2020 - lifeasageek.github.io", "https://lifeasageek.github.io/papers/kim-hfl.pdf", null],
   ["findings", "Towards reasoning in large language models: A survey", "J Huang, KCC Chang", `Findings of the association for${E}, 2023 - aclanthology.org`, "https://aclanthology.org/2023.findings-acl.67/", null],
   ["arxiv", "How powerful are graph neural networks?", "K Xu, W Hu, J Leskovec, S Jegelka", "arXiv preprint arXiv:1810.00826, 2018 - arxiv.org", "https://arxiv.org/abs/1810.00826", null],
-  ["natrev", "Graph neural networks", `G Corso, H Stark, S Jegelka, T Jaakkola${E}`, `Nature Reviews${E}, 2024 - nature.com`, "https://www.nature.com/articles/s43586-024-00294-7",
+  ["natrev", "Graph neural networks", `G Corso, H Stark, S Jegelka, T Jaakkola${E}`, `Nature Reviews${E}, 2024 - repository.example.edu`, "https://repository.example.edu/handle/1/294",
     ['Corso, Gabriele, et al. "Graph neural networks." ', "Nature Reviews Methods Primers", " 4.1 (2024): 17."]],
+  // (the address says a publisher none of whose journals is on a list: a cut name, and no button)
+  ["natmeth", "A method paper", "A Author, B Writer", `Nature${E}, 2021 - nature.com`, "https://www.nature.com/articles/s41586-021-03819-2", null],
   ["resnet", "Deep residual learning for image recognition", "K He, X Zhang, S Ren, J Sun", `Proceedings of the IEEE${E}, 2016 - openaccess.thecvf.com`, "http://openaccess.thecvf.com/content_cvpr_2016/html/He_Deep_Residual_Learning_CVPR_2016_paper.html", null],
   ["sensors", "A sensor paper with its whole venue", "A Author, B Writer", "Sensors, 2025 - mdpi.com", "https://www.mdpi.com/1424-8220/25/19/6025", ['Author, A., and B. Writer. "A sensor paper with its whole venue." ', "Sensors", " 25.19 (2025): 6025."]],
   // a result with no address: a citation Scholar found in another paper
@@ -41,7 +43,7 @@ const RESULTS = [
 ];
 // Two papers of one title, on a page of their own
 const TWINS = [
-  ["twin1", "Graph neural networks", `G Corso, H Stark, S Jegelka${E}`, `Nature Reviews${E}, 2024 - nature.com`, "https://www.nature.com/articles/s43586-024-00294-7", ['Corso, Gabriele, et al. "Graph neural networks." ', "Nature Reviews Methods Primers", " 4.1 (2024): 17."]],
+  ["twin1", "Graph neural networks", `G Corso, H Stark, S Jegelka${E}`, `Nature Reviews${E}, 2024 - repository.example.edu`, "https://repository.example.edu/handle/1/294", ['Corso, Gabriele, et al. "Graph neural networks." ', "Nature Reviews Methods Primers", " 4.1 (2024): 17."]],
   ["twin2", "Graph neural networks", `N Haddad, S Virtanen${E}`, `IEEE Transactions on${E}, 2022 - example.edu`, "https://example.edu/papers/gnn.pdf", ['Haddad, Noor, et al. "Graph neural networks." ', "IEEE Transactions on Mobile Computing", " 21.4 (2022): 1201-1214."]]
 ];
 // The README's picture: made-up papers and people at real venues, one for each way a rank is found and one of each kind of result without one
@@ -155,6 +157,7 @@ checks: try {
   assert.deepEqual(await chips("resnet"), ["CCF A", "Best paper", "Test of time"], "a cut name, and the address of CVPR's own site; its awards are in the bundled list");
   for (const id of ["findings", "arxiv", "sensors", "cite1"]) assert.deepEqual(await chips(id), [], id);
   for (const id of ["gnn1", "tidb", "natrev"]) assert.deepEqual(await chips(id), ["Find rank"], id);
+  assert.deepEqual(await chips("natmeth"), [], "the publisher has no listed journal: nothing to ask");
   assert.match(await at("sigmod").locator(".rr-chip").first().getAttribute("title"), /Matched by the paper's link/);
   assert.match(await at("ndss").locator(".rr-chip").first().getAttribute("title"), /Matched by acronym/);
   assert.deepEqual(asked, [], "nothing was asked for by itself");
