@@ -22,7 +22,7 @@ const SITES = [
   { venue: "ICML", host: "icml.cc" }
 ];
 const YEARS = Array.from({ length: 8 }, (_, i) => 2019 + i);
-const UA = "Mozilla/5.0 (compatible; research; github boyugou)";
+const UA = "Mozilla/5.0 (compatible; award-page-reader/1.0)";
 
 async function fetchPage(url, cacheName) {
   const cached = dir && join(dir, cacheName);

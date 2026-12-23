@@ -31,7 +31,7 @@ async function get(url, tries = 3) {
   let last;
   for (let i = 0; i < tries; i++) {
     try {
-      const res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(120000), headers: { "user-agent": "better-scholar data check (https://github.com/boyugou/better-scholar)" } });
+      const res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(120000), headers: { "user-agent": "rank-data-check/1.0 (compares two public files)" } });
       if (res.status === 404 || res.status === 410) throw new Gone(`${url}: HTTP ${res.status}`);
       if (!res.ok) throw new Error("HTTP " + res.status);
       return Buffer.from(await res.arrayBuffer());

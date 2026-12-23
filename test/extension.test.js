@@ -185,6 +185,12 @@ test("source files stay free of debugging leftovers and remote code", () => {
   }
 });
 
+test("the scripts ask other sites under a generic client name: no account, no address and no project in a request's header", () => {
+  for (const f of walk(path.join(__dirname, "..", "scripts")).filter((x) => /\.(?:mjs|js|sh)$/.test(x))) {
+    for (const line of fs.readFileSync(f, "utf8").split("\n").filter((l) => /user-agent|\bUA =|mailto=/i.test(l))) assert.ok(!/boyugou|better-?scholar|github|mailto|@[a-z]+\./i.test(line), path.basename(f) + ": " + line.trim().slice(0, 160));
+  }
+});
+
 test("the repository root holds no stray fetched pages (*.html)", () => {
   const stray = fs.readdirSync(path.join(__dirname, "..")).filter((f) => /\.html?$/i.test(f));
   assert.deepEqual(stray, []);
