@@ -652,13 +652,16 @@
     // title too, but this is not CRYPTO).
     // (the same series, as Springer's colon form prints it: "Theory of Cryptography: 18th International Conference, TCC 2020, Durham, NC …" — the acronym
     // comes after the ordinal and the event word, and may be three letters; the series title shares a word with the venue's name or it proves nothing)
-    const colonForm = /^([^:]{4,80}):\s*(?:\d+(?:st|nd|rd|th)|(?:First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth))\s+(?:(?:International|European|Annual|IEEE|ACM)\s+)*(?:Conference|Symposium|Workshop|Colloquium)\b[^,:]*,\s*([A-Z][A-Z0-9]{2,9})\s+(?:19|20)\d{2}\b/.exec(fold(p.withParens));
+    const colonForm = /^([^:]{4,80}):\s*(?:\d+(?:st|nd|rd|th)|(?:First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth))\s+(?:[A-Z][A-Za-z-]*\s+){0,3}(?:Conference|Symposium|Workshop|Colloquium)\b([^,:]*),\s*([A-Z][A-Z0-9]{2,9})\s+(?:19|20)\d{2}\b/.exec(fold(p.withParens));
     const dashForm = /[a-z0-9)] ?[–—−-]{1,2} ?([A-Z][A-Z0-9]{1,9}(?:-[A-Z0-9]{1,6})?)(?:\s+(?:19|20)\d{2}\b|\s?['’]\d{2}\b)/.exec(fold(p.withParens));
-    const series = dashForm || (colonForm && { 1: colonForm[2], index: colonForm[1].length - 1 });
+    const series = dashForm || (colonForm && { 1: colonForm[3], index: colonForm[1].length - 1 });
     if (series) {
       const k = squash(series[1]);
       if (idx.shadow.size && shadowed(k)) return null;          // (the acronym of Springer's series form names an unranked event too: "Supercomputing: 29th International Conference, ISC 2014" is not the Information Security Conference)
       const title = canonTokens(fold(p.withParens).slice(0, series.index + 1), "noOrg");
+      // The colon form says the subject twice, in the title and after "Conference on". Where not one of those words is in any name of the venue that has the acronym, it is another
+      // event with the same letters: "Social Robotics: 14th International Conference, ICSR 2022" is not Software Reuse, "Health Information Science: …, HIS 2024" not Hybrid Intelligent Systems.
+      const subject = series === dashForm ? null : [...title, ...canonTokens(colonForm[2], "noOrg")];
       // A book series of conferences, so only the conference list answers (a journal that happens to share the acronym — "Security and
       // Communication Networks" for SCN, "World Wide Web" for WWW — is not what a series title announces), and only one venue: two that
       // share the acronym are no answer. An acronym that proves nothing on its own is evidence after a dash and in front of a year only
@@ -674,6 +677,7 @@
         }
         const d = decide(list && list.length ? list : side.abbrs.get(stripDigits(k)), rawWords, true);
         if (d === "ambiguous") break;
+        if (d && subject && subject.length && !subject.some((w) => vocabOf(d).has(w))) return null;
         // (a title that is the name of an event of its own — "American Control Conference - ACC'95" — names the acronym of that event: ACC is not CORE's Applied Computing Conference;
         // a series title says no event, and an ACM title that says one says the venue's own words: "… Conference on Programming language design and implementation - PLDI '02")
         if (d && title.length >= 2 && /\b(?:conference|symposium|symposia|workshop|congress|colloquium|meeting)\b/i.test(fold(p.withParens).slice(0, series.index + 1)) && !title.some((w) => vocabOf(d).has(w))) break;
@@ -1181,7 +1185,11 @@
         // the gap between the name and the next word is where a subtitle is set off: "… Security Symposium, San Diego", "… Applications/International Conference on …"
         // (a name of three words needs the colon: "Extending Database Technology: Advances in Database Technology" — the volume's own title after it)
         const gap = text.slice(lastEnd, nextStart);
-        return nextStart >= text.length || (tokens.length >= 4 ? /[:;,.–—(/-]/ : /:/).test(gap);
+        if (nextStart >= text.length) return true;
+        // (after nothing but a comma, a word that venues' names are made of goes on with the list of subjects: "Computer Vision, Pattern Recognition, Image Processing, and Graphics" is
+        // India's NCVPRIPG, not CVPR; a place or a date is no such word)
+        if (/^[\s,]*(?:and\s*)?$/i.test(gap) && /,/.test(gap) && !CONF_SIGNAL.test(p.plain) && !/\bconferences\b/i.test(p.plain) && (idx.df.get(canonTokens((/^[A-Za-z0-9]+/.exec(text.slice(nextStart)) || [""])[0], "full")[0]) || 0) > 2) return false;
+        return (tokens.length >= 4 ? /[:;,.–—(/-]/ : /:/).test(gap);
       };
       for (const side of sides) {
         for (const { entry, form } of side.first.full.get(R[0]) || []) {
@@ -1189,7 +1197,7 @@
           // (a journal's title with words after it is a book of that title — "Intelligent Data Analysis: An Introduction", "Data Mining and Knowledge Discovery: Handbook" —, a conference's is its proceedings)
           // (a name of three words says too little without the words of an event in the string: "Intelligent Data Analysis: An Introduction" is a book)
           if (entry.kind !== "J" && (t.length >= 4 || CONF_SIGNAL.test(p.plain)) && t.length >= 3 && t.length < R.length && t.every((w, i) => R[i] === w) && setOff(t) &&
-            !(/\bjoint\b/i.test(p.plain) && !hasWord(entry, "joint"))) found.push({ e: entry, len: t.length });          // (a string that says "Joint" is not a venue whose names never do)
+            !(/\bjoint\b/i.test(p.plain) && !hasWord(entry, "joint")) && !(rareEventHere && !hasWordAny(entry, rareEventHere))) found.push({ e: entry, len: t.length });          // (a string that says "Joint" is not a venue whose names never do; nor is one that says "Forum": BPM's Blockchain Forum is a volume beside it)
         }
       }
       if (found.length) {

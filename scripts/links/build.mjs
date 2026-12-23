@@ -37,7 +37,7 @@ for (const [doi, title] of need("acm").rows) {
   if (ranked(t) && !NOT[id]) out.acm[id] = t; else out.acmOther.push(+id);
 }
 // …and the issues of its journals, numbered from the same row: every article's DOI begins with its issue's (10.1145/3386569.3392400 is of the Transactions on Graphics)
-for (const [id, title] of Object.entries(read("acm-journals") ? need("acm-journals").issues : {})) if (!out.acm[id]) { if (ranked(title)) out.acm[id] = title; else out.acmOther.push(+id); }
+for (const [id, title] of read("acm-journals") ? need("acm-journals").rows : []) if (!out.acm[id]) { if (ranked(title)) out.acm[id] = title; else out.acmOther.push(+id); }
 out.acmOther.sort((a, b) => a - b);
 
 // ---- Springer's volumes, by the number in the DOI. The conference is often in the subtitle ("Computer Vision – ECCV 2020" has it in the title, "Automated Deduction" does not).

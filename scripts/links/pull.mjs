@@ -24,32 +24,49 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function get(url) {
   for (let i = 0; i < 5; i++) {
+    let slow = false;
     try {
       const r = await fetch("https://api.crossref.org/" + url, { signal: AbortSignal.timeout(90000) });
       if (r.ok) return (await r.json()).message;
       if (r.status === 401 || r.status === 403) throw Object.assign(new Error("refused " + r.status), { stop: true });
+      slow = r.status === 429;          // (too many requests: a longer rest)
     } catch (e) { if (e.stop) throw e; }
-    await sleep(4000 * (i + 1));
+    await sleep((slow ? 20000 : 4000) * (i + 1));
   }
   return null;
 }
 const first = (a) => (Array.isArray(a) ? a[0] : a) || "";
 const address = (w) => ((w.resource && w.resource.primary) || {}).URL || "";
 
-// Every record of a filter, a thousand at a time; the cursor is kept with what came, so that a stopped run goes on
+// Every record of a filter, one year of publication after another. A walk with one cursor through all of them is not to be trusted: Crossref now and then answers with a page that is
+// not full and no error, long before the end (17,092 volumes of Lecture Notes in Computer Science came as 2,938). So each year is walked by itself and its records are counted
+// against the total Crossref gives for it; a year that comes short is asked for again. State: { rows, years: { year: how many } }; `take` returns the row to keep, its first
+// item being the key, or null.
 async function all(name, filter, select, take) {
-  const st = load(name, { cursor: "*", done: false, rows: [] });
-  while (!st.done) {
-    const m = await get(`works?filter=${filter}&rows=1000&select=${select}&cursor=${encodeURIComponent(st.cursor)}`);
-    if (!m) { console.error(name, "stops at", st.rows.length); return false; }
-    st.rows.push(...m.items.map(take));
-    st.cursor = m["next-cursor"];
-    st.done = m.items.length < 1000;
-    save(name, st);
-    console.error(name, st.rows.length, "of", m["total-results"]);
-    await sleep(1000);
+  const st = load(name, {}), rows = new Map((st.rows || []).map((r) => [r[0], r])), years = st.years || {};
+  const put = () => save(name, { rows: [...rows.values()], years });
+  const head = await get(`works?filter=${filter}&rows=0`);
+  if (!head) { console.error(name, "no answer"); return; }
+  let seen = Object.values(years).reduce((a, b) => a + b, 0);
+  if (!st.years && rows.size >= head["total-results"]) { console.error(name, "is whole:", rows.size); return; }
+  const short = [];
+  for (let y = new Date().getFullYear() + 1; y >= 1950 && seen < head["total-results"]; y--) {
+    if (years[y] !== undefined) continue;
+    for (let round = 0; round < 3 && years[y] === undefined; round++) {
+      let cursor = "*", got = 0, total = 0;
+      do {
+        const m = await get(`works?filter=${filter},from-pub-date:${y},until-pub-date:${y}&rows=1000&select=${select}&cursor=${encodeURIComponent(cursor)}`);
+        await sleep(1000);
+        if (!m || !m.items.length) { total = m ? m["total-results"] : Infinity; break; }
+        for (const w of m.items) { const r = take(w); if (r) rows.set(r[0], r); }
+        got += m.items.length; total = m["total-results"]; cursor = m["next-cursor"];
+      } while (got < total);
+      if (got >= total) { years[y] = got; seen += got; } else if (round === 2) short.push(`${y}: ${got} of ${total}`);
+    }
+    put();
+    if (years[y]) console.error(name, y, years[y], "·", seen, "of", head["total-results"], "·", rows.size, "rows");
   }
-  return true;
+  if (short.length) console.error(name, "SHORT, run it again:", short.join("; "));
 }
 
 const SERIES = ["Lecture Notes in Computer Science", "Communications in Computer and Information Science", "IFIP Advances in Information and Communication Technology",
@@ -64,18 +81,8 @@ const resolverOf = () => {
 const SOURCES = {
   acm: () => all("acm", "prefix:10.1145,type:proceedings", "DOI,title", (w) => [w.DOI, first(w.title)]),
   ieee: () => all("ieee", "prefix:10.1109,type:proceedings", "DOI,title", (w) => [w.DOI, first(w.title)]),
-  async "acm-journals"() {
-    const st = load("acm-journals", { cursor: "*", done: false, seen: 0, issues: {} });
-    while (!st.done) {
-      const m = await get(`works?filter=prefix:10.1145,type:journal-article&rows=1000&select=DOI,container-title&cursor=${encodeURIComponent(st.cursor)}`);
-      if (!m) { console.error("acm-journals stops at", st.seen); return; }
-      for (const w of m.items) { const id = (/^10\.1145\/(\d+)\.\d/.exec(w.DOI) || [])[1], t = first(w["container-title"]); if (id && t) st.issues[id] = t; }
-      st.seen += m.items.length; st.cursor = m["next-cursor"]; st.done = m.items.length < 1000;
-      save("acm-journals", st);
-      if (st.seen % 10000 === 0 || st.done) console.error("acm-journals", st.seen, "of", m["total-results"], Object.keys(st.issues).length, "issues");
-      await sleep(700);
-    }
-  },
+  // (one row for each issue, from its first paper that comes by)
+  "acm-journals": () => all("acm-journals", "prefix:10.1145,type:journal-article", "DOI,container-title", (w) => { const id = (/^10\.1145\/(\d+)\.\d/.exec(w.DOI) || [])[1], t = first(w["container-title"]); return id && t ? [+id, t] : null; }),
   async springer() {
     for (const [i, s] of SERIES.entries()) await all("springer-" + i, `prefix:10.1007,type:book,container-title:${encodeURIComponent(s)}`, "DOI,title,subtitle", (w) => [w.DOI, first(w.title), first(w.subtitle)]);
   },

@@ -2333,3 +2333,27 @@ test("the two journals that are a conference's proceedings: CHES since 2018, Fas
   assert.deepEqual(read("IACR Transactions on Symmetric Cryptology 2019 (3), 1-20, 2019"), ["FSE B", "FSE B"]);          // (not the software engineering conference of the same letters)
   assert.deepEqual(read("Journal of Symmetric Cryptology, 2019"), [null, null]);
 });
+
+test("Springer's volume titles: the acronym is the venue's only when the subject is, whichever region the ordinal's event names", () => {
+  const read = (s) => { const m = resolver.resolve(s); return (m.ccf && m.ccf.abbr) || (m.core && m.core.abbr) || ""; };
+  // another event with the letters of a listed one (the titles of the volumes, as Springer prints them)
+  for (const s of [
+    "Social Robotics: 14th International Conference, ICSR 2022, Florence, Italy, December 13–16, 2022, Proceedings, Part I", "Health Information Science: 13th International Conference, HIS 2024, Hong Kong, China, December 8–10, 2024, Proceedings",
+    "Smart Multimedia: 4th International Conference, ICSM 2024, Los Angeles, California, USA, March 28–30, 2024, Revised Selected Papers", "Data Science: 6th International Conference, ICDS 2019, Ningbo, China, May 15–20, 2019, Revised Selected Papers",
+    "Mathematical Morphology and Its Applications to Signal and Image Processing: 14th International Symposium, ISMM 2019, Saarbrücken, Germany, July 8-10, 2019, Proceedings",
+    "Intelligent Systems and Pattern Recognition: Second International Conference, ISPR 2022, Hammamet, Tunisia, March 24–26, 2022, Revised Selected Papers",
+    "Dynamics of Information Systems: 7th International Conference, DIS 2024, Kalamata, Greece, June 2–7, 2024, Revised Selected Papers", "Computational Intelligence in Security for Information Systems: 18th International Conference, CISIS 2025, Salamanca, Spain, October 16–17, 2025, Proceedings",
+    "Computer Networks and Intelligent Computing: 5th International Conference on Information Processing, ICIP 2011, Bangalore, India, August 5-7, 2011. Proceedings", "Advances in Computer Systems Architecture: 11th Asia-Pacific Conference, ACSAC 2006, Shanghai, China, September 6-8, 2006. Proceedings",
+    "Intelligent Cloud Computing: First International Conference, ICC 2014, Muscat, Oman, February 24-26, 2014, Revised Selected Papers", "Information Security and Cryptology - ICISC’99",
+    "Computer Vision, Pattern Recognition, Image Processing, and Graphics: 6th National Conference, NCVPRIPG 2017, Mandi, India, December 16-19, 2017, Revised Selected Papers", "Computer Vision, Pattern Recognition, Image Processing, and Graphics",
+    "Business Process Management: Blockchain and Robotic Process Automation Forum: BPM 2020 Blockchain and RPA Forum, Seville, Spain, September 13–18, 2020, Proceedings", "Advanced Information Systems Engineering: CAiSE Forum 2020, Grenoble, France, June 8–12, 2020, Proceedings"
+  ]) assert.equal(read(s), "", s);
+  for (const [s, abbr] of [
+    ["Advances in Knowledge Discovery and Data Mining: 11th Pacific-Asia Conference, PAKDD 2007, Nanjing, China, May 22-25, 2007. Proceedings", "PAKDD"], ["Knowledge Discovery and Data Mining. Current Issues and New Applications: 4th Pacific-Asia Conference, PAKDD 2000 Kyoto, Japan, April 18–20, 2000 Proceedings", "PAKDD"],
+    ["Pattern Recognition and Computer Vision: 8th Chinese Conference, PRCV 2025, Shanghai, China, October 15–18, 2025, Proceedings, Part X", "PRCV"], ["Natural Language Processing and Chinese Computing: 14th National CCF Conference, NLPCC 2025, Urumqi, China, August 7–9, 2025, Proceedings, Part III", "NLPCC"],
+    ["Programming Languages and Systems: 5th Asian Symposium, APLAS 2007, Singapore, November 29-December 1, 2007. Proceedings", "APLAS"], ["Information Security and Privacy: 11th Australasian Conference, ACISP 2006, Melbourne, Australia, July 3-5, 2006. Proceedings", "ACISP"],
+    ["Automated Reasoning: Third International Joint Conference, IJCAR 2006, Seattle, WA, USA, August 17-20, 2006. Proceedings", "IJCAR"], ["Mobile Ad-hoc and Sensor Networks: Second International Conference, MSN 2006, Hong Kong, China, December 13-15, 2006. Proceedings", "MSN"],
+    ["Rewriting Techniques and Applications: 14th International Conference, RTA 2003 Valencia, Spain, June 9–11, 2003 Proceedings", "FSCD"], ["Reuse of Off-the-Shelf Components: 9th International Conference on Software Reuse, ICSR 2006 Turin, Italy, June 12-15, 2006 Proceedings", "ICSR"],
+    ["Business Process Management: 18th International Conference, BPM 2020, Seville, Spain, September 13–18, 2020, Proceedings", "BPM"]
+  ]) assert.equal(read(s), abbr, s);
+});
