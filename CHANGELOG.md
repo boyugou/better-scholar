@@ -15,6 +15,7 @@
 - **Matching: a whole name beside its own acronym.** A title with something else around the conference's name is read when the name is whole and the acronym next to it, with a year, is that conference's: "Theory of Cryptography: 4th Theory of
   Cryptography Conference, TCC 2007, …", "Seamless Interconnection for Universal Services. Global Telecommunications Conference. GLOBECOM'99.", "IEEE INFOCOM '98, the Conference on Computer Communications. …". Also found: ICATPN (Petri Nets), ICCI\*CC, CLEI's and RTCSA's
   earlier names, EMAS, VTC's Spring and Fall volumes, and *IFIP International Conference on Digital Forensics* (IFIP WG 11.9). The 75,000 lines of real profiles gained 26 ranks by it and lost none.
+- **Matching: a year in front of an acronym.** "2013 IEEE RO-MAN", "Proceedings of 2013 ASP-DAC" and "2013 IEA/AIE" are read as "RO-MAN 2013" always was. Also found: VTC's "Spring 2008" and "1999-Fall", EuroSys's first years, the Global WordNet Conference, FLINS.
 - **Matching: a name that goes on after a comma is another name**, a *Forum* or *Colloquium* held at a conference is not the conference, and FSCD (RTA), MSN, PETS, IPEC and UMAP are found under earlier names.
 - **References: a workshop or another track of a listed conference is a conference paper.** `PAAR@ IJCAR` and `ACM SIGGRAPH 2005 Courses` came out as "other" (`[Z]` in GB/T 7714, `@misc` in BibTeX).
 

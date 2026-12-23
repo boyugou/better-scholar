@@ -121,7 +121,7 @@
     // ESWC was the European Semantic Web Conference until 2014; UMAP is spelled "Modeling" by its own publishers (CORE: "Modelling")
     { ccf: "ESWC", core: "ESWC", names: ["European Semantic Web Conference"] },
     { core: "UC", abbrs: ["UCNC"] },
-    { core: "Petri Nets", abbrs: ["ICATPN"] },
+    { core: "Petri Nets", abbrs: ["ICATPN"], names: ["Applications and Theory of Petri Nets"] },
     { ccf: "IFIP WG 11.9", names: ["IFIP WG 11.9 International Conference on Digital Forensics"], fullOnly: ["IFIP International Conference on Digital Forensics"] },          // (without the IFIP the name is any other's)
     { ccf: "IJTCS-FAW", names: ["International Joint Conference on Theoretical Computer Science - Frontiers of Algorithmics"] },
     { core: "DNA", names: ["International Workshop on DNA-Based Computers", "International Meeting on DNA Computing", "International Conference on DNA Computing"] },
@@ -131,7 +131,12 @@
     { core: "ICCI", abbrs: ["ICCI*CC"], names: ["IEEE International Conference on Cognitive Informatics and Cognitive Computing"] },
     { core: "RTCSA", names: ["International Conference on Real-Time Computing Systems and Applications", "International Workshop on Real-Time Computing Systems and Applications"] },
     { ccf: "SIGMETRICS", core: "SIGMETRICS", names: ["ACM SIGMETRICS/PERFORMANCE Joint International Conference on Measurement and Modeling of Computer Systems"] },
-    { core: "VTC", names: ["IEEE Semiannual Vehicular Technology Conference"] },
+    { core: "VTC", names: ["IEEE Semiannual Vehicular Technology Conference", "IEEE VTS Vehicular Technology Conference"] },
+    { core: "GWC", names: ["Global WordNet Conference"] },
+    { ccf: "ASP-DAC", names: ["ASP-DAC Asia and South Pacific Design Automation Conference"] },
+    { core: "FLINS", names: ["International FLINS Conference on Computational Intelligence in Decision and Control", "International FLINS Conference on Uncertainty Modelling in Knowledge Engineering and Decision Making"] },
+    { core: "EDOC", names: ["International Enterprise Distributed Objects Computing Conference"] },
+    { core: "ETRA", names: ["Eye Tracking Research and Applications Symposium"] },
     { core: "ICT4AWE", abbrs: ["ICT4AgeingWell"] },
     // (UM and AH merged into UMAP in 2009)
     { core: "UMAP", volumeAcronyms: ["AH"], names: ["International Conference on User Modeling, Adaptation, and Personalization", "International Conference on User Modeling", "International Conference on Adaptive Hypermedia and Adaptive Web-Based Systems"] },
@@ -155,7 +160,7 @@
     { ccf: "SOSP", core: "SOSP", names: ["ACM Symposium on Operating Systems Principles", "Symposium on Operating Systems Principles", "ACM SIGOPS Symposium on Operating Systems Principles"] },
     { ccf: "OSDI", core: "OSDI", names: ["USENIX Symposium on Operating Systems Design and Implementation"] },
     { ccf: "NSDI", names: ["USENIX Symposium on Networked Systems Design and Implementation", "Symposium on Networked Systems Design and Implementation", "Symposium on Network System Design and Implementation"] },
-    { ccf: "EuroSys", core: "EuroSys", names: ["European Conference on Computer Systems", "Conference on Computer Systems", "ACM European Conference on Computer Systems"] },
+    { ccf: "EuroSys", core: "EuroSys", names: ["European Conference on Computer Systems", "Conference on Computer Systems", "ACM European Conference on Computer Systems", "ACM SIGOPS/EuroSys European Conference on Computer Systems"] },
     { ccf: "ACM SIGOPS ATC", core: "USENIX", abbrs: ["USENIX ATC"], fullOnly: ["USENIX ATC"], names: ["USENIX Annual Technical Conference", "USENIX Technical Conference"] },          // ("USENIX ATC" is not also the bare "ATC": that is CORE's Advanced and Trusted Computing)
     { ccf: "FAST", core: "FAST", names: ["USENIX Conference on File and Storage Technologies"] },
     { ccf: "ASPLOS", core: "ASPLOS", names: ["International Conference on Architectural Support for Programming Languages and Operating Systems"] },

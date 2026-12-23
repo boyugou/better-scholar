@@ -2422,3 +2422,15 @@ test("a whole name and the acronym beside it with a year say the same venue: wit
     "2018 10th International Conference on Electronics, Computers and Artificial Intelligence (ECAI)", "2020 International Conference on Image Processing and Robotics (ICIP)", "2016 7th International Conference on Information and Communication Systems (ICICS)"
   ]) assert.equal(read(s), "", s);
 });
+
+test("a year in front of nothing but an acronym is the year behind it; the earlier names of VTC, EuroSys, GWC, FLINS", () => {
+  const read = (s) => { const m = resolver.resolve(s); return (m.ccf && m.ccf.abbr) || (m.core && m.core.abbr) || ""; };
+  for (const [s, abbr] of [
+    ["2013 IEEE RO-MAN", "RO-MAN"], ["2011 RO-MAN", "RO-MAN"], ["Proceedings of 2013 ASP-DAC", "ASP-DAC"], ["2013 ASP-DAC, 1-6", "ASP-DAC"], ["2013 IEA/AIE", "IEA/AIE"], ["2013 IEEE/ACM CCGrid", "CCGRID"], ["2013 IEEE ICRA", "ICRA"],
+    ["Gateway to 21st Century Communications Village. VTC 1999-Fall. IEEE VTS 50th Vehicular Technology Conference (Cat. No.99CH36324)", "VTC"], ["VTC Spring 2008 - IEEE Vehicular Technology Conference", "VTC"],
+    ["1996 IEEE International Symposium on Circuits and Systems. Circuits and Systems Connecting the World. ISCAS 96", "ISCAS"], ["Proceedings Fourth International Enterprise Distributed Objects Computing Conference. EDOC2000", "EDOC"],
+    ["Proceedings of the 2nd ACM SIGOPS/EuroSys European Conference on Computer Systems 2007", "EuroSys"], ["Proceedings of the 10th Global Wordnet Conference", "GWC"], ["Proceedings of the ASP-DAC Asia and South Pacific Design Automation Conference, 2003.", "ASP-DAC"],
+    ["Conference on Uncertainty Modelling in Knowledge Engineering and Decision Making (FLINS 2016)", "FLINS"], ["Knowledge Discovery in Databases: PKDD 2005: 9th European Conference on Principles and Practice of Knowledge Discovery in Databases, Porto, Portugal, October 3-7, 2005. Proceedings", "ECML-PKDD"]
+  ]) assert.equal(read(s), abbr, s);
+  for (const s of ["2013 IEEE", "2013 USA", "2020 ICML Workshops", "2013 IEEE SENSORS", "Advanced Visual Interfaces. Supporting Big Data Applications: AVI 2016 Workshop, AVI-BDA 2016, Bari, Italy, June 7–10, 2016, Revised Selected Papers"]) assert.equal(read(s), "", s);
+});

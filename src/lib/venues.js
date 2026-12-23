@@ -185,6 +185,8 @@
     let truncated = /…|\.{3}/.test(s);
     if (truncated) s = s.split(/…|\.{3}/)[0];
     s = s.replace(/\s+/g, " ").trim();
+    // "2013 IEEE RO-MAN", "Proceedings of 2013 ASP-DAC": a year in front of nothing but an acronym is the year behind it ("RO-MAN 2013"), the form every rule below knows
+    s = s.replace(/^((?:Proceedings|Proc\.?)(?: of)?(?: the)? )?((?:19|20)\d{2}) ((?:(?:IEEE|ACM|IFIP|AAAI|USENIX|IAPR|EAI|IEEE\/ACM|ACM\/IEEE|IEEE\/CVF|IEEE\/RSJ|IEEE\/IFIP) )*)((?=[a-z]*[A-Z][A-Za-z0-9+/-]*[A-Z])[A-Za-z][A-Za-z0-9]*(?:[-/+][A-Za-z0-9]+)*)(?=$|\s*[,(]| Conference$)/, (m, of = "", year, org, name) => (NO_ACRONYM.test(name) || ORG.has(name.toLowerCase().replace(/\W/g, "")) ? m : `${of}${org}${name} ${year}`));
     // Springer's proceedings volumes numbered in Roman: "Algorithmic Foundations of Robotics X: Proceedings of the Tenth Workshop on …", "… IX: Selected Contributions of the Ninth …" — the volume and
     // its description are no part of the name (only where the colon is followed by what the volume holds: "Circuits and Systems I: Regular Papers" is a journal's own title)
     let viaSeries = false;          // (the name is a volume's title: a book of proceedings, a conference's — never a journal of that title)
@@ -613,7 +615,7 @@
   // The subject may hold commas ("on Industrial, Engineering and Other Applications of …, IEA/AIE 2006"), then only an acronym of two capitals or more ends it.
   const VOLUME_FORM = (() => {
     const event = "(?:(?:[A-Z][A-Za-z0-9.&/'’-]*|[0-9][A-Za-z0-9./-]*,?|of|and|on|the|in|for|&)\\s+){0,14}(?:Conferences?|Congress|Symposium|Workshop|Colloquium|Meeting)\\b";
-    const acronym = "([A-Z][A-Za-z0-9&*]*(?:[-/+][A-Za-z][A-Za-z0-9]*)*?)", year = "(?:\\s+-?|\\s?['’]\\s?|-)((?:19|20)\\d{2}|\\d{2})\\b", capitals = "(?=[A-Za-z]*[A-Z][A-Za-z0-9*+/&-]*[A-Z])";
+    const acronym = "([A-Z][A-Za-z0-9&*]*(?:[-/+][A-Za-z][A-Za-z0-9]*)*?)", year = "(?:(?:\\s+-?|\\s?['’]\\s?|-)((?:19|20)\\d{2}|\\d{2})\\b|\\s…)", capitals = "(?=[A-Za-z]*[A-Z][A-Za-z0-9*+/&-]*[A-Z])";
     return [`([^,:]*?)(?:,\\s*|\\s+(?=[A-Z][a-z]*[A-Z]))`, `(\\s+(?:on|of|in|for)\\b(?:(?!\\bheld\\b)[^:])*?),\\s*${capitals}`].map((subject) => new RegExp(`^(.{3,220}):\\s*(${event}${subject}${acronym}${year})`));
   })();
   const NO_ACRONYM = /^(?:january|february|march|april|may|june|july|august|september|october|november|december|spring|summer|autumn|fall|winter|proceedings|part|volume|vol|usa|uk|uae|frg|gdr|ussr|prc)$/i;
@@ -1548,20 +1550,18 @@
     // A title in which a part is the whole name of a venue and the words beside it are that venue's acronym with a year, so that the two say the same: "Theory of Cryptography: 4th Theory
     // of Cryptography Conference, TCC 2007, …" (a book's title in front), "Seamless Interconnection for Universal Services. Global Telecommunications Conference. GLOBECOM'99." (a motto),
     // "IGARSS'97. 1997 IEEE International Geoscience and Remote Sensing Symposium Proceedings. Remote Sensing …" (the acronym first). Neither half is enough: → { ccf, core } | null
-    const TAG = /(^|[\s.,;:(–—-])([A-Z][A-Za-z0-9]*(?:[-/+&*][A-Za-z0-9]+)*?)(?:\s?['’]\s?|\s+|-|)((?:19|20)\d{2}|\d{2})(?![A-Za-z0-9])/g;
+    const TAG = /(^|[\s.,;:(–—-])([A-Z][A-Za-z0-9]*(?:[-/+&*][A-Za-z0-9]+)*?)(?:\s?['’]\s?|\s+(?:(?:Spring|Fall)\s+)?|-|)((?:19|20)\d{2}|\d{2})(?:-(?:Spring|Fall)\b)?(?![A-Za-z0-9])/g;
     function agreed(raw) {
       const text = fold(raw).replace(/\s*\(?Cat\.? ?No\.?[^)]*\)?/gi, " ").replace(/\s+/g, " ").trim();
       let tries = 0;
       for (const m of text.matchAll(TAG)) {
         if (!/[A-Z].*[A-Z]/.test(m[2]) || NO_ACRONYM.test(m[2]) || ORG.has(m[2].toLowerCase()) || ++tries > 3) continue;
         const before = text.slice(0, m.index).replace(/(?:[\s.,;:(–—-]|\b(?:IEEE|ACM|IFIP|IAPR|proceedings(?: of)?)\b)+$/i, ""), parts = [];
-        if (/\b(?:held|conjunction|collocated|co-located|part of|at the)\b/i.test(before)) return null;
-        if (before.length > 8) { parts.push(before); for (const sep of [/:\s+/g, /\.\s+/g]) { const at = [...before.matchAll(sep)].pop(); if (at) parts.push(before.slice(at.index + at[0].length)); } } else {
-          const after = text.slice(m.index + m[0].length).replace(/^[\s.,;:)–—-]+/, "");
-          parts.push(after.split(/\.\s|\s\(|:\s/)[0]);
-        }
+        if (/\b(?:held|conjunction|collocated|co-located|part of|at the)\b/i.test(before) || /^\s*Workshops?\b/i.test(text.slice(m.index + m[0].length))) return null;
+        if (before.length > 8) { parts.push(before, ...before.split(/\.\s+/).slice(0, 4)); for (const sep of [/:\s+/g, /\.\s+/g]) { const at = [...before.matchAll(sep)].pop(); if (at) parts.push(before.slice(at.index + at[0].length)); } }
+        parts.push(text.slice(m.index + m[0].length).replace(/^[\s.,;:)–—-]+/, "").split(/\.\s|\s\(|:\s/)[0]);
         const key = squash(m[2]);
-        for (const part of parts) {
+        for (const part of new Set(parts)) {
           if (part.length < 12) continue;
           const again = resolveUncached(cleanText(part), true);
           if (again.refused || again.secondary) continue;
