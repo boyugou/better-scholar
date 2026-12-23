@@ -58,6 +58,12 @@ away, has the whole name. On 83 real results of nine searches (2026-12-22) the l
 Not done: role colours (a search has no owner), a filter or a sorting of the results by rank (Scholar's pages hold ten results, so a filter would show two or three and hide that there are more pages), and the pages of
 other search sites.
 
+## Scholar Metrics and a paper's own page
+
+**Built** (after 2.42; [`ARCHITECTURE.md`](ARCHITECTURE.md#scholar-metrics-and-a-papers-own-page)). The one place where Scholar itself ranks venues, so the lists' ranks beside its h5-index answer a question that neither answers alone. The names
+there are whole, and there are only about twenty on a page, so the matcher's usual rule holds: a wrong rank is worse than none. Reading 55 of the lists found three journals that had a conference's rank, one of them *PLOS ONE*.
+Not done: a rank filter or a sorting of the table (the order is Scholar's own ranking, which is what the page is for), and the lists in other languages (their journals are on neither list).
+
 ## Data freshness
 
 **Built.** `.github/workflows/data-fresh.yml` runs `scripts/check-data-fresh.mjs` every Monday: the run fails when

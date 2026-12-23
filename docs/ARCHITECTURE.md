@@ -477,7 +477,7 @@ this part.
 name whole, so the line alone decides, nothing is asked of any site, and one switch (`results.pages`) covers them.
 
 - **A ranking** names venues, not the places of papers. The matcher reads both alike, with one difference (`namedVenue`): the *Proceedings of the ACM on Programming Languages* is a row of the CCF list, but a paper in it is
-  POPL's or OOPSLA's, so a paper's line without the issue says nothing and the ranking's says CCF C. `test/fixtures/metrics.json` pins the 450 names that 24 fields of *Engineering & Computer Science* showed on 2026-12-23, 249 of them with a rank.
+  POPL's or OOPSLA's, so a paper's line without the issue says nothing and the ranking's says CCF C. `test/fixtures/metrics.json` pins the 1,017 names that 24 fields of *Engineering & Computer Science* and 31 other lists (its other fields, physics, mathematics, medicine, the humanities, business …) showed on 2026-12-23, 268 of them with a rank.
 - **A paper's page** has a table of fields whose names are in the page's language. `articleVenue` goes by their order, which is the same in all: authors, date, venue, volume, issue, pages, publisher. A page without a venue has its publisher in
   that place, and no publisher's name is a venue of the lists (tested).
 
@@ -680,7 +680,7 @@ Six buttons put a second flavour on the clipboard: *Copy as table* (`summaryHtml
 | `test/demo-build.test.js` | the web demo's builder: the files it copies and the order of the page's scripts, and what it refuses (an inline script, a remote file, a folder that holds the repository) |
 | `test/loader.test.js`, `test/robustness.test.js`, `test/markup-check.test.js` | the *Show more* loader; hostile input; the list of Scholar selectors that `scripts/check-scholar-markup.js` checks |
 | `test/e2e/run.mjs` | the real extension in Chromium against a local Scholar stand-in: placement, matrix = library result, filters, search, the h-index and i10 buttons, the whole list loading by itself, *Load all*, *Read full lists*, Semantic Scholar, clipboard and downloads, persistence, popup, settings page (every setting has its control), presets and the configuration editor, the agent guide, the page events, i18n |
-| `test/pages.test.js` | a paper's own page and Scholar Metrics: the order of the fields, publishers, and the 450 names of `test/fixtures/metrics.json` with their reviewed readings |
+| `test/pages.test.js` | a paper's own page and Scholar Metrics: the order of the fields, publishers, and the 1,017 names of `test/fixtures/metrics.json` with their reviewed readings |
 | `test/results.test.js` | result pages: source lines, citations, addresses, and real results of nine searches (`test/fixtures/results.json`) with their reviewed readings |
 | `test/e2e/results.mjs` | the real extension in Chromium on a page of search results: chips by line, address and citation, one request for each press, the queue, a CAPTCHA, Scholar's own *Cite* window, the settings |
 | `test/e2e/demo.mjs` | the web demo (`scripts/build-demo.mjs`) in a plain Chromium page, no extension: the build's contents, the cards and the real panel, in a same-origin frame as on the website, a switch changes the preview and survives a reload, a second tab follows, presets, the configuration editor, the clipboard, a download and a dialog, `?lang=` (hyphen and underscore forms, right to left), no `localStorage`, no console error and no request to another origin |

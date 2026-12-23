@@ -1,4 +1,4 @@
-// Scholar Metrics and a paper's own page (lib/pages.js). test/fixtures/metrics.json holds the 450 names that Scholar Metrics printed in 24 fields of Engineering & Computer Science on 2026-12-23,
+// Scholar Metrics and a paper's own page (lib/pages.js). test/fixtures/metrics.json holds the 1,017 names that Scholar Metrics printed on 2026-12-23 in 24 fields of Engineering & Computer Science and 31 other lists,
 // each with its reviewed reading. After a change of the matcher: review the diff, then npm run test:update.
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -35,11 +35,12 @@ test("a page with no journal or conference has its publisher in that place: no p
 test("Scholar Metrics' names read as reviewed", () => {
   const rows = JSON.parse(fs.readFileSync(FILE, "utf8")), read = (name) => ranks(pages.namedVenue(name, resolver));
   if (process.env.UPDATE_SNAPSHOTS) { fs.writeFileSync(FILE, "[\n" + rows.map(([n]) => " " + JSON.stringify([n, read(n)])).join(",\n") + "\n]\n"); return; }
-  assert.equal(rows.length, 450);
+  assert.equal(rows.length, 1017);
   const changed = rows.filter(([n, was]) => read(n) !== was).map(([n, was]) => `${n}\n  was: ${was}\n  now: ${read(n)}`);
   assert.equal(changed.length, 0, "readings changed (review, then npm run test:update):\n" + changed.join("\n"));
   const of = Object.fromEntries(rows);
   assert.equal(of["Proceedings of the ACM on Programming Languages"], "CCF C PACM PL", "the journal itself, where it is named and no paper is placed in it");
   assert.equal(ranks(resolver.resolve("Proceedings of the ACM on Programming Languages 7, 2023")), "", "a paper of it is POPL's or OOPSLA's: without the issue nothing is said");
   assert.deepEqual([of["Language Resources and Evaluation"], of["International Conference on Language Resources and Evaluation (LREC)"]], ["", "CORE B LREC"], "the journal beside the conference");
+  assert.deepEqual([of["PLOS ONE"], of["Computational & Applied Mathematics"]], ["", ""], "journals, not the workshop PLOS and the congress ICCAM");
 });

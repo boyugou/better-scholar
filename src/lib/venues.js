@@ -480,7 +480,8 @@
     const pairs = new Set();
     for (const a of aliases) if (a.ccf && a.core) pairs.add(squash(a.ccf) + "|" + squash(a.core));
     const sameVenue = (ccfAbbr, coreAbbr) => pairs.has(squash(ccfAbbr) + "|" + squash(coreAbbr));
-    return { sources, known, df, sameVenue, shadow, shadowNames, shadowTexts, partners, jointFree, editions };
+    const periodicals = new Set(aliases.flatMap((a) => a.periodicals || []).map(periodicalKey));
+    return { sources, known, df, sameVenue, shadow, shadowNames, shadowTexts, partners, jointFree, editions, periodicals };
   }
 
   // ---------------------------------------------------------------- matching
@@ -1363,9 +1364,8 @@
   }
 
   const NON_VENUE = /^(?:arxiv|biorxiv|medrxiv|ssrn|preprint|technical report|tech\.? rep|url|https?:|see https?:|cited on|unpublished)/i;
-  // Periodicals that are on neither list and whose title, without the words a conference name drops ("International Symposium on"), is the title of a conference that is on one:
-  // "IEEE MultiMedia" is a magazine, "IEEE International Symposium on Multimedia" is ISM; "Language Resources and Evaluation" is a journal beside the LREC conference. Read as what they are, they are not taken for the conference.
-  const PERIODICALS = new Set(["ieee multimedia", "language resources and evaluation"]);
+  // the key of a periodical's whole title (aliases.js `periodicals`)
+  const periodicalKey = (name) => fold(name).toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").replace(/^ ?(?:the )?/, "").trim();
 
   // The text every reading starts from (see resolve): the same for a line of the page and for a line the person saved
   function cleanText(raw) {
@@ -1453,7 +1453,7 @@
         // (nor its name again, a place or a prize: "SIGGRAPH '24: ACM SIGGRAPH 2024 Conference Papers", "SIGGRAPH 2023, Los Angeles, CA", "SIGGRAPH 2023, Best Paper Award")
         if (program) program[1] = program[1].replace(/^(?:Proceedings of (?:the )?)?(?:ACM )?SIGGRAPH(?: Asia)? ?'?(?:\d{4}|\d{2})\b[^A-Za-z0-9]*/i, "");
         if (program && program[1] && !SIGGRAPH_NOTE.test(program[1]) && !/^(?:oral|spotlight|best (?:technical )?paper|honou?rable|award)\b/i.test(program[1]) && !/^(?:(?:conference|technical|full|research|journal) )?(?:papers?|proceedings)\b|^(?:conference|on|in|proceedings|proc|special interest group)\b/i.test(program[1])) return { ...out, secondary: secondaryWord(raw) || "program", refused: true }; }
-      let hint = PERIODICALS.has(fold(p.name).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()) ? "J" : typeHint(p.name);
+      let hint = idx.periodicals.has(periodicalKey(p.name)) ? "J" : typeHint(p.name);          // (read as what it is, a magazine is not taken for the conference of its name)
       // "WWW 2018", "ISCA 2014 42 (3)": an acronym followed by a year names an event — unless the word is the whole title of a journal ("GeoInformatica 12 (3), 123-145, 2019":
       // written in camel case it looks like an acronym, and its volume like an edition)
       // ... nor the abbreviation of a journal that no conference has the acronym of ("TPAMI, 1-14, 2020", "ACM DLT, 1-10, 2023": with the organisation in front it is the journal's own abbreviation,

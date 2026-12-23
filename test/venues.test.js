@@ -230,6 +230,7 @@ test("preprints, books and report series are never badged", () => {
 test("every alias points at a real dataset row", () => {
   for (const a of aliases) {
     if (a.shadow) { assert.ok(a.shadow.length && a.shadow.every((x) => /^[A-Za-z][A-Za-z0-9-]{2,14}$/.test(typeof x === "string" ? x : x.acronym)), "shadow acronyms"); continue; }   // (an unranked event: no row to point at)
+    if (a.periodicals) continue;          // (on neither list: tested by itself)
     if (a.ccf) {
       const kind = a.kind || "C";
       const hit = ccf.venues.filter((v) => v.kind === kind && venues.squash(v.abbr || v.name) === venues.squash(a.ccf) && (!a.ccfTier || v.tier === a.ccfTier) && (!a.ccfName || v.name === a.ccfName));
@@ -240,7 +241,7 @@ test("every alias points at a real dataset row", () => {
       assert.ok(hit.length, `CORE row not found for alias ${JSON.stringify(a.core)}`);
     }
     assert.ok(a.ccf || a.core, "alias needs a target");
-    assert.ok((a.names && a.names.length) || (a.abbrs && a.abbrs.length) || (a.volumeAcronyms && a.volumeAcronyms.length) || (a.former && a.former.length) || (a.exact && a.exact.length) || (a.fullOnly && a.fullOnly.length) || (a.volume && a.volume.length) || (a.uncut && a.uncut.length) || (a.starts && a.starts.length) || a.trackVolume === true || (Array.isArray(a.edition) && a.edition.length >= 2) || (Array.isArray(a.volumeYear) && a.volumeYear.length === 2) || ([].concat(a.reach).length > 0 && [].concat(a.reach).every((w) => typeof w === "string" && /^[a-z]+$/i.test(w))));
+    assert.ok((a.names && a.names.length) || a.noBareAcronym || (a.abbrs && a.abbrs.length) || (a.volumeAcronyms && a.volumeAcronyms.length) || (a.former && a.former.length) || (a.exact && a.exact.length) || (a.fullOnly && a.fullOnly.length) || (a.volume && a.volume.length) || (a.uncut && a.uncut.length) || (a.starts && a.starts.length) || a.trackVolume === true || (Array.isArray(a.edition) && a.edition.length >= 2) || (Array.isArray(a.volumeYear) && a.volumeYear.length === 2) || ([].concat(a.reach).length > 0 && [].concat(a.reach).every((w) => typeof w === "string" && /^[a-z]+$/i.test(w))));
   }
 });
 
@@ -1633,7 +1634,7 @@ test("real prints that missed a badge: a cut IEEE citation form, joint proceedin
   none("Proceedings of the 23rd International Systems and Software …, 2019");
   none("Proceedings of the Twenty-Seventh IFIP/IEEE International Conference on …, 2019");
   eq("Proceedings of the Eleventh IEEE/ACM/IFIP International Conference on …, 2016", "CCF B CODES+ISSS");
-  eq("SIGSPATIAL Special 12 (3), 2019", "CCF C SIGSPATIAL");
+  none("SIGSPATIAL Special 12 (3), 2019");          // (the newsletter)
   // two lists read a cut differently: the whole name is the better reading, not the venue that merely begins with the visible words — unless the whole name's event word is not the string's
   // (SEW is a workshop, the string says symposium; SCA is a symposium, the string says conference): then neither reading is more than a guess
   none("Proceedings of the 2019 IEEE International Symposium on Software Engineering …, 2019");
@@ -2602,4 +2603,19 @@ test("IFIP's SEC is a row of both lists, not the other SEC; without the IFIP, 'I
   for (const s of ["Information Security and Privacy", "Information Security and Privacy, 45-60, 2019", "International Conference on Information Security and Privacy, 2016", "Proceedings of the 5th International Conference on Information Security and Privacy, 2016", "IFIP Annual Conference on Data and Applications Security and Privacy, 2018", "International Conference on ICT Systems …, 2020"]) assert.doesNotMatch(brief(s), /SEC/, s);
   assert.equal(brief("Australasian Conference on Information Security and Privacy, 2019"), "CCF C ACISP");
   assert.equal(brief("Information Security and Privacy: 21st Australasian Conference, ACISP 2016, Melbourne, VIC, Australia, July 4-6, 2016, Proceedings, Part I"), "CCF C ACISP");
+});
+
+test("a journal, a magazine or a newsletter is not the conference of its name, in any form without an issue (PLOS ONE, IEEE Security & Privacy)", () => {
+  const forms = (n) => [n, `${n}, 2015`, `${n} 12, 2017`, `${n}, 1-20, 2018`, `${n} 12 (3), 45-60, 2019`];
+  for (const n of ["PLOS ONE", "PLoS ONE", "PLOS Biology", "PLOS Medicine", "PLOS Genetics", "IEEE Security & Privacy", "IEEE Security and Privacy", "IEEE Intelligent Systems", "IEEE Cloud Computing", "IEEE MultiMedia", "IEEE Micro", "SIGSPATIAL Special",
+    "Artificial Intelligence and Law", "Computational & Applied Mathematics", "Computational and Applied Mathematics", "Language Resources and Evaluation"]) for (const s of forms(n)) assert.equal(brief(s), "", s);
+  for (const [s, want] of [["IEEE Symposium on Security and Privacy, 2019", "CCF A S&P · CORE A* SP"], ["IEEE Conference on Cloud Computing, 2015", "CCF C IEEE CLOUD · CORE B CLOUD"], ["International Conference on Artificial Intelligence and Law, 2015", "CORE C ICAIL"],
+    ["Proceedings of the 10th Workshop on Programming Languages and Operating Systems, 2019", "CORE C PLOS"], ["ACM SIGSPATIAL 2019", "CCF C SIGSPATIAL · CORE A SIGSPATIAL"], ["PLOS Computational Biology, 2015", "CCF B PLOS Computational Biology"]]) assert.equal(brief(s), want, s);
+});
+
+test("the periodicals of the alias table are on neither list", () => {
+  const listed = new Set([...ccf.venues, ...core.venues].map((v) => v.name.toLowerCase()));
+  const all = aliases.flatMap((a) => a.periodicals || []);
+  assert.ok(all.length >= 9 && new Set(all).size === all.length);
+  for (const n of all) assert.ok(!listed.has(n.toLowerCase()), n);
 });

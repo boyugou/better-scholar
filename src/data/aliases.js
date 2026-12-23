@@ -45,6 +45,8 @@
 //                 not CORE's Applied Computing Conference; "Proceedings of the ACM on Computer Graphics and Interactive Techniques" is a journal for I3D, HPG and SCA, not SIGGRAPH).
 //                 Or { text, not }: words, as written (lower case, "in" is not "and"), that only an unranked event has; not where the string also has the word `not` ("International Conference
 //                 on Bioinformatics Research and Applications" is ICBRA, ISBRA is a symposium; "Artificial Intelligence and Education" is not AIED)
+//   periodicals   (an entry of its own, no ccf / core) whole titles of journals, magazines and newsletters that are on neither list and boil down to the words, or begin with the
+//                 acronym, of a conference that is on one: "IEEE Security & Privacy" is a magazine, not the IEEE Symposium on Security and Privacy
 //   names         extra names; case, punctuation, ordinals, years and words like
 //                 "Proceedings of the" / "International" / "Conference" are ignored
 //                 when matching, and ACM/IEEE/USENIX prefixes are optional.
@@ -325,6 +327,12 @@
     { ccf: "HotStorage", names: ["Hot Topics in Storage and File Systems", "USENIX Workshop on Hot Topics in Storage and File Systems"] },
     { ccf: "JCC", names: ["International Conference on Joint Cloud Computing"] },
     { ccf: "SAC", core: "SAC", noBareAcronym: true, names: ["Selected Areas in Cryptography"] },
+    // Read with scripts/journal-names.mjs, which puts every journal's name to the matcher. (The IEEE's magazines, the ACM's newsletters, and journals beside the conference of their subject:
+    // LREC, ICCAM, ICAIL)
+    { periodicals: ["IEEE MultiMedia", "IEEE Security & Privacy", "IEEE Intelligent Systems", "IEEE Cloud Computing", "SIGSPATIAL Special", "ACM SIGSPATIAL Special", "SP & E",
+      "Language Resources and Evaluation", "Computational and Applied Mathematics", "Artificial Intelligence and Law"] },
+    // ("PLOS ONE", "PLOS Biology": the Public Library of Science's journals, not the workshop held with SOSP)
+    { core: "PLOS", noBareAcronym: true },
     // venues that are, or were, workshops by name, where the list gives the name of today (a string that says "Workshop" is a track at a venue unless it is the venue's own name):
     // `former` names are found by name like any other, but are not the venue's wording otherwise — its "conference" is not a clash with them
     { ccf: "SLT", former: ["IEEE Spoken Language Technology Workshop", "Spoken Language Technology Workshop"] },
