@@ -33,7 +33,7 @@ for (const w of sample) {
   b.papers++;
   if (truth) b.ranked++;
   if (read) { b["by address"]++; if (read === truth) b.right++; else { b.disagree++; wrong.push([read, truth || "—", names.join(" | "), w.doi]); } }
-  else if (truth) { if (link && link.track) { b["none by address"]++; wrong.push(["none", truth, names.join(" | "), w.doi]); } else missed.set(truth, (missed.get(truth) || 0) + 1); }
+  else if (truth) { if (link && (link.track || link.unlisted)) { b["none by address"]++; wrong.push(["none", truth, names.join(" | "), w.doi]); } else missed.set(truth, (missed.get(truth) || 0) + 1); }
 }
 console.table(by);
 const groups = new Map();

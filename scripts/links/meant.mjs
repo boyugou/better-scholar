@@ -47,7 +47,6 @@ export const IEEE_MEANT = {
   // the IEEE's Region 10 conference, with each year's motto
   "1995 IEEE TENCON. IEEE Region 10 International Conference on Microelectronics and VLSI. 'Asia-Pacific Microelectronics 2000'. Proceedings": "IEEE Region 10 Conference TENCON",
   "2000 TENCON Proceedings. Intelligent Systems and Technologies for the New Millennium (Cat. No.00CH37119)": "IEEE Region 10 Conference TENCON",
-  "IEEE 2013 Tencon - Spring": "IEEE Region 10 Conference TENCON",
   "IEEE TENCON'90: 1990 IEEE Region 10 Conference on Computer and Communication Systems. Conference Proceedings": "IEEE Region 10 Conference TENCON",
   "Proceedings of Digital Processing Applications (TENCON '96)": "IEEE Region 10 Conference TENCON",
   "Proceedings of IEEE Region 10 International Conference on Electrical and Electronic Technology. TENCON 2001 (Cat. No.01CH37239)": "IEEE Region 10 Conference TENCON",

@@ -6,8 +6,8 @@
 
 - **Search results.** The rank and award chips now follow the source line of each result of a search, of *Cited by* and of *Related articles*. Scholar cuts most venue names there, and a cut name alone
   gives no rank, because it is often the start of another venue's name too. The paper's link tells the venue of many of these results: the extension has the numbers of the ranked volumes of the ACM, Springer,
-  the ACL Anthology and PMLR, of the issues of the ACM's journals and of every paper of the IEEE's listed journals, and it knows the other listed journals by the ISSN or the letters in their papers' addresses.
-  It opens no link.
+  the ACL Anthology and PMLR, of the issues of the ACM's journals, of every paper of the IEEE's listed journals and of most papers of the IEEE's listed conferences (94 of 100 in a random sample), and it knows the other listed
+  journals by the ISSN or the letters in their papers' addresses. It opens no link.
 - **Find rank.** Where the link does not tell the venue, a button reads the full name from Scholar's own citation of the paper (what *Cite* shows), and **Find ranks** over the list reads all of them, about one a
   second. Nothing is read without a press. There is no button where it could only say "Not ranked": at a journal on neither list and at a publisher without a listed journal (Nature, Science, PNAS, most of
   medicine, physics and chemistry).

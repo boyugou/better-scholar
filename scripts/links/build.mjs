@@ -216,12 +216,6 @@ for (const p of pages) {
   // (the journals on neither list, by number alone: all the ACM's journal papers were read, so these are known to be nothing — a number that was not read stays unknown)
   const listed = new Set([...lines].filter(([line]) => ranked(line)).flatMap(([, numbers]) => numbers));
   out.acmPapersOther = writeRows([...new Set([...lines].filter(([line]) => !ranked(line)).flatMap(([, numbers]) => numbers))].filter((n) => !listed.has(n)).sort((a, b) => a - b));
-  // The IEEE's other papers were not read. But where every volume of every listed venue was, a number that is in none of them is on neither list; the newest hundredth of the numbers says nothing,
-  // since a volume may have come to the site and not yet to Crossref.
-  const volumes = read("ieee-papers") || {}, missing = ((read("ieee") || {}).rows || []).filter(([doi, t]) => /^10\.1109\//.test(doi) && ranked(IEEE_MEANT[t] || t) && !volumes[t]);
-  const numbers = [...Object.values(volumes), ...Object.values(read("ieee-journals") || {})].flatMap((rows) => rows.map((r) => r[0])).sort((a, b) => a - b);
-  out.ieeeTo = missing.length ? 0 : numbers[Math.floor(numbers.length * 0.99)] || 0;
-  if (missing.length) console.error("ieee: volumes not read yet:", missing.length);
   papers("papers", Object.entries(read("papers") || {}).map(([t, rows]) => [text(t), rows.map((r) => r[0])]));
 }
 
@@ -237,6 +231,6 @@ if (process.argv.includes("--odd")) {
 const sorted = (o) => Object.fromEntries(Object.entries(o).sort((a, b) => a[0].localeCompare(b[0], "en", { numeric: true })));
 for (const k of ["acm", "books", "springerJournals", "issn", "pmlr", "codes", "ieee", "acmPapers", "papers"]) out[k] = sorted(out[k]);
 // (one volume a line, so that a change can be read)
-const body = Object.entries(out).map(([k, v]) => `${JSON.stringify(k)}: ` + (["meta", "acmBeside", "acmOther", "acmPapersOther", "ieeeTo"].includes(k) ? JSON.stringify(v) : Array.isArray(v) ? `[\n${v.map((r) => JSON.stringify(r)).join(",\n")}\n]` : `{\n${Object.entries(v).map(([a, b]) => `${JSON.stringify(a)}: ${JSON.stringify(b)}`).join(",\n")}\n}`)).join(",\n");
+const body = Object.entries(out).map(([k, v]) => `${JSON.stringify(k)}: ` + (["meta", "acmBeside", "acmOther", "acmPapersOther"].includes(k) ? JSON.stringify(v) : Array.isArray(v) ? `[\n${v.map((r) => JSON.stringify(r)).join(",\n")}\n]` : `{\n${Object.entries(v).map(([a, b]) => `${JSON.stringify(a)}: ${JSON.stringify(b)}`).join(",\n")}\n}`)).join(",\n");
 fs.writeFileSync(path.join(root, "data", "links-2026.json"), `{\n${body}\n}\n`);
 console.log(Object.fromEntries(Object.entries(out).filter(([k]) => k !== "meta").map(([k, v]) => [k, Array.isArray(v) ? v.length : Object.keys(v).length])));
