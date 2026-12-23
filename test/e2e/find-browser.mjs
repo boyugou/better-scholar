@@ -1,6 +1,7 @@
 // Locate Playwright and a Chromium build for the end-to-end test and scripts/check-saved-profile.mjs.
 // (Branded Chrome ≥137 ignores --load-extension, so use Playwright's bundled Chromium / Chrome for Testing.)
 // Not found? Set PLAYWRIGHT_PATH=/path/to/node_modules/playwright and CHROMIUM_PATH=/path/to/Chromium.
+import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import os from "node:os";
@@ -33,6 +34,27 @@ function findChromium(pw) {
   return null;
 }
 
+// The checks read English texts, so the browser's own language has to be English whatever the machine's is; the extension takes it for "Follow the browser". Each system has its
+// own way: Windows reads --lang, Linux the LANGUAGE variable, and macOS only the application's AppleLanguages. That one is an argument of two words, which Playwright does not
+// pass on, so on a Mac in another language a small launcher script adds it. The script also leaves out the about:blank that Playwright adds: the second word would be a second page
+// to open, which a browser without a window refuses. (E2E_SYSTEM_LANGUAGE=zh-CN stands in for the Mac's own language.)
+export const inEnglish = { locale: "en-US", env: { ...process.env, LANGUAGE: "en_US" } };
+export const ENGLISH_ARGS = ["--lang=en-US"];
+function englishOnMac(chromium) {
+  if (!chromium || process.platform !== "darwin") return chromium;
+  let first = process.env.E2E_SYSTEM_LANGUAGE || "";
+  if (!first) { try { first = (/[A-Za-z][\w-]*/.exec(execFileSync("defaults", ["read", "-g", "AppleLanguages"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })) || [""])[0]; } catch (e) { /* no such setting */ } }
+  if (!first || /^en\b/i.test(first)) return chromium;
+  const script = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "rr-chromium-")), "chromium-in-english.sh");
+  fs.writeFileSync(script, `#!/bin/sh
+n=$#
+while [ $n -gt 0 ]; do a=$1; shift; [ "$a" = about:blank ] || set -- "$@" "$a"; n=$((n-1)); done
+exec '${chromium.replace(/'/g, "'\\''")}' "$@" -AppleLanguages "(en-US)"
+`, { mode: 0o755 });
+  process.on("exit", () => { try { fs.rmSync(path.dirname(script), { recursive: true, force: true }); } catch (e) { /* the system clears its temporary folder */ } });
+  return script;
+}
+
 const pw = findPlaywright();
 export { pw };
-export const chromiumPath = findChromium(pw);
+export const chromiumPath = englishOnMac(findChromium(pw));

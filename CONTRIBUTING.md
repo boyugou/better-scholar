@@ -10,11 +10,13 @@ overflow audits, axe, the demo, the panel in 30 languages — on Windows too, on
 npm test                              # the unit tests (names, venues, marks, awards, metrics, formats, query, prefs, agent, i18n, package checks)
 npm run test:e2e                      # the end-to-end checks: the real extension in Chromium against a local Scholar stand-in
                                       # (E2E_PART=1 to 4 are its independent parts: run them at the same time to wait about a third as long)
-npm run check:all                     # everything CI runs, in four lanes at once (unit + e2e 4 · e2e 1 · e2e 2 + axe · e2e 3 + demo + overflow); exit 0 when all pass
+npm run check                         # the checks that the changes since origin/main touch, side by side as far as the machine has room (see "Working on it for a long time")
+npm run check:all                     # everything CI runs on Linux, the same way; exit 0 when all pass
+node test/e2e/results.mjs             # Scholar's result pages: a page of search results, a few seconds
 npm run build:demo                    # dist/demo/: the settings page as a static folder for the website (see docs/ARCHITECTURE.md, The web demo)
 npm run test:demo                     # the web demo's checks: that folder in a plain Chromium page, no extension
 npm run test:update                   # rewrite the venue snapshot, after reviewing its diff (see below)
-npm run data                          # rebuild src/data/{ccf,core,awards}.js from data/*.json
+npm run data                          # rebuild src/data/{ccf,core,awards,links}.js from data/*.json
 npm run numbers                       # rewrite the "By the numbers" blocks of README.md and README.zh-CN.md (counted from the code and the data; a test fails when they are stale)
 npm run check:profile -- page.html    # the extension on a real saved Scholar page (see below)
 node scripts/axe-audit.mjs            # axe-core over the panel, the settings page and the popup (see below)
@@ -23,6 +25,21 @@ node scripts/bench-matcher.mjs        # how fast the matcher is: its index (buil
 npm run audit:overflow                # does anything on the settings page run out of its box or scroll sideways? 30 languages × 7 widths (the two narrowest are the website's frame on a phone) × light/dark (`--long-names spaced|cjk|wide` stress-tests the names; the one known limit, reported and not counted: a chip keeps its name on one line, so a chip named with 30 characters is cut in a preview of 330 px or less); CI runs all 30 at 1360 / 700 / 330 px in light, and `--long-names spaced` in six languages at 700 / 330 px
 npm run check:claims                  # every quote in store/chrome/claims.md still exists in the code it names
 ```
+
+## Working on it for a long time
+
+Several people or sessions may work on this repository at once, on one machine, for months. These habits keep that cheap:
+
+- **Changes gather on the branch `next`.** A change gets an entry under `## Unreleased` at the top of `CHANGELOG.md`. The version, the zip and `store/chrome/package-check.md`
+  change only when a release is made, never for a single fix.
+- **A second session works in its own worktree** (`git worktree add ../better-scholar-<subject> -b <subject> next`), so that two never write the same files, and merges into
+  `next` when its work is done. `dist/`, `.cache/` and the test copies of the extension belong to one worktree.
+- **`npm run check` runs what a change touches and no more.** It compares the working tree with `origin/main`; `npm run check -- --list` says which checks it would run and
+  why, `node scripts/check.mjs <name>` runs one. Checks that open a browser take one of a few places that every worktree and session on the machine shares: four on a quiet machine, two on
+  a busy one, one on an overloaded one, all at a low priority. A browser that is starved of time misses its limits, so a failure under load says so: run that
+  check again alone before looking for a bug.
+- **Before a push, `npm run check:all -- --ci-browser`.** CI pins an older Playwright, whose Chromium behaves differently in places (all four end-to-end parts once failed there and passed
+  here). The option installs that version under `.cache/` the first time and runs the browser checks on it.
 
 ## The one principle: precision over recall
 
@@ -195,6 +212,18 @@ pushes `gh-pages` (no CI involved). Its build reads this repository (`EXT_DIR`, 
 `node scripts/build-demo.mjs --out <site>/_site/demo` (see [The web demo](docs/ARCHITECTURE.md#the-web-demo)). Its privacy page is a copy of
 `PRIVACY.md` (`npm run sync-privacy` there after changing it here).
 
+### The addresses of papers
+
+`data/links-2026.json` says which volume a paper's address names, so that a search result whose venue Scholar cut still gets its rank without a request
+([Search results](docs/ARCHITECTURE.md#search-results)). To renew it (once a year is enough: a volume that is not in it only means a *Find rank* button):
+
+1. `node scripts/links/pull.mjs` reads the volumes from Crossref's public API into the git-ignored `.cache/links/`: one request at a time, no key and no address of yours, an hour or two in all.
+   It goes on where it was stopped. The ACL Anthology's venue pages and PMLR's front page are read with `node scripts/page-cache.mjs <address>`.
+2. `node scripts/links/build.mjs --odd` lists the titles that say more than their venue's name. Read them: a companion volume that does not say so goes into `NOT` in that file, a
+   word that marks one into `SECONDARY` in `src/lib/venues.js`.
+3. `node scripts/links/build.mjs`, `npm run data`, then `node scripts/links/check.mjs`: it measures the table on random papers that were not used to build it and lists every one where
+   the address and the paper's own venue disagree.
+
 ### Adding an award source
 
 1. Find the organisation's *own* page (the conference series, society or steering committee; never a
@@ -231,7 +260,7 @@ Safari lives in `contrib/safari` as a best-effort wrapper and must never constra
 
 ## Releasing
 
-1. Raise the version in `src/manifest.json`, add its entry to `CHANGELOG.md` (`## <version> — <date>`), run `npm run agents:doc` and `npm run check:all`.
+1. Raise the version in `src/manifest.json`, turn `## Unreleased` in `CHANGELOG.md` into the version's entry (`## <version> — <date>`), run `npm run agents:doc` and `npm run check:all`.
 2. Push the commit, then the tag: `git tag v<version> && git push origin v<version>`.
 3. `.github/workflows/release.yml` tests, builds the zip (`scripts/package-chrome.sh`) and attaches it, with its SHA-256, to a **draft** release. The text is the
    changelog's entry with the install steps over it (`scripts/release-notes.mjs`, which refuses a tag that is not the manifest's version).

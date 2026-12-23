@@ -5,12 +5,12 @@
 # The same src/ folder also loads directly as an unpacked extension.
 #
 # Usage: scripts/package-chrome.sh
-# Output: dist/better-scholar-chrome-<version>.zip
+# Output: dist/better-scholar-chrome-<version>.zip (PACKAGE_DIR=<folder> writes it there instead: scripts/check.mjs only wants to know that it builds)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="$ROOT/src"
-DIST="$ROOT/dist"
+DIST="${PACKAGE_DIR:-$ROOT/dist}"
 VERSION="$(grep -o '"version"[^,]*' "$SRC/manifest.json" | head -1 | grep -o '[0-9][0-9.]*')"
 OUT="$DIST/better-scholar-chrome-${VERSION}.zip"
 
