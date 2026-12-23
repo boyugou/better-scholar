@@ -53,6 +53,9 @@
   Electronics", HiPC until 2014 and some fifty more have their rank.
 - **Search results: a paper in the volume of a forum, a challenge or the workshops is not the conference's.** Scholar prints it under the conference's own name (a paper of the BPM Forum reads "International Conference on Business Process Management"), but the address says which volume it is in: more
   than 200 such volumes of BPM, CAiSE, ER, ICPR, ECML PKDD, MICCAI, INTERACT, ESORICS and others are known now.
+- **Settings: the names fold away.** The field for your own name of a title, a column or a button is behind a pencil until you press it or while there is a name in it. The words of the seven award chips and the names of the roles are one row each, *Rename*, that opens;
+  the settings search finds what is in it. Forty empty fields hid the switches between them.
+- **Panel and settings, smaller faults.** The line over *Total* in the role × rank table is at one height, and *Hidden* no longer has a line of its own under the names only. The two notes over the settings' preview read as one, and the *Hidden* box has room around it.
 - **References: a workshop or another track of a listed conference is a conference paper.** `PAAR@ IJCAR` and `ACM SIGGRAPH 2005 Courses` came out as "other" (`[Z]` in GB/T 7714, `@misc` in BibTeX).
 
 ## 2.42.0 — 2026-12-22

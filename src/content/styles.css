@@ -293,7 +293,7 @@ button.rr-ask[aria-disabled="true"] { cursor: default; color: #5f6368; backgroun
 #rr-panel .rr-seg button{ padding: 2px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; color: var(--rr-muted); letter-spacing: .02em; transition: background .15s, color .15s, box-shadow .15s; }
 #rr-panel .rr-seg button:hover{ color: var(--rr-text); }
 #rr-panel .rr-seg button[aria-pressed="true"]{ background: #fff; color: var(--rr-accent); box-shadow: 0 1px 2px rgba(60,64,67,.28); }
-#rr-panel .rr-matrix{ width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+#rr-panel .rr-matrix{ width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-variant-numeric: tabular-nums; }
 #rr-panel .rr-matrix thead th:not(:first-child){ width: 26px; }          /* (five rank columns of 26px leave the role names 114px: Finnish "Ensimmäinen" on one line) */
 #rr-panel .rr-matrix thead th.rr-col-total{ width: 44px; }          /* (Hungarian "Összes" is 39px wide) */
 #rr-panel .rr-matrix th, #rr-panel .rr-matrix td{ padding: 1px 0; text-align: center; font-weight: 400; }
@@ -301,7 +301,7 @@ button.rr-ask[aria-disabled="true"] { cursor: default; color: #5f6368; backgroun
 #rr-panel .rr-matrix tbody th{ text-align: start; overflow-wrap: anywhere; }
 #rr-panel .rr-rolebtn{ max-width: 100%; text-align: start; overflow-wrap: anywhere; hyphens: auto; }
 #rr-panel .rr-matrix tfoot td, #rr-panel .rr-matrix tfoot th{ border-top: 1px solid var(--rr-line); padding-top: 3px; color: var(--rr-muted); }
-#rr-panel .rr-matrix tfoot th{ text-align: start; padding-inline-start: 19px; border-top-color: transparent; background: linear-gradient(var(--rr-line), var(--rr-line)) right top / calc(100% - 4px) 1px no-repeat; }          /* (the rule over "Total" starts at the section's edge, not in the 4 px the table starts before it) */
+#rr-panel .rr-matrix tfoot th{ text-align: start; padding-inline-start: 19px; border-top-color: transparent; background: linear-gradient(var(--rr-line), var(--rr-line)) right top / calc(100% - 4px) 1px no-repeat border-box; }          /* (the rule over "Total" starts at the section's edge, not in the 4 px the table starts before it; `border-box` and separate borders: at the height of the other cells' border) */
 #rr-panel[dir="rtl"] .rr-matrix tfoot th{ background-position: left top; }
 #rr-panel .rr-rolebtn{ display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 4px; }
 #rr-panel .rr-matrix{ margin-inline-start: -4px; width: calc(100% + 4px); }          /* (the role dots on the section's edge, as the Awards rows' icons: the table starts in the role buttons' padding) */
@@ -544,7 +544,7 @@ html.rr-rows-none tr[class*="rr-r-"] > td:first-child { box-shadow: none !import
 #rr-panel .rr-note-src { margin-top: 8px; }
 /* the papers whose position is not known come after the total and are not in it */
 #rr-panel .rr-matrix tfoot .rr-hiddenrow th, #rr-panel .rr-matrix tfoot .rr-hiddenrow td { border-top: 0; padding-top: 1px; color: var(--rr-muted); }
-#rr-panel .rr-matrix tfoot .rr-hiddenrow th { padding-inline-start: 0; }
+#rr-panel .rr-matrix tfoot .rr-hiddenrow th { padding-inline-start: 0; background: none; }          /* (no rule of its own) */
 #rr-panel .rr-hiddenrow .rr-dot { background: transparent !important; border: 1.5px dashed #80868b; border-radius: 50%; box-sizing: border-box; }          /* (no colour: the role is not known — a dashed ring, not a box to tick) */
 #rr-panel .rr-hiddenrow .rr-total { font-weight: 400; }
 

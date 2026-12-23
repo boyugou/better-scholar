@@ -204,6 +204,15 @@ async function openOptions(context) {
   return p;
 }
 // (a background tab neither paints nor can be screenshotted, so each helper first brings its own tab to the front)
+// The field of a name on the settings page, opened when it is folded (behind its pencil, or in a row of names)
+const nameField = async (pg, key) => {
+  const f = pg.locator(`input[data-pref="labels.${key}"]`);
+  if (!(await f.isVisible())) {
+    const group = pg.locator(`details.opt-names:not([open]):has(input[data-pref="labels.${key}"]) > summary`);
+    if (await group.count()) await group.click(); else await pg.locator(`.name-edit:has(input[data-pref="labels.${key}"]) .name-open`).click();
+  }
+  return f;
+};
 const setPref = async (p, key, on) => { await p.bringToFront(); await p.setChecked(`input[data-pref="${key}"]`, on); await settle(p); };      // (a setting is set once it is written)
 // a rank list (ccf, core) or a kind of mark (award, oral, …) on or off everywhere it is drawn: the chips on the rows, and the table's tab or the count row
 const setList = async (p, list, on) => { await setPref(p, "rows." + list, on); await setPref(p, "panel.table." + list, on); };
@@ -1934,8 +1943,27 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
     }
 
     // -- S3d. names: the person's own words for a title or a name on the screen, in every language; what a machine reads keeps the standard words
-    const nameOf = async (key, words) => { const f = opts.locator(`input[data-pref="labels.${key}"]`); await f.fill(words); await f.press("Enter"); await settle(opts); };
+    const nameOf = async (key, words) => { const f = await nameField(opts, key); await f.fill(words); await f.press("Enter"); await settle(opts); };
     await opts.bringToFront();
+    // (the field of a name is behind a pencil until it is asked for; three or more names without a switch are one row that opens)
+    {
+      const field = opts.locator('input[data-pref="labels.metricsTitle"]'), pencil = opts.locator('.name-edit:has(input[data-pref="labels.metricsTitle"]) .name-open');
+      assert.deepEqual(await opts.$$eval('.name-input[data-pref^="labels."]', (els) => els.filter((e) => e.checkVisibility()).map((e) => e.dataset.pref)), ["labels.pillSearch1", "labels.pillSearch2", "labels.pillSearch3"], "no field is open but those of your own quick filters");
+      assert.equal(await pencil.getAttribute("aria-label"), "Highlighted papers — Rename");
+      await pencil.click();
+      assert.deepEqual([await field.isVisible(), await pencil.isVisible(), await opts.evaluate(() => document.activeElement.dataset.pref)], [true, false, "labels.metricsTitle"], "the pencil opens the field and gives it the keyboard");
+      assert.equal(await opts.isChecked('input[data-pref="panel.metrics.title"]'), true, "and does not press the switch of its row");
+      await opts.keyboard.press("Escape");
+      assert.deepEqual([await field.isVisible(), await opts.evaluate(() => document.activeElement.dataset.act)], [false, "name-open"], "left empty, it folds, and the keyboard is on the pencil again");
+      const awards = opts.locator('details.opt-names:has(input[data-pref="labels.mkBest"])'), word = opts.locator('input[data-pref="labels.mkBest"]');
+      assert.deepEqual([await opts.locator("details.opt-names").count(), await word.isVisible()], [2, false], "the award chips' words, and the roles' names");
+      await opts.locator(".opt-search").fill("best student");
+      assert.deepEqual([await word.isVisible(), await opts.locator('input[data-pref="labels.mkBestStudent"]').isVisible()], [false, true], "the settings search finds a name in a folded group and opens it");
+      await opts.locator(".opt-search").fill("rename");
+      assert.deepEqual(await awards.evaluate((d) => [d.open, d.firstElementChild.hidden, [...d.querySelectorAll(".opt-name")].filter((o) => o.hidden).length]), [false, false, 0], "found by its own line: it is there, folded, with all its names in it");
+      await opts.locator(".opt-search").press("Escape");
+      assert.equal(await awards.evaluate((d) => d.open), false, "and folds it again");
+    }
     await nameOf("metricsTitle", "My papers");
     await nameOf("roleFirst", "Lead");
     await nameOf("copySummary", "My summary");
@@ -1997,7 +2025,7 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
     {
       const second = await openOptions(context);
       await second.bringToFront();
-      await second.fill('input[data-pref="labels.metricsTitle"]', "Typed only");                       // (no Enter, no leaving the field: the name is saved as it is typed)
+      await (await nameField(second, "metricsTitle")).fill("Typed only");                       // (no Enter, no leaving the field: the name is saved as it is typed)
       await settle(second);
       assert.equal((await stored(second, "sync", "prefs")).labels.metricsTitle, "Typed only", "a name typed and not confirmed is stored");
       await second.fill('input[data-pref="labels.metricsTitle"]', "");
@@ -2629,9 +2657,9 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
     const setLayout = await opts.evaluate(() => {
       const R = (el) => el.getBoundingClientRect(), shown = (el) => !!el.offsetParent;
       const out = {};
-      // in a card with names beside a switch and names alone, the name fields line up
+      // in a card with names beside a switch and names alone, the name fields and the pencils they fold behind line up
       out.nameColumns = [...document.querySelectorAll(".card")].filter((c) => c.querySelector(".opt-named") && c.querySelector(".opt-name"))
-        .map((c) => new Set([...c.querySelectorAll(".opt-named .name-input, .opt-name .name-input")].filter(shown).map((i) => Math.round(R(i).right))).size);
+        .map((c) => new Set([...c.querySelectorAll(".opt-named .name-edit, .opt-name .name-edit")].flatMap((e) => [...e.children]).filter(shown).map((i) => Math.round(R(i).right))).size);
       // a row under another row has its rule; the first one, under the title or the description, does not need one
       out.noRule = [...document.querySelectorAll(".card > .opt")].filter((o) => shown(o) && o.previousElementSibling && o.previousElementSibling.matches(".opt") && getComputedStyle(o).borderTopWidth === "0px").map((o) => o.textContent.trim().slice(0, 30));
       // a segmented control that wraps does so in even rows (2 + 2, not 3 + 1 or 2 + 1; from five choices on the last row may be one short)
@@ -2679,13 +2707,14 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
     await opts.emulateMedia({ forcedColors: "active" });
     assert.deepEqual(await opts.evaluate(() => {
       const canvas = getComputedStyle(document.body).backgroundColor;
-      return [...document.querySelectorAll(".order-btn, .toc-arrow, .pv-tray > summary")].filter((e) => getComputedStyle(e, "::before").backgroundColor === canvas).map((e) => e.className || e.tagName).filter((v, i, a) => a.indexOf(v) === i);
+      return [...document.querySelectorAll(".order-btn, .toc-arrow, .pv-tray > summary, .opt-names > summary")].filter((e) => getComputedStyle(e, "::before").backgroundColor === canvas).map((e) => e.className || e.tagName).filter((v, i, a) => a.indexOf(v) === i);
     }), [], "forced colours: the order arrows, the strip's arrows and the tray's chevron keep a text colour (masks painted in the page's colour vanish)");
     await opts.emulateMedia({ forcedColors: null });
     assert.equal(setLayout.groupEnded, true, "a band ends the quick filters before the rows that are not of them");
     assert.deepEqual([setLayout.wordsOff, setLayout.orderLook, setLayout.doubleHeads, setLayout.looksHeaded, setLayout.fromDeeper >= 15, setLayout.pvInset >= 15, setLayout.ringClear, setLayout.keyDots],
       [0, [0, 0], 0, true, true, true, true, ""], "the second screenshot review's faults: words field, one order design, one heading, chip looks, From/To, preview inset, swatch ring, key field");
     assert.equal(setLayout.copyWidths.length, 1, `the preview's copy buttons are all one width (${setLayout.copyWidths})`);
+    await opts.evaluate(() => { for (const d of document.querySelectorAll("details.opt-names")) d.open = true; });          // (the text in a folded group is measured too)
     assert.deepEqual(await lowContrast(opts, "body"), [], "settings page (light): text under 4.5:1");
     assert.deepEqual(await unnamed(opts, "body"), [], "settings page: a control without an accessible name");
     await opts.emulateMedia({ colorScheme: "dark" });
@@ -3211,7 +3240,7 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
       assert.equal(await pg.locator('#gsc_a_b .rr-chip-mark[data-mark="oral"]').count(), 3, "the three Orals the author wrote");
       // a chip word the person renamed reaches the open page (the chips on the rows are drawn again)
       const optsG = await openOptions(ctxG);
-      await optsG.fill('input[data-pref="labels.markOral"]', "Keynote");
+      await (await nameField(optsG, "markOral")).fill("Keynote");
       await optsG.press('input[data-pref="labels.markOral"]', "Enter");
       await settle(optsG);
       await eventually(pg, () => { const c = [...document.querySelectorAll('#gsc_a_b .rr-chip-mark[data-mark="oral"]')]; return c.length === 3 && c.every((x) => x.textContent.includes("Keynote")); });

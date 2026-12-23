@@ -54,6 +54,13 @@ await opts.goto(`chrome-extension://${id}/options/options.html`); await opts.wai
 await run(opts, "settings (light)");
 await opts.emulateMedia({ colorScheme: "dark" }); await opts.waitForTimeout(400);
 await run(opts, "settings (dark)");
+// the names that are folded away: the rows of names open, and one field behind its pencil
+await opts.evaluate(() => { for (const d of document.querySelectorAll("details.opt-names")) d.open = true; });
+await opts.locator("#card-metrics .name-open:visible").first().press("Enter"); await opts.waitForSelector("#card-metrics .name-input:focus");
+await run(opts, "settings (dark): the names open");
+await opts.emulateMedia({ colorScheme: "light" }); await opts.waitForTimeout(400);
+await run(opts, "settings (light): the names open");
+await opts.evaluate(() => { document.activeElement.blur(); for (const d of document.querySelectorAll("details.opt-names")) d.open = false; });
 // the settings page in the states a person puts it in: a part hovered (its tag and rail), a name being renamed on the preview, the tray of hidden things open, a venue checked, a venue being mapped and the list of mappings
 for (const scheme of ["light", "dark"]) {
   await opts.emulateMedia({ colorScheme: scheme }); await opts.waitForTimeout(300);

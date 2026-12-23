@@ -264,9 +264,11 @@
 
   // A name: the text of a title or a name on the screen, in the person's own words, in every language. Empty is the built-in text, shown in grey: what the field would say.
   // (It is shown in the preview and saved as it is typed (the writes are spaced, see save()), trimmed when the field is left or Enter is pressed; Escape gives the old name back.)
-  function nameEdit(row, off) {
+  // The field is behind a pencil until it is asked for, or while there is a name in it: forty empty fields said nothing and hid the switches between them. (`open`: always there — your own quick
+  // filter's, whose name is part of making it, and the fields of a group that is itself folded, `renameGroup`.)
+  function nameEdit(row, off, open = false) {
     const path = row.path, key = row.label;
-    let before = "";
+    let before = "", asked = false;
     // (own: your own quick filter, whose standard text is its words — a left-to-right placeholder in a right-to-left page shows its start with dir="auto")
     const own = /^pillSearch(\d)$/.exec(key);
     const input = h("input", { type: "text", class: "name-input", "data-pref": path, maxlength: String(row.max), spellcheck: "false", autocomplete: "off", dir: "auto",
@@ -275,17 +277,43 @@
       onInput: () => { put(path, input.value); save(); },                         // (saved as it is typed, a few writes at most: a name typed and the page closed is kept)
       onChange: () => { put(path, B.prefs.cleanName(input.value)); save(); },
       onKeydown: (e) => {
-        if (e.key === "Enter") { e.preventDefault(); input.blur(); }
+        if (e.key === "Enter") { e.preventDefault(); done(); }
         else if (e.key === "Escape" && at(path) !== before) { e.preventDefault(); input.value = before; put(path, before); save(); }
+        else if (e.key === "Escape" && !pencil.disabled) { e.preventDefault(); done(); }
       } });
+    // (Enter, or Escape with nothing to take back: the keyboard goes back to the pencil when the field folds)
+    const done = () => { input.blur(); if (!pencil.hidden) pencil.focus(); };
+    const pencil = h("button", { type: "button", class: "name-open", "data-act": "name-open", "aria-expanded": "false", "aria-label": B.dom.tDefault(key) + " — " + t("optRename"), title: t("optRename"),
+      onClick: (e) => { e.preventDefault(); e.stopPropagation(); show(); } }, ICONS.pencil());
+    // (the field has the focus before the pencil goes: a focused button that is hidden says that the focus left, and the field would fold again)
+    const show = () => { asked = true; input.hidden = false; input.focus({ preventScroll: true }); sync(); };
     const reset = h("button", { type: "button", class: "name-reset", "data-act": "name-reset", "aria-label": B.dom.tDefault(key) + " — " + t(own ? "optNameResetWords" : "optNameReset"), title: t(own ? "optNameResetWords" : "optNameReset"),
       onClick: (e) => { e.preventDefault(); e.stopPropagation(); put(path, ""); save(); } }, "↺");
     // (your own quick filter's name: with none, its button shows its words, so the field shows them in grey)
-    const sync = () => { input.value = at(path); reset.hidden = !at(path); input.disabled = off ? off() : false; if (own) input.placeholder = at("panel.filters.searches.search" + own[1]) || B.dom.tDefault(key); };
+    const box = h("span", { class: "name-edit" + (off ? "" : " free"), onFocusout: (e) => { if (!box.contains(e.relatedTarget)) { asked = false; sync(); } } }, input, reset, pencil);
+    const sync = () => {
+      const shown = open || !!own || asked || !!at(path) || document.activeElement === input;          // (a name being cleared: the field stays until it is left)
+      input.value = at(path); reset.hidden = !at(path); input.disabled = pencil.disabled = off ? off() : false;
+      input.hidden = !shown; pencil.hidden = shown; box.classList.toggle("open", shown);
+      if (own) input.placeholder = at("panel.filters.searches.search" + own[1]) || B.dom.tDefault(key);
+    };
     syncers.push(sync);
     sync();
-    return h("span", { class: "name-edit" + (off ? "" : " free") }, input, reset);
+    return box;
   }
+
+  // Three or more names in a row with no switch of their own (what the award chips say, what the roles are called) are one row that opens: its line lists them. It opens by itself while one of them has a name.
+  function renameGroup(rows, depth) {
+    const list = rows.map((r) => t(r.label)).join(" · "), hint = h("span", { class: "hint" }, list);
+    const group = h("details", { class: "opt-names" },
+      h("summary", { class: "opt opt-names-head" + (depth ? " sub" : "") }, h("span", { class: "txt" }, h("span", { class: "name" }, t("optRename")), hint)), ...rows.map((r) => nameRowOf(r, depth, true)));
+    let named = false;
+    const sync = () => { const now = rows.some((r) => at(r.path)); if (now && !named) group.open = true; named = now; };
+    syncers.push(sync);
+    sync();
+    return group;
+  }
+  const nameRowOf = (row, depth, open) => h("div", { class: "opt opt-name" + (depth ? " sub" : "") + (depth > 1 ? " sub2" : "") }, h("span", { class: "txt" }, h("span", { class: "name" }, t(row.label))), nameEdit(row, row.free ? null : () => inert(row), open));
 
   // The words of your own quick filter, as they are typed in the search box (saved as they are typed); what the search cannot read is said under the field, and
   // then there is no button (lib/prefs.js pills())
@@ -904,14 +932,15 @@
     : t(path === "panel.order" ? cardOf(id).title : SETTING.get(path.replace(/\.order$/, "." + id)).label));
   const itemOff = (path, id) => !at(path === "panel.order" ? `panel.${id}.show` : path.replace(/\.order$/, "." + id)) || (B.prefs.SEARCHES.includes(id) && !B.prefs.pills(prefs).includes(id));          // (your own quick filter with no words, or words the search cannot read, draws nothing)
 
+  // how many of the rows it hangs on are in this card: From and To under Year range are two deep
+  const depthOf = (row, rows) => { let n = 0; for (let p = row.parent; p && rows.some((r) => r.path === p); p = (SETTING.get(p) || {}).parent) n++; return n; };
   // the control of one row, by what the row is
   function control(row, rows, name) {
     const label = t(row.label), hint = row.hint ? t(row.hint) : "";
-    let depth = 0;                                                         // (how many of the rows it hangs on are in this card: From and To under Year range are two deep)
-    for (let p = row.parent; p && rows.some((r) => r.path === p); p = (SETTING.get(p) || {}).parent) depth++;
+    const depth = depthOf(row, rows);
     switch (row.kind) {
       case "bool": return option({ path: row.path, label, hint, swatch: row.swatch ? ROLE_COLOR[row.swatch] : null, sub: depth, off: () => inert(row), name, key: row.label });
-      case "text": return row.inline ? null : row.search ? searchWords(row, row.parent && rows.some((r) => r.path === row.parent)) : h("div", { class: "opt opt-name" + (depth ? " sub" : "") + (depth > 1 ? " sub2" : "") }, h("span", { class: "txt" }, h("span", { class: "name" }, label)), nameEdit(row, row.free ? null : () => inert(row)));
+      case "text": return row.inline ? null : row.search ? searchWords(row, row.parent && rows.some((r) => r.path === row.parent)) : nameRowOf(row, depth, false);
       case "choice": { const c = CHOICES[row.path]; return segmented({ path: row.path, label, hint, choices: row.values.map((v) => [v, t(c.labels[v])]), icons: c.icons, off: () => inert(row) }); }
       case "order": return orderRows(row, new Map(row.values.map((id) => [id, [h("span", { class: "order-name" }, itemName(row.path, id))]])), (id) => itemOff(row.path, id)).block;
       case "language": return languageSelect({ path: row.path, label, hint, none: [row.none, t(NONE_WORD[row.path])], reload: row.path === "language" });
@@ -998,8 +1027,15 @@
   const cardsOfPrefs = B.prefs.CARDS.map((c) => {
     const kids = c.id === "colors" ? [themePresetsBar(), ...B.prefs.ROLES.map(roleStudioCard)] : [];
     const merged = mergedOrders(c.rows);
+    const nameOnly = (r) => r && r.kind === "text" && !r.inline && !r.search && !merged.consumed.has(r);
     let group = null;
     c.rows.forEach((row, i) => {
+      if (nameOnly(row)) {
+        let from = i, to = i;
+        while (nameOnly(c.rows[from - 1])) from--;
+        while (nameOnly(c.rows[to + 1])) to++;
+        if (to - from >= 2) { if (i === from) kids.push(renameGroup(c.rows.slice(from, to + 1), depthOf(row, c.rows))); return; }
+      }
       if (merged.consumed.has(row)) return;                                // (drawn in its order's rows)
       let headed = false;
       if (row.group !== group) {
@@ -1190,6 +1226,8 @@
   // what the person is told when no setting matches (a status, so that a screen reader says it too)
   const searchNone = h("p", { class: "opt-search-none", role: "status", hidden: true });
 
+  // a group of names that the search opened folds again, unless a name was given in it meanwhile
+  const foldFound = (d) => { if (d.dataset.found && ![...d.querySelectorAll(".name-input")].some((i) => i.value)) d.open = false; delete d.dataset.found; };
   function filterSettings(query) {
     const q = (query || "").trim().toLowerCase();
     searchClear.hidden = !q;
@@ -1202,6 +1240,7 @@
         card.hidden = false;
         opts.forEach((o) => { o.hidden = false; });
         for (const li of card.querySelectorAll(".order-row")) li.hidden = false;
+        card.querySelectorAll(".opt-names").forEach(foldFound);
         return;
       }
       const cardMatch = h2.includes(q) || desc.includes(q);
@@ -1217,6 +1256,12 @@
       for (const row of card.querySelectorAll(".opt-words")) {
         const sw = row.previousElementSibling;
         if (sw && (!row.hidden || !sw.hidden)) { row.hidden = false; sw.hidden = false; }
+      }
+      // (a name found in a folded group is shown: the group opens for the search, and its line is there with it)
+      for (const d of card.querySelectorAll(".opt-names")) {
+        const head = d.firstElementChild, rows = [...d.querySelectorAll(".opt-name")], found = !cardMatch && rows.some((o) => !o.hidden);
+        if (found) { head.hidden = false; if (!d.open) { d.open = true; d.dataset.found = "1"; } }
+        else { foldFound(d); if (!head.hidden) for (const o of rows) o.hidden = false; }          // (found by its own line, "Rename": all its names are in it)
       }
       for (const li of card.querySelectorAll(".order-row")) li.hidden = [...li.querySelectorAll(".opt")].every((o) => o.hidden);          // (its arrows go with its rows)
       const show = cardMatch || optMatch;

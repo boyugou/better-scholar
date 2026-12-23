@@ -537,6 +537,8 @@ blocks*, *Duplicate entries*, *Paper list*, *Semantic Scholar*, *Check a venue*,
 switches have *Enable all* / *Disable all*. The links to the cards are one `nav` that `options.css` lays out in two ways: from 1,240 px a column beside the cards, in groups
 (`GROUPS`), that stays in the window with the search box over it; below that a strip over the cards that scrolls sideways.
 
+A name's field (`nameEdit`) is behind a pencil until it is pressed or while there is a name in it; three or more names in a row without a switch are one row that opens (`renameGroup`).
+
 The preview is an editor, not only a picture (`options/editor.js`). Hovering a setting outlines what it draws; hovering a thing in
 the preview shows a tag (✕ hides it, ✎ renames it, ⠿ moves it where it has an order, ⚙ shows its setting) and a part of the panel a rail (hide, move, setting);
 a double-click renames a name and on anything else jumps to the setting that draws it (`jump(path)` of `options.js`: the row is scrolled into view, flashes and takes the keyboard; a

@@ -469,6 +469,25 @@ html { scroll-padding-top: 72px; }
 .name-input::placeholder { color: var(--faint); opacity: 1; }          /* (the faint colour is already rated 4.5:1; fading it more took the dark page to 3.2:1) */
 .name-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
 .name-input:disabled { opacity: 0.6; }
+.name-input[hidden], .name-open[hidden] { display: none; }
+.name-open {
+  display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 24px; padding: 0; border: 0; border-radius: 7px; background: none; color: var(--faint); cursor: pointer;
+}
+.name-open svg { width: 14px; height: 14px; stroke-width: 2; }
+.name-open:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+.name-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.name-open:disabled { opacity: 0.4; cursor: default; }
+/* names without switches, folded into one row */
+.opt-names { border-top: 1px solid var(--line); }
+.opt-names > summary { list-style: none; cursor: pointer; border-top: 0; }
+.opt-names > summary::-webkit-details-marker { display: none; }
+.opt-names > summary::before {
+  content: ""; order: 1; flex: none; width: 18px; height: 18px; margin-inline-end: 12px; background: var(--muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.opt-names[open] > summary::before { transform: rotate(180deg); }
+.opt-names > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .name-reset {
   width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); font: inherit; font-size: 14px; line-height: 1; cursor: pointer;
 }
@@ -477,10 +496,11 @@ html { scroll-padding-top: 72px; }
 @media (max-width: 560px) {
   .opt.opt-named, .opt.opt-name { flex-wrap: wrap; }
   .opt.opt-named .txt, .opt:has(> .sw) > .txt { flex: 1 1 0; }          /* (a switch stays on its name's line, however deep the row; a name field goes under both) */
-  .opt.opt-named .name-edit, .opt.opt-name .name-edit { order: 3; width: 100%; }
+  .opt.opt-named .name-edit.open, .opt.opt-name .name-edit.open { order: 3; width: 100%; }
   .name-input { width: 100%; max-width: none; flex: 1; }
   .opt-words > .search-words { flex: 1 0 100%; }          /* (under its name, the row's whole width: not a 30 px box beside a long hint) */
 }
+@media (max-width: 420px) { .opt.opt-named { column-gap: 8px; } .name-open { width: 24px; } .opt-named > .name-edit:not(.open) { margin-inline: -4px; } }          /* (the frame of a phone: German "Jahreszeitraum" beside the pencil and the switch, in one piece) */
 /* the words of your own quick filter: a wider field, in the search's own type; what cannot be read under it */
 .opt.opt-words { cursor: default; }
 .search-words { width: 230px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
@@ -513,7 +533,9 @@ input.chip-clr { width: 38px; height: 28px; padding: 2px; border: 1px solid var(
 
 /* The preview as a place to edit (editor.js): a tag over the part under the pointer, a rail at the left edge of a part of the panel, a bar where a dragged part would go */
 .preview > .card { position: relative; }
-.pv-edit-hint { padding-top: 0 !important; margin-top: -6px; font-size: 12px; color: var(--faint); }
+/* (two notes, one box: the first gives up its rule and the space under it) */
+.preview .card > .desc:has(+ .pv-edit-hint:not([hidden])) { padding-bottom: 4px; border-bottom: 0; }
+.preview .card > .pv-edit-hint { padding-top: 0; font-size: 12px; color: var(--faint); }
 .pv-tag, .pv-rail {
   position: absolute; z-index: 30; display: flex; gap: 1px; padding: 2px; border-radius: 8px; background: var(--accent); box-shadow: 0 4px 14px rgba(15, 23, 42, 0.28); user-select: none;
 }
@@ -537,7 +559,7 @@ body.pv-dragging, body.pv-dragging * { cursor: grabbing !important; user-select:
 .pv-rename-input { width: 100%; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 7px; font: 13px Arial, sans-serif; color: #202124; background: #fff; }
 .pv-rename-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
 .pv-rename-hint { font: 11px Arial, sans-serif; color: #5f6368; }
-.pv-tray { margin: 0 16px 10px; border: 1px dashed var(--btn-line); border-radius: 10px; font-size: 12.5px; }
+.pv-tray { margin: 12px 16px 0; border: 1px dashed var(--btn-line); border-radius: 10px; font-size: 12.5px; }
 .pv-tray > summary { display: flex; align-items: center; gap: 6px; padding: 6px 10px; cursor: pointer; color: var(--muted); font-weight: 600; list-style: none; }
 .pv-tray > summary::-webkit-details-marker { display: none; }
 /* (the panel's own thin chevron, not the browser's filled triangle) */
@@ -1573,7 +1595,7 @@ button.btn.preset-chip:hover {
 }
 
 #pv-panel {
-  margin: 0 16px 16px;                     /* (inset as the tray above it: its own border and corners not on the preview card's) */
+  margin: 12px 16px 16px;                  /* (inset as the tray above it: its own border and corners not on the preview card's) */
 }
 @media (max-width: 560px) { #pv-panel { margin: 0 0 14px; } }          /* (a phone: the panel takes the strip's whole width, its role names on one line) */
 
@@ -1781,7 +1803,7 @@ button.btn.preset-chip:hover {
   /* masks are drawn with a background colour, which the system would turn into the page's: they keep a text colour */
   .order-btn::before { background-color: ButtonText; }
   .order-btn:disabled::before { background-color: GrayText; }
-  .toc-arrow::before, .pv-tray > summary::before { background-color: CanvasText; }
+  .toc-arrow::before, .pv-tray > summary::before, .opt-names > summary::before { background-color: CanvasText; }
 }
 
 /* text for screen readers only */

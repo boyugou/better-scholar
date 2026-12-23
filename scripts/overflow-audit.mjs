@@ -124,6 +124,13 @@ for (const scheme of schemes) for (const width of widths) {
   for (const lang of languages) {
     await page.goto(`${origin}/?lang=${lang}`);
     await page.waitForSelector("#card-table");
+    // (one name's field is opened from its pencil, in a row with a switch; the other rows are measured with the pencil)
+    // (from the keyboard: the page's controls answer a person's events only, not a script's click())
+    if (!longNames) {
+      await page.locator("#card-metrics .name-open:visible").first().press("Enter");
+      await page.waitForFunction(() => document.activeElement.matches("#card-metrics .name-input"), null, { timeout: 3000 });
+      await page.evaluate(() => window.scrollTo(0, 0));
+    }
     await page.waitForTimeout(120);
     loads++;
     for (const f of await page.evaluate(measure, { longNames })) {
