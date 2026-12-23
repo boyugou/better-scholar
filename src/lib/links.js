@@ -66,8 +66,10 @@
     while (at < end) {
       const gap = get(), first = last + 1 + Math.floor(gap / 2);
       last = gap % 2 ? first + get() + 1 : first;
-      const i = get(), v = i ? lately.splice(i - 1, 1)[0] : get();
-      lately.unshift(v);
+      let i = get();
+      const v = i ? lately[i - 1] : get();
+      for (i = i ? i - 1 : lately.length; i > 0; i--) lately[i] = lately[i - 1];          // (in place: with splice and unshift the IEEE's rows take three times as long, on every page that asks)
+      lately[0] = v;
       from.push(first); to.push(last); venue.push(v);
     }
     return { from, to, venue };
