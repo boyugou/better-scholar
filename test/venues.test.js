@@ -2388,3 +2388,37 @@ test("Springer's volume titles: the acronym is the venue's only when the subject
   for (const s of ["Financial Cryptography and Data Security: FC 2019 International Workshops, VOTING and WTSC, St. Kitts, St. Kitts and Nevis, February 18–22, 2019, Revised Selected Papers", "Computer Safety, Reliability, and Security: SAFECOMP 2019 Workshops, ASSURE, DECSoS, SASSUR, STRIVE, and WAISE, Turku, Finland, September 10, 2019, Proceedings"])
     assert.ok(resolver.resolve(s).refused && !read(s), s);
 });
+
+test("a whole name and the acronym beside it with a year say the same venue: with a book's title in front, a motto, the acronym first", () => {
+  const read = (s) => { const m = resolver.resolve(s); return (m.ccf && m.ccf.abbr) || (m.core && m.core.abbr) || ""; };
+  for (const [s, abbr] of [
+    ["Theory of Cryptography: 4th Theory of Cryptography Conference, TCC 2007, Amsterdam, The Netherlands, February 21-24, 2007. Proceedings", "TCC"],
+    ["Data Science: Foundations and Applications: 30th Pacific-Asia Conference on Knowledge Discovery and Data Mining, PAKDD 2026, Hong Kong, China, June 9–12, 2026, Proceedings, Part I", "PAKDD"],
+    ["Seamless Interconnection for Universal Services. Global Telecommunications Conference. GLOBECOM'99. (Cat. No.99CH37042)", "GLOBECOM"],
+    ["2000 IEEE International Conference on Communications. ICC 2000. Global Convergence Through Communications. Conference Record", "ICC"],
+    ["IGARSS'97. 1997 IEEE International Geoscience and Remote Sensing Symposium Proceedings. Remote Sensing - A Scientific Vision for Sustainable Development", "IGARSS"],
+    ["Proceedings IEEE INFOCOM 2000. Conference on Computer Communications. Nineteenth Annual Joint Conference of the IEEE Computer and Communications Societies (Cat. No.00CH37064)", "INFOCOM"],
+    // Springer's titles: a colon in the title, commas in the event's subject, small words in its name, an acronym with a plus or small letters
+    ["The Semantic Web: Research and Applications: 9th Extended Semantic Web Conference, ESWC 2012, Heraklion, Crete, Greece, May 27-31, 2012. Proceedings", "ESWC"],
+    ["Hybrid Systems: Computation and Control: 9th International Workshop, HSCC 2006, Santa Barbara, CA, USA, March 29-31, 2006. Proceedings", "HSCC"],
+    ["Advances in Applied Artificial Intelligence: 19th International Conference on Industrial, Engineering and Other Applications of Applied Intelligent Systems, IEA/AIE 2006, Annecy, France, June 27-30, 2006. Proceedings", "IEA/AIE"],
+    ["Rules and Reasoning: 9th International Joint Conference, RuleML+RR 2025, Istanbul, Turkey, September 22–24, 2025, Proceedings", "RuleML+RR"], ["High Performance Computing – HiPC 2005: 12th International Conference, Goa, India, December 18-21, 2005. Proceedings", "HiPC"],
+    ["Progress in Pattern Recognition, Image Analysis and Applications: 10th Iberoamerican Congress on Pattern Recognition, CIARP 2005, Havana, Cuba, November 15-18, 2005. Proceedings", "CIARP"],
+    ["Machine Learning and Knowledge Extraction: 7th IFIP TC 5, TC 12, WG 8.4, WG 8.9, WG 12.9 International Cross-Domain Conference, CD-MAKE 2023, Benevento, Italy, August 29 – September 1, 2023, Proceedings", "CD-MAKE"],
+    // names and acronyms a venue had
+    ["IFIP International Conference on Digital Forensics, 1-10, 2015", "IFIP WG 11.9"], ["2012 IEEE RO-MAN: The 21st IEEE International Symposium on Robot and Human Interactive Communication", "RO-MAN"],
+    ["Computer Security — ESORICS 98: 5th European Symposium on Research in Computer Security Louvain-la-Neuve, Belgium September 16–18, 1998 Proceedings", "ESORICS"],
+    ["Application and Theory of Petri Nets 2002: 23rd International Conference, ICATPN 2002 Adelaide, Australia, June 24–30, 2002 Proceedings", "Petri Nets"], ["2016 IEEE 15th International Conference on Cognitive Informatics & Cognitive Computing (ICCI*CC)", "ICCI"],
+    ["2013 XXXIX Latin American Computing Conference (CLEI)", "CLEI"], ["Proceedings Sixth International Conference on Real-Time Computing Systems and Applications. RTCSA'99 (Cat. No.PR00306)", "RTCSA"]
+  ]) assert.equal(read(s), abbr, s);
+  for (const s of ["International Conference on Digital Forensics", "IFIP International Conference on Digital Forensics and Security"]) assert.equal(read(s), "", s);
+  // a workshop held with the conference names it whole as well, and namesakes have the acronym and most of the words
+  for (const s of [
+    "Understanding Human Activities Through 3D Sensors: Second International Workshop, UHA3DS 2016, Held in Conjunction with the 23rd International Conference on Pattern Recognition, ICPR 2016, Cancun, Mexico, December 4, 2016, Revised Selected Papers",
+    "Enabling Real-Time Business Intelligence: 5th International Workshop, BIRTE 2011, Held at the 37th International Conference on Very Large Databases, VLDB 2011, Seattle, WA, USA, September 2, 2011, Revised Selected Papers",
+    "Principles of Security and Trust: 8th International Conference, POST 2019, Held as Part of the European Joint Conferences on Theory and Practice of Software, ETAPS 2019, Prague, Czech Republic, April 6–11, 2019, Proceedings",
+    "Big Data – BigData 2024: 13th International Conference, Held as Part of the Services Conference Federation, SCF 2024, Bangkok, Thailand, November 16-19, 2024, Proceedings", "Arabic Language Processing: From Theory to Practice: 7th International Conference, ICALP 2019, Nancy, France, October 16–17, 2019, Proceedings",
+    "Computational Intelligence in Data Mining: Proceedings of the International Conference on CIDM 2017", "Intelligent Informatics: Proceedings of the International Symposium on Intelligent Informatics ISI’12 Held at August 4-5 2012, Chennai, India",
+    "2018 10th International Conference on Electronics, Computers and Artificial Intelligence (ECAI)", "2020 International Conference on Image Processing and Robotics (ICIP)", "2016 7th International Conference on Information and Communication Systems (ICICS)"
+  ]) assert.equal(read(s), "", s);
+});
