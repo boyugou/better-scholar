@@ -232,7 +232,7 @@
         if (!site.test(host)) continue;
         const line = read(path, host);
         if (line === null) return { track: true };
-        if (line === undefined) return null;
+        if (line === undefined) break;          // (a path of another shape: a DOI in it may still say)
         const m = resolver.resolve(line);
         return m.ccf || m.core ? resolver.rows(m.ccf && m.ccf.name, m.core && m.core.name, "link", m.ccf && m.ccf.kind) : { unlisted: true };          // (the whole name, and no list has it)
       }

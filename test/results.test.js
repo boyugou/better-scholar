@@ -136,6 +136,7 @@ test("a journal of Springer's or Elsevier's that is not in the table is on neith
     ["https://onlinelibrary.wiley.com/doi/abs/10.1002/(SICI)1097-024X(199904)29:4%3C341::AID-SPE1%3E3.0.CO;2-1", "CCF B SPE"], ["https://link.springer.com/article/10.1023/B:VISI.0000029664.99615.94", "CCF A IJCV"],
     ["https://link.springer.com/article/10.1007/s002360050048", "CCF C ACTA"], ["https://www.sciencedirect.com/science/article/pii/0376507579900503", "CCF B CN"], ["https://journals.sagepub.com/doi/full/10.1177/0926227X251330212", "CCF B JCS"],
     ["https://journals.sagepub.com/doi/abs/10.1177/0278364913491297", "unlisted"],
+    ["https://direct.mit.edu/neco/article-abstract/9/8/1735/6109", "CCF B Neural Computation"], ["https://direct.mit.edu/doi/abs/10.1162/neco.1997.9.8.1735", "CCF B Neural Computation"], ["https://direct.mit.edu/books/monograph/1", null],
     // (volumes by their ISBN, papers by numbers that say nothing of their journal)
     ["https://epubs.siam.org/doi/10.1137/1.9781611977073.5", "CCF A SODA · CORE A* SODA"], ["https://epubs.siam.org/doi/abs/10.1137/1.9781611972740.43", "CCF B SDM · CORE A SDM"], ["https://link.springer.com/article/10.1023/A:1010933404324", "CCF B Machine Learning"],
     ["https://link.springer.com/article/10.1007/BF00994018", "CCF B Machine Learning"], ["https://epubs.siam.org/doi/abs/10.1137/100790537", "CCF A SICOMP"], ["https://epubs.siam.org/doi/abs/10.1137/070704277", null],
