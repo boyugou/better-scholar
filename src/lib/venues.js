@@ -637,9 +637,20 @@
       const has = (x) => [side.abbrs, side.weakAbbrs].some((m) => (m.get(x) || []).includes(row));
       if (![squash(volume.acronym), stripDigits(squash(volume.acronym)), ...volume.acronym.split(/[-/&+*]/).map(squash)].some(has)) return null;
     }
+    // ... and so is the acronym of a book of proceedings: "Artificial Intelligence in Education: Proceedings of the 16th IMCL Conference" is not AIED, "Foundations of Intelligent
+    // Systems: Proceedings of the Eighth International Conference on …, Shenzhen, China, Nov 2013 (ISKE 2013)" not ISMIS
+    const book = r && !volume && r.rule !== "acronym" && BOOK_FORM.exec(fold(p.withParens));
+    if (book) {
+      const named = [...book[1].matchAll(BOOK_ACRONYM)].map((m) => m[1] || m[2]).filter((a) => !ORG.has(a.toLowerCase()) && !NO_ACRONYM.test(a));
+      const row = Object.getPrototypeOf(r.entry) === Object.prototype ? r.entry : Object.getPrototypeOf(r.entry), side = idx.sources[src][row.kind];
+      if (named.length && !named.some((a) => [side.abbrs, side.weakAbbrs].some((map) => [squash(a), ...a.split(/[-/&+*]/).map(squash)].some((k) => (map.get(k) || []).includes(row))))) return null;
+    }
     if (r) r.tied = ties !== before;
     return r;
   }
+  // "<title>: Proceedings of the 16th IMCL Conference …", "<title>: Proceedings of the … Conference on …, <place> (ISKE 2013)": the event, and the acronyms it gives itself
+  const BOOK_FORM = /^.{6,160}?:\s*(?:Selected |Revised )?(?:Papers (?:of|from)|Proceedings (?:of|from))\s+(.*(?:Conference|Symposium|Workshop|Congress).*)$/;
+  const BOOK_ACRONYM = /\b([A-Z][A-Za-z0-9]*[A-Z][A-Za-z0-9]*(?:[-/][A-Z][A-Za-z0-9]*)*)[ -](?:International )?(?:Conference|Symposium|Workshop|Congress)\b|\(([A-Z][A-Za-z0-9]*[A-Z][A-Za-z0-9]*(?:[-/][A-Z][A-Za-z0-9]*)*)[ '-]*(?:19|20)?\d{2}\)/g;
   function matchSourceIn(idx, src, p, hint, known) {
     if (isPublisher(p)) return null;
     // an unranked event named by its own acronym (aliases.js `shadow`)

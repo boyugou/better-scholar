@@ -2434,3 +2434,18 @@ test("a year in front of nothing but an acronym is the year behind it; the earli
   ]) assert.equal(read(s), abbr, s);
   for (const s of ["2013 IEEE", "2013 USA", "2020 ICML Workshops", "2013 IEEE SENSORS", "Advanced Visual Interfaces. Supporting Big Data Applications: AVI 2016 Workshop, AVI-BDA 2016, Bari, Italy, June 7–10, 2016, Revised Selected Papers"]) assert.equal(read(s), "", s);
 });
+
+test("a book of proceedings is the event it names, not the venue its title sounds like; the two Artificial Life conferences", () => {
+  const read = (s) => { const m = resolver.resolve(s); return (m.ccf && m.ccf.abbr) || (m.core && m.core.abbr) || ""; };
+  for (const [s, abbr] of [
+    ["Artificial Intelligence in Education: Proceedings of the 16th IMCL Conference, Volume 1", ""],
+    ["Foundations of Intelligent Systems: Proceedings of the Eighth International Conference on Intelligent Systems and Knowledge Engineering, Shenzhen, China, Nov 2013 (ISKE 2013)", ""],
+    ["Fundamentals of Computation Theory: Proceedings of the 1981 International FCT-Conference, Szeged, Hungary August 24–28, 1981", "FCT"],
+    ["Mathematical Foundations of Computer Science 1986: Proceedings of the 12th Symposium Bratislava, Czechoslovakia August 25–29, 1986", "MFCS"],
+    ["Advanced Information Networking and Applications: Proceedings of the 33rd International Conference on Advanced Information Networking and Applications (AINA-2019)", "AINA"],
+    ["The 2019 Conference on Artificial Life", "ALIFE"], ["ALIFE 2020: The 2020 Conference on Artificial Life", "ALIFE"], ["2011 IEEE Symposium on Artificial Life (ALIFE)", "IEEE Alife"],
+    ["European Conference on Artificial Life", ""], ["Australian Conference on Artificial Life", ""],
+    ["2025 IEEE Symposium on Computational Intelligence in Artificial Life and Cooperative Intelligent Systems (ALIFE-CIS)", ""],
+    ["2023 35th International Teletraffic Congress (ITC-35)", ""], ["2024 Geoinformatics for Spatial-Infrastructure Development in Earth and Allied Sciences (GIS-IDEAS)", ""], ["Multi-Agent Systems", ""]
+  ]) assert.equal(read(s), abbr, s);
+});
