@@ -53,7 +53,7 @@ export function numbers() {
   lists.distinct = new Set(allRows.map(find)).size;
   // the names Scholar prints that the lists do not have: the names of the alias entries (and the visible starts of cut names) that are not the official name of the row they belong to
   const officialNames = (a) => [
-    ...(a.ccf ? ccf.venues.filter((v) => (v.abbr || v.name) === a.ccf && v.kind === (a.kind || "C") && (!a.ccfTier || v.tier === a.ccfTier)).map((v) => v.name) : []),
+    ...(a.ccf ? ccf.venues.filter((v) => (v.abbr || v.name) === a.ccf && v.kind === (a.kind || "C") && (!a.ccfTier || v.tier === a.ccfTier) && (!a.ccfName || v.name === a.ccfName)).map((v) => v.name) : []),
     ...(a.core ? core.venues.filter((v) => v.acronym === a.core && (!a.coreRank || v.rank === a.coreRank)).map((v) => v.name) : [])
   ].map(norm);
   const curated = aliases.reduce((n, a) => { const own = officialNames(a); return n + ["names", "former", "exact", "fullOnly", "uncut", "volume", "starts"].reduce((m, f) => m + (a[f] || []).filter((x) => !own.includes(norm(x))).length, 0); }, 0);

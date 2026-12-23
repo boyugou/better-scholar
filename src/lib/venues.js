@@ -417,14 +417,15 @@
       if (x && x.text) { shadowTexts.push(x); continue; }
       const k = squash(typeof x === "string" ? x : x.acronym); if (!shadow.has(k)) shadow.set(k, []); shadow.get(k).push(typeof x === "string" ? null : String(x.with).toLowerCase());
     }
+    // the rows of one list that an alias entry points at
+    const rowsOf = (a, src) => {
+      const kind = src === "core" ? "C" : a.kind || "C", rating = src === "core" ? a.coreRank : a.ccfTier, name = src === "core" ? null : a.ccfName;
+      return (a[src] && byRef[src].get(kind + "|" + squash(a[src])) || []).filter((e) => (!rating || ratingOf(e) === rating) && (!name || e.name === name));
+    };
     for (const a of aliases) {
       for (const src of ["ccf", "core"]) {
-        const ref = a[src];
-        if (!ref) continue;
         const kind = src === "core" ? "C" : a.kind || "C";
-        const want = src === "core" ? a.coreRank : a.ccfTier;
-        const entries = (byRef[src].get(kind + "|" + squash(ref)) || []).filter((e) => !want || ratingOf(e) === want);
-        for (const entry of entries) {
+        for (const entry of rowsOf(a, src)) {
           entry.extra.push(...(a.names || []));
           register(src, kind, entry, a.names || [], a.abbrs || [], true);
           if (a.exact) { entry.extra.push(...a.exact); register(src, kind, entry, a.exact, [], true, true); }
@@ -463,10 +464,7 @@
     for (const x of sources.ccf.C.all) for (const y of coreByAcronym.get(squash(x.abbr)) || []) if (sameWords(x, y)) link(x, y);
     for (const a of aliases) {
       if (!a.ccf || !a.core || (a.kind && a.kind !== "C")) continue;
-      for (const x of byRef.ccf.get("C|" + squash(a.ccf)) || []) for (const y of byRef.core.get("C|" + squash(a.core)) || []) {
-        if ((a.ccfTier && ratingOf(x) !== a.ccfTier) || (a.coreRank && ratingOf(y) !== a.coreRank)) continue;
-        link(x, y);
-      }
+      for (const x of rowsOf(a, "ccf")) for (const y of rowsOf(a, "core")) link(x, y);
     }
     // how many venues use each word anywhere in their names: a lone visible word is only a usable prefix
     // when it is rare ("architectural" → ASPLOS), never when it is common ("computer", "principles")
@@ -644,6 +642,16 @@
     if (!m || NO_ACRONYM.test(m[4]) || (m[5].length === 2 && !/['’-]\s?\d{2}$/.test(m[2]))) return null;
     return { title: m[1], subject: m[3], acronym: m[4], parts: /[-/&+]/.test(m[4]) && /\bjoint\b/i.test(m[2]) ? m[4].split(/[-/&+]/).filter((x) => x.length > 2).map(squash) : [], event: m[2] };
   }
+
+  // Springer's older titles have the acronym in front of the colon, or inside the event: "Cryptographic Hardware and Embedded Systems - CHES 2006: 8th International Workshop, Yokohama, …",
+  // "Model Checking Software: 13th International SPIN Workshop, Vienna, …". A workshop with a number of its own is the event of that acronym (EUROCRYPT's had none until 1994, and AUSCRYPT's
+  // the same words, so the acronym decides) → the acronym's key, null for another shape ("… - ECCV 2012: Workshops and Demonstrations" are the conference's).
+  const NUMBERED = "(?:\\d{1,2}(?:st|nd|rd|th)|First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth)\\s+", CAPITALS = "([A-Z][A-Za-z]*[A-Z][A-Za-z]*)";
+  const OWN_WORKSHOP = [
+    `^[^:]{3,220}?(?:\\s*-{1,2}\\s*|,\\s*)${CAPITALS}\\s?'?\\s?(?:(?:19|20)\\d{2}|\\d{2})\\s*:\\s*(?:${NUMBERED}(?:(?:Annual|International|European)\\s+){0,2}Workshop\\b(?!\\s+(?:and|at|&)(?:\\s|$))|Workshop on the Theory and Applications? of Cryptographic Techniques\\b)`,
+    `^[^:]{3,220}:\\s*${NUMBERED}International\\s+${CAPITALS}\\s+Workshop\\b(?!\\s+(?:and|at|&|on|of|for)(?:\\s|$))`
+  ].map((x) => new RegExp(x));
+  const ownWorkshop = (text) => { const m = OWN_WORKSHOP[0].exec(text) || OWN_WORKSHOP[1].exec(text); return m ? squash(m[1]) : null; };
 
   // the words of a venue's names (and aliases), organisations and event words left out
   const vocabOf = (entry) => entry.vocab || (entry.vocab = new Set(entry.extra.flatMap((n) => canonTokens(n.replace(/\([^()]*\)/g, " "), "noOrg"))));
@@ -1458,6 +1466,7 @@
       out.kind = hint;
       // ("Fast Software Encryption: 13th International Workshop, FSE 2006": the word is the event's own there, whatever the list calls it today — a workshop at a conference is named otherwise)
       const volume = volumeForm(fold(raw)), secs = secondaryWords(volume ? fold(raw).replace(volume.event, volume.event.replace(/\bWorkshop\b/, "Conference")) : raw);
+      const workshopOf = secs.includes("workshop") && raw.includes(":") ? ownWorkshop(fold(raw)) : null;
       // (a venue whose proceedings come in two volumes, the second of posters, panels, workshops or demos — SIGCSE TS's and ITiCSE's "V. 2", ICER's "Volume 2", SPLC's "Volume 2"
       // and "Volume B" (aliases.js `trackVolume`) — has its rank for the first only)
       const secondVolume = (/\b(?:V|Vol|Volume)\.?\s*(?:2|B|II)\b/i.exec(raw) || [])[0];
@@ -1487,7 +1496,7 @@
           const again = resolveUncached(raw.replace(/\s*\(?\s*journal[- ](?:tracks?|first)\s*\)?/gi, " "), true)[src];
           return !!(again && again.kind === "J" && again.name === r.entry.name);
         })();
-        const blocking = secondVolume && realEntry(r.entry).trackVolume ? secondVolume : secs.find((w) => !ownWord(r.entry, w, raw) && !(sameJournal && journalTrack(w)));
+        const blocking = secondVolume && realEntry(r.entry).trackVolume ? secondVolume : secs.find((w) => !ownWord(r.entry, w, raw) && !(w === "workshop" && workshopOf && workshopOf === squash(r.entry.abbr || "")) && !(sameJournal && journalTrack(w)));
         if (blocking) blocked.push({ src, r, blocking });
         else take(src, r);
       }

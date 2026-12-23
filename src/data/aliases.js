@@ -7,7 +7,8 @@
 //   ccf / core    abbreviation (CCF `abbr`) / acronym (ICORE) of the target row
 //   kind          'C' (default) or 'J' — which CCF index the row lives in
 //   ccfTier       disambiguates two CCF rows with the same abbreviation (FSE)
-//   coreRank      same for ICORE
+//   ccfName       the same by the row's official name, where the tier is the same too (SEC: edge computing, and IFIP's information security)
+//   coreRank      like ccfTier, for ICORE
 //   abbrs         extra abbreviations, for both rows (CCF calls it "SIGKDD", CORE and everyone else "KDD")
 //   exact         extra names for whole strings only: the start of a cut-off string is never read as one of them
 //                 (a name that is also the start of other venues' names, "Machine Learning and …")
@@ -141,6 +142,10 @@
     { ccf: "ESWC", core: "ESWC", names: ["European Semantic Web Conference"] },
     { core: "UC", abbrs: ["UCNC"] },
     { core: "Petri Nets", abbrs: ["ICATPN"], names: ["Applications and Theory of Petri Nets"] },
+    // (IFIP TC 11's conference, "SEC": its volumes are "ICT Systems Security and Privacy Protection" since 2013)
+    { ccf: "SEC", ccfName: "IFIP International Information Security Conference", core: "IFIP SEC", names: ["International Conference on ICT Systems Security and Privacy Protection"], fullOnly: ["IFIP Information Security Conference", "IFIP International Information Security and Privacy Conference", "IFIP TC 11 Information Security and Privacy Conference", "IFIP TC 11 International Information Security Conference", "IFIP TC11 International Information Security Conference"], reach: "security" },
+    // (without the IFIP its CORE name is anybody's: "Information Security and Privacy" is the title of ACISP's volumes, "International Conference on …" a name others have)
+    { shadow: [{ name: "Information Security and Privacy" }, { name: "Information Security and Privacy Conference" }, { name: "International Conference on Information Security and Privacy" }] },
     { ccf: "IFIP WG 11.9", names: ["IFIP WG 11.9 International Conference on Digital Forensics"], fullOnly: ["IFIP International Conference on Digital Forensics"] },          // (without the IFIP the name is any other's)
     { ccf: "IJTCS-FAW", names: ["International Joint Conference on Theoretical Computer Science - Frontiers of Algorithmics"] },
     { core: "DNA", names: ["International Workshop on DNA-Based Computers", "International Meeting on DNA Computing", "International Conference on DNA Computing"] },

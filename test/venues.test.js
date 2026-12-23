@@ -232,7 +232,7 @@ test("every alias points at a real dataset row", () => {
     if (a.shadow) { assert.ok(a.shadow.length && a.shadow.every((x) => /^[A-Za-z][A-Za-z0-9-]{2,14}$/.test(typeof x === "string" ? x : x.acronym)), "shadow acronyms"); continue; }   // (an unranked event: no row to point at)
     if (a.ccf) {
       const kind = a.kind || "C";
-      const hit = ccf.venues.filter((v) => v.kind === kind && venues.squash(v.abbr || v.name) === venues.squash(a.ccf) && (!a.ccfTier || v.tier === a.ccfTier));
+      const hit = ccf.venues.filter((v) => v.kind === kind && venues.squash(v.abbr || v.name) === venues.squash(a.ccf) && (!a.ccfTier || v.tier === a.ccfTier) && (!a.ccfName || v.name === a.ccfName));
       assert.ok(hit.length, `CCF row not found for alias ${JSON.stringify(a.ccf)} (${kind})`);
     }
     if (a.core) {
@@ -1374,7 +1374,7 @@ test("the ninth review: a renamed venue's workshops (WACV), the acronym before a
   eq("PEPM '02: Proceedings of the 2002 ACM SIGPLAN workshop on Partial evaluation and semantics-based program manipulation, 2002", "CCF C PEPM · CORE C PEPM");
   // a cut subject must begin the subject of one of the venue's names, and say two words of it; one word is anybody's
   eq("Proceedings of the 13th international workshop on Network and operating …, 2003", "CCF B NOSSDAV");
-  eq("Public Key Cryptography-PKC 2003: 6th International Workshop on Theory and …, 2002", "CCF B PKC");
+  eq("Public Key Cryptography-PKC 2003: 6th International Workshop on Theory and …, 2002", "CCF B PKC · CORE B PKC");
   for (const s of ["Proceedings of the 12th Workshop on Visualization for …, 2019", "Proceedings of the 12th Workshop on Hot Topics in …, 2019"]) none(s);
   // a cut name is no whole name: the whole old name, then the cut (what follows may be a subtitle) — unless its own acronym follows the name
   none("International Workshop on Verification, Model Checking, and Abstract Interpretation …, 2019");
@@ -2570,4 +2570,36 @@ test("the older names of the language conferences, and a main volume that has it
     ["35th Annual Meeting of the Association for Computational Linguistics and 8th Conference of the European Chapter of the Association for Computational Linguistics", "ACL+ACL"],
     ["American Journal of Computational Linguistics 6 (1), 1980", "Computational Linguistics"], ["Proceedings of the 7th SIGdial Workshop on Discourse and Dialogue", "SIGdial"]
   ]) assert.equal(read(s), abbr, s);
+});
+
+test("an older Springer title whose event is a workshop with a number of its own is that event (CHES, PKC, SPIN, EUROCRYPT until 1994); the workshops at a conference are not", () => {
+  for (const [s, want] of [
+    ["Cryptographic Hardware and Embedded Systems - CHES 2006: 8th International Workshop, Yokohama, Japan, October 10-13, 2006. Proceedings", "CCF B CHES · CORE A CHES"],
+    ["Cryptographic Hardware and Embedded Systems — CHES 2001: Third International Workshop Paris, France, May 14–16, 2001 Proceedings", "CCF B CHES · CORE A CHES"],
+    ["Public Key Cryptography – PKC 2008: 11th International Workshop on Practice and Theory in Public-Key Cryptography, Barcelona, Spain, March 9-12, 2008. Proceedings", "CCF B PKC · CORE B PKC"],
+    ["Model Checking Software: 13th International SPIN Workshop, Vienna, Austria, March 30 - April 1, 2006. Proceedings", "CCF C SPIN"],
+    ["Advances in Cryptology — EUROCRYPT ’88: Workshop on the Theory and Application of Cryptographic Techniques Davos, Switzerland, May 25–27, 1988 Proceedings", "CCF A EUROCRYPT · CORE A* EuroCrypt"],
+  ]) assert.equal(brief(s), want, s);
+  for (const s of [
+    "Advances in Cryptology — AUSCRYPT '92: Workshop on the Theory and Application of Cryptographic Techniques Gold Coast, Queensland, Australia, December 13–16, 1992 Proceedings",
+    "Artificial Neural Networks and Machine Learning – ICANN 2019: Workshop and Special Sessions: 28th International Conference on Artificial Neural Networks, Munich, Germany, September 17–19, 2019, Proceedings",
+    "Computer Vision - ECCV 2012: Workshops and Demonstrations, Florence, Italy, October 7-13, 2012, Proceedings, Part I",
+    "Computer Vision - ECCV 2012: First International Workshop at ECCV, Florence, Italy",
+    "Distributed Computing – IWDC 2005: 7th International Workshop, Kharagpur, India, December 27-30, 2005. Proceedings",
+    "Model Checking Software: 13th International SPIN Workshop on Tools, Vienna, Austria",
+  ]) assert.equal(brief(s), "", s);
+});
+
+test("IFIP's SEC is a row of both lists, not the other SEC; without the IFIP, 'Information Security and Privacy' is not it (the title of ACISP's volumes)", () => {
+  for (const s of [
+    "IFIP International Conference on ICT Systems Security and Privacy Protection, 2019",
+    "IFIP International Information Security Conference, 100-110, 2010",
+    "IFIP TC 11 International Information Security Conference, 2009",
+    "IFIP Information Security & Privacy Conference",
+    "ICT Systems Security and Privacy Protection: 29th IFIP TC 11 International Conference, SEC 2014, Marrakech, Morocco, June 2-4, 2014. Proceedings",
+  ]) assert.equal(brief(s), "CCF C SEC · CORE B IFIP SEC", s);
+  assert.equal(brief("2021 IEEE/ACM Symposium on Edge Computing (SEC), 178-191, 2021"), "CCF C SEC");
+  for (const s of ["Information Security and Privacy", "Information Security and Privacy, 45-60, 2019", "International Conference on Information Security and Privacy, 2016", "Proceedings of the 5th International Conference on Information Security and Privacy, 2016", "IFIP Annual Conference on Data and Applications Security and Privacy, 2018", "International Conference on ICT Systems …, 2020"]) assert.doesNotMatch(brief(s), /SEC/, s);
+  assert.equal(brief("Australasian Conference on Information Security and Privacy, 2019"), "CCF C ACISP");
+  assert.equal(brief("Information Security and Privacy: 21st Australasian Conference, ACISP 2016, Melbourne, VIC, Australia, July 4-6, 2016, Proceedings, Part I"), "CCF C ACISP");
 });

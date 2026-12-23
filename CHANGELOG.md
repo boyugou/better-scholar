@@ -10,6 +10,9 @@
   page of one paper has the chips after its journal or conference, in every language of Scholar. Nothing is requested for it; *Settings → Other Scholar pages* has a switch. The journal *Language Resources and Evaluation* is no longer taken for the LREC conference.
 - **Matching: volumes beside the main one.** ICSE's own volumes for software engineering in practice, in society and for education (ICSE-SEIP, SEIS, SEET), OOPSLA's Addendum, CHI's Conference Summary, a conference's PhD symposium,
   an industry or shared-task volume, INLG's generation challenges and SIGGRAPH's programs other than its papers (Mobile, Dailies, XR, Visual Proceedings …) no longer get the conference's rank. FPGA World is not FPGA.
+- **Matching: conferences that began as workshops.** In "Cryptographic Hardware and Embedded Systems – CHES 2006: 8th International Workshop, …" the workshop is CHES itself. Such older volumes of CHES, PKC, SPIN and
+  EUROCRYPT now have both lists' ranks; the workshops held at a conference still have none.
+- **Matching: IFIP's SEC** has both lists' ranks (it had CCF's only). "Information Security and Privacy", the title of ACISP's volumes, is no longer taken for it.
 - **Matching: two journals that are a conference's proceedings.** *IACR Transactions on Cryptographic Hardware and Embedded Systems* is CHES (since 2018), *IACR Transactions on Symmetric Cryptology* is Fast Software Encryption (since 2017).
 - **Matching: the titles of Springer's volumes**, checked on the 66,000 volume titles of Springer, the IEEE and the ACM. In "Conceptual Modeling: 44th International Conference, ER 2025, …" the acronym after the event is the event's own, so it decides and the
   title in front is only its subject: volumes of ER, FM, NPC, GD, XP, PAKDD, NLPCC, APLAS, ACISP and others are read now, the years in which CAV, CSL, FSE or SAC was a workshop too, and EUMAS is no longer AAMAS, nor EuroCOLT COLT. Events that share a listed venue's
