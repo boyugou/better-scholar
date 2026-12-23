@@ -45,6 +45,19 @@ Not done: a small chart of a paper's or the profile's counts over the visits (th
 once a record has a few months), and a badge on the toolbar button (it would need requests in the background, which the
 extension does not make).
 
+## Search results
+
+**Built** (after 2.42; *Search results* in [`ARCHITECTURE.md`](ARCHITECTURE.md#search-results)). Set aside on 2026-10-13, because Scholar cuts most venue names there: of twenty results the matcher ranked
+three, and a chip on one result in seven could not say that no chip means "cut". Two things changed that. The paper's address names the volume for the large publishers, and Scholar's own citation, one request
+away, has the whole name. On 83 real results of nine searches (2026-12-22) the line alone ranked 6; `test/results.test.js` pins what the three readings say now. The choices:
+
+- A cut line never gives a rank by itself, not even where only one listed venue starts so. On a profile that rule is right, because the line there is 76 characters long; a result has a third of it.
+- No request without a press, and none ahead of time for a page: a search shows ten papers, and Scholar answers readers who ask too much with a CAPTCHA.
+- Nothing is said of a venue on neither list, unless the person asked. A mark on every arXiv paper would be noise.
+
+Not done: role colours (a search has no owner), a filter or a sorting of the results by rank (Scholar's pages hold ten results, so a filter would show two or three and hide that there are more pages), and the pages of
+other search sites.
+
 ## Data freshness
 
 **Built.** `.github/workflows/data-fresh.yml` runs `scripts/check-data-fresh.mjs` every Monday: the run fails when

@@ -8,7 +8,7 @@ What has been built is in [`CHANGELOG.md`](CHANGELOG.md).
 - **Precision over recall**: a missing badge is fine, a wrong one is not; matching and name rules are tuned on real
   Scholar strings (`test/fixtures`).
 - **A pure core**: `src/lib/` has no DOM and no `chrome.*`, runs under `node --test`, and needs no build step.
-- **No network use of its own** beyond *Read full lists* (Scholar's own paper pages, after a click) and the opt-in
+- **No network use of its own** beyond *Read full lists* and *Find rank* (Scholar's own pages of a paper, after a click) and the opt-in
   Semantic Scholar title lookup; anything new that sends data is off by default, and `PRIVACY.md` says what it sends.
 - **Today's lists**: ranks are the current CCF and CORE lists, not the rank at publication time, and the interface
   says so.
@@ -40,10 +40,10 @@ Each with its reason in [*Considered and set aside*](docs/ROADMAP.md#considered-
 - **Sorting the paper list by rank or role**: fragile against Scholar's own sorting and *Show more*, for little gain
   next to the filters.
 - **Frequent co-authors, and comparing roles across co-authors**: surname + initial merges different people.
-- **Rank chips on Scholar's search results**: the venue line there is cut short, so most results could not be ranked.
 
 ## Built, and taken off this list
 
+- Ranks on Scholar's search results, from the whole line, the paper's address or Scholar's own citation ([details](docs/ROADMAP.md#search-results)).
 - The weekly check of the rank data against its official sources: `.github/workflows/data-fresh.yml`.
 - Search operators with suggestions; twelve copy and export formats (eight on by default; IEEE, ACM, GB/T 7714 and *Copy
   as image* off until switched on), each with its own switch, also in the toolbar popup, the references with the owner's name in
