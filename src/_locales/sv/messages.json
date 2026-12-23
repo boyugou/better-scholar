@@ -577,6 +577,20 @@
   "optTrackedStop": {
     "message": "Sluta följa"
   },
+  "optTrackedHint": {
+    "message": "Uppgifterna finns bara på den här enheten. Exportera dem till en fil som säkerhetskopia eller för att flytta dem till en annan dator. Att importera en fil lägger till uppgifter här och tar inte bort något."
+  },
+  "optTrackedImported": {
+    "message": "Importerade profiler: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Den här filen innehåller inga profiler du följer."
+  },
   "optClearCache": {
     "message": "Rensa sparade artikeluppgifter"
   },

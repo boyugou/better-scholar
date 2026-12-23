@@ -577,6 +577,20 @@
   "optTrackedStop": {
     "message": "הפסקת המעקב"
   },
+  "optTrackedHint": {
+    "message": "הרישומים נמצאים רק במכשיר הזה. אפשר לייצא אותם לקובץ כגיבוי או כדי להעביר אותם למחשב אחר. ייבוא קובץ מוסיף לרישומים שכאן ולא מוחק דבר."
+  },
+  "optTrackedImported": {
+    "message": "פרופילים שיובאו: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "אין בקובץ הזה פרופילים במעקב."
+  },
   "optClearCache": {
     "message": "ניקוי פרטי מאמרים שמורים"
   },

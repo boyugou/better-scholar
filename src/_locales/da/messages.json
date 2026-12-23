@@ -577,6 +577,20 @@
   "optTrackedStop": {
     "message": "Stop med at følge"
   },
+  "optTrackedHint": {
+    "message": "Oplysningerne findes kun på denne enhed. Eksportér dem til en fil som sikkerhedskopi eller for at flytte dem til en anden computer. Import af en fil føjer til det, der er her, og sletter intet."
+  },
+  "optTrackedImported": {
+    "message": "Importerede profiler: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Filen indeholder ingen profiler, du følger."
+  },
   "optClearCache": {
     "message": "Ryd gemte artikeldetaljer"
   },

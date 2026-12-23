@@ -42,7 +42,7 @@ counts only, so a change can be known only from a record of an earlier visit. Th
 itself (a list of every profile someone opened would be a browsing history); a visit counts only with the whole list on the page; days, not
 hours, because Scholar's counts move by the day; and nothing is fetched to fill the days between, so a day without a visit is a day without a number.
 Not done: a small chart of a paper's or the profile's counts over the visits (the record holds what it needs; it is worth drawing only
-once a record has a few months), an export of the record, and a badge on the toolbar button (it would need requests in the background, which the
+once a record has a few months), and a badge on the toolbar button (it would need requests in the background, which the
 extension does not make).
 
 ## Data freshness

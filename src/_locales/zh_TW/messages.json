@@ -577,6 +577,20 @@
   "optTrackedStop": {
     "message": "停止追蹤"
   },
+  "optTrackedHint": {
+    "message": "這些記錄只儲存在本機。可以匯出為檔案，用來備份或移到另一台電腦。匯入檔案只會補充這裡的記錄，不會刪除任何內容。"
+  },
+  "optTrackedImported": {
+    "message": "已匯入頁面：$N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "這個檔案裡沒有追蹤的頁面。"
+  },
   "optClearCache": {
     "message": "清除已儲存的論文詳情"
   },

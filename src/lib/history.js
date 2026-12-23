@@ -107,6 +107,37 @@
     }, day);
   }
 
+  // Two records of one profile made into one (this device's and one read from a file): the days of both, and on each day the counts of the record that has it — on a day
+  // both have, those of `mine`. Either may be missing. A day after `today` is left out: nothing could be written after it (see `record`). Null when no day is left.
+  function combine(mine, other, today) {
+    const recs = [normalize(mine), normalize(other)].filter(Boolean);
+    const days = [...new Set(recs.flatMap((r) => r.days))].filter((d) => d <= today).sort((a, b) => a - b);
+    if (!days.length) return null;
+    const has = recs.map((r) => new Set(r.days)), papers = Object.create(null);
+    for (const id of new Set(recs.flatMap((r) => Object.keys(r.papers)))) {
+      const out = [];
+      for (const d of days) {
+        let v = null;
+        for (let i = 0; i < recs.length && v === null; i++) if (has[i].has(d) && recs[i].papers[id]) v = valueAt(recs[i].papers[id], d);
+        if (v !== null) out.push(d, v);
+      }
+      if (out.length) papers[id] = squeeze(out);
+    }
+    const end = days[days.length - 1], newest = recs.filter((r) => r.last && r.last.day === end)[0];
+    return thin({ v: 1, name: (recs.find((r) => r.name) || recs[0]).name, days, papers, last: newest ? newest.last : null }, today);
+  }
+
+  // The file the records are saved to and read from: { "better-scholar-tracked": 1, profiles: { <profile id>: record } }
+  const FILE = "better-scholar-tracked";
+  const toFile = (profiles) => JSON.stringify({ [FILE]: 1, profiles });
+  // → [[id, record], …] of the text of such a file; null when it is no such file
+  function fromFile(text) {
+    let raw = null;
+    try { raw = JSON.parse(text); } catch (e) { return null; }
+    if (!raw || typeof raw !== "object" || raw[FILE] !== 1 || !raw.profiles || typeof raw.profiles !== "object") return null;
+    return Object.entries(raw.profiles).filter(([id]) => /^[\w-]{1,64}$/.test(id)).map(([id, r]) => [id, normalize(r)]).filter(([, r]) => r && r.days.length);
+  }
+
   // The day each period compares with, for the periods that have one: { visit: day, month: day, … }. Two periods that would compare with the same day are one (the
   // first), and a profile first seen today has none.
   const dayBack = (rec, day) => rec.days.filter((d) => d <= day).pop();
@@ -149,5 +180,5 @@
     };
   }
 
-  return { PERIODS, dayOf, dateOf, normalize, valueAt, record, baselines, periodFor, compare, merge, isFresh, delta, totals };
+  return { PERIODS, dayOf, dateOf, normalize, valueAt, record, combine, toFile, fromFile, baselines, periodFor, compare, merge, isFresh, delta, totals };
 });

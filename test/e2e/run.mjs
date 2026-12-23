@@ -4265,6 +4265,44 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
       } finally { await fxS.close(); }
       ok("a tracked profile: kept only once its star is pressed and only when its list is whole; a later day shows what changed in the panel, under the counts and as a chip; Stop and Undo; the popup lists it");
 
+      // -- 35b-2. the records leave this device only as a file the person saves; reading one adds to what is here
+      {
+        await opts.bringToFront(); await opts.waitForSelector('.track[data-track="TEST"]');
+        const here = await record(), today = here.days[here.days.length - 1], note = opts.locator('[data-rr="tracks-status"]');
+        const [saved1] = await Promise.all([opts.waitForEvent("download"), opts.click('[data-act="tracks-export"]')]);
+        assert.equal(saved1.suggestedFilename(), "better-scholar-tracked-profiles.json");
+        const file = path.join(outDir, "tracked.json"); await saved1.saveAs(file);
+        const held = JSON.parse(fs.readFileSync(file, "utf8"));
+        assert.deepEqual(held.profiles, { TEST: here });
+        const read = async (name, text) => {
+          const f = path.join(outDir, name); fs.writeFileSync(f, text);
+          await opts.evaluate(() => { document.querySelector('[data-rr="tracks-status"]').textContent = ""; });
+          await opts.locator('.tracks-keep input[type="file"]').setInputFiles(f);
+          await opts.waitForFunction(() => document.querySelector('[data-rr="tracks-status"]').textContent);
+          return note.textContent();
+        };
+        // another computer: nothing here yet
+        await opts.evaluate(() => chrome.storage.local.remove("track:TEST"));
+        await opts.waitForFunction(() => !document.querySelector(".track") && document.querySelector('[data-act="tracks-export"]').disabled);
+        assert.equal(await read("same.json", JSON.stringify(held)), "Profiles imported: 1");
+        assert.deepEqual(await record(), here);
+        await opts.waitForSelector('.track[data-track="TEST"] [data-act="track-stop"]');
+        // an older file with an earlier visit, and a day that has not come: the visit is added, today's counts stay, the future is left out
+        const id = Object.keys(here.papers)[0], now = here.papers[id][here.papers[id].length - 1];
+        await read("older.json", JSON.stringify({ "better-scholar-tracked": 1, profiles: { TEST: { v: 1, name: "Old Name", days: [today - 50, today, today + 900], papers: { [id]: [today - 50, 1, today, 7, today + 900, 9] }, last: null }, OTHER_1: { v: 1, name: "B Other", days: [today - 3], papers: { x: [today - 3, 4] }, last: { day: today - 3, papers: 1, citations: 4, h: 1 } } } }));
+        const both = await record();
+        assert.deepEqual([both.days[0], both.days[both.days.length - 1], both.papers[id].slice(0, 2), both.papers[id][both.papers[id].length - 1], both.name, Object.keys(both.papers).length], [today - 50, today, [today - 50, 1], now, here.name, Object.keys(here.papers).length]);
+        assert.equal(await note.textContent(), "Profiles imported: 2");
+        await opts.waitForSelector('.track[data-track="OTHER_1"]');
+        // what is no such file is said, and changes nothing
+        for (const bad of ["not json", '{"panel":{"show":false}}']) assert.equal(await read("bad.json", bad), "This file has no tracked profiles.");
+        assert.deepEqual(await record(), both);
+        assert.equal(await note.evaluate((e) => e.classList.contains("bad") && e.getAttribute("role") === "status"), true);
+        await opts.evaluate(() => chrome.storage.local.remove("track:OTHER_1"));
+        await page.bringToFront();
+        ok("the records of tracked profiles: saved to a file and read back, added to what is here, nothing deleted; another file is refused in words");
+      }
+
       // -- 35c. the copy formats: the first is a button, the others open with "Other formats" and stay open on this device
       const shown = () => page.locator('[data-rr="export-row"] button').evaluateAll((els) => els.filter((e) => e.offsetParent).map((e) => e.dataset.act));
       const on = prefsLib.copyButtons(prefsLib.defaults()).map((k) => "copy-" + k);

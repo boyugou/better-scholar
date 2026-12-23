@@ -453,6 +453,8 @@ The star in the title bar (`panel.header.track`) starts a record of the profile,
 - **Storage**: a key for each profile (`track:<id>`), so that two open profiles cannot write over each other's. A write goes through
   `updateTrack`, which reads the record again and does nothing when it is gone: a page left open does not bring back a profile that was stopped
   on the settings page. A write that Chrome refuses is said in the panel.
+- **A file**: *Export file* and *Import file* under *Settings → Saved data* (`toFile`, `fromFile`). What a file holds is added to the record here (`combine`): the
+  days of both, and on a day both have, this device's counts. Days after today are left out, because `record` writes nothing over a later day.
 - The page calls give none of it. (What is drawn on the page can be read there, as everything the extension draws.)
 
 ## The toolbar popup
@@ -586,7 +588,7 @@ Six buttons put a second flavour on the clipboard: *Copy as table* (`summaryHtml
 | `chrome.storage.sync` | `variants` | `{ profileId: [spellings] }`, at most 8 per profile, 40 profiles | the Scholar page |
 | `chrome.storage.sync` | `mine` | the person's venue mappings `[{ text, list, name, kind }]`, as many as fit 8 KB (about fifty; the page says when the oldest go) | the settings page |
 | `chrome.storage.local` | `ui` | `{ collapsed, source, formats, period }` | the Scholar page only |
-| `chrome.storage.local` | `track:<profile id>` | The record of a tracked profile (`lib/history.js`): its name, the days it was seen, each paper's citation counts, the last totals | the Scholar page; the settings page (*Stop tracking*, *Undo*) |
+| `chrome.storage.local` | `track:<profile id>` | The record of a tracked profile (`lib/history.js`): its name, the days it was seen, each paper's citation counts, the last totals | the Scholar page; the settings page (*Stop tracking*, *Undo*, *Import file*) |
 | `chrome.storage.local` | `resolved` | `{ paperId: { authors, venue, pages?, ts, via? } }` from *Read full lists*; 90 days, at most 3,000; saved ten at a time, merged into what is stored (another tab's papers stay) | the Scholar page; cleared from the settings page (an open profile tab forgets them too) |
 | `chrome.storage.local` | `s2key` | The optional Semantic Scholar API key (never synced) | the settings page |
 | `chrome.storage.local` | `askVenue` | A venue text and the time, from the unranked list's *Check* link, until the settings page takes it (it then fills *Check a venue*; an entry older than 30 s is ignored) | the Scholar page; the settings page removes it |

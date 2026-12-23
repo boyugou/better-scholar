@@ -577,6 +577,20 @@
   "optTrackedStop": {
     "message": "İzlemeyi bırak"
   },
+  "optTrackedHint": {
+    "message": "Bu kayıtlar yalnızca bu cihazdadır. Yedeklemek veya başka bir bilgisayara taşımak için dosyaya aktarın. Dosya içe aktarıldığında buradaki kayıtlara ekleme yapılır, hiçbir şey silinmez."
+  },
+  "optTrackedImported": {
+    "message": "İçe aktarılan profiller: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Bu dosyada izlenen profil yok."
+  },
   "optClearCache": {
     "message": "Kayıtlı makale ayrıntılarını temizle"
   },

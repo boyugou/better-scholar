@@ -145,3 +145,48 @@ test("a day is the person's own calendar day", () => {
   assert.equal(history.dayOf(next), history.dayOf(at) + 1);
   assert.equal(history.dateOf(history.dayOf(at)).toISOString().slice(0, 10), "2026-12-22");
 });
+
+test("two records of one profile become one: the days of both, each with its own counts; on a day both have, this device's", () => {
+  let mine = visit(null, 100, { a: 5, b: 1 }, "Mine");
+  mine = visit(visit(mine, 110, { a: 9, b: 1 }, "Mine"), 120, { a: 12, b: 2, c: 0 }, "Mine");
+  let other = visit(null, 90, { a: 3 }, "Other");
+  other = visit(visit(other, 110, { a: 8, b: 1 }, "Other"), 115, { a: 10, b: 1 }, "Other");
+  const both = history.combine(mine, other, 130);
+  assert.deepEqual(both.days, [90, 100, 110, 115, 120]);
+  assert.deepEqual(plain(both.papers), { a: [90, 3, 100, 5, 110, 9, 115, 10, 120, 12], b: [100, 1, 120, 2], c: [120, 0] });
+  assert.equal(both.name, "Mine");
+  assert.deepEqual(both.last, mine.last);
+  assert.deepEqual(totals(both, rows({ a: 12, b: 2, c: 0 }), 90), { citations: 9, changed: 1, fresh: 2, h: { from: 1, to: 2 } }, "the older day of the other record can be compared with");
+  // the same file read twice, or a record with itself, changes nothing
+  assert.deepEqual(plain(history.combine(both, other, 130)), plain(both));
+  assert.deepEqual(plain(history.combine(mine, mine, 130)), plain(mine));
+  // one of them alone
+  assert.deepEqual(plain(history.combine(null, other, 130)), plain(other));
+  assert.deepEqual(plain(history.combine(mine, null, 130)), plain(mine));
+  assert.equal(history.combine(null, null, 130), null);
+  // a newer file: its last visit is the last one
+  assert.deepEqual(history.combine(other, mine, 130).last, mine.last);
+});
+
+test("a day that has not come is not taken from a file: every later visit would be refused for it", () => {
+  const other = visit(visit(null, 90, { a: 3 }), 99999, { a: 900 });
+  const got = history.combine(null, other, 130);
+  assert.deepEqual([got.days, plain(got.papers), got.last], [[90], { a: [90, 3] }, null]);
+  assert.deepEqual(visit(got, 131, { a: 4 }).days, [90, 131]);
+  assert.equal(history.combine(null, visit(null, 99999, { a: 1 }), 130), null);
+});
+
+test("a long record from a file is thinned like one made here", () => {
+  let other = null;
+  for (let d = 1000; d < 1900; d++) other = { v: 1, name: "", days: [...((other && other.days) || []), d], papers: { a: [1000, 1] }, last: null };
+  const got = history.combine(null, other, 1899);
+  assert.ok(got.days.length < 110, got.days.length + " days");
+  assert.deepEqual([got.days[0], got.days[got.days.length - 1]], [1000, 1899]);
+});
+
+test("the file of the records: what is saved reads back, and anything else is no such file", () => {
+  const a = visit(null, 100, { x: 5 }, "A Author"), text = history.toFile({ AAAAAAAAAAAJ: a, "b-_9": visit(null, 7, { constructor: 1 }) });
+  assert.deepEqual(plain(history.fromFile(text)), [["AAAAAAAAAAAJ", plain(a)], ["b-_9", plain(visit(null, 7, { constructor: 1 }))]]);
+  for (const bad of ["", "{", "null", "[]", "{}", '{"panel":{}}', '{"better-scholar-tracked":2,"profiles":{}}', '{"better-scholar-tracked":1}', '{"better-scholar-tracked":1,"profiles":7}']) assert.equal(history.fromFile(bad), null, bad);
+  assert.deepEqual(history.fromFile(JSON.stringify({ "better-scholar-tracked": 1, profiles: { "a:b": a, "": a, ok: { v: 2 }, none: { v: 1, days: [] } } })), [], "an id that is none, a record that is none");
+});

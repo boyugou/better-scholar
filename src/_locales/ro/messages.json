@@ -577,6 +577,20 @@
   "optTrackedStop": {
     "message": "Nu mai urmări"
   },
+  "optTrackedHint": {
+    "message": "Aceste date se află doar pe acest dispozitiv. Exportă-le într-un fișier ca să ai o copie de rezervă sau ca să le muți pe alt calculator. Importul unui fișier completează datele de aici și nu șterge nimic."
+  },
+  "optTrackedImported": {
+    "message": "Profiluri importate: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Acest fișier nu conține profiluri urmărite."
+  },
   "optClearCache": {
     "message": "Șterge detaliile salvate ale lucrărilor"
   },

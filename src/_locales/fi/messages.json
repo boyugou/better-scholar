@@ -577,6 +577,20 @@
   "optTrackedStop": {
     "message": "Lopeta seuraaminen"
   },
+  "optTrackedHint": {
+    "message": "Tiedot ovat vain tällä laitteella. Vie ne tiedostoon varmuuskopioksi tai siirtääksesi ne toiselle tietokoneelle. Tiedoston tuonti täydentää täällä olevia tietoja eikä poista mitään."
+  },
+  "optTrackedImported": {
+    "message": "Tuotuja profiileja: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Tässä tiedostossa ei ole seurattuja profiileja."
+  },
   "optClearCache": {
     "message": "Tyhjennä tallennetut artikkelitiedot"
   },

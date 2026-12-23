@@ -577,6 +577,20 @@
   "optTrackedStop": {
     "message": "Przestań śledzić"
   },
+  "optTrackedHint": {
+    "message": "Te zapisy są tylko na tym urządzeniu. Wyeksportuj je do pliku jako kopię zapasową lub aby przenieść je na inny komputer. Import pliku uzupełnia zapisy i niczego nie usuwa."
+  },
+  "optTrackedImported": {
+    "message": "Zaimportowane profile: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Ten plik nie zawiera śledzonych profili."
+  },
   "optClearCache": {
     "message": "Wyczyść zapisane szczegóły prac"
   },

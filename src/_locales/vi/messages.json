@@ -577,6 +577,20 @@
   "optTrackedStop": {
     "message": "Ngừng theo dõi"
   },
+  "optTrackedHint": {
+    "message": "Dữ liệu này chỉ có trên thiết bị này. Hãy xuất ra tệp để sao lưu hoặc chuyển sang máy tính khác. Nhập tệp sẽ bổ sung vào dữ liệu ở đây và không xóa gì."
+  },
+  "optTrackedImported": {
+    "message": "Số hồ sơ đã nhập: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Tệp này không có hồ sơ đang theo dõi nào."
+  },
   "optClearCache": {
     "message": "Xóa chi tiết bài báo đã lưu"
   },

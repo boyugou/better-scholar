@@ -577,6 +577,20 @@
   "optTrackedStop": {
     "message": "Dejar de seguir"
   },
+  "optTrackedHint": {
+    "message": "Estos registros solo están en este dispositivo. Expórtalos a un archivo como copia de seguridad o para llevarlos a otro ordenador. Al importar un archivo se añaden datos a los registros de aquí y no se borra nada."
+  },
+  "optTrackedImported": {
+    "message": "Perfiles importados: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Este archivo no contiene perfiles seguidos."
+  },
   "optClearCache": {
     "message": "Borrar los detalles de artículos guardados"
   },

@@ -577,6 +577,20 @@
   "optTrackedStop": {
     "message": "Ne plus suivre"
   },
+  "optTrackedHint": {
+    "message": "Ces historiques n’existent que sur cet appareil. Exportez-les dans un fichier pour les sauvegarder ou les transférer sur un autre ordinateur. L’importation d’un fichier complète les historiques présents et ne supprime rien."
+  },
+  "optTrackedImported": {
+    "message": "Profils importés : $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Ce fichier ne contient aucun profil suivi."
+  },
   "optClearCache": {
     "message": "Effacer les détails d’articles enregistrés"
   },

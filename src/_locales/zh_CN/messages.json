@@ -577,6 +577,20 @@
   "optTrackedStop": {
     "message": "停止跟踪"
   },
+  "optTrackedHint": {
+    "message": "这些记录只保存在本机。可以导出为文件，用来备份或转移到另一台电脑。导入文件只会补充这里的记录，不会删除任何内容。"
+  },
+  "optTrackedImported": {
+    "message": "已导入主页：$N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "这个文件里没有跟踪的主页。"
+  },
   "optClearCache": {
     "message": "清除已保存的论文详情"
   },

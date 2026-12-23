@@ -51,7 +51,8 @@ In `chrome.storage.local`, on this device only (`content/store.js`):
   the profile's name, the days on which you opened the profile with its whole list loaded, each paper's Scholar id with its citation count on
   the days when it changed, and the last totals. The extension compares the page with it and shows what changed. It is kept until you press the star again or
   *Stop tracking* on the settings page (*Saved data*); older days are thinned out to one a week, then one a month. It is never synced and
-  never sent (`lib/history.js`, `content/main.js`).
+  never sent (`lib/history.js`, `content/main.js`). *Export file* in the same place saves these records to a file on your computer, and *Import file* adds the records of
+  such a file to the ones here (also of a profile that was not tracked here); the extension keeps no copy of the file and sends it nowhere (`options/options.js`).
 - `resolved`: what *Read full lists* found. For each paper: Scholar's id for the paper on that profile, the full author list,
   the venue, the page range when the page gives one, the time it was read, whether it came from Semantic Scholar, and a lower-case form of the paper's title (the entry is used only for a row of that title). An entry older than 90 days is not used, and is
   deleted the next time a profile or the settings page reads the cache. At most 3,000 papers and three million characters are kept (the newest first).

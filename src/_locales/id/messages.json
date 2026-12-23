@@ -577,6 +577,20 @@
   "optTrackedStop": {
     "message": "Berhenti memantau"
   },
+  "optTrackedHint": {
+    "message": "Catatan ini hanya ada di perangkat ini. Ekspor ke berkas sebagai cadangan atau untuk memindahkannya ke komputer lain. Mengimpor berkas menambah catatan di sini dan tidak menghapus apa pun."
+  },
+  "optTrackedImported": {
+    "message": "Profil yang diimpor: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Berkas ini tidak berisi profil yang dipantau."
+  },
   "optClearCache": {
     "message": "Hapus detail makalah tersimpan"
   },

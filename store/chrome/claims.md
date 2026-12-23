@@ -134,6 +134,7 @@ Other statements in the test instructions:
 | P21 | Support URL | `src/content/dom.js` · `src/options/options.js` | `const REPO = "https://github.com/boyugou/better-scholar";` · `B.dom.REPO + "/issues/new/choose"` |
 | P22 | The settings page and the popup make no request of their own (no `fetch(` in `src/options/` or `src/popup/`: section 3); "Check a venue" uses the bundled lists | `src/options/options.html` · `src/options/options.js` | `<script src="../data/ccf.js"></script>` · `const makeResolver = () => B.venues.createResolver({ ccf: B.data.ccf.venues, core: B.data.core.venues, aliases: B.aliases, mine });` |
 | P23 | `storage`: a profile's citation counts are kept only once its star is pressed, in `chrome.storage.local`, and removed when tracking stops (the star again, or *Stop tracking* on the settings page) | `src/content/store.js` · `src/options/options.js` | `return now ? saveTrack(id, fn(now)) : null;` · `const removeTrack = (id) => remove("local", TRACK + id);` · `"track-stop", t("optTrackedStop"), () => stop(p))` |
+| P24 | The records of tracked profiles leave the device only as a file that the person saves (*Export file* on the settings page) | `src/options/options.js` · `src/lib/history.js` | `B.dom.downloadFile("better-scholar-tracked-profiles.json", B.history.toFile(all), "application/json");` · `const both = B.history.combine(await B.store.loadTrack(id), rec, today);` |
 
 ## 3. What the code does on the network, in storage and on the page (grep over `src/`)
 

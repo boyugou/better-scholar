@@ -577,6 +577,20 @@
   "optTrackedStop": {
     "message": "記録をやめる"
   },
+  "optTrackedHint": {
+    "message": "記録はこの端末にのみ保存されています。バックアップや別のパソコンへの移行には、ファイルにエクスポートしてください。ファイルを読み込むと、ここにある記録に追加され、何も削除されません。"
+  },
+  "optTrackedImported": {
+    "message": "読み込んだプロフィール：$N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "このファイルには記録中のプロフィールがありません。"
+  },
   "optClearCache": {
     "message": "保存した論文詳細を消去"
   },

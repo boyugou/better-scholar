@@ -577,6 +577,20 @@
   "optTrackedStop": {
     "message": "Non seguire più"
   },
+  "optTrackedHint": {
+    "message": "Questi storici si trovano solo su questo dispositivo. Esportali in un file come copia di riserva o per trasferirli su un altro computer. L’importazione di un file aggiunge dati a quelli presenti e non elimina nulla."
+  },
+  "optTrackedImported": {
+    "message": "Profili importati: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Questo file non contiene profili seguiti."
+  },
   "optClearCache": {
     "message": "Cancella i dettagli degli articoli salvati"
   },

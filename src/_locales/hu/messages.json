@@ -577,6 +577,20 @@
   "optTrackedStop": {
     "message": "Követés leállítása"
   },
+  "optTrackedHint": {
+    "message": "Ezek az adatok csak ezen az eszközön vannak meg. Exportáld őket fájlba biztonsági mentésként, vagy hogy átvidd őket egy másik számítógépre. A fájl importálása kiegészíti az itteni adatokat, és semmit sem töröl."
+  },
+  "optTrackedImported": {
+    "message": "Importált profilok: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Ebben a fájlban nincsenek követett profilok."
+  },
   "optClearCache": {
     "message": "A cikkek mentett részleteinek törlése"
   },

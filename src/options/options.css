@@ -1125,6 +1125,10 @@ button.btn.danger:hover {
 .tracks { padding: 14px 20px; border-top: 1px solid var(--line); }
 .tracks .mine-title { margin-top: 0; }
 .track-items { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.tracks-keep { padding: 0 20px 14px; }
+.tracks-keep > .faint { margin: 0 0 10px; }
+.tracks-keep > .row { padding: 0; border: 0; }
+.tracks-keep > .config-status { margin: 10px 0 0; padding: 0; }
 .track { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .track-what { min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
 .track-name { font-weight: 600; }

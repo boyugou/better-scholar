@@ -6,7 +6,8 @@
   shows the citations gained, the new papers and the h-index since the last visit, or since 30 days or a year ago. Each paper shows its own
   change under its citation count, and a new paper gets a *New* chip. The counts are kept on your device, only for the profiles whose star you
   pressed, and only from visits on which the whole list was loaded. Press the star again, or *Stop tracking* under *Settings → Saved data*, to
-  delete a record; *Undo* brings it back while the page is open. The toolbar popup lists the tracked profiles when the tab is no profile.
+  delete a record; *Undo* brings it back while the page is open. *Export file* there keeps the records or takes them to another computer; importing a
+  file adds to the records and deletes none. The toolbar popup lists the tracked profiles when the tab is no profile.
   The part and the marks on the papers have their own switches (*Changes on tracked profiles*).
 - **The copy buttons are one row.** The first format is a button, and *Other formats* opens the rest, in the panel and in the toolbar popup. The
   panel remembers that they are open. The order of the formats, on the settings page, decides which one is first.

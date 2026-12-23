@@ -577,6 +577,20 @@
   "optTrackedStop": {
     "message": "Přestat sledovat"
   },
+  "optTrackedHint": {
+    "message": "Tyto záznamy jsou jen v tomto zařízení. Exportujte je do souboru jako zálohu nebo pro přenos do jiného počítače. Import souboru záznamy doplní a nic nesmaže."
+  },
+  "optTrackedImported": {
+    "message": "Importované profily: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "V tomto souboru nejsou žádné sledované profily."
+  },
   "optClearCache": {
     "message": "Vymazat uložené podrobnosti o pracích"
   },

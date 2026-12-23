@@ -577,6 +577,20 @@
   "optTrackedStop": {
     "message": "Deixar de acompanhar"
   },
+  "optTrackedHint": {
+    "message": "Estes registos estão apenas neste dispositivo. Exporte-os para um ficheiro como cópia de segurança ou para os levar para outro computador. Importar um ficheiro acrescenta dados aos registos daqui e não elimina nada."
+  },
+  "optTrackedImported": {
+    "message": "Perfis importados: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Este ficheiro não contém perfis acompanhados."
+  },
   "optClearCache": {
     "message": "Limpar detalhes guardados dos artigos"
   },

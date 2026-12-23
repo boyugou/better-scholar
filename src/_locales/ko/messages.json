@@ -577,6 +577,20 @@
   "optTrackedStop": {
     "message": "추적 중지"
   },
+  "optTrackedHint": {
+    "message": "이 기록은 이 기기에만 있습니다. 백업하거나 다른 컴퓨터로 옮기려면 파일로 내보내세요. 파일을 가져오면 여기 있는 기록에 추가되며 아무것도 삭제되지 않습니다."
+  },
+  "optTrackedImported": {
+    "message": "가져온 프로필: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "이 파일에는 추적 중인 프로필이 없습니다."
+  },
   "optClearCache": {
     "message": "저장된 논문 세부 정보 삭제"
   },

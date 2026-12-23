@@ -577,6 +577,20 @@
   "optTrackedStop": {
     "message": "Nicht mehr verfolgen"
   },
+  "optTrackedHint": {
+    "message": "Diese Aufzeichnungen liegen nur auf diesem Gerät. Exportieren Sie sie in eine Datei, als Sicherung oder für einen anderen Computer. Beim Importieren wird ergänzt und nichts gelöscht."
+  },
+  "optTrackedImported": {
+    "message": "Importierte Profile: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Diese Datei enthält keine verfolgten Profile."
+  },
   "optClearCache": {
     "message": "Gespeicherte Paper-Details löschen"
   },

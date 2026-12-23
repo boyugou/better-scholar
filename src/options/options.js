@@ -626,9 +626,39 @@
     // (drawn again under the keyboard: the focus stays on the button of the same profile)
     const at = tracksBox.contains(document.activeElement) ? document.activeElement.closest("[data-track]") : null;
     tracksBox.replaceChildren(h("h3", { class: "mine-title" }, t("optTracked")), rows.length ? h("ul", { class: "track-items" }, ...rows) : h("p", { class: "faint" }, t("optTrackedNone")));
+    exportTracksBtn.disabled = !kept.length;
     const again = at && tracksBox.querySelector(`[data-track="${CSS.escape(at.dataset.track)}"] button`);
     if (again) again.focus({ preventScroll: true });
   }
+  // The records are on this device only: a file keeps them, or takes them to another computer. What a file holds is added to the records here (history.combine).
+  const tracksNote = h("div", { class: "config-status", "data-rr": "tracks-status", role: "status" });
+  const exportTracksBtn = h("button", { class: "btn", type: "button", "data-act": "tracks-export", onClick: async () => {
+    const all = {};
+    for (const p of await B.store.loadTracks()) all[p.id] = await B.store.loadTrack(p.id);
+    B.dom.downloadFile("better-scholar-tracked-profiles.json", B.history.toFile(all), "application/json");
+  } }, t("optConfigExport"));
+  async function importTracks(text) {
+    const found = B.history.fromFile(text), today = B.history.dayOf(new Date());
+    let n = 0, failed = false;
+    for (const [id, rec] of found || []) {
+      const both = B.history.combine(await B.store.loadTrack(id), rec, today);
+      if (!both) continue;
+      if (await B.store.saveTrack(id, both)) n++; else { failed = true; break; }          // (the device's storage is full: the rest would not fit either)
+    }
+    tracksNote.textContent = [n ? t("optTrackedImported", [String(n)]) : failed ? "" : t("optTrackedBadFile"), failed ? t("trackFailed") : ""].filter(Boolean).join(" ");
+    tracksNote.classList.toggle("bad", failed || !n);
+    await showTracks();
+  }
+  const tracksFile = h("input", { type: "file", accept: ".json,application/json", style: "display:none", "aria-label": t("optConfigImportFile"), onChange: async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const text = await file.text().catch(() => "");
+    tracksFile.value = "";
+    await importTracks(text);
+  } });
+  const importTracksBtn = h("button", { class: "btn", type: "button", "data-act": "tracks-import", onClick: () => tracksFile.click() }, t("optConfigImportFile"));
+  const tracksKeep = h("div", { class: "tracks-keep" }, h("p", { class: "faint" }, t("optTrackedHint")), h("div", { class: "row" }, exportTracksBtn, importTracksBtn, tracksFile), tracksNote);
+
   B.store.onTrackChanged(showTracks);          // (the star on a profile's page, a visit saved there, or this page's own buttons)
 
   const cacheNote = h("p", { class: "note" });
@@ -1096,7 +1126,7 @@
       h("div", { class: "row" }, copyConfigBtn, exportConfigBtn, importFileBtn, fileInput),
       configDetails,
       configStatus),
-    card("data", t("optDataTitle"), null, tracksBox, h("div", { class: "row" }, viewBtn, clearBtn, resetBox, diagBtn, cacheNote)));
+    card("data", t("optDataTitle"), null, tracksBox, tracksKeep, h("div", { class: "row" }, viewBtn, clearBtn, resetBox, diagBtn, cacheNote)));
   showCacheCount(); showTracks();
 
   // The links to the sections. In a wide window they are a column of their own beside the settings, under headings, with the search over them; in a narrower one they are a

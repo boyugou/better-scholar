@@ -577,6 +577,20 @@
   "optTrackedStop": {
     "message": "Stop tracking"
   },
+  "optTrackedHint": {
+    "message": "These records are only on this device. Export them to a file as a backup or to move them to another computer. Importing a file adds to the records here and deletes nothing."
+  },
+  "optTrackedImported": {
+    "message": "Profiles imported: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "This file has no tracked profiles."
+  },
   "optClearCache": {
     "message": "Clear saved paper details"
   },

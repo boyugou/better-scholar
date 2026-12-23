@@ -577,6 +577,20 @@
   "optTrackedStop": {
     "message": "Niet meer volgen"
   },
+  "optTrackedHint": {
+    "message": "Deze gegevens staan alleen op dit apparaat. Exporteer ze naar een bestand als back-up of om ze naar een andere computer over te zetten. Een bestand importeren vult de gegevens hier aan en verwijdert niets."
+  },
+  "optTrackedImported": {
+    "message": "Geïmporteerde profielen: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Dit bestand bevat geen gevolgde profielen."
+  },
   "optClearCache": {
     "message": "Opgeslagen paperdetails wissen"
   },

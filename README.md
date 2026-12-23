@@ -202,7 +202,7 @@ All settings are on one page. A change is saved at once, and open Scholar tabs r
 | Check a venue | A text box for a venue line, and what the lists make of it; your venue mappings |
 | AI agents | *Copy guide for agents* |
 | Configuration & presets | The presets; *Copy configuration (JSON)*, *Export file*, *Import file*; a JSON editor |
-| Saved data | The profiles you track, each with *Stop tracking*; *View saved details*, *Clear saved paper details*, *Reset to defaults*, *Copy details for a bug report* |
+| Saved data | The profiles you track, each with *Stop tracking*, and a file to keep their records or take them to another computer; *View saved details*, *Clear saved paper details*, *Reset to defaults*, *Copy details for a bug report* |
 
 - **The configuration is JSON.** The editor and *Import file* take a patch in the shape of the exported record, for example `{ "panel": { "years": { "show": false }, "copy": { "order": ["bibtex", "summary"] } }, "rows": { "style": "bar" }, "labels": { "metricsTitle": "My papers" } }`. The page says what it applied, what it ignored, and why. A preset changes only the settings that it names. No preset turns on Semantic Scholar.
 - Only what differs from the defaults is stored, so a default that a later version changes reaches you unless you chose otherwise. A part that a later version adds goes to its own place in an order you made.
@@ -360,7 +360,7 @@ What the extension is made of, counted from its code and its data. Nothing here 
 | **176** | settings you can change, in 19 cards: 98 switches, 56 names you can set, and 22 colours, choices, orders and languages | the settings tree (`src/lib/prefs.js`) |
 | **195** | nodes in that tree, 5 levels deep: card, panel switch, part switch, item, sub-item | cards and rows; each row hangs on its part's switch |
 | **10 · 12 · 13 · 6 · 4** | panel parts, copy formats and quick filters (each with a switch, most in an order you set), then chip looks and presets | `SECTIONS`, `COPY_BUTTONS`, `PILLS`, `CHIP_THEMES`, `PRESETS` |
-| **30** | interface languages: 424 strings each, 29 translated from English | `src/_locales/*/messages.json` |
+| **30** | interface languages: 427 strings each, 29 translated from English | `src/_locales/*/messages.json` |
 | **1,178** | ranked venues in 1,481 rows of the two lists (386 CCF conferences, 295 CCF journals, 800 CORE conferences); 299 venues have a row in both | the rows of `src/data/ccf.js` and `src/data/core.js`, linked by `idx.partners` |
 | **400+** | venue names that Scholar prints but the lists do not have, in 320+ curated entries: old and renamed venues, other spellings, the lists' own typos, and look-alike events that get no chip | `src/data/aliases.js` |
 | **2,500+** · **1,100+** | name forms and acronyms that the matcher looks up | the keys of its indexes |
