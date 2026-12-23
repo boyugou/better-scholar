@@ -158,7 +158,7 @@ Real examples. The middle column is what the lists give; by default the panel dr
 
 Scholar cuts most venue names in a list of results: `Proceedings of the …, 2020`. A cut name alone gives no rank, because it is often the start of another venue's name too. The extension then looks at two other things:
 
-1. **The paper's link.** Many addresses hold the number of the volume (`dl.acm.org/doi/10.1145/3318464.3386134`). The extension knows the numbers of the ranked volumes. It does not open the link.
+1. **The paper's link.** Many addresses hold the number of the volume (`dl.acm.org/doi/10.1145/3318464.3386134`). Others name the journal, or hold the number of one paper (`ieeexplore.ieee.org/document/9210812`). The extension has these numbers for the ranked venues of the large publishers. It does not open the link.
 2. **Scholar's own citation**, the text behind *Cite*, which has the full name. The extension asks for it only when you press **Find rank** on a result, or **Find ranks** above the list (about one a second). When you open *Cite* yourself, it reads the citation on the screen.
 
 The tooltip of the chip says which of these gave the rank. A venue on neither list says *Not ranked* after you asked. *Settings → Other Scholar pages* turns the chips or the buttons off.

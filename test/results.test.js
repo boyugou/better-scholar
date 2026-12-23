@@ -137,6 +137,7 @@ test("a journal of Springer's or Elsevier's that is not in the table is on neith
     ["https://link.springer.com/article/10.1007/s002360050048", "CCF C ACTA"], ["https://www.sciencedirect.com/science/article/pii/0376507579900503", "CCF B CN"], ["https://journals.sagepub.com/doi/full/10.1177/0926227X251330212", "CCF B JCS"],
     ["https://journals.sagepub.com/doi/abs/10.1177/0278364913491297", "unlisted"],
     ["https://direct.mit.edu/neco/article-abstract/9/8/1735/6109", "CCF B Neural Computation"], ["https://direct.mit.edu/doi/abs/10.1162/neco.1997.9.8.1735", "CCF B Neural Computation"], ["https://direct.mit.edu/books/monograph/1", null],
+    ["https://www.tandfonline.com/doi/abs/10.2753/MIS0742-1222280209", "unlisted"],
     // (Elsevier's own form of the address; a journal's former ISSN and its new name; a code of letters that two of Elsevier's journals have)
     ["https://linkinghub.elsevier.com/retrieve/pii/S1567832614000046", "CCF C JLAMP"], ["https://www.cambridge.org/core/journals/natural-language-processing/article/abs/x/A", "CCF C NLE"], ["https://doi.org/10.1016/j.jss.2008.11.366", null],
     // (the ACM's older volumes, whose titles end in "- SCG '87"; second and adjunct volumes; ACL 2011's short papers and ICPR 2024's competitions, which have their conference's title)
