@@ -88,8 +88,8 @@ const resolver = require(join(root, "src", "lib", "venues.js")).createResolver({
   const payload = {
     meta: { read: linkFile.meta.read },
     acm: links.pack([...Object.entries(linkFile.acm).map(([k, title]) => [+k, place(title)]), ...linkFile.acmOther.map((k) => [k, 0])]),
-    springer: table(linkFile.springer, links.bookNumber), springerJournals: table(linkFile.springerJournals, Number), issn: table(linkFile.issn, links.issnNumber), pmlr: table(linkFile.pmlr, Number),
-    ieee: rows(linkFile.ieee), acmPapers: rows(linkFile.acmPapers), codes, venues
+    books: table(linkFile.books, links.bookNumber), springerJournals: table(linkFile.springerJournals, Number), issn: table(linkFile.issn, links.issnNumber), pmlr: table(linkFile.pmlr, Number),
+    ieee: rows(linkFile.ieee), acmPapers: rows(linkFile.acmPapers), papers: rows(linkFile.papers), codes, venues
   };
   emit("links.js", "links", payload, "data/links-2026.json");
 }

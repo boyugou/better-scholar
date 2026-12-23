@@ -128,6 +128,21 @@ test("a journal of Springer's or Elsevier's that is not in the table is on neith
   assert.equal(at("https://www.tandfonline.com/doi/abs/10.1080/10447318.2020.1741118"), "CCF B IJHCI");
   assert.equal(at("https://www.tandfonline.com/doi/abs/10.1080/07421222.2001.11045669"), "unlisted");
   assert.equal(at("https://www.sciencedirect.com/science/article/pii/S0004370318305988"), null);
+  // (journals by the numbers other publishers and other years give their papers)
+  for (const [url, want] of [["https://academic.oup.com/bioinformatics/article/25/14/1754/225615", "CCF A Bioinformatics"], ["https://academic.oup.com/comjnl/article-lookup/doi/10.1093/comjnl/7.4.308", "CCF B The Computer Journal"],
+    ["https://academic.oup.com/nar/article/25/17/3389/1061651", null], ["https://epubs.siam.org/doi/abs/10.1137/S0097539795293172", "CCF A SICOMP"], ["https://epubs.siam.org/doi/10.1137/0221003", "CCF A SICOMP"],
+    ["https://epubs.siam.org/doi/abs/10.1137/S0036142901389049", "unlisted"], ["https://epubs.siam.org/doi/abs/10.1137/0136001", null], ["https://bmcbioinformatics.biomedcentral.com/articles/10.1186/1471-2105-10-421", "CCF C BMC Bioinformatics"],
+    ["https://www.tandfonline.com/doi/abs/10.1080/01449290500330331", "CCF C BIT"], ["https://onlinelibrary.wiley.com/doi/abs/10.1111/1467-8659.00236", "CCF B CGF"], ["https://onlinelibrary.wiley.com/doi/full/10.1111/cgf.13210", "CCF B CGF"],
+    ["https://onlinelibrary.wiley.com/doi/abs/10.1002/(SICI)1097-024X(199904)29:4%3C341::AID-SPE1%3E3.0.CO;2-1", "CCF B SPE"], ["https://link.springer.com/article/10.1023/B:VISI.0000029664.99615.94", "CCF A IJCV"],
+    ["https://link.springer.com/article/10.1007/s002360050048", "CCF C ACTA"], ["https://www.sciencedirect.com/science/article/pii/0376507579900503", "CCF B CN"], ["https://journals.sagepub.com/doi/full/10.1177/0926227X251330212", "CCF B JCS"],
+    ["https://journals.sagepub.com/doi/abs/10.1177/0278364913491297", "unlisted"],
+    // (the journal's or the conference's own site)
+    ["https://www.cambridge.org/core/journals/journal-of-functional-programming/article/x/ABC", "CCF B JFP"], ["https://www.cambridge.org/core/journals/robotica/article/abs/x/ABC", "unlisted"], ["https://www.cambridge.org/core/books/machine-learning/ABC", null],
+    ["https://content.iospress.com/articles/journal-of-computer-security/jcs200094", "CCF B JCS"], ["https://pubs.aip.org/asa/jasa/article-abstract/28/2/168/737238/x", "CCF B JASA"], ["https://pubs.aip.org/asa/poma/article/28/2/168/737238/x", null],
+    ["https://www.ndss-symposium.org/ndss-paper/auto-draft-1/", "CCF A NDSS · CORE A* NDSS"], ["https://www.ndss-symposium.org/wp-content/uploads/2017/09/usec.pdf", null], ["https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf", "CCF B CIDR · CORE A CIDR"],
+    ["https://cdn.aaai.org/KDD/1996/KDD96-037.pdf", "CCF A SIGKDD · CORE A* KDD"], ["https://cdn.aaai.org/AAAI/2005/AAAI05-123.pdf", "CCF A AAAI · CORE A* AAAI"], ["https://cdn.aaai.org/AAAI/2005/IAAI05-123.pdf", null],
+    ["https://www.usenix.org/system/files/osdi20-zhang.pdf", "CCF A OSDI · CORE A* OSDI"], ["https://www.usenix.org/system/files/sec20summer_fang_prepub.pdf", "CCF A USENIX Security · CORE A* USENIX-Security"], ["https://www.usenix.org/system/files/hotcloud20_paper_x.pdf", null],
+    ["https://www.usenix.org/legacy/event/osdi04/tech/full_papers/dean/dean.pdf", "CCF A OSDI · CORE A* OSDI"], ["https://static.usenix.org/event/usenix05/tech/freenix/full_papers/x.pdf", null]]) assert.equal(at(url), want, url);
   // (EDBT's own site says what is no paper)
   assert.equal(at("https://openproceedings.org/2022/conf/edbt/paper-65.pdf"), "CCF B EDBT · CORE B EDBT");
   assert.equal(at("https://openproceedings.org/2022/conf/edbt/tutorial-1.pdf"), "track");

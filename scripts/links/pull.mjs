@@ -9,6 +9,8 @@
 //   acm-papers  each paper of the ACM's journals that has a number of its own: its journal, volume and issue, and how often it is cited
 //   ieee-papers  each IEEE volume of a ranked venue: the numbers of its papers (ieeexplore.ieee.org/document/<number>) and how often each is cited
 //   ieee-journals  each paper of the IEEE's ranked journals: its number there, its year and how often it is cited
+//   siam       every proceedings volume of SIAM: its ISBN (a paper is 10.1137/1.<ISBN>.<number>) and its title
+//   papers     the papers of the ranked journals whose DOI says nothing of the journal: Springer's and Kluwer's until 2004, SIAM's (lib/links.js, paperIn)
 //   sample     random papers with their address and venue, never used to build the table: what scripts/links/check.mjs measures it on
 //   node scripts/links/pull.mjs [<source> …]
 import fs from "node:fs";
@@ -191,6 +193,35 @@ const SOURCES = {
       out[t] = [...papers.values()].sort((a, b) => a[0] - b[0]);
       save("ieee-journals", out);
       console.error("ieee-journals", Object.keys(out).length, "of", issns.size, "·", t, out[t].length);
+    }
+  },
+  // (the volumes since about 2018 have records of their own; of the older ones one row each, from the first paper that comes by)
+  async siam() {
+    const row = (doi, t) => { const id = (/^10\.1137\/1\.(97[89]\d{10})(?:\.|$)/.exec(doi) || [])[1]; return id && t ? [id, t] : null; };
+    await all("siam-0", "prefix:10.1137,type:proceedings", "DOI,title", (w) => row(w.DOI, first(w.title)));
+    await all("siam-1", "prefix:10.1137,type:proceedings-article", "DOI,container-title", (w) => row(w.DOI, first(w["container-title"])));
+  },
+  async papers() {
+    const out = load("papers", {}), file = JSON.parse(fs.readFileSync(path.join(root, "data/links-2026.json"), "utf8")), { paperIn } = require(path.join(root, "src/lib/links.js"));
+    const springer = new Set(Object.values(file.springerJournals)), issns = new Map();
+    for (const [issn, t] of Object.entries(file.issn)) if (springer.has(t) || /^SIAM /.test(t)) issns.set(t, [...(issns.get(t) || []), issn]);
+    for (const [t, own] of issns) {
+      if (out[t]) continue;
+      const rows = new Map();
+      let cursor = "*", got = 0, total = 0;
+      do {
+        const m = await get(`works?filter=type:journal-article,${springer.has(t) ? "until-pub-date:2005," : ""}${own.map((x) => "issn:" + x).join(",")}&rows=1000&select=DOI,is-referenced-by-count&cursor=${encodeURIComponent(cursor)}`);
+        if (!m) { total = Infinity; break; }
+        total = m["total-results"];
+        if (!m.items.length) break;
+        for (const w of m.items) { const n = paperIn(w.DOI); if (n) rows.set(n, [n, w["is-referenced-by-count"] || 0]); }
+        got += m.items.length; cursor = m["next-cursor"];
+        await sleep(1000);
+      } while (got < total);
+      if (got < total * WHOLE) { console.error("skip", t, got, "of", total); continue; }
+      out[t] = [...rows.values()].sort((a, b) => a[0] - b[0]);
+      save("papers", out);
+      console.error("papers", Object.keys(out).length, "of", issns.size, "·", t, out[t].length);
     }
   },
   async sample() {

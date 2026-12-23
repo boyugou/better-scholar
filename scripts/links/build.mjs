@@ -26,7 +26,7 @@ const ranked = (t) => { const m = resolver.resolve(t); return !!(m.ccf || m.core
 const journal = (t) => { const m = resolver.resolve(t); return !!(m.ccf && m.ccf.kind === "J"); };
 const beside = (t) => { const m = resolver.resolve(t); return !!(m.refused || m.secondary); };
 
-const out = { meta: { read: new Date().toISOString().slice(0, 10), sources: ["api.crossref.org", "aclanthology.org", "proceedings.mlr.press"] }, acm: {}, acmOther: [], springer: {}, springerJournals: {}, issn: {}, pmlr: {}, codes: {}, ieee: {}, acmPapers: {} };
+const out = { meta: { read: new Date().toISOString().slice(0, 10), sources: ["api.crossref.org", "aclanthology.org", "proceedings.mlr.press"] }, acm: {}, acmOther: [], books: {}, springerJournals: {}, issn: {}, pmlr: {}, codes: {}, ieee: {}, acmPapers: {}, papers: {} };
 
 // ---- the ACM's volumes. A few titles name a listed venue and are something else: read by a person, with the reason
 const NOT = {
@@ -71,18 +71,21 @@ for (const [doi, title, subtitle] of springer) {
   const id = doi.replace(/^10\.1007\//, ""), a = text(title), b = text(subtitle);
   if (!links.bookNumber(id)) continue;
   const line = b ? `${a}: ${b}` : a;
-  if (beside(line)) { if ([line, a, b].some((t) => t && ranked(t)) || resolver.resolve(a).refused) out.springer[id] = line; }
-  else if (!b && !EVENT.test(a)) { const v = sameTitle(a); if (v) out.springer[id] = v; }
-  else if (ranked(line) && !journal(line)) out.springer[id] = line;
-  else if (b && /\b(?:conference|symposium|workshop)\b/i.test(a) && named(a)) out.springer[id] = a;
-  else if (b && /\b(?:conference|meeting)\b/i.test(b) && !/\b(?:forum|challenges?)\b|\(MS-17\)/i.test(b) && named(b)) out.springer[id] = b;
+  if (beside(line)) { if ([line, a, b].some((t) => t && ranked(t)) || resolver.resolve(a).refused) out.books[id] = line; }
+  else if (!b && !EVENT.test(a)) { const v = sameTitle(a); if (v) out.books[id] = v; }
+  else if (ranked(line) && !journal(line)) out.books[id] = line;
+  else if (b && /\b(?:conference|symposium|workshop)\b/i.test(a) && named(a)) out.books[id] = a;
+  else if (b && /\b(?:conference|meeting)\b/i.test(b) && !/\b(?:forum|challenges?)\b|\(MS-17\)/i.test(b) && named(b)) out.books[id] = b;
 }
+
+// …and SIAM's, which have an ISBN in the DOI too (10.1137/1.9781611977073.5 is a paper of SODA)
+for (const [id, title] of [0, 1].flatMap((i) => need("siam-" + i).rows)) { const t = text(title); if (ranked(t) || beside(t)) out.books[id] = t; }
 
 // ---- journals: how the addresses of each one's papers name it. A pattern counts when nine in ten of the journal's sampled papers have it, and no other journal's.
 {
   // (with an issue, which says "journal", and by itself: a journal whose volumes are known by their years is not found under a made-up one)
   const isOf = (t, name) => [t + " 12 (3), 123-145, 2019", t].some((x) => { const m = resolver.resolve(x); return m.ccf && m.ccf.name === name; });
-  const byName = new Map(), nameKey = (s) => titleKey(s.replace(/^the /i, ""));
+  const byName = new Map(), nameKey = (s) => titleKey(s.replace(/^the /i, "")) + (/\(\d{4}\)$/.exec(s) || [""])[0];
   for (const [t, papers, issn] of JSON.parse(fs.readFileSync(path.join(root, ".cache", "journals.json"), "utf8"))) if (t && issn && papers >= 100 && !((byName.get(nameKey(t)) || [])[0] >= papers)) byName.set(nameKey(t), [papers, issn]);
   const largest = new Set([...byName.values()].map(([, issn]) => issn));
   const claims = new Map();          // "kind|value" → Map(journal → share)
@@ -97,9 +100,12 @@ for (const [doi, title, subtitle] of springer) {
     if (own.length < 3) continue;
     const seen = new Map();
     for (const [doi, , issn] of own) {
-      const d = doi.toLowerCase(), m = /^10\.(?:1007|1186|1140|1057)\/s(\d{5})-/.exec(d), c = /^(10\.\d{4,9}\/(?:j\.|journal\.)?[a-z]{2,}(?:-[a-z]+)?)[-.\d_]/.exec(d);          // (one letter is a publisher's, not a journal's: 10.1016/s0004-3702(97)…, 10.1111/j.1467-8659.…, which the ISSN after it tells)
+      const d = doi.toLowerCase(), m = /^10\.(?:1007|1186|1140|1057)\/s(\d{5})(?:-|\d{7}$)/.exec(d), c = links.codeIn(d), own = links.issnIn(d);          // (what lib/links.js reads out of a DOI)
       if (m) seen.set("springerJournals|" + m[1], (seen.get("springerJournals|" + m[1]) || 0) + 1);
-      else if (c && !/^10\.(?:1109|1145|1007|1137)\/|palgrave|^10\.1038\/sj\.|^10\.3724\/sp\.|^10\.1186\/preaccept|^10\.1371\/image|^10\.3390\//.test(d)) seen.set("codes|" + c[1], (seen.get("codes|" + c[1]) || 0) + 1);
+      else if (c && !/^10\.(?:1109|1145|1007|1137\/[a-z]|1038\/sj|3724\/sp|1186\/preaccept|1371\/image|3390)/.test(c)) seen.set("codes|" + c, (seen.get("codes|" + c) || 0) + 1);
+      // (a journal's former ISSN stands in the DOIs of its older papers, whatever the record says: 0376-5075, Computer Networks until 1984)
+      const former = own && own.slice(0, 4) + "-" + own.slice(4);
+      if (former && !issn.includes(former)) seen.set("issn|" + former, (seen.get("issn|" + former) || 0) + 1);
       for (const s of issn) seen.set("issn|" + s.toUpperCase(), (seen.get("issn|" + s.toUpperCase()) || 0) + 1);
     }
     for (const [k, n] of seen) { if (!claims.has(k)) claims.set(k, new Map()); claims.get(k).set(name, n / own.length); }
@@ -159,11 +165,12 @@ for (const p of pages) {
     lines.get(line).push(n);
   }
   papers("acmPapers", lines);
+  papers("papers", Object.entries(read("papers") || {}).map(([t, rows]) => [text(t), rows.map((r) => r[0])]));
 }
 
 if (process.argv.includes("--odd")) {
   const COMMON = /^(?:proceedings?|the|annual|international|national|conference|symposium|workshop|meeting|acm|ieee|ifip|usenix|on|of|and|in|for|with|held|jointly|joint|sig[a-z]*|part|volume|vol|edition|revised|selected|papers|full|research|technical|advances|european|asian|asia|pacific|world|congress|\w*(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|teenth|tieth|ty)|st|nd|rd|th|january|february|march|april|may|june|july|august|september|october|november|december|usa|china|uk)$/;
-  for (const kind of ["acm", "springer"]) for (const [id, t] of Object.entries(out[kind])) {
+  for (const kind of ["acm", "books"]) for (const [id, t] of Object.entries(out[kind])) {
     const m = resolver.resolve(t), names = new Set([m.ccf, m.core].filter(Boolean).flatMap((b) => `${b.name} ${b.abbr}`.toLowerCase().split(/[^a-z]+/)));
     const extra = t.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2 && !names.has(w) && !COMMON.test(w));
     if (names.size && extra.length) console.log([kind, id, (m.ccf || m.core).abbr || (m.ccf || m.core).name, (m.ccf || m.core).rule, extra.join(" "), t].join("\t"));
@@ -171,7 +178,7 @@ if (process.argv.includes("--odd")) {
   process.exit(0);
 }
 const sorted = (o) => Object.fromEntries(Object.entries(o).sort((a, b) => a[0].localeCompare(b[0], "en", { numeric: true })));
-for (const k of ["acm", "springer", "springerJournals", "issn", "pmlr", "codes", "ieee", "acmPapers"]) out[k] = sorted(out[k]);
+for (const k of ["acm", "books", "springerJournals", "issn", "pmlr", "codes", "ieee", "acmPapers", "papers"]) out[k] = sorted(out[k]);
 // (one volume a line, so that a change can be read)
 const body = Object.entries(out).map(([k, v]) => `${JSON.stringify(k)}: ` + (k === "meta" || k === "acmOther" ? JSON.stringify(v) : Array.isArray(v) ? `[\n${v.map((r) => JSON.stringify(r)).join(",\n")}\n]` : `{\n${Object.entries(v).map(([a, b]) => `${JSON.stringify(a)}: ${JSON.stringify(b)}`).join(",\n")}\n}`)).join(",\n");
 fs.writeFileSync(path.join(root, "data", "links-2026.json"), `{\n${body}\n}\n`);
