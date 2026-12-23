@@ -64,6 +64,9 @@
   // ({ raw: { title, authorsText, venueText }, a: the analysis, shown: the citations counted }), and the terms of the query that could not be read.
   // `marksOf(row)` says which marks count (the ones the settings leave on).
   const KIND = { C: "conference", J: "journal" };           // (what the rank lists call a venue's kind)
+  // "conference" | "journal" | null: what a venue is, as the lists know it. A track of a listed conference has no rank and is a conference's all the same ("PAAR@ IJCAR", "ACM SIGGRAPH
+  // 2005 Courses"), unless its line names a journal that prints the abstracts.
+  const venueType = (venue, line) => KIND[(venue && ((venue.ccf && venue.ccf.kind) || (venue.core && venue.core.kind))) || ""] || (venue && venue.refused && !/\bjournal\b/i.test(line || "") ? "conference" : null);
   const low = (x) => String(x || "").toLowerCase();
   // (the title, the author line and the venue of a row do not change: in lower case once, not for every key typed)
   const READ = new WeakMap();
@@ -111,5 +114,5 @@
   // hidden by a cut author list or matches multiple positions in the list.
   const needsDetail = (a) => !a.fromDetail && (a.status === "hidden" || !!a.ambiguous);
 
-  return { ROLE_KEYS, analyzeRow, isHighlighted, needsDetail, queryMatcher, titleSig, detailOf };
+  return { ROLE_KEYS, analyzeRow, isHighlighted, needsDetail, queryMatcher, titleSig, detailOf, venueType };
 });

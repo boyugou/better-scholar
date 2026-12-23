@@ -266,7 +266,10 @@
 
   // 'C' | 'J' | null (unknown: consult journals first, then conferences).
   // A volume number alone proves nothing ("ISCA 2014 42 (3)" is a conference).
+  // (two journals are the proceedings of a conference and nothing else, as PVLDB is, but do not say "proceedings")
+  const CONFERENCE_JOURNAL = /^(?:IACR )?transactions on (?:cryptographic hardware and embedded systems|symmetric cryptology)\b/i;
   function typeHint(name) {
+    if (CONFERENCE_JOURNAL.test(name)) return "C";
     if (JOURNAL_PROCEEDINGS.test(name) || SIG_MAGAZINE.test(fold(name))) return "J";
     const c = CONF_SIGNAL.test(name), j = JOURNAL_SIGNAL.test(name);
     if (c && !j) return "C";
@@ -277,7 +280,7 @@
 
   // Secondary tracks of a main conference: not the main proceedings, so no badge —
   // unless the venue's OWN official name contains the word (IWQoS, HotNets, …).
-  const SECONDARY = /\b(?:workshops?|companion|demos?|demonstrations?|doctoral|tutorials?|courses?|posters?|adjunct|findings|extended abstracts?|conference abstracts|abstracts and applications|book of abstracts|abstract book|abstracts(?=\s*(?:,|$))|talks|sketches|emerging technologies|late[- ]breaking|short papers?|industr(?:y|ial) track|shared task|student (?:abstracts?|research)|work[- ]in[- ]progress|symposium series|(?:spring|summer|fall|autumn|winter) symposi(?:um|a)|tiny papers?|summits?|blog ?posts?|competition track|creative ai(?: track)?|sister conferences?|journal[- ](?:tracks?|first)|supplement(?:al)? (?:volume|proceedings)|(?:computer )?animation festival|art gallery|electronic theat(?:er|re)|educators? program|real-time live|vr village|appy hour|production sessions?|technical briefs?|arts, media,? (?:and )?humanities|new ideas and emerging results|classes|panels|studio|labs|immersive pavilion|satellite|srw)\b/i;          // (SIGGRAPH's programs: classes, panels, studio, labs, the Immersive Pavilion; a satellite event; NAACL's SRW)
+  const SECONDARY = /\b(?:workshops?|companion|demos?|demonstrations?|doctoral|tutorials?|courses?|posters?|adjunct|findings|extended abstracts?|conference abstracts|abstracts and applications|book of abstracts|abstract book|abstracts(?=\s*(?:,|$))|talks|sketches|emerging technologies|late[- ]breaking|short papers?|industr(?:y|ial) (?:track|papers)|shared tasks?|generation challenges|project notes|animation catalog|student (?:abstracts?|research|sessions?)|work[- ]in[- ]progress|symposium series|(?:spring|summer|fall|autumn|winter) symposi(?:um|a)|tiny papers?|summits?|blog ?posts?|competition track|creative ai(?: track)?|sister conferences?|journal[- ](?:tracks?|first)|supplement(?:al)? (?:volume|proceedings)|(?:computer )?animation festival|art gallery|electronic theat(?:er|re)|educators? program|real-time live|vr village|appy hour|production sessions?|technical briefs?|arts, media,? (?:and )?humanities|new ideas and emerging results|classes|panels|studio|labs|immersive pavilion|satellite|srw|software engineering in (?:practice|society)|(?<=software engineering[:,-]? )software engineering education and training|seip|icse[- ]?(?:seis|seet|nier)|future of software engineering|ph\.? ?d\.? (?:symposium|forum)|conference summary|addendum|visual proceedings)\b/i;          // (SIGGRAPH's programs: classes, panels, studio, labs, the Immersive Pavilion; a satellite event; NAACL's SRW; ICSE's own volumes beside its technical track: in practice (SEIP), in society (SEIS), education (SEET), new ideas (NIER); OOPSLA's Addendum, CHI's Conference Summary)
   // Every secondary-track word of the string, in order, each once ("Workshop … Posters" has two): a venue whose own name holds one of them is not held to that one only.
   function secondaryWords(raw) {
     const text = fold(raw), words = [];
@@ -1320,6 +1323,10 @@
       if (row && key && !mine.has(key)) mine.set(key, { list: m.list, row });
     }
 
+    const badge = (src, e, rule) => src === "ccf"
+      ? { tier: e.tier, name: e.name, abbr: e.abbr, area: e.area, kind: e.kind, dblp: e.dblp, rule }
+      : { rank: e.rank, name: e.name, abbr: e.abbr, kind: e.kind, rule };          // (CORE ranks conferences: its kind is "C")
+
     function resolve(raw) {
       // The same venue printed another way is the same venue. Before any rule looks at the text: the invisible characters a copy from a PDF or a page leaves (soft hyphen, zero-width
       // spaces, the byte-order mark) are gone, every dash is a hyphen, every apostrophe and quotation mark is a straight one (an acute accent, a grave accent or a prime between a letter and a two-digit year is the apostrophe of "NDSS'19" too), white space is one space and nothing at the ends, three dots
@@ -1357,6 +1364,10 @@
       out.truncated = p.truncated;
       out.name = p.name;
       if (!p.name || NON_VENUE.test(p.name)) return out;
+      // SIGGRAPH prints a volume for each of its programs — "ACM SIGGRAPH 2012 Mobile", "… 2011 Dailies", "… 2018 Virtual, Augmented, and Mixed Reality" — and new ones every few
+      // years: after its year only the papers' own volumes are the conference ("… 2006 Papers", "… 2024 Conference Papers", "… 2022 conference proceedings")
+      { const program = /^\W*(?:Proceedings of (?:the )?)?(?:ACM )?SIGGRAPH(?: Asia)? ?'?(?:\d{4}|\d{2})\b[^A-Za-z0-9]*([A-Za-z].*)$/i.exec(p.name);
+        if (program && !/^(?:(?:conference|technical|full|research|journal) )?(?:papers?|proceedings)\b|^(?:conference|on|in|proceedings|proc|special interest group)\b/i.test(program[1])) return { ...out, secondary: secondaryWord(raw) || "program", refused: true }; }
       let hint = PERIODICALS.has(fold(p.name).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()) ? "J" : typeHint(p.name);
       // "WWW 2018", "ISCA 2014 42 (3)": an acronym followed by a year names an event — unless the word is the whole title of a journal ("GeoInformatica 12 (3), 123-145, 2019":
       // written in camel case it looks like an acronym, and its volume like an edition)
@@ -1375,9 +1386,6 @@
       const matched = {}, tied = {}, clashed = {}, weak = {};
       const saysAcronymOf = (e) => [...acronymSignals(p), ...embeddedSignals(p)].some((x) => x.key === squash(e.abbr || "") || stripDigits(x.key) === squash(e.abbr || ""));
       const realEntry = (e) => (Object.getPrototypeOf(e) === Object.prototype ? e : Object.getPrototypeOf(e));          // (the prefix rule hands out a view of the row: `through`)
-      const badge = (src, e, rule) => src === "ccf"
-        ? { tier: e.tier, name: e.name, abbr: e.abbr, area: e.area, kind: e.kind, dblp: e.dblp, rule }
-        : { rank: e.rank, name: e.name, abbr: e.abbr, kind: e.kind, rule };          // (CORE ranks conferences: its kind is "C")
       const take = (src, r) => {
         out[src] = badge(src, r.entry, r.rule);
         matched[src] = r.entry;
@@ -1497,7 +1505,14 @@
       }
       return out;
     }
-    return { resolve, index: idx };
+    // The rows of the lists by their official names, in the shape resolve() answers in: what lib/links.js found by a paper's address. `kind` where one name is two rows
+    // (CVM the conference, CVMJ the journal). null when neither list has such a row.
+    function rows(ccfName, coreName, rule, kind) {
+      const at = (src, name) => (name ? [...((idx.sources[src].C && idx.sources[src].C.all) || []), ...((idx.sources[src].J && idx.sources[src].J.all) || [])].find((e) => e.name === name && (!kind || src !== "ccf" || e.kind === kind)) : null);
+      const ccf = at("ccf", ccfName), core = at("core", coreName);
+      return ccf || core ? { ccf: ccf ? badge("ccf", ccf, rule) : null, core: core ? badge("core", core, rule) : null } : null;
+    }
+    return { resolve, rows, index: idx };
   }
 
   return { createResolver, prepare, canonTokens, secondaryWord, secondaryWords, squash, mineKey, MINE_TEXT };

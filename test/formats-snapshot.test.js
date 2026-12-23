@@ -11,7 +11,7 @@ const formats = require("../src/lib/formats.js");
 const venues = require("../src/lib/venues.js");
 
 const FIX = path.join(__dirname, "fixtures");
-const KIND = { C: "conference", J: "journal" };
+const { venueType } = require("../src/lib/analysis.js");
 
 test("the reference styles read the 22,744 real venue lines as the reviewed snapshot says", () => {
   const resolver = venues.createResolver({ ccf: require("../src/data/ccf.js").venues, core: require("../src/data/core.js").venues, aliases: require("../src/data/aliases.js") });
@@ -20,7 +20,7 @@ test("the reference styles read the 22,744 real venue lines as the reviewed snap
   for (const line of lines) {
     const v = resolver.resolve(line);
     const year = Number((/,\s*((?:19|20)\d{2})$/.exec(line) || [])[1]) || null;
-    const type = KIND[(v.ccf && v.ccf.kind) || (v.core && v.core.kind)] || null;
+    const type = venueType(v, line);
     actual[line] = formats.gbt([{ title: "T", authors: "A Author", venue: line, year, type }]).replace(/^\[1\] AUTHOR A\. T/, "");
   }
   const file = path.join(FIX, "formats.expected.json");

@@ -483,7 +483,6 @@ const impactMin = (source) => (state.filters.impact === "h" ? Math.max(1, metric
   // (what the filters let through, decided now — not read from the rows' class, which the next frame's refresh sets: rows that just arrived, or a tab in the back, would pass unfiltered)
   const shownRows = (filtered = true) => { if (!filtered) return live(); const source = currentSource(), min = impactMin(source); return live().filter((r) => !hides(r, source, min)); };
   const markLabels = (a) => B.prefs.visibleMarks(prefs, a.marks).map((m) => B.chips.markLabel(m, true) + (m.source === "list" && m.venue ? ` (${m.venue} ${m.year})` : ""));
-  const KIND = { C: "conference", J: "journal" };
   function paperRecords(filtered = true) {
     const shown = B.prefs.lists(prefs);
     return shownRows(filtered).map((r) => {
@@ -498,7 +497,7 @@ const impactMin = (source) => (state.filters.impact === "h" ? Math.max(1, metric
         year: a.year, citations: r.shown, role: a.role, status: a.status, highlighted: r.highlighted,
         // (the kind of venue the lists know types the reference whether or not their ranks are shown — "Advances in neural information processing systems 36, 46595-46623"
         // has a journal's shape and is a conference's proceedings; the search's type: follows the lists that are on, as its ccf: and core: do)
-        type: KIND[(v.ccf && v.ccf.kind) || (v.core && v.core.kind)] || null,
+        type: analysis.venueType(v, r.raw.venueText),
         rank: { ccf: shown.ccf && v.ccf ? { tier: v.ccf.tier, name: v.ccf.name, ...(v.ccf.rule === "mine" ? { mine: true } : {}) } : null,
           core: shown.core && v.core ? { rank: v.core.rank, name: v.core.name, ...(v.core.rule === "mine" ? { mine: true } : {}) } : null },          // (mine: the person's own mapping, not the list's)
         marks: markLabels(a),

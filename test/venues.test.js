@@ -1717,7 +1717,7 @@ test("real prints that missed a badge: a cut IEEE citation form, joint proceedin
   // a venue's name that goes on with "and" and more words, before an acronym in a parenthesis, is another event's name: IEEE's ICIP is not "Image Processing and Robotics" (a subtitle set off by a colon stays)
   none("2020 International Conference on Image Processing and Robotics (ICIP)");
   eq("2020 IEEE International Conference on Image Processing (ICIP), 2020", "CCF C ICIP · CORE B ICIP");
-  eq("IEEE/ACM International Conference on Software Engineering: Software Engineering in Practice (ICSE-SEIP)", "CCF A ICSE · CORE A* ICSE");
+  eq("Proceedings of the 4th conference on Designing interactive systems: processes, practices, methods, and techniques (DIS), 2002", "CCF C DIS · CORE A DIS");
   eq("IEEE International Symposium on Personal, Indoor and Mobile Radio Communications (PIMRC)", "CORE B PIMRC");
   // the acronym ICCC is also the Computational Cybernetics conference; the sections of SIGGRAPH that are no papers are tracks
   none("IEEE 3rd International Conference on Computational Cybernetics, 2005. ICCC 2005.");
@@ -2308,4 +2308,28 @@ test("a fifth review, completed (2026-11-03): another journal of the same name b
   assert.equal(brief2("Fast Software Encryption: 23rd International Conference, FSE 2016, Bochum, Germany, 2016"), "CCF B FSE · CORE B FSE");
   // MDPI's "AI" and "IoT" are no Artificial Intelligence and no IEEE IoT-J; the Korean WISA is no Web Information Systems and Applications
   for (const line of ["AI 4 (1), 28-43, 2023", "IoT 3 (1), 109-130, 2022", "Information Security Applications: 20th International Conference, WISA 2019, Jeju Island, 2019"]) assert.equal(brief2(line), "", line);
+});
+
+test("a volume beside the papers' own is not the conference: ICSE's in practice, in society and education, an addendum, a PhD symposium, SIGGRAPH's programs", () => {
+  const none = [
+    "Proceedings of the ACM/IEEE 42nd International Conference on Software Engineering: Software Engineering in Practice, 81-90, 2020",
+    "Proceedings of the ACM/IEEE 42nd International Conference on Software Engineering: Software Engineering in Society, 2020",
+    "Proceedings of the ACM/IEEE 42nd International Conference on Software Engineering: Software Engineering Education and Training, 2020",
+    "2025 IEEE/ACM 47th International Conference on Software Engineering: Software Engineering in Practice (ICSE-SEIP), 2025",
+    "ICSE-SEIP, 2021", "ICSE-SEET, 2021", "Proceedings of the 2014 SIGMOD PhD symposium, 2014", "CHI 98 Conference Summary on Human Factors in Computing Systems, 1998",
+    "Addendum to the proceedings on Object-oriented programming systems, languages, and applications (Addendum) - OOPSLA '92, 1992",
+    "ACM SIGGRAPH 97 Visual Proceedings: The art and interdisciplinary programs of SIGGRAPH '97, 1997", "ACM SIGGRAPH 2012 Mobile, 1-1, 2012", "ACM SIGGRAPH 2018 Virtual, Augmented, and Mixed Reality, 1-2, 2018",
+    "ACM SIGGRAPH 2011 Dailies, 2011", "SIGGRAPH Asia 2019 XR, 1-2, 2019", "Proceedings of the FPGA World Conference 2014, 1-6, 2014"
+  ];
+  for (const s of none) { const m = resolver.resolve(s); assert.ok(!m.ccf && !m.core, s); }
+  for (const s of ["ACM SIGGRAPH 2006 Papers, 1-8, 2006", "SIGGRAPH 99, 1-8, 1999", "ACM SIGGRAPH 2024 Conference Papers, 1-11, 2024", "SIGGRAPH '22: Special Interest Group on Computer Graphics and Interactive Techniques Conference, 2022"]) assert.equal(resolver.resolve(s).core.name, resolver.resolve("ACM SIGGRAPH 2006 Papers, 2006").core.name, s);
+  // (the conference whose own name this is keeps its rank)
+  assert.ok(resolver.resolve("2009 22nd Conference on Software Engineering Education and Training, 12-15, 2009").core);
+});
+
+test("the two journals that are a conference's proceedings: CHES since 2018, Fast Software Encryption since 2017", () => {
+  const read = (s) => { const m = resolver.resolve(s); return [m.ccf && m.ccf.abbr + " " + m.ccf.tier, m.core && m.core.abbr + " " + m.core.rank]; };
+  assert.deepEqual(read("IACR Transactions on Cryptographic Hardware and Embedded Systems 2020 (2), 1-20, 2020"), ["CHES B", "CHES A"]);
+  assert.deepEqual(read("IACR Transactions on Symmetric Cryptology 2019 (3), 1-20, 2019"), ["FSE B", "FSE B"]);          // (not the software engineering conference of the same letters)
+  assert.deepEqual(read("Journal of Symmetric Cryptology, 2019"), [null, null]);
 });
