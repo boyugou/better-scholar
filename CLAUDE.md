@@ -22,7 +22,7 @@ Chrome-first change breaks it, that is acceptable: note it, don't contort the Ch
   (`test/fixtures`). When changing them, run `npm test`, *review* any snapshot diff in
   `test/venues.test.js`, and only then `npm run test:update`. Add new real strings to the corpora.
 - Ranks are the current lists, not the rank at publication — keep saying so in the UI.
-- No network access of its own beyond the user-triggered read of a paper's page on Scholar itself and, only when
+- No network access of its own beyond the user-triggered reads on Scholar itself (a paper's page, a paper's citation on a result page) and, only when
   the user switches it on (`semanticScholar`, off by default), a title lookup at Semantic Scholar's public API (titles only,
   no cookies, no referrer). Sensible further Scholar / Semantic Scholar features are welcome; keep them opt-in and keep the
   privacy text (PRIVACY.md) true.
@@ -39,10 +39,12 @@ Chrome-first change breaks it, that is acceptable: note it, don't contort the Ch
 
 - `src/` is the extension. No build step, no dependencies. Load it via `chrome://extensions` →
   Developer mode → Load unpacked → `src/`.
+- Work gathers on the branch `next`, with an entry under `## Unreleased` in `CHANGELOG.md`; no version for a single fix (CONTRIBUTING.md, "Working on it for a long time").
+- `npm run check` — the checks that the changes touch, side by side as far as the machine has room; `npm run check:all` before a push.
 - `npm test` — unit tests (`node --test`, no dependencies).
 - `npm run test:e2e` — loads the extension in Chromium (Playwright's bundled build; branded Chrome
-  ≥137 ignores `--load-extension`) against `test/e2e/fixture-server.js`.
-- `npm run data` — regenerate `src/data/{ccf,core}.js` from `data/*.json` (a test fails if stale).
+  ≥137 ignores `--load-extension`) against `test/e2e/fixture-server.js`; `node test/e2e/results.mjs` does the result pages in a few seconds.
+- `npm run data` — regenerate `src/data/{ccf,core,awards,links}.js` from `data/*.json` (a test fails if stale).
   `data/ccf-2026.json` comes from the CCF PDF via `scripts/ccf/` (see `data/README.md`);
   `data/core-2026.json` from the ICORE export via `scripts/core/build-core.mjs`.
 - `src/data/aliases.js` is hand-curated: names Scholar prints that differ from the official titles.
