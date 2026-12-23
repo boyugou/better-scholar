@@ -46,6 +46,11 @@
   2,264 of these names were put to the matcher; some 330 are listed venues' and are read as such.
 - **Matching: more namesakes without a rank.** From the same names: the Computer Vision Conference (CVC) was taken for ICCV, a new "International Conference on Security and Privacy" for S&P, the Intelligent Systems Conference (IntelliSys) for IEEE IS, the services federation's
   conferences on web services, big data and services for the IEEE's, and seven others for a venue with their acronym. "International Conference on Cloud Computing" and "International Conference on Information Security and Cryptology" are each the name of several conferences and give no rank alone.
+- **Matching: another acronym in the parenthesis is another event.** "International Conference on Virtual Reality (ICVR)" was taken for the IEEE's VR, "International Conference on Data Mining (DMIN)" for ICDM, and "Asia-Pacific Conference on Software
+  Engineering, Social Network Analysis and Intelligent Computing (SSAIC)" for APSEC. An acronym that is not the venue's now says so, unless it is a former one (WCRE, CIG) or misprinted (ASPEC). "International Conference on AI and Software Engineering"
+  is no longer ICSE: "AI" was left out of the name.
+- **Matching: the ACM's and the IEEE's own titles.** First years, years with a motto or a misprint in the title, and years in which ALENEX, FOGA, PADL, PKC and others were workshops: WSDM 2008, STOC 2002, IECON's "Annual Conference of IEEE Industrial
+  Electronics", HiPC until 2014 and some fifty more have their rank.
 - **Search results: a paper in the volume of a forum, a challenge or the workshops is not the conference's.** Scholar prints it under the conference's own name (a paper of the BPM Forum reads "International Conference on Business Process Management"), but the address says which volume it is in: more
   than 200 such volumes of BPM, CAiSE, ER, ICPR, ECML PKDD, MICCAI, INTERACT, ESORICS and others are known now.
 - **References: a workshop or another track of a listed conference is a conference paper.** `PAAR@ IJCAR` and `ACM SIGGRAPH 2005 Courses` came out as "other" (`[Z]` in GB/T 7714, `@misc` in BibTeX).

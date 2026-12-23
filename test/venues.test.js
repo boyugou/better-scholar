@@ -241,7 +241,7 @@ test("every alias points at a real dataset row", () => {
       assert.ok(hit.length, `CORE row not found for alias ${JSON.stringify(a.core)}`);
     }
     assert.ok(a.ccf || a.core, "alias needs a target");
-    assert.ok((a.names && a.names.length) || a.noBareAcronym || (a.abbrs && a.abbrs.length) || (a.volumeAcronyms && a.volumeAcronyms.length) || (a.former && a.former.length) || (a.exact && a.exact.length) || (a.fullOnly && a.fullOnly.length) || (a.volume && a.volume.length) || (a.uncut && a.uncut.length) || (a.starts && a.starts.length) || a.trackVolume === true || (Array.isArray(a.edition) && a.edition.length >= 2) || (Array.isArray(a.volumeYear) && a.volumeYear.length === 2) || ([].concat(a.reach).length > 0 && [].concat(a.reach).every((w) => typeof w === "string" && /^[a-z]+$/i.test(w))));
+    assert.ok((a.names && a.names.length) || a.noBareAcronym || (a.abbrs && a.abbrs.length) || (a.volumeAcronyms && a.volumeAcronyms.length) || (a.former && a.former.length) || (a.exact && a.exact.length) || (a.literal && a.literal.length) || (a.also && a.also.length) || (a.fullOnly && a.fullOnly.length) || (a.volume && a.volume.length) || (a.uncut && a.uncut.length) || (a.starts && a.starts.length) || a.trackVolume === true || (Array.isArray(a.edition) && a.edition.length >= 2) || (Array.isArray(a.volumeYear) && a.volumeYear.length === 2) || ([].concat(a.reach).length > 0 && [].concat(a.reach).every((w) => typeof w === "string" && /^[a-z]+$/i.test(w))));
   }
 });
 
@@ -1560,7 +1560,7 @@ test("the eleventh review: a pick among venues of one rating is no venue to carr
   const eq = (s, want) => assert.equal(brief(s), want, s);
   const none = (s) => { const r = resolver.resolve(s); assert.deepEqual([r.ccf, r.core], [null, null], s); };
   // "International Conference on Data Mining" fits ICDM and SDM, which CCF ranks alike (it takes the first) and CORE ranks apart: CORE's A* is not carried over — unless the string says the acronym
-  eq("Proceedings of the International Conference on Data Mining (DMIN), 2013", "CCF B ICDM");
+  none("Proceedings of the International Conference on Data Mining (DMIN), 2013");          // (an event of its own, at WORLDCOMP in Las Vegas)
   eq("International Conference on Data Mining, 2013", "CCF B ICDM");
   eq("Proceedings of the IEEE International Conference on Data Mining (ICDM), 2013", "CCF B ICDM · CORE A* ICDM");
   eq("SDM '19: Proceedings of the SIAM International Conference on Data Mining, 123-145, 2019", "CCF B SDM · CORE A SDM");
@@ -2682,11 +2682,63 @@ test("the names venues had, and the names under which they began, are the venue'
   eq("2011 Ninth Working IEEE/IFIP Conference on Software Architecture", "CCF C WICSA · CORE A ICSA");
   eq("Digest of Papers. Twenty-Eighth Annual International Symposium on Fault-Tolerant Computing (Cat. No.98CB36224), 1998", "CCF B DSN · CORE A DSN");
   eq("2010 IEEE International Conference on Services Computing, 9-16, 2010", "CCF C SSE · CORE B IEEE SSE");
+  // the years in which a conference was a workshop
+  eq("International Workshop on Intelligent Virtual Agents, 1-10, 2001", "CORE B IVA");
+  eq("International Workshop on Practical Aspects of Declarative Languages, 1-10, 1999", "CORE C PADL");
+  eq("European Workshop on Genetic Programming, 1-10, 1998", "CORE B EUROGP");
+  eq("International Workshop on Practice and Theory in Public Key Cryptosystems, 1-10, 2001", "CCF B PKC · CORE B PKC");
+  eq("IACR International Conference on Practice and Theory of Public-Key Cryptography, 1-10, 2018", "CCF B PKC · CORE B PKC");
+  eq("IVA Workshop on Gesture, 2012", "");
   // (the services federation's conference of that name, at Springer, is another)
   for (const s of ["International Conference on Services Computing, 1-8, 2019", "Services Computing – SCC 2018: 15th International Conference, Held as Part of the Services Conference Federation, SCF 2018",
     // events that only share words with a venue's earlier name
     "Joint Conference on Knowledge-Based Software Engineering, 2010", "Joint Pattern Recognition Symposium, 100-110, 2006", "IEEE International Symposium on Industrial Electronics, 2005", "International Conference on Information Networking (ICOIN), 2015",
     "International Workshop on Spoken Language Translation, 2005", "IEEE Symposium on Information Visualization, 2003", "Computational Intelligence and …, 2009", "IEEE Workshop on Services Computing Applications, 2010"]) eq(s, "");
+});
+
+test("the ACM's own titles: first years, mottoes and misprints, as Scholar prints them; a bare subject is not the event (2026-12-23)", () => {
+  const eq = (s, want) => assert.equal(brief(s), want, s);
+  eq("Proceedings of the international conference on Web search and web data mining, 87-94, 2008", "CCF B WSDM · CORE A WSDM");
+  eq("Proceedings of the 26th annual international ACM SIGIR conference on Research and development in informaion retrieval, 2003", "CCF A SIGIR · CORE A* SIGIR");
+  eq("Proceedings of the thiry-fourth annual ACM symposium on Theory of computing, 380-388, 2002", "CCF A STOC · CORE A* STOC");
+  eq("Proceedings of the 2nd annual international ACM SIGIR conference on Information storage and retrieval, 1979", "CCF A SIGIR · CORE A* SIGIR");
+  eq("Proceedings of the SIGCHI conference on Human factors in computing systems Empowering people, 1990", "CCF A CHI · CORE A* CHI");
+  eq("Proceedings of the 20th annual workshop on Microprogramming, 1987", "CCF A MICRO · CORE A* MICRO");
+  eq("Proceedings of the ninth symposium on Data communications, 1985", "CCF A SIGCOMM · CORE A* SIGCOMM");
+  eq("Proceedings of the international conference on Multimedia information retrieval, 2010", "CCF B ICMR · CORE B ICMR");
+  // books, journals and fields of the same words
+  for (const s of ["Multimedia Information Retrieval, 1-20, 2012", "Data Communications, 1985", "Information Storage and Retrieval 9 (11), 619-633, 1973", "Operating system principles, 1973", "Discrete algorithm, 1-10, 2006", "Microprogramming, 1-10, 1980"]) eq(s, "");
+});
+
+test("an acronym in the string's parenthesis that is not the venue's says another event; a slip in it, a former one or its sponsor's does not", () => {
+  const eq = (s, want) => assert.equal(brief(s), want, s);
+  for (const s of ["2021 IEEE 7th International Conference on Virtual Reality (ICVR), 1-5, 2021", "2026 8th International Conference on Cybernetics and Intelligent Systems (ICORIS)", "2019 International Symposium on Systems Engineering (ISSE), 1-8, 2019",
+    "2022 5th International Conference on Computing and Informatics (ICCI), 1-5, 2022", "2025 Conference on AI x Software Engineering (AIxSE)", "2024 Asia-Pacific Conference on Software Engineering, Social Network Analysis and Intelligent Computing (SSAIC)"]) eq(s, "");
+  eq("Proceedings Sixth Asia Pacific Software Engineering Conference (ASPEC'99) (Cat. No.PR00509)", "CCF C APSEC · CORE C APSEC");
+  eq("Tenth ACM/IEEE International Conference on Formal Methods and Models for Codesign (MEMCODE2012)", "CCF C MEMOCODE · CORE C MEMOCODE");
+  eq("2013 20th Working Conference on Reverse Engineering (WCRE), 1-10, 2013", "CCF B SANER · CORE A SANER");
+  eq("2012 IEEE Conference on Computational Intelligence and Games (CIG), 1-8, 2012", "CORE C COG");
+  eq("Proceedings of the 26th USENIX Conference on Security Symposium (SEC'17), 1-18, 2017", "CCF A USENIX Security · CORE A* USENIX-Security");
+  eq("2017 IEEE World Haptics Conference (WHC), 107-112, 2017", "CCF C IEEE World Haptics Conference");
+});
+
+test("an acronym behind \"Conference on\" is the subject's; a list of subjects behind a venue's name is another event", () => {
+  const eq = (s, want) => assert.equal(brief(s), want, s);
+  for (const s of ["International Conference on AI and Software Engineering, 1-10, 2025", "International Conference on VR for Computer Vision, 2025", "2025 Conference on AI x Software Engineering, 1-5, 2025",
+    "Asia-Pacific Conference on Software Engineering, Social Network Analysis and Intelligent Computing, 1-5, 2024"]) eq(s, "");
+  eq("ICSE 2025 IEEE/ACM International Conference on Software Engineering", "CCF A ICSE · CORE A* ICSE");
+  eq("2009 12th Euromicro Conference on Digital System Design, Architectures, Methods and Tools, 1-8, 2009", "CORE C DSD");
+});
+
+test("a name that counts only word for word, and one that was a venue's alone until another took it (aliases.js `literal`)", () => {
+  const eq = (s, want) => assert.equal(brief(s), want, s);
+  eq("2009 35th Annual Conference of IEEE Industrial Electronics, 2867-2873, 2009", "CORE C IECON");
+  eq("2008 IEEE International Symposium on Industrial Electronics, 1941-1947, 2008", "", "ISIE");
+  eq("2012 19th International Conference on High Performance Computing, 1-10, 2012", "CCF C HiPC");
+  eq("International Conference on High-Performance Computing, 1-10, 2007", "CCF C HiPC");
+  // (ISC High Performance's name at Springer since 2015; a cut line may go on as HPCC's; without a year nothing tells)
+  for (const s of ["International Conference on High Performance Computing, 86-105, 2023", "International Conference on High Performance Computing …, 2010", "International Conference on High Performance Computing", "High Performance Computing, 1-10, 2010"]) eq(s, "");
+  eq("Intelligent Vehicle Symposium, 2002. IEEE, 647-651, 2002", "CORE B IEEE-IV");
 });
 
 test("a cut line keeps the venue whose official name has its subject before the word Workshop, also beside names it had (IH&MMSec)", () => {
@@ -2712,9 +2764,11 @@ test("namesakes at Springer: the conference of a listed venue's words that is an
   eq("IEEE International Conference on Web Services, 1-10, 2021", "CCF B ICWS · CORE A ICWS");
   eq("IEEE International Conference on Cloud Computing, 1-10, 2011", "CCF C IEEE CLOUD · CORE B CLOUD");
   eq("2018 International Conference on Intelligent Systems (IS), 1-6, 2018", "CORE C IEEE IS");
-  for (const s of ["International Conference on Cloud Computing, 1-10, 2015", "Computer Vision Conference, 1-10, 2019", "International Conference on Security and Privacy, 1-10, 2021", "Intelligent Systems Conference, 1-10, 2021",
+  // (ISAAC's volume of 2000 and WALCOM's of today have that name, and Euro-Par's volumes the other)
+  for (const s of ["International Conference on Algorithms and Computation, 1-10, 2000", "International Conference on Parallel and Distributed Computing, 1-10, 2017", "International Conference on Cloud Computing, 1-10, 2015", "Computer Vision Conference, 1-10, 2019", "International Conference on Security and Privacy, 1-10, 2021", "Intelligent Systems Conference, 1-10, 2021",
     "International Conference on Computing and Communication Networks (ICCCN), 1-10, 2021", "International Conference on Computational Intelligence …, 2015",
     "Entertainment Computing and Serious Games: International GI-Dagstuhl Seminar 15283, Dagstuhl Castle, Germany, July 5-10, 2015, Revised Selected Papers",
     "New Trends in Databases and Information Systems: 17th East European Conference on Advances in Databases and Information Systems"]) eq(s, "");
   eq("International Conference on Computational Intelligence in Music, Sound, Art …, 2018", "CORE C EvoMUSART");
+  eq("2009 International Conference on Parallel and Distributed Computing …, 2009", "CORE C PDCAT");
 });
