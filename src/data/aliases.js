@@ -551,6 +551,24 @@
     { ccf: "ANCS", names: ["ACM/IEEE Symposium on Architectures for Networking and Communications Systems"] },
     { core: "ICSoft", names: ["International Conference on Software Technologies", "International Joint Conference on Software Technologies"] },
 
+    // (2026-12-23: the ACM's own titles of listed conferences' volumes that no name above fits, read off a list of its unranked volumes that are near a listed name)
+    { core: "MIG", names: ["ACM SIGGRAPH Conference on Motion in Games", "International Conference on Motion, Interaction, and Games", "Motion, Interaction and Games"] },
+    { core: "CHIIR", names: ["Conference on Human Information Interaction and Retrieval"] },
+    { core: "MMSys", names: ["ACM SIGMM Conference on Multimedia Systems"] },
+    { ccf: "ANCS", names: ["ACM/IEEE Symposium on Architecture for Networking and Communications Systems"] },
+    { ccf: "ICSSP", core: "ICSSP", names: ["International Conference on Software and Systems Process", "International Conference on Software and Systems Processes"] },
+    { core: "PPDP", names: ["ACM SIGPLAN Symposium on Principles and Practices of Declarative Programming"] },
+    { ccf: "PPoPP", core: "PPoPP", names: ["ACM SIGPLAN Symposium on Principles and Practices of Parallel Programming"] },
+    { core: "IDEAS", names: ["International Database Applications and Engineering Symposium", "International Database Engineered Applications Symposium"] },
+    { ccf: "IWQoS", core: "IWQoS", names: ["International Symposium on Quality of Service"] },
+    { ccf: "MEMOCODE", core: "MEMOCODE", names: ["International Symposium on Formal Methods and Models for System Design"] },
+    { ccf: "LCTES", core: "LCTES", names: ["ACM SIGPLAN/SIGBED Conference on Languages, Compilers, Tools and Theory for Embedded Systems"] },
+    { core: "HASKELL", names: ["ACM Symposium on Haskell"] },
+    { core: "OPENSYM", names: ["International Symposium on Wikis and Open Collaboration"] },
+    { ccf: "SIGMETRICS", core: "SIGMETRICS", names: ["ACM SIGMETRICS International Conference on Measurement and Modeling of Computer Science"] },
+    { ccf: "SIGCOMM", core: "SIGCOMM", names: ["ACM Symposium on Communications Architectures and Protocols", "ACM SIGCOMM Conference on Communications Architectures and Protocols", "Symposium Proceedings on Communications Architectures and Protocols",
+      "Conference Proceedings on Communications Architectures, Protocols and Applications"] },
+
     // ---- journals (kind J)
     { ccf: "TOPS", kind: "J", names: ["ACM Transactions on Information and System Security"] },
     // the speech journal of the IEEE Signal Processing Society, under its earlier name (1993–2005)
@@ -574,6 +592,7 @@
     // the title without the subtitle the list adds: what Elsevier's journals are printed as ("Computational Geometry 1 (1)" — 23 strings of the real profiles)
     { ccf: "JSA", kind: "J", names: ["Journal of Systems Architecture"] },
     { ccf: "CGTA", kind: "J", volume: ["Computational Geometry"] },
+    { ccf: "NLE", kind: "J", volume: ["Natural Language Processing"] },          // (Cambridge's new name for it, since 2025)
     { ccf: "Performance Evaluation: An International Journal", kind: "J", volume: ["Performance Evaluation"] },
     // ISO-4 abbreviations as DBLP / BibTeX print them (the full names already match by themselves)
     { ccf: "TOG", kind: "J", names: ["ACM Trans. Graph.", "ACM Trans. on Graphics"] },

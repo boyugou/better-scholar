@@ -117,7 +117,7 @@ test("addresses: the publishers' own numbers, and sites that name the venue in t
   for (const u of ["", "not an address", "ftp://dl.acm.org/doi/10.1145/28395.28419", "https://arxiv.org/abs/1810.00826", "https://dl.acm.org/doi/10.1145/99999999999.1", "https://example.org/%E0%A4%A", "https://aclanthology.org.example.com/P19-1001/", "https://notusenix.org/conference/osdi16/presentation/x"]) assert.equal(at(u), null, u);
 });
 
-test("a journal of Springer's or Elsevier's that is not in the table is on neither list: its cut name offers no button; the table has every listed journal", () => {
+test("a journal of Springer's or Elsevier's that is not in the table is on neither list: its cut name offers no button; the table has the listed journals", () => {
   assert.equal(at("https://link.springer.com/article/10.1007/s11432-025-4665-8"), "CCF A SCIS");
   assert.equal(at("https://www.sciencedirect.com/science/article/pii/S0164121219302444"), "CCF B JSS");
   assert.equal(at("https://journals.sagepub.com/doi/abs/10.3233/JCS-200108"), "CCF B JCS");
@@ -137,13 +137,18 @@ test("a journal of Springer's or Elsevier's that is not in the table is on neith
     ["https://link.springer.com/article/10.1007/s002360050048", "CCF C ACTA"], ["https://www.sciencedirect.com/science/article/pii/0376507579900503", "CCF B CN"], ["https://journals.sagepub.com/doi/full/10.1177/0926227X251330212", "CCF B JCS"],
     ["https://journals.sagepub.com/doi/abs/10.1177/0278364913491297", "unlisted"],
     ["https://direct.mit.edu/neco/article-abstract/9/8/1735/6109", "CCF B Neural Computation"], ["https://direct.mit.edu/doi/abs/10.1162/neco.1997.9.8.1735", "CCF B Neural Computation"], ["https://direct.mit.edu/books/monograph/1", null],
+    // (Elsevier's own form of the address; a journal's former ISSN and its new name; a code of letters that two of Elsevier's journals have)
+    ["https://linkinghub.elsevier.com/retrieve/pii/S1567832614000046", "CCF C JLAMP"], ["https://www.cambridge.org/core/journals/natural-language-processing/article/abs/x/A", "CCF C NLE"], ["https://doi.org/10.1016/j.jss.2008.11.366", null],
+    // (the ACM's older volumes, whose titles end in "- SCG '87"; second and adjunct volumes; ACL 2011's short papers and ICPR 2024's competitions, which have their conference's title)
+    ["https://dl.acm.org/doi/abs/10.1145/41958.41980", "CCF B SoCG · CORE A* SoCG"], ["https://dl.acm.org/doi/abs/10.1145/860435.860440", "CCF A SIGIR · CORE A* SIGIR"], ["https://dl.acm.org/doi/abs/10.1145/1810295.1810300", "track"],
+    ["https://dl.acm.org/doi/abs/10.1145/2800835.2800900", "track"], ["https://aclanthology.org/P11-2031/", "track"], ["https://link.springer.com/chapter/10.1007/978-3-031-80139-6_3", "track"], ["https://dl.acm.org/doi/abs/10.1145/2309996.2310000", "unlisted"],
     // (volumes by their ISBN, papers by numbers that say nothing of their journal)
     ["https://epubs.siam.org/doi/10.1137/1.9781611977073.5", "CCF A SODA · CORE A* SODA"], ["https://epubs.siam.org/doi/abs/10.1137/1.9781611972740.43", "CCF B SDM · CORE A SDM"], ["https://link.springer.com/article/10.1023/A:1010933404324", "CCF B Machine Learning"],
     ["https://link.springer.com/article/10.1007/BF00994018", "CCF B Machine Learning"], ["https://epubs.siam.org/doi/abs/10.1137/100790537", "CCF A SICOMP"], ["https://epubs.siam.org/doi/abs/10.1137/070704277", null],
     // (the journal's or the conference's own site)
     ["https://www.cambridge.org/core/journals/journal-of-functional-programming/article/x/ABC", "CCF B JFP"], ["https://www.cambridge.org/core/journals/robotica/article/abs/x/ABC", "unlisted"], ["https://www.cambridge.org/core/books/machine-learning/ABC", null],
     ["https://content.iospress.com/articles/journal-of-computer-security/jcs200094", "CCF B JCS"], ["https://pubs.aip.org/asa/jasa/article-abstract/28/2/168/737238/x", "CCF B JASA"], ["https://pubs.aip.org/asa/poma/article/28/2/168/737238/x", null],
-    ["https://www.ndss-symposium.org/ndss-paper/auto-draft-1/", "CCF A NDSS · CORE A* NDSS"], ["https://www.ndss-symposium.org/wp-content/uploads/2017/09/usec.pdf", null], ["https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf", "CCF B CIDR · CORE A CIDR"],
+    ["https://www.ndss-symposium.org/ndss-paper/auto-draft-416/", null], ["https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf", "CCF B CIDR · CORE A CIDR"],
     ["https://cdn.aaai.org/KDD/1996/KDD96-037.pdf", "CCF A SIGKDD · CORE A* KDD"], ["https://cdn.aaai.org/AAAI/2005/AAAI05-123.pdf", "CCF A AAAI · CORE A* AAAI"], ["https://cdn.aaai.org/AAAI/2005/IAAI05-123.pdf", null],
     ["https://www.usenix.org/system/files/osdi20-zhang.pdf", "CCF A OSDI · CORE A* OSDI"], ["https://www.usenix.org/system/files/sec20summer_fang_prepub.pdf", "CCF A USENIX Security · CORE A* USENIX-Security"], ["https://www.usenix.org/system/files/hotcloud20_paper_x.pdf", null],
     ["https://www.usenix.org/legacy/event/osdi04/tech/full_papers/dean/dean.pdf", "CCF A OSDI · CORE A* OSDI"], ["https://static.usenix.org/event/usenix05/tech/freenix/full_papers/x.pdf", null]]) assert.equal(at(url), want, url);
@@ -163,7 +168,8 @@ test("a journal of Springer's or Elsevier's that is not in the table is on neith
 });
 
 test("every venue of the table is a row of a list, and every site of lib/links.js names a venue the matcher ranks", () => {
-  for (const [a, b] of table.venues) { assert.ok(a >= 0 || b >= 0); assert.ok(a < ccf.length && b < core.length && a >= -1 && b >= -1); }
+  let nowhere = 0;          // (one row for the ACM's volumes of no listed venue)
+  for (const [a, b] of table.venues) { assert.ok(a >= 0 || b >= 0 || (a === -1 && b === -1 && nowhere++ === 0)); assert.ok(a < ccf.length && b < core.length && a >= -1 && b >= -1); }
   const src = fs.readFileSync(path.join(__dirname, "..", "src", "lib", "links.js"), "utf8"), block = src.slice(src.indexOf("const NEURIPS"), src.indexOf("const lower"));
   const names = [...block.matchAll(/(?:: |= )"([^"]{12,})"/g)].map((m) => m[1]);
   assert.ok(names.length > 30, "the scan finds the names: " + names.length);

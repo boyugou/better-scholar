@@ -42,15 +42,19 @@
   // Scholar's other pages: what the extension draws there, as the switches of the settings page (the same words), and the way to a profile. The page follows a switch at once.
   const SWITCHES = { results: [["results.show", "optResultsShow"], ["results.ask", "optResultsAsk", "results.show"]], pages: [["results.pages", "optResultsPages"]] };
   async function otherPage(page) {
-    let prefs = await B.store.loadPrefs();
+    let prefs = await B.store.loadPrefs(), saving = Promise.resolve();
     const at = (path) => path.split(".").reduce((o, k) => o[k], prefs);
     const rows = SWITCHES[page].map(([path, label, parent]) => {
       const input = h("input", { type: "checkbox", role: "switch", class: "sw", "data-pref": path, onChange: async () => {
-        prefs = await B.store.loadPrefs();          // (the settings page may have changed since)
-        const [group, key] = path.split("."), was = prefs[group][key];
-        prefs[group][key] = input.checked;
-        if (!await B.store.savePrefs(prefs)) prefs[group][key] = was;
-        sync();
+        const on = input.checked, [group, key] = path.split(".");
+        // (one change after the other: two at once would both start from the old settings, and the later one would undo the first)
+        const mine = saving = saving.then(async () => {
+          prefs = await B.store.loadPrefs();          // (the settings page may have changed since)
+          prefs[group][key] = on;
+          if (!await B.store.savePrefs(prefs)) prefs[group][key] = !on;
+        });
+        await mine;
+        if (mine === saving) sync();          // (the last of them: until then a switch just pressed would jump back)
       } });
       return { path, parent, input, row: h("label", { class: "opt" + (parent ? " sub" : "") }, h("span", {}, t(label)), input) };
     });
@@ -173,7 +177,7 @@
   // (a profile still loading has no content script while the tab loads, and one that is starting says so: asked again, for ten seconds at most, before "not a profile")
   const loading = async () => { const tab = await pageTab(); if (!tab) return false; try { return (await chrome.tabs.get(tab.id)).status === "loading"; } catch (e) { return false; } };
   let answer = await call("summary");
-  for (let i = 0; i < 40 && !(answer && answer.ok) && ((answer && answer.error === "starting") || await loading()); i++) { await B.dom.sleep(250); answer = await call("summary"); }
+  for (let i = 0; i < 40 && !(answer && (answer.ok || answer.page)) && ((answer && answer.error === "starting") || await loading()); i++) { await B.dom.sleep(250); answer = await call("summary"); }
   if (answer && answer.ok) {
     if (reloadHint) { try { await chrome.storage.local.remove("reloadHint"); } catch (e) { /* no storage */ } }          // (a profile answered: the extension runs in the pages opened now)
     const prefs = await B.store.loadPrefs(); B.dom.setLabels(prefs.labels); render(answer.result, prefs, await B.store.loadUi());

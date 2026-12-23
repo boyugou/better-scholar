@@ -7,7 +7,7 @@
 //
 // What goes in: a volume whose title the matcher gives a rank, and a volume of a listed venue that is not its papers' own ("… Workshops", "… Companion"), which keeps
 // a rank off a result whose line names the conference only. Of the ACM's volumes the others go in too, by number alone: their titles are all known, so the address says
-// that no list has the venue, and nobody needs to ask Scholar.
+// that no list has the venue, and nobody needs to ask Scholar. (After a pull, read the unranked titles that are near a listed name: a few have a slip of the pen, MEANT below.)
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -26,27 +26,41 @@ const ranked = (t) => { const m = resolver.resolve(t); return !!(m.ccf || m.core
 const journal = (t) => { const m = resolver.resolve(t); return !!(m.ccf && m.ccf.kind === "J"); };
 const beside = (t) => { const m = resolver.resolve(t); return !!(m.refused || m.secondary); };
 
-const out = { meta: { read: new Date().toISOString().slice(0, 10), sources: ["api.crossref.org", "aclanthology.org", "proceedings.mlr.press"] }, acm: {}, acmOther: [], books: {}, springerJournals: {}, issn: {}, pmlr: {}, codes: {}, ieee: {}, acmPapers: {}, papers: {} };
+const out = { meta: { read: new Date().toISOString().slice(0, 10), sources: ["api.crossref.org", "aclanthology.org", "proceedings.mlr.press"] }, acm: {}, acmBeside: [], acmOther: [], books: {}, springerJournals: {}, issn: {}, pmlr: {}, codes: {}, ieee: {}, acmPapers: {}, papers: {} };
 
 // ---- the ACM's volumes. A few titles name a listed venue and are something else: read by a person, with the reason
 const NOT = {
   800014: "the Computer Science Conference of 1984, held with the SIGCSE symposium", 800187: "the SIGGRAPH Core System's specification", 131341: "the program of SIGGRAPH '92", 73877: "the catalogue of an art show",
-  265973: "a video tape", 281388: "a catalogue of art and animation"
+  265973: "a video tape", 281388: "a catalogue of art and animation",
+  1810295: "ICSE 2010's second volume: new ideas, demonstrations, education, workshops", 2800835: "the adjunct volume of UbiComp and ISWC 2015 (the main one is 2750858)", 3344948: "ECSA 2019's companion volume",
+  1187293: "SIGGRAPH 2005's award recipients", 1179124: "SIGGRAPH 2006's award recipients", 1278261: "SIGGRAPH 2007's award recipients", 1401611: "SIGGRAPH 2008's award recipients",
+  3450617: "a part of SIGGRAPH 2021's programme (that year's papers are in the Transactions on Graphics)"
+};
+// …and titles with a slip of the pen, or the conference's name twice, read by a person: what they are
+const MEANT = {
+  860435: "ACM SIGIR Conference on Research and Development in Information Retrieval, 2003", 949305: "ACM SIGPLAN Conference on Object-Oriented Programming, Systems, Languages, and Applications, 2003",
+  509907: "ACM Symposium on Theory of Computing, 2002", 36206: "International Conference on Architectural Support for Programming Languages and Operating Systems, 1987", 3610661: "International Conference on Multimodal Interaction, 2023",
+  3678957: "International Conference on Multimodal Interaction, 2024", 888251: "ACM SIGPLAN International Conference on Principles and Practice of Declarative Programming, 2003", 343048: "Annual Conference on Innovation and Technology in Computer Science Education, 2000",
+  968363: "Eye Tracking Research and Applications, 2004", 1973009: "Great Lakes Symposium on VLSI, 2011", 3625468: "ACM Multimedia Systems Conference, 2024", 3688351: "ACM International Systems and Storage Conference, 2024", 2725494: "Foundations of Genetic Algorithms, 2015",
+  800056: "ACM SIGCOMM Conference, 1984"
 };
 for (const [doi, title] of need("acm").rows) {
   const id = (/^10\.1145\/(\d+)$/.exec(doi) || [])[1], t = text(title);
   if (!id || !t) continue;
-  if (ranked(t) && !NOT[id]) out.acm[id] = t; else out.acmOther.push(+id);
+  // (the older titles end in the event's sign, which is not always its acronym: "… symposium on Computational geometry - SCG '87")
+  const line = MEANT[id] || (ranked(t) ? t : beside(t) ? "" : [t.replace(/\s+-\s+[^-]*['’]\d{2,4}$/, "")].find(ranked));
+  if (NOT[id] || line === "") out.acmBeside.push(+id); else if (line) out.acm[id] = line; else out.acmOther.push(+id);
 }
 // …and the issues of its journals, numbered from the same row: every article's DOI begins with its issue's (10.1145/3386569.3392400 is of the Transactions on Graphics)
 for (const [id, title] of read("acm-journals") ? need("acm-journals").rows : []) if (!out.acm[id]) { if (ranked(title)) out.acm[id] = title; else out.acmOther.push(+id); }
-out.acmOther.sort((a, b) => a - b);
+for (const k of ["acmBeside", "acmOther"]) out[k] = [...new Set(out[k])].sort((a, b) => a - b);
 
 // ---- Springer's volumes, by the number in the DOI. The title is the subject, the subtitle the event ("Multi-Agent Systems", "22nd European Conference, EUMAS 2025, …"), so the two are read as one
 // line, and what it says counts. Where it says nothing, one half does only when it names the event itself: a title with the event's word in it ("6th Conference on Automated Deduction"),
 // a subtitle that has the conference's whole name ("33rd European MPI Users' Group Meeting, …"). Any other title alone is a subject or a journal's name ("Supercomputing", "Computer Networks").
 const EVENT = /\b(?:conference|symposium|workshop|congress|meeting|colloquium)\b|\b[A-Z][A-Za-z&-]*[A-Z][A-Za-z]*[ '’-]*\d{2,4}\b/i;
 const named = (t) => { const m = resolver.resolve(t); return !m.refused && [m.ccf, m.core].some((b) => b && b.kind !== "J" && b.rule === "name"); };
+const BESIDE = new Set(["978-3-031-80139-6", "3-540-60793-5"]);          // (ICPR 2024's volume of competitions; the invited sessions of ACCV 1995)
 const springer = Array.from({ length: 8 }, (_, i) => need("springer-" + i).rows).flat();
 // A volume whose record has its title alone: "Business Process Management", "Information Security and Privacy". The title is no evidence by itself — "Pattern Recognition" is also a journal, "Financial
 // Cryptography and Data Security" also the title of the workshops' volume — but the same title in other years, with its subtitle, says whose it is: where every one of those is the same venue's main
@@ -71,7 +85,8 @@ for (const [doi, title, subtitle] of springer) {
   const id = doi.replace(/^10\.1007\//, ""), a = text(title), b = text(subtitle);
   if (!links.bookNumber(id)) continue;
   const line = b ? `${a}: ${b}` : a;
-  if (beside(line)) { if ([line, a, b].some((t) => t && ranked(t)) || resolver.resolve(a).refused) out.books[id] = line; }
+  if (BESIDE.has(id)) out.books[id] = "Workshop: " + line;
+  else if (beside(line)) { if ([line, a, b].some((t) => t && ranked(t)) || resolver.resolve(a).refused) out.books[id] = line; }
   else if (!b && !EVENT.test(a)) { const v = sameTitle(a); if (v) out.books[id] = v; }
   else if (ranked(line) && !journal(line)) out.books[id] = line;
   else if (b && /\b(?:conference|symposium|workshop)\b/i.test(a) && named(a)) out.books[id] = a;
@@ -88,6 +103,7 @@ for (const [id, title] of [0, 1].flatMap((i) => need("siam-" + i).rows)) { const
   const byName = new Map(), nameKey = (s) => titleKey(s.replace(/^the /i, "")) + (/\(\d{4}\)$/.exec(s) || [""])[0];
   for (const [t, papers, issn] of JSON.parse(fs.readFileSync(path.join(root, ".cache", "journals.json"), "utf8"))) if (t && issn && papers >= 100 && !((byName.get(nameKey(t)) || [])[0] >= papers)) byName.set(nameKey(t), [papers, issn]);
   const largest = new Set([...byName.values()].map(([, issn]) => issn));
+  const sampled = (read("sample") || []).filter((w) => w.type === "journal-article" && w.ct[0]).map((w) => [links.codeIn(w.doi), text(w.ct[0])]).filter(([c]) => c);
   const claims = new Map();          // "kind|value" → Map(journal → share)
   for (const [name, items] of Object.entries(need("journals"))) {
     const listed = items.filter(([, ct]) => { return isOf(text(ct), name); });
@@ -99,13 +115,17 @@ for (const [id, title] of [0, 1].flatMap((i) => need("siam-" + i).rows)) { const
     const own = listed.filter(([, , issn]) => !issn.length || issn.some((s) => issns.has(s)));
     if (own.length < 3) continue;
     const seen = new Map();
-    for (const [doi, , issn] of own) {
-      const d = doi.toLowerCase(), m = /^10\.(?:1007|1186|1140|1057)\/s(\d{5})(?:-|\d{7}$)/.exec(d), c = links.codeIn(d), own = links.issnIn(d);          // (what lib/links.js reads out of a DOI)
+    for (const [doi, , issn, url] of own) {
+      const d = doi.toLowerCase(), m = /^10\.(?:1007|1186|1140|1057)\/s(\d{5})(?:-|\d{7}$)/.exec(d), c = links.codeIn(d), inDoi = links.issnIn(d);          // (what lib/links.js reads out of a DOI)
       if (m) seen.set("springerJournals|" + m[1], (seen.get("springerJournals|" + m[1]) || 0) + 1);
-      else if (c && !/^10\.(?:1109|1145|1007|1137\/[a-z]|1038\/sj|3724\/sp|1186\/preaccept|1371\/image|3390)/.test(c)) seen.set("codes|" + c, (seen.get("codes|" + c) || 0) + 1);
+      else if (c && !/^10\.(?:1109|1145|1007|1137\/[a-z]|1016|1038\/sj|3724\/sp|1186\/preaccept|1371\/image|3390)/.test(c)) seen.set("codes|" + c, (seen.get("codes|" + c) || 0) + 1);
       // (a journal's former ISSN stands in the DOIs of its older papers, whatever the record says: 0376-5075, Computer Networks until 1984)
-      const former = own && own.slice(0, 4) + "-" + own.slice(4);
-      if (former && !issn.includes(former)) seen.set("issn|" + former, (seen.get("issn|" + former) || 0) + 1);
+      // (Elsevier's address has it too: …/pii/S1567832614000046 is of the Journal of Logical and Algebraic Methods in Programming, whose former ISSN is 1567-8326)
+      const inUrl = (/\/pii\/S?(\d{7}[\dX])\d/i.exec(url || "") || [])[1];
+      for (const x of new Set([inDoi, inUrl && links.isIssn(inUrl) ? inUrl.toUpperCase() : ""])) {
+        const s = x && x.slice(0, 4) + "-" + x.slice(4);
+        if (s && !issn.includes(s)) seen.set("issn|" + s, (seen.get("issn|" + s) || 0) + 1);
+      }
       for (const s of issn) seen.set("issn|" + s.toUpperCase(), (seen.get("issn|" + s.toUpperCase()) || 0) + 1);
     }
     for (const [k, n] of seen) { if (!claims.has(k)) claims.set(k, new Map()); claims.get(k).set(name, n / own.length); }
@@ -115,6 +135,8 @@ for (const [id, title] of [0, 1].flatMap((i) => need("siam-" + i).rows)) { const
     // (a publisher changes its codes over the years: a few papers of the sample are enough where no other listed journal has the pattern — it is that journal's, for a part of its papers; the prefixes that
     // many journals share are left out above)
     if (by.size > 1 || top[1] < 0.015) { if (by.size > 1) console.error("two journals:", k, [...by.keys()].join(" / ")); continue; }
+    // (…and no other journal at all, as far as the random sample knows: 10.1016/j.jss is the Journal of Systems and Software's and the Journal of Surgical Research's)
+    if (kind === "codes" && sampled.some(([c, t]) => c === value && !isOf(t, top[0]))) { console.error("another journal has it:", value, sampled.find(([c, t]) => c === value && !isOf(t, top[0]))[1]); continue; }
     out[kind][value] = top[0];
   }
   out.codes["10.14778"] = "Proceedings of the VLDB Endowment";
@@ -126,6 +148,7 @@ const OTHER = {
   "N07-4": "Human Language Technologies: Demonstrations",                                   // (NAACL 2007's system demonstrations, under the conference's own title)
   "W03-04": "Conference on Computational Natural Language Learning (CoNLL), 2003",          // ("Proceedings of the Seventh Conference on Natural Language Learning at HLT-NAACL 2003")
   "C88-1": "International Conference on Computational Linguistics, 1988", "C88-2": "International Conference on Computational Linguistics, 1988",          // ("Coling Budapest 1988 Volume 1: International …")
+  "P11-2": "Annual Meeting of the Association for Computational Linguistics, 2011 (Short Papers)",          // (it has the main volume's title)
   "W14-50": null                                                                            // (a joint session of INLG and SIGDIAL)
 };
 const pages = fs.readdirSync(path.join(root, ".cache", "pages")).filter((f) => f.endsWith(".html")).map((f) => fs.readFileSync(path.join(root, ".cache", "pages", f), "utf8"));
@@ -180,6 +203,6 @@ if (process.argv.includes("--odd")) {
 const sorted = (o) => Object.fromEntries(Object.entries(o).sort((a, b) => a[0].localeCompare(b[0], "en", { numeric: true })));
 for (const k of ["acm", "books", "springerJournals", "issn", "pmlr", "codes", "ieee", "acmPapers", "papers"]) out[k] = sorted(out[k]);
 // (one volume a line, so that a change can be read)
-const body = Object.entries(out).map(([k, v]) => `${JSON.stringify(k)}: ` + (k === "meta" || k === "acmOther" ? JSON.stringify(v) : Array.isArray(v) ? `[\n${v.map((r) => JSON.stringify(r)).join(",\n")}\n]` : `{\n${Object.entries(v).map(([a, b]) => `${JSON.stringify(a)}: ${JSON.stringify(b)}`).join(",\n")}\n}`)).join(",\n");
+const body = Object.entries(out).map(([k, v]) => `${JSON.stringify(k)}: ` + (k === "meta" || k === "acmBeside" || k === "acmOther" ? JSON.stringify(v) : Array.isArray(v) ? `[\n${v.map((r) => JSON.stringify(r)).join(",\n")}\n]` : `{\n${Object.entries(v).map(([a, b]) => `${JSON.stringify(a)}: ${JSON.stringify(b)}`).join(",\n")}\n}`)).join(",\n");
 fs.writeFileSync(path.join(root, "data", "links-2026.json"), `{\n${body}\n}\n`);
 console.log(Object.fromEntries(Object.entries(out).filter(([k]) => k !== "meta").map(([k, v]) => [k, Array.isArray(v) ? v.length : Object.keys(v).length])));

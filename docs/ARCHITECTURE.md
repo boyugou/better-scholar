@@ -461,7 +461,7 @@ where Scholar cuts a result, a quarter to a half of the badges the matcher finds
 2. **The address of the paper** (`lib/links.js`). Many addresses name the volume: `dl.acm.org/doi/10.1145/3318464.3386134` is a paper of volume 3318464, `aclanthology.org/2020.acl-main.5` one of ACL's
    main volume, `sciencedirect.com/…/pii/S0004370218305988` one of the journal with the ISSN 0004-3702. `data/links.js` is a table of such numbers, made from the publishers' own titles of the volumes, which
    `scripts/build-data.mjs` reads with the matcher of the day; a few sites name the venue in the path (`SITES`). Volumes known to be something else, a conference's workshops or its companion, are in the table too
-   and keep a rank away. Every journal of the CCF list is there with its ISSNs, and Springer's with their codes, so an address with another ISSN or code says that neither list has the journal, and its cut line offers no button. No address is opened.
+   and keep a rank away. The ACM's other volumes are there by number as volumes of no listed venue: a cut line gets no button for them, and a whole line still says what it says. The journals of the CCF list are there with their ISSNs (former ones too, as far as their papers' numbers show them), and Springer's with their codes, so an address with another ISSN or code says that neither list has the journal, and its cut line offers no button. No address is opened.
 3. **Scholar's citation of the paper**, the text of its *Cite* window, whose MLA line has the whole venue name in italics. It is requested only when the person presses *Find rank* on a result, or *Find ranks* over the
    list (one after another, 1 to 1.6 s apart, an end at the first CAPTCHA, error or *Cancel*), and read from the screen without a request when they open *Cite* themselves, if the window's links have the result's id (without links: if its title is the result's and the text is not the one that stood there before). *Cancel* and either switch set to off end the run at once (`end`); the pause is counted from the last request, so a new run asks no faster.
 
@@ -515,8 +515,9 @@ that is all of them (`complete`), the three summaries (CCF, CORE, by role only),
 the papers ranked by the person's own mappings — numbers and names, no paper. A profile still loading has no content script yet, and
 one that is starting answers `{ ok: false, error: "starting" }` until its calls exist: the popup says *Reading…* and asks again, for
 ten seconds at most, while the tab loads (`chrome.tabs.get(id).status`). What to draw is read from the settings by the popup itself (`B.store.loadPrefs()`), so it obeys the
-same switches, order and names as the panel. A copy button asks for `export` and copies the text (with its HTML, or for *Copy as image* the `png` the page drew); CSV is saved as a file. A tab that
-is not a profile gets no answer, and the popup offers *Open my profile* and Google Scholar, and lists the tracked profiles; right after an install or update
+same switches, order and names as the panel. A copy button asks for `export` and copies the text (with its HTML, or for *Copy as image* the `png` the page drew); CSV is saved as a file. A page of search
+results, of Scholar Metrics or of one paper answers `{ ok: false, page: "results" | "pages" }`, and the popup shows the settings' switches for what the extension draws there; it saves a change itself, and the page follows at once. Any other tab
+gives no answer, and the popup offers *Open my profile* and Google Scholar, and lists the tracked profiles; right after an install or update
 (`reloadHint`) it says that a profile already open needs a reload. It says when not all papers are loaded, and when the paper
 copies are only the papers the page's filters show.
 
@@ -634,7 +635,7 @@ Six buttons put a second flavour on the clipboard: *Copy as table* (`summaryHtml
 
 | Area | Key | What | Written by |
 |---|---|---|---|
-| `chrome.storage.sync` | `prefs` | The settings (`SETTINGS`) that differ from the defaults (`prefs.compact`), names and orders included: under 7 KB with every name and search at its longest (a test); the item limit is 8 KB, counted as Chrome counts it (`sizeOf`: a `<` is six bytes), and a record over it is not written, not retried, and the page says so | the settings page only |
+| `chrome.storage.sync` | `prefs` | The settings (`SETTINGS`) that differ from the defaults (`prefs.compact`), names and orders included: under 7 KB with every name and search at its longest (a test); the item limit is 8 KB, counted as Chrome counts it (`sizeOf`: a `<` is six bytes), and a record over it is not written, not retried, and the page says so | the settings page; the toolbar popup for the switches it shows |
 | `chrome.storage.sync` | `variants` | `{ profileId: [spellings] }`, at most 8 per profile, 40 profiles | the Scholar page |
 | `chrome.storage.sync` | `mine` | the person's venue mappings `[{ text, list, name, kind }]`, as many as fit 8 KB (about fifty; the page says when the oldest go) | the settings page |
 | `chrome.storage.local` | `ui` | `{ collapsed, source, formats, period }` | the Scholar page only |

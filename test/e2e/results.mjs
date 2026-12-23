@@ -324,6 +324,11 @@ checks: try {
   assert.equal(await p.locator(".rr-chips, .rr-results-bar").count(), 0);
   assert.equal(await popup.locator('.sw[data-pref="results.ask"]').isDisabled(), true, "no button without chips");
   await popup.locator('.sw[data-pref="results.show"]').click(); await p.locator(".rr-chips").first().waitFor();
+  // (two switches in the same moment: both changes are kept)
+  await popup.evaluate(() => { for (const k of ["results.ask", "results.show"]) document.querySelector(`.sw[data-pref="${k}"]`).click(); });
+  for (let i = 0; i < 50 && await p.locator(".rr-chips, .rr-results-bar").count(); i++) await p.waitForTimeout(100);
+  assert.deepEqual(await sw.evaluate(async () => (await chrome.storage.sync.get("prefs")).prefs.results), { ask: false, show: false });
+  await setPrefs({}); await p.locator(".rr-chips").first().waitFor();
   assert.deepEqual(await overPage("/citations?view_op=top_venues&hl=en&vq=eng"), [["Chips in Scholar Metrics and on a paper's page", true, false]]);
   await popup.close();
   ok("the toolbar popup has the switches of these pages");
