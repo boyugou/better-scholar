@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ पेपर जिनमें दो लेखक प्रोफ़ाइल स्वामी हो सकते हैं",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 पेपर जिसमें दो लेखक प्रोफ़ाइल स्वामी हो सकते हैं"
+  },
   "coverAbsentOne": {
     "message": "1 पेपर जिसकी लेखक सूची में प्रोफ़ाइल स्वामी का नाम नहीं है"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "सेटिंग्स"
   },
+  "trackOn": {
+    "message": "इस प्रोफ़ाइल के बदलावों पर नज़र रखें"
+  },
+  "trackOff": {
+    "message": "इस प्रोफ़ाइल पर नज़र रखना बंद करें"
+  },
+  "trackHint": {
+    "message": "उद्धरणों की संख्या इसी डिवाइस पर रखता है, और किसी और दिन दोबारा आने पर दिखाता है कि क्या बदला।"
+  },
+  "trackStopped": {
+    "message": "अब इस पर नज़र नहीं रखी जा रही। इसका रिकॉर्ड मिटा दिया गया है।"
+  },
+  "trackFailed": {
+    "message": "Chrome रिकॉर्ड सहेज नहीं सका।"
+  },
+  "undo": {
+    "message": "पूर्ववत करें"
+  },
+  "changesTitle": {
+    "message": "बदलाव"
+  },
+  "changesNew": {
+    "message": "नए पेपर"
+  },
+  "changesSince": {
+    "message": "$N1$ से तुलना",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "$N1$ से कोई बदलाव नहीं",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "आज का रिकॉर्ड सहेजा गया। क्या बदला, यह देखने के लिए किसी और दिन दोबारा आएँ।"
+  },
+  "changesPartial": {
+    "message": "पूरी सूची लोड होने पर यह विज़िट सहेजी जाएगी।"
+  },
+  "periodVisit": {
+    "message": "पिछली विज़िट"
+  },
+  "periodMonth": {
+    "message": "30 दिन"
+  },
+  "periodYear": {
+    "message": "1 साल"
+  },
+  "chipNew": {
+    "message": "नया"
+  },
   "optHeading": {
     "message": "सेटिंग्स"
+  },
+  "navPapers": {
+    "message": "पेपर"
+  },
+  "navPanel": {
+    "message": "पैनल"
+  },
+  "navPage": {
+    "message": "Scholar पेज"
+  },
+  "navTools": {
+    "message": "टूल और डेटा"
   },
   "optPreviewTitle": {
     "message": "पूर्वावलोकन"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "कॉपी और निर्यात"
+  },
+  "optChangesTitle": {
+    "message": "नज़र रखी जा रही प्रोफ़ाइलों के बदलाव"
+  },
+  "optChangesHint": {
+    "message": "किसी प्रोफ़ाइल पर नज़र रखने के लिए पैनल की शीर्षक पट्टी का सितारा दबाएँ। किसी और दिन दोबारा आने पर पैनल दिखाता है कि क्या बदला।"
+  },
+  "optRowChanges": {
+    "message": "हर पेपर के बदलाव"
+  },
+  "optRowChangesHint": {
+    "message": "उद्धरण संख्या के नीचे +3, और नए पेपर पर “नया”।"
   },
   "optCopyHint": {
     "message": "चुनें कि कौन-से बटन दिखाए गए पेपर या सारांश को टेक्स्ट के रूप में कॉपी या सहेजते हैं। पैनल और टूलबार पॉपअप में वही बटन होते हैं; कोई भी चालू न हो, तो कॉपी की पंक्ति नहीं दिखती।"
@@ -466,6 +559,23 @@
   },
   "optDataTitle": {
     "message": "सहेजा गया डेटा"
+  },
+  "optTracked": {
+    "message": "नज़र रखी जा रही प्रोफ़ाइलें"
+  },
+  "optTrackedNone": {
+    "message": "अभी कोई नहीं। नज़र रखने के लिए किसी प्रोफ़ाइल पर सितारा दबाएँ।"
+  },
+  "optTrackedSeen": {
+    "message": "पिछली विज़िट: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "नज़र रखना बंद करें"
   },
   "optClearCache": {
     "message": "सहेजे गए पेपर विवरण साफ़ करें"
@@ -545,6 +655,9 @@
   },
   "exportCsv": {
     "message": "CSV निर्यात करें"
+  },
+  "copyMore": {
+    "message": "अन्य फ़ॉर्मैट"
   },
   "copyEmpty": {
     "message": "कॉपी करने को कुछ नहीं"
@@ -1014,6 +1127,9 @@
   },
   "optHeadSettings": {
     "message": "सेटिंग्स बटन"
+  },
+  "optHeadTrack": {
+    "message": "प्रोफ़ाइल पर नज़र रखने का सितारा"
   },
   "optHeadFold": {
     "message": "समेटने का बटन"

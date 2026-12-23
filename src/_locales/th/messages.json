@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ เรื่องที่มีผู้เขียนสองคนซึ่งอาจเป็นเจ้าของโปรไฟล์",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 เรื่องที่มีผู้เขียนสองคนซึ่งอาจเป็นเจ้าของโปรไฟล์"
+  },
   "coverAbsentOne": {
     "message": "1 เรื่องที่ไม่มีชื่อเจ้าของโปรไฟล์ในรายชื่อผู้เขียน"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "การตั้งค่า"
   },
+  "trackOn": {
+    "message": "ติดตามการเปลี่ยนแปลงของโปรไฟล์นี้"
+  },
+  "trackOff": {
+    "message": "เลิกติดตามโปรไฟล์นี้"
+  },
+  "trackHint": {
+    "message": "เก็บจำนวนการอ้างอิงไว้ในอุปกรณ์นี้ และแสดงสิ่งที่เปลี่ยนไปเมื่อคุณกลับมาในวันอื่น"
+  },
+  "trackStopped": {
+    "message": "เลิกติดตามแล้ว และลบบันทึกแล้ว"
+  },
+  "trackFailed": {
+    "message": "Chrome บันทึกข้อมูลไม่ได้"
+  },
+  "undo": {
+    "message": "เลิกทำ"
+  },
+  "changesTitle": {
+    "message": "การเปลี่ยนแปลง"
+  },
+  "changesNew": {
+    "message": "งานวิจัยใหม่"
+  },
+  "changesSince": {
+    "message": "เทียบกับ $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "ไม่มีการเปลี่ยนแปลงตั้งแต่ $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "บันทึกของวันนี้แล้ว กลับมาในวันอื่นเพื่อดูสิ่งที่เปลี่ยนไป"
+  },
+  "changesPartial": {
+    "message": "การเข้าชมครั้งนี้จะบันทึกเมื่อโหลดรายการครบแล้ว"
+  },
+  "periodVisit": {
+    "message": "ครั้งก่อน"
+  },
+  "periodMonth": {
+    "message": "30 วัน"
+  },
+  "periodYear": {
+    "message": "1 ปี"
+  },
+  "chipNew": {
+    "message": "ใหม่"
+  },
   "optHeading": {
     "message": "การตั้งค่า"
+  },
+  "navPapers": {
+    "message": "งานวิจัย"
+  },
+  "navPanel": {
+    "message": "แผง"
+  },
+  "navPage": {
+    "message": "หน้า Scholar"
+  },
+  "navTools": {
+    "message": "เครื่องมือและข้อมูล"
   },
   "optPreviewTitle": {
     "message": "ตัวอย่าง"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "คัดลอกและส่งออก"
+  },
+  "optChangesTitle": {
+    "message": "การเปลี่ยนแปลงของโปรไฟล์ที่ติดตาม"
+  },
+  "optChangesHint": {
+    "message": "กดดาวบนแถบชื่อของแผงเพื่อติดตามโปรไฟล์ เมื่อคุณกลับมาในวันอื่น แผงจะแสดงสิ่งที่เปลี่ยนไป"
+  },
+  "optRowChanges": {
+    "message": "การเปลี่ยนแปลงของแต่ละงานวิจัย"
+  },
+  "optRowChangesHint": {
+    "message": "+3 ใต้จำนวนการอ้างอิง และ “ใหม่” ที่งานวิจัยใหม่"
   },
   "optCopyHint": {
     "message": "ปุ่มใดบ้างที่คัดลอกหรือบันทึกงานวิจัยที่แสดงอยู่ หรือสรุป เป็นข้อความ แผงและป๊อปอัปบนแถบเครื่องมือมีปุ่มชุดเดียวกัน หากไม่เปิดปุ่มใดเลย ก็จะไม่มีแถวคัดลอก"
@@ -466,6 +559,23 @@
   },
   "optDataTitle": {
     "message": "ข้อมูลที่บันทึกไว้"
+  },
+  "optTracked": {
+    "message": "โปรไฟล์ที่ติดตาม"
+  },
+  "optTrackedNone": {
+    "message": "ยังไม่มี กดดาวบนโปรไฟล์เพื่อติดตาม"
+  },
+  "optTrackedSeen": {
+    "message": "ครั้งก่อน: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "เลิกติดตาม"
   },
   "optClearCache": {
     "message": "ล้างรายละเอียดงานวิจัยที่บันทึกไว้"
@@ -545,6 +655,9 @@
   },
   "exportCsv": {
     "message": "ส่งออก CSV"
+  },
+  "copyMore": {
+    "message": "รูปแบบอื่น"
   },
   "copyEmpty": {
     "message": "ไม่มีอะไรให้คัดลอก"
@@ -1014,6 +1127,9 @@
   },
   "optHeadSettings": {
     "message": "ปุ่มการตั้งค่า"
+  },
+  "optHeadTrack": {
+    "message": "ดาวสำหรับติดตามโปรไฟล์"
   },
   "optHeadFold": {
     "message": "ปุ่มย่อ"

@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ cikk, amelynél két szerző is lehet a profil tulajdonosa",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 cikk, amelynél két szerző is lehet a profil tulajdonosa"
+  },
   "coverAbsentOne": {
     "message": "1 cikk, amelynek szerzői listájában nincs ott a profil tulajdonosának neve"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Beállítások"
   },
+  "trackOn": {
+    "message": "A profil változásainak követése"
+  },
+  "trackOff": {
+    "message": "A profil követésének leállítása"
+  },
+  "trackHint": {
+    "message": "Ezen az eszközön tárolja a hivatkozások számát, és megmutatja, mi változott, ha egy későbbi napon visszatérsz."
+  },
+  "trackStopped": {
+    "message": "A követés leállt, a mentett adatok törölve."
+  },
+  "trackFailed": {
+    "message": "A Chrome nem tudta menteni az adatokat."
+  },
+  "undo": {
+    "message": "Visszavonás"
+  },
+  "changesTitle": {
+    "message": "Változások"
+  },
+  "changesNew": {
+    "message": "Új cikkek"
+  },
+  "changesSince": {
+    "message": "Az összehasonlítás napja: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Nincs változás. Az összehasonlítás napja: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Ma mentve. Térj vissza egy későbbi napon, és látod, mi változott."
+  },
+  "changesPartial": {
+    "message": "Ez a látogatás akkor mentődik, amikor a teljes lista betöltődött."
+  },
+  "periodVisit": {
+    "message": "Legutóbb"
+  },
+  "periodMonth": {
+    "message": "30 nap"
+  },
+  "periodYear": {
+    "message": "1 év"
+  },
+  "chipNew": {
+    "message": "Új"
+  },
   "optHeading": {
     "message": "Beállítások"
+  },
+  "navPapers": {
+    "message": "Cikkek"
+  },
+  "navPanel": {
+    "message": "Panel"
+  },
+  "navPage": {
+    "message": "Scholar-oldal"
+  },
+  "navTools": {
+    "message": "Eszközök és adatok"
   },
   "optPreviewTitle": {
     "message": "Előnézet"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Másolás és exportálás"
+  },
+  "optChangesTitle": {
+    "message": "Változások a követett profilokban"
+  },
+  "optChangesHint": {
+    "message": "A panel címsorában lévő csillaggal követhetsz egy profilt. Ha egy későbbi napon visszatérsz, a panel megmutatja, mi változott."
+  },
+  "optRowChanges": {
+    "message": "Változások minden cikknél"
+  },
+  "optRowChangesHint": {
+    "message": "+3 a hivatkozások száma alatt, és „Új” az új cikkeknél."
   },
   "optCopyHint": {
     "message": "Válaszd ki, mely gombok másolják vagy mentik szövegként a megjelenített cikkeket vagy az összesítést. A panel és az eszköztár felugró ablaka ugyanezeket kínálja; ha egyik sincs bekapcsolva, a másolósor nem látszik."
@@ -466,6 +559,23 @@
   },
   "optDataTitle": {
     "message": "Mentett adatok"
+  },
+  "optTracked": {
+    "message": "Követett profilok"
+  },
+  "optTrackedNone": {
+    "message": "Még nincs. Egy profilt a csillagjával követhetsz."
+  },
+  "optTrackedSeen": {
+    "message": "Legutóbbi látogatás: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Követés leállítása"
   },
   "optClearCache": {
     "message": "A cikkek mentett részleteinek törlése"
@@ -545,6 +655,9 @@
   },
   "exportCsv": {
     "message": "CSV exportálása"
+  },
+  "copyMore": {
+    "message": "Más formátumok"
   },
   "copyEmpty": {
     "message": "Nincs mit másolni"
@@ -1014,6 +1127,9 @@
   },
   "optHeadSettings": {
     "message": "Beállítások gomb"
+  },
+  "optHeadTrack": {
+    "message": "Csillag a profil követéséhez"
   },
   "optHeadFold": {
     "message": "Összecsukás gomb"

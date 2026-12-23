@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ articles où deux auteurs pourraient être le titulaire du profil",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 article où deux auteurs pourraient être le titulaire du profil"
+  },
   "coverAbsentOne": {
     "message": "1 article où le nom du titulaire du profil ne figure pas dans la liste des auteurs"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Réglages"
   },
+  "trackOn": {
+    "message": "Suivre les changements de ce profil"
+  },
+  "trackOff": {
+    "message": "Ne plus suivre ce profil"
+  },
+  "trackHint": {
+    "message": "Garde ses nombres de citations sur cet appareil et montre ce qui a changé quand vous revenez un autre jour."
+  },
+  "trackStopped": {
+    "message": "Ce profil n’est plus suivi. Son historique est supprimé."
+  },
+  "trackFailed": {
+    "message": "Chrome n’a pas pu enregistrer l’historique."
+  },
+  "undo": {
+    "message": "Annuler"
+  },
+  "changesTitle": {
+    "message": "Changements"
+  },
+  "changesNew": {
+    "message": "Nouveaux articles"
+  },
+  "changesSince": {
+    "message": "Par rapport au $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Aucun changement depuis le $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Enregistré aujourd’hui. Revenez un autre jour pour voir ce qui a changé."
+  },
+  "changesPartial": {
+    "message": "Cette visite est enregistrée une fois toute la liste chargée."
+  },
+  "periodVisit": {
+    "message": "Dernière visite"
+  },
+  "periodMonth": {
+    "message": "30 jours"
+  },
+  "periodYear": {
+    "message": "1 an"
+  },
+  "chipNew": {
+    "message": "Nouveau"
+  },
   "optHeading": {
     "message": "Réglages"
+  },
+  "navPapers": {
+    "message": "Articles"
+  },
+  "navPanel": {
+    "message": "Panneau"
+  },
+  "navPage": {
+    "message": "Page Scholar"
+  },
+  "navTools": {
+    "message": "Outils et données"
   },
   "optPreviewTitle": {
     "message": "Aperçu"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Copier et exporter"
+  },
+  "optChangesTitle": {
+    "message": "Changements des profils suivis"
+  },
+  "optChangesHint": {
+    "message": "L’étoile dans la barre de titre du panneau permet de suivre un profil. Quand vous y revenez un autre jour, le panneau montre ce qui a changé."
+  },
+  "optRowChanges": {
+    "message": "Changements sur chaque article"
+  },
+  "optRowChangesHint": {
+    "message": "+3 sous le nombre de citations, et « Nouveau » sur un nouvel article."
   },
   "optCopyHint": {
     "message": "Choisissez les boutons qui copient ou enregistrent les articles affichés, ou le récapitulatif, en texte. Le panneau et la fenêtre de la barre d’outils proposent les mêmes ; sans aucun bouton activé, il n’y a pas de ligne de copie."
@@ -466,6 +559,23 @@
   },
   "optDataTitle": {
     "message": "Données enregistrées"
+  },
+  "optTracked": {
+    "message": "Profils suivis"
+  },
+  "optTrackedNone": {
+    "message": "Aucun pour l’instant. Appuyez sur l’étoile d’un profil pour le suivre."
+  },
+  "optTrackedSeen": {
+    "message": "Dernière visite : $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Ne plus suivre"
   },
   "optClearCache": {
     "message": "Effacer les détails d’articles enregistrés"
@@ -545,6 +655,9 @@
   },
   "exportCsv": {
     "message": "Exporter CSV"
+  },
+  "copyMore": {
+    "message": "Autres formats"
   },
   "copyEmpty": {
     "message": "Rien à copier"
@@ -1014,6 +1127,9 @@
   },
   "optHeadSettings": {
     "message": "Bouton Réglages"
+  },
+  "optHeadTrack": {
+    "message": "Étoile pour suivre un profil"
   },
   "optHeadFold": {
     "message": "Bouton Replier"

@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ artiklar där två författare kan vara profilägaren",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 artikel där två författare kan vara profilägaren"
+  },
   "coverAbsentOne": {
     "message": "1 artikel där profilägarens namn inte finns i författarlistan"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Inställningar"
   },
+  "trackOn": {
+    "message": "Följ ändringar i den här profilen"
+  },
+  "trackOff": {
+    "message": "Sluta följa den här profilen"
+  },
+  "trackHint": {
+    "message": "Sparar antalet citeringar på den här enheten och visar vad som har ändrats när du kommer tillbaka en senare dag."
+  },
+  "trackStopped": {
+    "message": "Följs inte längre. De sparade uppgifterna är borttagna."
+  },
+  "trackFailed": {
+    "message": "Chrome kunde inte spara uppgifterna."
+  },
+  "undo": {
+    "message": "Ångra"
+  },
+  "changesTitle": {
+    "message": "Ändringar"
+  },
+  "changesNew": {
+    "message": "Nya artiklar"
+  },
+  "changesSince": {
+    "message": "Jämfört med $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Inga ändringar sedan $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Sparat i dag. Kom tillbaka en senare dag för att se vad som har ändrats."
+  },
+  "changesPartial": {
+    "message": "Det här besöket sparas när hela listan har lästs in."
+  },
+  "periodVisit": {
+    "message": "Senaste besöket"
+  },
+  "periodMonth": {
+    "message": "30 dagar"
+  },
+  "periodYear": {
+    "message": "1 år"
+  },
+  "chipNew": {
+    "message": "Ny"
+  },
   "optHeading": {
     "message": "Inställningar"
+  },
+  "navPapers": {
+    "message": "Artiklar"
+  },
+  "navPanel": {
+    "message": "Panel"
+  },
+  "navPage": {
+    "message": "Scholar-sidan"
+  },
+  "navTools": {
+    "message": "Verktyg och data"
   },
   "optPreviewTitle": {
     "message": "Förhandsvisning"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Kopiera och exportera"
+  },
+  "optChangesTitle": {
+    "message": "Ändringar i profiler du följer"
+  },
+  "optChangesHint": {
+    "message": "Tryck på stjärnan i panelens namnlist för att följa en profil. När du kommer tillbaka en senare dag visar panelen vad som har ändrats."
+  },
+  "optRowChanges": {
+    "message": "Ändringar på varje artikel"
+  },
+  "optRowChangesHint": {
+    "message": "+3 under antalet citeringar och ”Ny” på en ny artikel."
   },
   "optCopyHint": {
     "message": "Vilka knappar som kopierar eller sparar de visade artiklarna, eller sammanfattningen, som text. Panelen och verktygsfältets popup-ruta har samma knappar; om ingen är påslagen finns ingen kopieringsrad."
@@ -466,6 +559,23 @@
   },
   "optDataTitle": {
     "message": "Sparad data"
+  },
+  "optTracked": {
+    "message": "Profiler du följer"
+  },
+  "optTrackedNone": {
+    "message": "Inga ännu. Tryck på stjärnan i en profil för att följa den."
+  },
+  "optTrackedSeen": {
+    "message": "Senaste besöket: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Sluta följa"
   },
   "optClearCache": {
     "message": "Rensa sparade artikeluppgifter"
@@ -545,6 +655,9 @@
   },
   "exportCsv": {
     "message": "Exportera CSV"
+  },
+  "copyMore": {
+    "message": "Andra format"
   },
   "copyEmpty": {
     "message": "Inget att kopiera"
@@ -1014,6 +1127,9 @@
   },
   "optHeadSettings": {
     "message": "Inställningsknapp"
+  },
+  "optHeadTrack": {
+    "message": "Stjärna för att följa en profil"
   },
   "optHeadFold": {
     "message": "Ihopfällningsknapp"

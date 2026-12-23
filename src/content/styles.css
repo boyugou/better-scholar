@@ -106,6 +106,11 @@ tr.rr-r-first .gs_gray, tr.rr-r-cofirst .gs_gray, tr.rr-r-second .gs_gray, tr.rr
 .rr-chip-mark-finalist { background: transparent; color: var(--rr-finalist-ink, #7a6a3a); border: 1px dashed color-mix(in srgb, var(--rr-finalist-edge, #d8c070) var(--look-fin, 100%), transparent); }
 .rr-chip-mark-finalist::before { -webkit-mask-image: var(--rr-star-o); mask-image: var(--rr-star-o); background: currentColor; }
 
+/* a tracked profile: the change of a paper's citation count under the count, and the chip of a paper that was not there (a green of 5:1 or more on every row tint) */
+.rr-delta { display: block; margin-top: 1px; font: 700 11px/1.3 Arial, sans-serif; color: #136c2e; font-variant-numeric: tabular-nums; }
+.rr-delta-down { color: #5f6368; }
+.rr-chip-new { background: color-mix(in srgb, color-mix(in srgb, #137333 var(--look-solid, 0%), #e6f4ea) var(--look-paint, 100%), transparent); color: color-mix(in srgb, #fff var(--look-solid, 0%), #136c2e); border-color: color-mix(in srgb, #a8d5b5 var(--look-edge, 100%), transparent); }
+
 .rr-name { font-weight: 700; border-radius: 3px; padding: 0 2px; margin-inline: -2px -1px; }   /* (the tint reaches past the name, the text keeps its place: no gap before the comma that follows) */
 .rr-name-first   { background: color-mix(in srgb, var(--rr-c-first, #1a73e8) 12%, transparent); color: color-mix(in srgb, var(--rr-c-first, #1a73e8) 62%, black); }
 .rr-name-cofirst { background: color-mix(in srgb, var(--rr-c-cofirst, #a142f4) 12%, transparent); color: color-mix(in srgb, var(--rr-c-cofirst, #a142f4) 62%, black); }
@@ -241,6 +246,12 @@ tr.rr-r-first .gs_gray, tr.rr-r-cofirst .gs_gray, tr.rr-r-second .gs_gray, tr.rr
 /* the settings button: a sliders icon (drawn with a mask so it takes the text colour) */
 #rr-panel { --rr-sliders: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 6h8.6M17.4 6H20M4 12h2.6M11.4 12H20M4 18h10.6M19.4 18H20'/%3E%3Ccircle cx='15' cy='6' r='2.4'/%3E%3Ccircle cx='9' cy='12' r='2.4'/%3E%3Ccircle cx='17' cy='18' r='2.4'/%3E%3C/svg%3E"); }
 #rr-panel .rr-ico-settings::before { content: ""; display: block; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--rr-sliders) center / contain no-repeat; mask: var(--rr-sliders) center / contain no-repeat; }
+/* the star that tracks the profile: an outline, filled while the profile is tracked */
+#rr-panel { --rr-track: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.200-.9z'/%3E%3C/svg%3E");
+  --rr-track-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.200-.9z'/%3E%3C/svg%3E"); }
+#rr-panel .rr-ico-track::before { content: ""; display: block; width: 15px; height: 15px; background: currentColor; -webkit-mask: var(--rr-track) center / contain no-repeat; mask: var(--rr-track) center / contain no-repeat; }
+#rr-panel .rr-ico-track[aria-pressed="true"] { color: var(--rr-accent); }
+#rr-panel .rr-ico-track[aria-pressed="true"]::before { -webkit-mask-image: var(--rr-track-on); mask-image: var(--rr-track-on); }
 /* the fold button: a chevron drawn like the settings icon (it points down when the panel is open, to the side it reads from when folded) */
 #rr-panel { --rr-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
 #rr-panel .rr-ico-caret::before { content: ""; display: block; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--rr-chevron) center / contain no-repeat; mask: var(--rr-chevron) center / contain no-repeat; transition: transform .15s; }
@@ -339,6 +350,9 @@ tr.rr-r-first .gs_gray, tr.rr-r-cofirst .gs_gray, tr.rr-r-second .gs_gray, tr.rr
   -webkit-mask-image: var(--rr-ico-check) !important; mask-image: var(--rr-ico-check) !important;
   opacity: 1;
 }
+#rr-panel .rr-copybar .rr-btn.rr-btn-more::before { content: none; }
+#rr-panel .rr-btn-more .rr-dd-caret { margin-block: -3px 0; margin-inline: 5px 2px; }
+#rr-panel .rr-btn-more[aria-expanded="true"] .rr-dd-caret { transform: rotate(-135deg); margin-top: 3px; }
 #rr-panel .rr-btn{ padding: 4px 12px; border: 1px solid #dadce0; border-radius: 7px; background: #fff; font-size: 12px; font-weight: 600; color: var(--rr-text); transition: background .15s, border-color .15s, box-shadow .15s; }
 #rr-panel .rr-btn:hover:not([disabled]){ background: #f8f9fa; border-color: #c4c7cc; box-shadow: 0 1px 2px rgba(60,64,67,.14); }
 #rr-panel .rr-btn:active:not([disabled]){ background: #f1f3f4; box-shadow: none; }
@@ -401,7 +415,13 @@ tr.rr-r-first .gs_gray, tr.rr-r-cofirst .gs_gray, tr.rr-r-second .gs_gray, tr.rr
 #rr-panel .rr-markrow { display: flex; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 4px; }
 #rr-panel .rr-markrow > .rr-lab { flex: 1; text-align: start; }
 #rr-panel .rr-markrow > b { font-variant-numeric: tabular-nums; }
-#rr-panel .rr-markrow:hover { background: #f1f3f4; }
+#rr-panel .rr-markrow:not(.rr-markrow-plain):hover { background: #f1f3f4; }
+/* what changed on a tracked profile: an arrow up or down, a plus, and the h-index's own row, which is no button */
+#rr-panel .rr-mi-up::before, #rr-panel .rr-mi-down::before { width: 9px; height: 8px; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: #137333; }
+#rr-panel .rr-mi-down::before { transform: rotate(180deg); background: var(--rr-faint); }
+#rr-panel .rr-mi-new::before { width: 9px; height: 9px; clip-path: polygon(38% 0, 62% 0, 62% 38%, 100% 38%, 100% 62%, 62% 62%, 62% 100%, 38% 100%, 38% 62%, 0 62%, 0 38%, 38% 38%); background: #137333; }
+#rr-panel .rr-mi-h::before { width: 5px; height: 5px; border-radius: 50%; opacity: .7; }
+#rr-panel .rr-changes .rr-markrows + .rr-faint { margin-top: 4px; }
 #rr-panel .rr-markrow[aria-pressed="true"] { background: #e8f0fe; box-shadow: inset 0 0 0 1px var(--rr-accent); }
 #rr-panel .rr-venues-more { margin-top: 6px; font-size: 11.5px; }
 #rr-panel [hidden] { display: none !important; }
@@ -465,9 +485,9 @@ html.rr-rows-none tr[class*="rr-r-"] > td:first-child { box-shadow: none !import
   /* the colour of a role is its identity, not decoration: the dots and the year bars keep it */
   #rr-panel .rr-dot, #rr-panel .rr-stack i { forced-color-adjust: none; }
   #rr-panel .rr-dot { outline: 1px solid ButtonText; }
-  #rr-panel .rr-filterbar, #rr-panel > .rr-warn { border: 1px solid CanvasText; }
+  #rr-panel .rr-filterbar, #rr-panel > .rr-warn, #rr-panel > .rr-notice { border: 1px solid CanvasText; }
   /* masks are drawn with a background colour, which the system would turn into the page colour: keep them in the text colour */
-  #rr-panel .rr-ico-settings::before, #rr-panel .rr-ico-caret::before, #rr-panel .rr-mi::before, .rr-chip-mark::before, .rr-chip-mark-award[data-mark="runner-up"]::before, #rr-panel [data-rr="absent"] > .rr-link::before { background-color: CanvasText; }
+  #rr-panel .rr-ico-settings::before, #rr-panel .rr-ico-track::before, #rr-panel .rr-ico-caret::before, #rr-panel .rr-mi::before, .rr-chip-mark::before, .rr-chip-mark-award[data-mark="runner-up"]::before, #rr-panel [data-rr="absent"] > .rr-link::before { background-color: CanvasText; }
   #rr-panel .rr-copybar .rr-btn::before { background-color: ButtonText; }
   #rr-panel input[type="checkbox"] { -webkit-appearance: auto; appearance: auto; width: 16px; height: 16px; border-radius: 0; background: Field; }
   #rr-panel input[type="checkbox"]::after { display: none; }
@@ -504,6 +524,9 @@ html.rr-rows-none tr[class*="rr-r-"] > td:first-child { box-shadow: none !import
 
 /* the warning that Scholar's layout changed: the first thing in the panel */
 #rr-panel > .rr-warn { margin: 0; padding: 8px 14px 8px 11px; border-radius: 0; border-bottom: 1px solid var(--rr-line); border-inline-start: 3px solid #f9ab00; }
+/* what happened to the record of a tracked profile (the star taken off, or a save refused), with Undo: seen in a folded panel too */
+#rr-panel > .rr-notice { padding: 8px 14px; background: #f8f9fa; color: var(--rr-muted); font-size: 12px; line-height: 1.4; border-bottom: 1px solid var(--rr-line); }
+#rr-panel.rr-collapsed > .rr-notice { border-top: 1px solid var(--rr-line); border-bottom: 0; }
 #rr-panel .rr-note-src { margin-top: 8px; }
 /* the papers whose position is not known come after the total and are not in it */
 #rr-panel .rr-matrix tfoot .rr-hiddenrow th, #rr-panel .rr-matrix tfoot .rr-hiddenrow td { border-top: 0; padding-top: 1px; color: var(--rr-muted); }

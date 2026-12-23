@@ -1121,6 +1121,19 @@ button.btn.danger:hover {
 .toc-bar.more-before .toc-prev, .toc-bar.more-after .toc-next { display: inline-flex; }
 @media (hover: none) { .toc-bar .toc-arrow { display: none; } }          /* (a touch screen swipes the strip) */
 
+/* the tracked profiles, in the saved data */
+.tracks { padding: 14px 20px; border-top: 1px solid var(--line); }
+.tracks .mine-title { margin-top: 0; }
+.track-items { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.track { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.track-what { min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.track-name { font-weight: 600; }
+.track .btn { flex: none; }
+
+/* a sample paper's citation count, in the preview */
+.preview td.pv-cites { width: 58px; text-align: right; vertical-align: top; }          /* (not `end`: the change under the count is a left-to-right box of its own, which has another end) */
+[dir="rtl"] .preview td.pv-cites { text-align: left; }
+
 /* one column: the section links scroll away with the settings, the preview holds the top of the window */
 @media (max-width: 960px) {
   .toc-bar {
@@ -1292,6 +1305,29 @@ input.key:focus-visible {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+/* A wide window: the links are a column of their own beside the settings, under headings, with the search over them. The column stays in the window while the settings
+   scroll. In a narrower window the wrappers are not there for the layout (display: contents), and the links are the strip above. */
+.side, .side-in { display: contents; }
+.toc-group { display: none; }
+@media (min-width: 1240px) {
+  .wrap { max-width: 1320px; }
+  .grid > main { position: relative; padding-inline-start: 232px; }
+  .side { display: block; position: absolute; inset-block: 0; inset-inline-start: 0; width: 204px; }
+  .side-in { display: flex; flex-direction: column; position: sticky; top: 16px; max-height: calc(100vh - 32px); }
+  .grid > .foot { padding-inline-start: 232px; }
+  .side .opt-search-box { flex: none; margin: 0 0 10px; }
+  .side .opt-search { padding-inline: 34px 34px; font-size: 13px; text-overflow: ellipsis; }
+  .side .toc-bar .toc-arrow { display: none; }
+  .toc-bar { position: relative; z-index: auto; flex: 1 1 auto; min-height: 0; display: flex; margin: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .side .toc-bar .toc { flex: 1; flex-direction: column; gap: 1px; padding: 2px; margin: -2px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; -webkit-mask-image: none; mask-image: none; }
+  .toc-group { display: block; flex: none; padding: 12px 10px 3px; font-size: 11.5px; font-weight: 700; color: var(--faint); }
+  .toc-group[hidden] { display: none; }
+  .toc a { padding: 5px 10px; border: 0; border-radius: 8px; background: none; box-shadow: none; font-size: 13px; font-weight: 500; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
+  .toc a:hover { background: var(--hover); transform: none; }
+  .toc a[aria-current] { background: var(--accent-tint); box-shadow: none; }
+  .toc a:focus-visible { outline-offset: -2px; }
 }
 
 /* ==========================================================================

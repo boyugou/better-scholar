@@ -52,6 +52,12 @@
       ...(MARK_TEXT[mark.kind] ? { "data-rr-label": MARK_TEXT[mark.kind] } : {}), title: lines.join("\n") }, name);
   }
 
+  // A tracked profile (lib/history.js): the chip of a paper that was not there on the day the page is compared with, and the change of a paper's citation count, drawn
+  // under the count. `since`: that day, in words.
+  const newChip = (since) => h("span", { class: "rr-chip rr-chip-new", dir: "auto", title: t("changesSince", [since]) }, t("chipNew"));
+  const signed = (n) => (n < 0 ? "\u2212" : n > 0 ? "+" : "") + B.dom.number(Math.abs(n));          // ("−2": the minus sign, as wide as the plus)
+  const deltaMark = (delta, since) => h("span", { class: "rr-delta" + (delta < 0 ? " rr-delta-down" : ""), dir: "ltr", title: t("changesSince", [since]) }, signed(delta));
+
   // A row's chips: a paper's awards of one kind at two venues are one chip (the same words twice say nothing), whose tooltip names both.
   function markChips(marks) {
     const out = [], first = new Map();
@@ -66,5 +72,5 @@
   // The kind's name in the interface language, for counts ("Best paper 5 · Honorable mention 47")
   const kindName = (kind) => t(kind === "best-category" ? "mkCategory" : MARK_TEXT[kind] || "mkBest");
 
-  B.chips = { tierChip, ruleText, markChip, markChips, markLabel, kindName };
+  B.chips = { tierChip, ruleText, markChip, markChips, markLabel, kindName, newChip, deltaMark, signed };
 })();

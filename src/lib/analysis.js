@@ -109,7 +109,7 @@
 
   // The rows that would benefit from a look at the paper's own page: the owner is
   // hidden by a cut author list or matches multiple positions in the list.
-  const needsDetail = (a) => !a.fromDetail && (a.status === "hidden" || a.ambiguous);
+  const needsDetail = (a) => !a.fromDetail && (a.status === "hidden" || !!a.ambiguous);
 
   return { ROLE_KEYS, analyzeRow, isHighlighted, needsDetail, queryMatcher, titleSig, detailOf };
 });

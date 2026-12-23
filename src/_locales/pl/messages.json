@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "Prace, w których dwie osoby mogą być właścicielem profilu: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "Praca, w której dwie osoby mogą być właścicielem profilu: 1"
+  },
   "coverAbsentOne": {
     "message": "Praca, w której nie ma nazwiska właściciela profilu: 1"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Ustawienia"
   },
+  "trackOn": {
+    "message": "Śledź zmiany w tym profilu"
+  },
+  "trackOff": {
+    "message": "Przestań śledzić ten profil"
+  },
+  "trackHint": {
+    "message": "Zapisuje liczby cytowań na tym urządzeniu i pokazuje, co się zmieniło, gdy wrócisz innego dnia."
+  },
+  "trackStopped": {
+    "message": "Profil nie jest już śledzony. Jego zapis usunięto."
+  },
+  "trackFailed": {
+    "message": "Chrome nie mógł zapisać danych."
+  },
+  "undo": {
+    "message": "Cofnij"
+  },
+  "changesTitle": {
+    "message": "Zmiany"
+  },
+  "changesNew": {
+    "message": "Nowe prace"
+  },
+  "changesSince": {
+    "message": "Porównanie z dniem: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Bez zmian od dnia: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Zapisano dzisiaj. Wróć innego dnia, aby zobaczyć, co się zmieniło."
+  },
+  "changesPartial": {
+    "message": "Ta wizyta zostanie zapisana po wczytaniu całej listy."
+  },
+  "periodVisit": {
+    "message": "Ostatnia wizyta"
+  },
+  "periodMonth": {
+    "message": "30 dni"
+  },
+  "periodYear": {
+    "message": "1 rok"
+  },
+  "chipNew": {
+    "message": "Nowa"
+  },
   "optHeading": {
     "message": "Ustawienia"
+  },
+  "navPapers": {
+    "message": "Prace"
+  },
+  "navPanel": {
+    "message": "Panel"
+  },
+  "navPage": {
+    "message": "Strona Scholar"
+  },
+  "navTools": {
+    "message": "Narzędzia i dane"
   },
   "optPreviewTitle": {
     "message": "Podgląd"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Kopiowanie i eksport"
+  },
+  "optChangesTitle": {
+    "message": "Zmiany w śledzonych profilach"
+  },
+  "optChangesHint": {
+    "message": "Naciśnij gwiazdkę na pasku tytułu panelu, aby śledzić profil. Gdy wrócisz innego dnia, panel pokaże, co się zmieniło."
+  },
+  "optRowChanges": {
+    "message": "Zmiany przy każdej pracy"
+  },
+  "optRowChangesHint": {
+    "message": "+3 pod liczbą cytowań i „Nowa” przy nowej pracy."
   },
   "optCopyHint": {
     "message": "Przyciski, które kopiują lub zapisują jako tekst pokazane prace albo zestawienie. Panel i okienko na pasku narzędzi mają te same przyciski; gdy żaden nie jest włączony, wiersz kopiowania się nie pokazuje."
@@ -466,6 +559,23 @@
   },
   "optDataTitle": {
     "message": "Zapisane dane"
+  },
+  "optTracked": {
+    "message": "Śledzone profile"
+  },
+  "optTrackedNone": {
+    "message": "Jeszcze żadnych. Naciśnij gwiazdkę w profilu, aby go śledzić."
+  },
+  "optTrackedSeen": {
+    "message": "Ostatnia wizyta: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Przestań śledzić"
   },
   "optClearCache": {
     "message": "Wyczyść zapisane szczegóły prac"
@@ -545,6 +655,9 @@
   },
   "exportCsv": {
     "message": "Eksportuj CSV"
+  },
+  "copyMore": {
+    "message": "Inne formaty"
   },
   "copyEmpty": {
     "message": "Nie ma czego kopiować"
@@ -1014,6 +1127,9 @@
   },
   "optHeadSettings": {
     "message": "Przycisk ustawień"
+  },
+  "optHeadTrack": {
+    "message": "Gwiazdka do śledzenia profilu"
   },
   "optHeadFold": {
     "message": "Przycisk zwijania"

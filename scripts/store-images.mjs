@@ -40,8 +40,8 @@ const SHOTS = {
   },
   panel: {
     file: "screenshot-2.jpg", title: "Papers by role and rank",
-    caption: "One table, with awards and talks, citation totals and one-click copy or export.",
-    about: "The panel up close, in the two-column layout it takes in a narrower window: the role × rank table with its CCF / CORE switch, the copy and export buttons (summary, table, papers, APA, BibTeX, Markdown, JSON, CSV), the note that the ranks are today's lists, the Awards & talks counts, the highlighted papers by year, the filters and the citation totals of the highlighted papers."
+    caption: "One table, with awards and talks, what changed on a profile you track, and copy or export.",
+    about: "The panel up close, in the two-column layout it takes in a narrower window: the role × rank table with its CCF / CORE switch, what changed since the last visit (the profile is tracked; the earlier counts are invented, as the profile is), Copy summary with the other formats folded under it, the note that the ranks are today's lists, the Awards & talks counts, the highlighted papers by year, the filters and the citation totals of the highlighted papers."
   },
   search: {
     file: "screenshot-3.jpg", title: "Filter by role, rank and citations",
@@ -51,12 +51,12 @@ const SHOTS = {
   settings: {
     file: "screenshot-4.jpg", title: "Choose what you see",
     caption: "Every part of the panel has its own switch and every colour its own picker, with a live preview.",
-    about: "The settings page (light): the \"Highlight my papers\" switches for each authorship role and for marking your name, the start of the Colours section with its palettes, and on the right the live preview (sample papers and the real panel), which is always Scholar's light page."
+    about: "The settings page (light): the \"Highlight my papers\" switches for each authorship role and for marking your name, the start of the Colours section with its palettes, on the left the list of sections with the search box over it, and on the right the live preview (sample papers and the real panel), which is always Scholar's light page."
   },
   popup: {
     file: "screenshot-5.jpg", title: "Your summary in the toolbar",
     caption: "The toolbar button shows the open profile's table, with the same copy and export.",
-    about: "The toolbar popup open over the profile page: the profile owner and paper count, the role × rank table (here by CORE rank; CCF is one click away), the Awards & talks line, the copy and export buttons and the note on where the ranks come from."
+    about: "The toolbar popup open over the profile page: the profile owner and paper count, the role × rank table (here by CORE rank; CCF is one click away), the Awards & talks line, Copy summary with the other formats folded under it, and the note on where the ranks come from."
   }
 };
 const PROMO = {
@@ -235,6 +235,20 @@ try {
     return { w: p.width, h: p.height, matrix: rel('#rr-panel [data-rr="matrix"]'), marks: rel('#rr-panel [data-rr="marks"]') };
   });
 
+  // a page of the extension's own, for its storage: the profile is tracked, and was seen 23 days ago with the counts below (invented, as the profile is)
+  const own = await context.newPage();
+  await own.goto(`chrome-extension://${extId}/popup/popup.html`);
+  const listed = await page.evaluate(() => [...document.querySelectorAll("#gsc_a_b tr.gsc_a_tr")].map((tr) => ({
+    id: new URL(tr.querySelector("a.gsc_a_at").getAttribute("href"), location.href).searchParams.get("citation_for_view").split(":").pop(),
+    citations: parseInt(tr.querySelector("a.gsc_a_ac").textContent, 10) || 0
+  })));
+  const seen = listed.slice(0, -1).map((r, i) => ({ id: r.id, citations: Math.max(0, r.citations - (i % 3 === 2 ? 0 : Math.round(r.citations * 0.03))) }));          // (the last paper is new)
+  const history = require(path.join(repo, "src", "lib", "history.js"));
+  const user = new URL(page.url()).searchParams.get("user"), owner = await page.locator("#gsc_prf_in").textContent();
+  await own.evaluate((o) => chrome.storage.local.set(o), { ["track:" + user]: history.record(null, { name: owner, day: history.dayOf(new Date()) - 23, rows: seen }) });
+  await page.waitForFunction(() => { const c = document.querySelector('#rr-panel [data-rr="changes"]'); return c && !c.hidden && c.querySelector("button"); }, null, { timeout: 10000 });
+  await own.close();
+
   // 2. the panel up close, in the two-column layout a narrower window gives it
   await page.setViewportSize({ width: 900, height: 900 });
   await page.waitForFunction(() => document.getElementById("rr-panel").classList.contains("rr-wide"), null, { timeout: 10000 });
@@ -271,8 +285,8 @@ try {
   await page.waitForFunction(() => document.querySelector('#rr-panel [data-rr="filterbar"]').hidden, null, { timeout: 10000 });
   await page.evaluate(() => window.scrollTo(0, 0));
 
-  // 4. the settings page, scrolled to "Highlight my papers" (its heading just below the sticky row of section links)
-  const SET_W = 1120, SET_ZOOM = 0.98;
+  // 4. the settings page, scrolled to "Highlight my papers", the list of sections beside it
+  const SET_W = 1280, SET_ZOOM = 0.86;                  // (wide enough for the list of sections beside the cards)
   const setH = Math.ceil((800 - WIN_TOP - BAR_H) / SET_ZOOM) + 24;
   const opts = await context.newPage();
   await opts.setViewportSize({ width: SET_W, height: setH });
@@ -281,18 +295,17 @@ try {
   await opts.evaluate(() => document.fonts.ready);
   const target = await opts.evaluate(() => {
     const card = document.querySelector('input[data-pref="roles.first"]').closest("section");
-    const toc = document.querySelector(".toc");
-    return card.getBoundingClientRect().top + scrollY - toc.getBoundingClientRect().height - 14;
+    return card.getBoundingClientRect().top + scrollY - 20;
   });
   await opts.evaluate((y) => window.scrollTo(0, y), Math.max(0, Math.round(target)));
   await opts.waitForTimeout(400);                       // (the section links follow the scroll)
-  // the heading of the card must sit below the sticky links, not under them
+  // the heading of the card must be in the window, and the section links beside it, not over it
   const covered = await opts.evaluate(() => {
-    const head = document.querySelector('input[data-pref="roles.first"]').closest("section").querySelector("h2, h3, .card-title, header");
+    const head = document.querySelector('input[data-pref="roles.first"]').closest("section").querySelector("h2").getBoundingClientRect();
     const toc = document.querySelector(".toc").getBoundingClientRect();
-    return head ? head.getBoundingClientRect().top < toc.bottom : false;
+    return head.top < 0 || (toc.right > head.left && toc.bottom > head.top);
   });
-  if (covered) throw new Error("the settings card's heading is under the sticky section links");
+  if (covered) throw new Error("the settings card's heading is out of the window or under the section links");
   const shotSettings = await shoot(opts);
 
   // 5. the toolbar popup for the profile tab (opened as a page, the way the end-to-end test does), by CORE rank

@@ -89,7 +89,7 @@ let step = 0;
 const t0 = Date.now();
 const ok = (msg) => console.log(`  ✓ ${String(++step).padStart(2)}  ${process.env.E2E_TIMES ? `[${((Date.now() - t0) / 1000).toFixed(0).padStart(3)} s] ` : ""}${msg}`);          // (E2E_TIMES=1: the time of each check)
 
-async function launch() {
+async function launch({ folded = false } = {}) {
   const ctx = await pw.chromium.launchPersistentContext(path.join(tmp, "profile-" + Math.random().toString(36).slice(2)), {
     executablePath: chromiumPath,
     headless: !process.env.E2E_HEADED,                              // E2E_HEADED=1 shows the window (background tabs then behave like a real browser's)
@@ -125,6 +125,9 @@ async function launch() {
     const sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent("serviceworker", { timeout: 60000 });
     extId = new URL(sw.url()).host; optionsUrl = `chrome-extension://${extId}/options/options.html`; idRead = true;
   }
+  // (the copy formats after the first are folded away until "Other formats" is pressed: most checks look at the buttons themselves, so they start with them open; the
+  // default has its own check, 35c)
+  if (!folded) { const sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent("serviceworker", { timeout: 60000 }); await sw.evaluate(() => chrome.storage.local.set({ ui: { formats: true } })); }
   return ctx;
 }
 let idRead = false;
@@ -211,7 +214,7 @@ const budget = async (p, reserve = 40) => {
     await p.waitForTimeout(1000);
   }
 };
-const stored = async (p, area, key) => { if (area === "sync" && key === "prefs" && p.url().endsWith("/options/options.html")) await settle(p); return p.evaluate(([a, k]) => chrome.storage[a].get(k).then((r) => r[k]), [area, key]); };
+const stored = async (p, area, key) => { if (area === "sync" && key === "prefs" && p.url().endsWith("/options/options.html")) await settle(p); return p.evaluate(([a, k]) => chrome.storage[a].get(k).then((r) => r[k]), [area, key]).then((v) => (area === "sync" && key === "prefs" ? prefsLib.normalize(v) : v)); };          // (the settings are stored where they differ from the defaults: read back whole)
 // (waitForFunction evaluates its predicate as a string, which the extension pages' content security policy -- scripts from 'self' only -- can refuse
 // on some builds: these pages are polled with evaluate instead)
 const pollPage = async (p, fn, arg, timeout = 10000) => {
@@ -653,19 +656,39 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
     // (polled with evaluate: the settings page's content security policy has no 'unsafe-eval', which waitForFunction needs on some builds)
     for (let i = 0; i < 50; i++) { const t = await opts.evaluate(() => document.querySelector("#card-chips").getBoundingClientRect().top); if (t >= 0 && t < 140) break; await opts.waitForTimeout(100); if (i === 49) assert.fail("the card did not come to the top: " + JSON.stringify(await opts.evaluate(() => ({ top: document.querySelector("#card-3").getBoundingClientRect().top, y: scrollY, h: innerHeight, doc: document.documentElement.scrollHeight })))); }
     await opts.locator('.toc a[data-card="card-chips"][aria-current]').waitFor({ timeout: 5000 }).catch(() => assert.fail("the link of the card in view is marked"));
-    // the strip shows that it goes on (four of 22 links in view): an arrow at its end scrolls it, and then there is one at its start; the wheel scrolls it too
-    await opts.evaluate(() => document.querySelector(".toc").scrollTo({ left: 0 }));
+    // in a wide window the links are a column beside the settings, under headings, that stays in the window with the search over it; the last section, too short to come
+    // to the top, is the one marked at the end of the page
+    const column = () => opts.evaluate(() => { const b = (q) => document.querySelector(q).getBoundingClientRect(), a = [...document.querySelectorAll(".toc a")].map((x) => x.getBoundingClientRect());
+      return { left: a.every((r) => r.right <= b("#card-chips").left), stacked: a.every((r, i) => !i || r.top >= a[i - 1].bottom), search: b(".opt-search-box").bottom <= a[0].top && b(".opt-search-box").top >= 0, headings: [...document.querySelectorAll(".toc-group")].filter((g) => g.offsetParent).map((g) => g.textContent), arrows: [...document.querySelectorAll(".toc-arrow")].filter((x) => x.offsetParent).length }; });
+    assert.deepEqual(await column(), { left: true, stacked: true, search: true, headings: ["Papers", "Panel", "Scholar page", "Tools and data"], arrows: 0 }, "the column of section links");
+    await opts.locator('.toc a[data-card="card-data"]').click();
+    await opts.locator('.toc a[data-card="card-data"][aria-current]').waitFor({ timeout: 5000 }).catch(() => assert.fail("the last section's link is marked once it was pressed"));
+    await opts.fill(".opt-search", "BibTeX");
+    assert.deepEqual(await opts.evaluate(() => ({ links: [...document.querySelectorAll(".toc a")].filter((a) => a.offsetParent).map((a) => a.dataset.card), headings: [...document.querySelectorAll(".toc-group")].filter((g) => g.offsetParent).map((g) => g.textContent) })), { links: ["card-copy"], headings: ["Panel"] }, "a search leaves the links and the headings of what it finds");
+    await opts.fill(".opt-search", "");
+    // in a narrower one they are a strip over the settings; it shows that it goes on (four of its links in view): an arrow at its end scrolls it, and then there is one at its start; the wheel scrolls it too
+    await opts.setViewportSize({ width: 1100, height: 900 });
+    await opts.evaluate(() => { window.scrollTo(0, 0); document.querySelector(".toc").scrollTo({ left: 0 }); });
     await pollPage(opts, () => !!document.querySelector(".toc-next").offsetParent && !document.querySelector(".toc-prev").offsetParent, null, 5000).catch(() => assert.fail("at its start the strip has an arrow at its end, and none at its start"));
     await opts.click(".toc-next");
     await pollPage(opts, () => document.querySelector(".toc").scrollLeft > 50 && !!document.querySelector(".toc-prev").offsetParent, null, 5000).catch(() => assert.fail("the arrow at the end scrolls the strip"));
     await opts.evaluate(() => document.querySelector(".toc").scrollTo({ left: 0 }));          // (back to the start: the arrow may have taken the strip to its end, where a wheel has nowhere to go — on Linux's narrower strip)
     await pollPage(opts, () => document.querySelector(".toc").scrollLeft === 0, null, 3000).catch(() => {});
     const stripAt = await opts.evaluate(() => document.querySelector(".toc").scrollLeft);
-    await opts.hover(".toc a:nth-child(2)"); await opts.mouse.wheel(0, 240);
+    await opts.locator(".toc a").nth(1).hover(); await opts.mouse.wheel(0, 240);
     await pollPage(opts, (was) => document.querySelector(".toc").scrollLeft > was + 50, stripAt, 5000).catch(() => assert.fail("the wheel scrolls the strip"));
+    // (in a phone's width the preview fills the first screen: back at the top of the page the strip is at its start again, the first section marked)
+    await opts.setViewportSize({ width: 390, height: 844 });
+    await opts.mouse.move(195, 700); await opts.mouse.wheel(0, 200);          // (the wheel, as a person: a link pressed above is the current one until then)
+    await opts.evaluate(() => document.querySelector("#card-filters").scrollIntoView());
+    await pollPage(opts, () => document.querySelector('.toc a[data-card="card-filters"]').hasAttribute("aria-current") && document.querySelector(".toc").scrollLeft > 50, null, 5000).catch(() => assert.fail("the strip follows the section in view"));
+    await opts.mouse.wheel(0, -200);
+    await opts.evaluate(() => window.scrollTo(0, 0));
+    await pollPage(opts, () => document.querySelector(".toc").scrollLeft === 0 && document.querySelector(".toc a").hasAttribute("aria-current"), null, 5000).catch(() => assert.fail("at the top the first section is marked, and the strip at its start"));
+    await opts.setViewportSize({ width: 1360, height: 900 });
     await opts.emulateMedia({ reducedMotion: "no-preference" });
     await opts.evaluate(() => window.scrollTo(0, 0));
-    ok(`settings page: ${links} links to its cards under the header, each one scrolls its card into view`);
+    ok(`settings page: ${links} links to its cards, a column beside them (a strip over them in a narrower window), each one scrolls its card into view`);
     // ... they are one stop for the Tab key, the arrows move among them (not 22 stops in front of the first setting), and a colour row is one stop too
     assert.equal(await opts.locator(".toc a[tabindex='0']").count(), 1, "one section link is the stop");
     assert.equal(await opts.locator(".toc a:not([tabindex='0'])").count(), links - 1);
@@ -1106,7 +1129,7 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
     // processing systems 36, 46595-46623, 2023" — a journal's shape, volume and pages — is still a conference paper (it was typed by its words: a journal, or nothing)
     const neurips = (rs) => rs.filter((x) => /^Advances in neural information processing systems \d+, \d+-\d+/i.test(x.venue)).map((x) => [x.type, !!(x.rank.ccf || x.rank.core)]);
     assert.ok(neurips(readRecords.result.papers).length && neurips(readRecords.result.papers).every(([type, ranked]) => type === "conference" && ranked), "NeurIPS lines: conference papers, ranked");
-    await opts.evaluate(async () => { const r = await chrome.storage.sync.get("prefs"); const pr = r.prefs; pr.rows.ccf = false; pr.rows.core = false; pr.panel.table.ccf = false; pr.panel.table.core = false; await chrome.storage.sync.set({ prefs: pr }); });
+    await opts.evaluate(async () => { const r = await chrome.storage.sync.get("prefs"); const pr = RolesRanks.prefs.normalize(r.prefs); pr.rows.ccf = false; pr.rows.core = false; pr.panel.table.ccf = false; pr.panel.table.core = false; await chrome.storage.sync.set({ prefs: pr }); });
     await eventually(page, () => !document.querySelector('#gsc_a_b .rr-chip[data-kind="ccf"], #gsc_a_b .rr-chip[data-kind="core"]'));
     const unranked = await page.evaluate(() => new Promise((resolve) => {
       const id = "c" + Math.random();
@@ -1115,7 +1138,7 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
       document.dispatchEvent(new CustomEvent("better-scholar:request", { detail: { id, method: "papers", params: { filtered: false } } }));
     }));
     assert.ok(neurips(unranked).length && neurips(unranked).every(([type, ranked]) => type === "conference" && !ranked), `with the lists switched off, the NeurIPS lines are conference papers still, and carry no rank: ${JSON.stringify(neurips(unranked))}`);
-    await opts.evaluate(async () => { const r = await chrome.storage.sync.get("prefs"); const pr = r.prefs; pr.rows.ccf = true; pr.rows.core = true; pr.panel.table.ccf = true; pr.panel.table.core = true; await chrome.storage.sync.set({ prefs: pr }); });
+    await opts.evaluate(async () => { const r = await chrome.storage.sync.get("prefs"); const pr = RolesRanks.prefs.normalize(r.prefs); pr.rows.ccf = true; pr.rows.core = true; pr.panel.table.ccf = true; pr.panel.table.core = true; await chrome.storage.sync.set({ prefs: pr }); });
     await eventually(page, () => !!document.querySelector('#gsc_a_b .rr-chip[data-kind="ccf"]'));
 
     // -- 11b. Semantic Scholar: with the setting on, cut-off author lists come from its API (title only), and Scholar's own pages are not read
@@ -1479,9 +1502,9 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
     await patchPrefs({ panel: { header: { fold: false } } });
     await eventually(page, () => !document.getElementById("rr-panel").classList.contains("rr-collapsed") && document.querySelector('[data-act="collapse"]').hidden);
     assert.equal(await page.locator("#rr-panel .rr-body").isVisible(), true, "with no fold button a panel folded earlier is open: it could not be opened again");
-    await patchPrefs({ panel: { header: { settings: false } } });
+    await patchPrefs({ panel: { header: { settings: false, track: false } } });
     await eventually(page, () => document.querySelector(".rr-head").hidden);
-    await patchPrefs({ panel: { header: { name: true, settings: true, fold: true } } });
+    await patchPrefs({ panel: { header: { name: true, track: true, settings: true, fold: true } } });
     await eventually(page, () => document.getElementById("rr-panel").classList.contains("rr-collapsed") && !document.querySelector(".rr-head").hidden);
     await page.click('[data-act="collapse"]');
     await eventually(page, () => !document.getElementById("rr-panel").classList.contains("rr-collapsed"));
@@ -1496,7 +1519,7 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
     // the order of the buttons and of the parts, and the quick filters
     await patchPrefs({ panel: { copy: { order: ["csv", "json"] }, order: ["metrics", "table"], filters: { pills: { order: ["first", "ccfA"], cites100: false } } } });
     await eventually(page, () => document.querySelector('[data-rr="export-row"] button').dataset.act === "copy-csv");
-    assert.deepEqual((await page.locator('[data-rr="export-row"] button').evaluateAll((els) => els.map((e) => e.dataset.act))).slice(0, 3), ["copy-csv", "copy-json", "copy-summary"], "the copy buttons in the order of the settings");
+    assert.deepEqual((await page.locator('[data-rr="export-row"] button:not([data-act="copy-more"])').evaluateAll((els) => els.map((e) => e.dataset.act))).slice(0, 3), ["copy-csv", "copy-json", "copy-summary"], "the copy buttons in the order of the settings");
     assert.deepEqual((await sectionOrder()).slice(0, 2), ["metrics", "table"], "the parts in the order of the settings");
     assert.deepEqual((await page.locator("#rr-panel .rr-spill").evaluateAll((els) => els.map((e) => e.dataset.pill))).filter((id) => id !== "award"), ["first", "ccfA"], "the quick filters: in order, those that are off left out");
     await setList(opts, "ccf", false);
@@ -1628,10 +1651,10 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
       await patchPrefs({ rows: { ccf: true, core: true }, panel: { table: { ccf: true, core: true, total: true } } });
       await eventually(page, () => document.querySelector('.rr-chip[data-kind="ccf"]') && document.querySelectorAll(".rr-matrix thead th").length > 3);
       // a panel with nothing in it is hidden, not an empty frame
-      const parts = { table: true, copy: true, marks: true, filters: true, metrics: true, years: true, venues: false, status: true, names: true };
-      await patchPrefs({ panel: { header: { name: false, settings: false, fold: false }, ...Object.fromEntries(Object.keys(parts).map((k) => [k, { show: false }])) } });
+      const parts = { table: true, changes: true, copy: true, marks: true, filters: true, metrics: true, years: true, venues: false, status: true, names: true };
+      await patchPrefs({ panel: { header: { name: false, track: false, settings: false, fold: false }, ...Object.fromEntries(Object.keys(parts).map((k) => [k, { show: false }])) } });
       await eventually(page, () => document.querySelector("#rr-panel").hidden);
-      await patchPrefs({ panel: { header: { name: true, settings: true, fold: true }, ...Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, { show: v }])) } });
+      await patchPrefs({ panel: { header: { name: true, track: true, settings: true, fold: true }, ...Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, { show: v }])) } });
       await eventually(page, () => !document.querySelector("#rr-panel").hidden && document.querySelector('[data-rr="metrics"]'));
       ok("a call leaves out (and reports) the filters the settings left without a control; the exports use only a list that is drawn; a table with no rank column keeps its total; a panel with nothing in it is hidden");
     }
@@ -2061,7 +2084,7 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
     await pop2.goto(`chrome-extension://${extId}/popup/popup.html?tab=${profileTab}`);
     await pop2.waitForSelector(".who");
     assert.equal(await pop2.locator("table, .note, .seg").count(), 0);
-    assert.equal(await pop2.locator(".actions button").count(), 8, "the copy buttons do not depend on the table");
+    assert.equal(await pop2.locator('.actions button:not([data-act="copy-more"])').count(), 8, "the copy buttons do not depend on the table");
     await pop2.close();
     await setPref(opts, "panel.table.show", true);
     await setList(opts, "ccf", true);
@@ -2075,7 +2098,7 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
     await page.click('[data-act="collapse"]');
     await page.click('button[data-src="core"]');
     assert.equal((await stored(opts, "sync", "prefs")).roles.last, false, "collapsing or switching the table never rewrites the preferences");
-    assert.deepEqual(await stored(opts, "local", "ui"), { collapsed: false, source: "core" });
+    assert.deepEqual(await stored(opts, "local", "ui"), { collapsed: false, source: "core", formats: true, period: "visit" });
     await page.click('button[data-src="ccf"]');
     await setPref(opts, "roles.last", true);
     await eventually(page, () => document.querySelectorAll("tr.rr-r-last").length > 0);
@@ -2220,12 +2243,13 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
     await opts.hover('#pv-panel [data-section="copy"]', { position: { x: 4, y: 4 } });
     await drag(opts.locator(".pv-rail .pv-grip"), opts.locator('#pv-panel [data-section="marks"]'), "after");
     await settle(opts);
-    assert.deepEqual((await stored(opts, "sync", "prefs")).panel.order.slice(0, 3), ["table", "marks", "copy"], "a part moved by its grip: the order of the settings follows");
-    assert.deepEqual(await opts.locator("#pv-panel .rr-body > [data-section]").evaluateAll((els) => els.filter((e) => !e.hidden).map((e) => e.dataset.section).slice(0, 3)), ["table", "marks", "copy"], "…and the preview");
-    assert.deepEqual(await opts.locator('.order-rows[data-pref="panel.order"] li').evaluateAll((els) => els.map((e) => e.dataset.id).slice(0, 3)), ["table", "marks", "copy"], "…and the list on the left");
+    assert.deepEqual((await stored(opts, "sync", "prefs")).panel.order.slice(0, 4), ["table", "changes", "marks", "copy"], "a part moved by its grip: the order of the settings follows");
+    assert.deepEqual(await opts.locator("#pv-panel .rr-body > [data-section]").evaluateAll((els) => els.filter((e) => !e.hidden).map((e) => e.dataset.section).slice(0, 4)), ["table", "changes", "marks", "copy"], "…and the preview");
+    assert.deepEqual(await opts.locator('.order-rows[data-pref="panel.order"] li').evaluateAll((els) => els.map((e) => e.dataset.id).slice(0, 4)), ["table", "changes", "marks", "copy"], "…and the list on the left");
     // (no box on the settings page much taller than what it holds: in a row that stacks its name over its control — an order list, a row of choices — the name's
     // 10rem flex basis had become its height, a blank of 140 px under nine names)
-    const stretched = await opts.evaluate(() => [...document.querySelectorAll("#controls *")].filter((el) => {
+    // (the column of section links is as tall as the settings on purpose: its links stay in the window along them)
+    const stretched = await opts.evaluate(() => [...document.querySelectorAll("#controls *:not(.side)")].filter((el) => {
       const r = el.getBoundingClientRect(), kids = [...el.children].filter((c) => c.offsetParent !== null);
       if (r.height < 60 || !kids.length || el.offsetParent === null) return false;
       const cs = getComputedStyle(el), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
@@ -2253,7 +2277,7 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
     const grip = await opts.locator(".pv-rail .pv-grip").boundingBox();
     await opts.mouse.move(grip.x + 4, grip.y + 4); await opts.mouse.down(); await opts.mouse.move(grip.x + 4, grip.y + 400, { steps: 8 }); await opts.keyboard.press("Escape"); await opts.mouse.up();
     await settle(opts);
-    assert.deepEqual((await stored(opts, "sync", "prefs")).panel.order.slice(0, 3), ["table", "marks", "copy"], "Escape: nothing moved");
+    assert.deepEqual((await stored(opts, "sync", "prefs")).panel.order.slice(0, 4), ["table", "changes", "marks", "copy"], "Escape: nothing moved");
     // the pencil is for a thing's own name: a sample row has none (the chips inside it have theirs, and are things of their own)
     await opts.hover('#preview tr[data-rr-part="roles.first"] td > a');
     await opts.locator(".pv-tag .pv-x").waitFor({ state: "visible", timeout: 8000 });
@@ -2307,17 +2331,17 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
     // the two shortcuts: compact (filters and citation totals only) and everything
     await opts.click('[data-act="panel-compact"]');
     const compact = (await stored(opts, "sync", "prefs")).panel;
-    assert.deepEqual(prefsLib.SECTIONS.map((id) => compact[id].show), [false, false, false, true, true, false, false, false, false]);
+    assert.deepEqual(prefsLib.SECTIONS.map((id) => compact[id].show), [false, false, false, false, true, true, false, false, false, false]);
     assert.equal(await opts.locator('#pv-panel [data-rr="matrix"]').first().isVisible(), false);
     assert.equal(await opts.locator('#pv-panel [data-rr="metrics"]').first().isVisible(), true);
     await opts.click('[data-act="all-on"][data-group="panel"]');       // (the panel card's Enable all)
-    await pollPage(opts, async () => { const p = (await chrome.storage.sync.get("prefs")).prefs.panel; return ["table", "copy", "marks", "filters", "metrics", "years", "venues", "status", "names"].every((id) => p[id].show); });
+    await pollPage(opts, async () => { const p = RolesRanks.prefs.normalize((await chrome.storage.sync.get("prefs")).prefs).panel; return ["table", "changes", "copy", "marks", "filters", "metrics", "years", "venues", "status", "names"].every((id) => p[id].show); });
     const everyPart = (await stored(opts, "sync", "prefs")).panel;
     assert.deepEqual([prefsLib.SECTIONS.filter((id) => !everyPart[id].show), Object.values(everyPart.header).every(Boolean)], [[], true], "Enable all brings back every part (the venue list too) and the title bar");
     await setPref(opts, "panel.show", false);
     assert.equal(await opts.locator("#pv-panel").isVisible(), false, "no panel in the preview when the panel is off");
     await opts.click('[data-act="all-on"][data-group="panel"]');       // (Enable all of the panel's parts shows the panel too)
-    await pollPage(opts, async () => (await chrome.storage.sync.get("prefs")).prefs.panel.show === true);
+    await pollPage(opts, async () => RolesRanks.prefs.normalize((await chrome.storage.sync.get("prefs")).prefs).panel.show === true);
     await pollPage(opts, () => document.querySelector('input[data-pref="panel.show"]').checked === true);
     // "Enable all" / "Disable all" under each group of switches: the group changes at once and is saved (polled: the switches re-sync after the save)
     const groups = [
@@ -2361,9 +2385,9 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
     };
     const popupButtons = async () => {
       const pc = await openPopup();
-      try { return await pc.locator(".actions button").evaluateAll((els) => els.map((e) => e.dataset.act)); } finally { await pc.close(); }
+      try { return await pc.locator('.actions button:not([data-act="copy-more"])').evaluateAll((els) => els.map((e) => e.dataset.act)); } finally { await pc.close(); }
     };
-    const panelButtons = () => page.locator('[data-rr="export-row"] button').evaluateAll((els) => els.map((e) => e.dataset.act));
+    const panelButtons = () => page.locator('[data-rr="export-row"] button:not([data-act="copy-more"])').evaluateAll((els) => els.map((e) => e.dataset.act));
     const ALL_COPY = prefsLib.COPY_BUTTONS.map((k) => "copy-" + k), ON_COPY = ALL_COPY.filter((a) => prefsLib.defaults().panel.copy[a.slice(5)]);          // (Copy as image, IEEE and GB/T 7714 are off until asked for)
     assert.deepEqual(await panelButtons(), ON_COPY, "the panel's copy row: every format that is on by default, in the order of the settings");
     assert.deepEqual(await popupButtons(), ON_COPY, "and the popup's");
@@ -2388,12 +2412,12 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
       try {
         await pc.bringToFront();
         // (at most two to a row: three short English labels used to make rows of 2, 3, 2 and 1)
-        const perRow = await pc.locator(".actions button").evaluateAll((els) => Object.values(els.reduce((n, e) => ({ ...n, [Math.round(e.getBoundingClientRect().top)]: (n[Math.round(e.getBoundingClientRect().top)] || 0) + 1 }), {})));
+        const perRow = await pc.locator('.actions button:not([data-act="copy-more"])').evaluateAll((els) => Object.values(els.reduce((n, e) => ({ ...n, [Math.round(e.getBoundingClientRect().top)]: (n[Math.round(e.getBoundingClientRect().top)] || 0) + 1 }), {})));
         assert.ok(perRow.every((n) => n <= 2) && perRow.filter((n) => n === 2).length >= 4, "the popup's copy buttons, two to a row: " + perRow.join(", "));
         // (every button's icon is drawn: a custom property left without its ";" swallows the next one, and the icon becomes a square of solid colour)
-        const noIcon = await pc.locator(".actions button").evaluateAll((els) => els.filter((e) => !/url\(/.test(getComputedStyle(e, "::before").webkitMaskImage || getComputedStyle(e, "::before").maskImage)).map((e) => e.dataset.act));
+        const noIcon = await pc.locator('.actions button:not([data-act="copy-more"])').evaluateAll((els) => els.filter((e) => !/url\(/.test(getComputedStyle(e, "::before").webkitMaskImage || getComputedStyle(e, "::before").maskImage)).map((e) => e.dataset.act));
         assert.deepEqual(noIcon, [], "every copy button of the popup has its icon");
-        const panelNoIcon = await page.locator('[data-rr="export-row"] button').evaluateAll((els) => els.filter((e) => !/url\(/.test(getComputedStyle(e, "::before").webkitMaskImage || getComputedStyle(e, "::before").maskImage)).map((e) => e.dataset.act));
+        const panelNoIcon = await page.locator('[data-rr="export-row"] button:not([data-act="copy-more"])').evaluateAll((els) => els.filter((e) => !/url\(/.test(getComputedStyle(e, "::before").webkitMaskImage || getComputedStyle(e, "::before").maskImage)).map((e) => e.dataset.act));
         assert.deepEqual(panelNoIcon, [], "and of the panel");
         await pc.click('[data-act="copy-image"]');
         await pc.locator('[data-act="copy-image"]', { hasText: "Copied" }).waitFor();
@@ -4024,8 +4048,8 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
       assert.equal(await opts.locator(".chip-theme[aria-pressed]").count() > 3, true);
       await opts.click('[data-act="config-copy"]');
       await eventually(opts, () => document.getElementById("live").textContent === "Copied");
-      const card = await opts.evaluate(() => document.querySelector("nav.toc a:nth-child(3)").dataset.card);
-      await opts.focus("nav.toc a:nth-child(3)");
+      const card = await opts.evaluate(() => document.querySelectorAll("nav.toc a")[2].dataset.card);
+      await opts.locator("nav.toc a").nth(2).focus();
       await opts.keyboard.press("Enter");
       await opts.waitForTimeout(900);
       assert.equal(await opts.evaluate(() => document.activeElement && document.activeElement.id), card, "a section link taken by key leaves the keyboard in the section");
@@ -4075,6 +4099,191 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
     } finally { await ctx15.close(); await fx15.close(); }
   }
 
+
+  // -- 35b. a tracked profile: nothing is kept until the star is pressed; then a later day shows what changed — in the panel, under the counts, as a chip — and the record
+  // can be stopped and brought back. (An earlier visit is made by moving the record a week back.)
+  {
+    const fxT = await start({ slug: "showcase", pageSize: 5, latency: 20 });
+    const ctxT = await launch({ folded: true });
+    try {
+      const opts = await openOptions(ctxT);
+      const record = () => opts.evaluate(() => chrome.storage.local.get("track:TEST").then((r) => r["track:TEST"] || null));
+      const saved = (fn, what) => (async () => { for (let i = 0; i < 80; i++) { const r = await record(); if (fn(r)) return r; await opts.waitForTimeout(100); } assert.fail(what + ": " + JSON.stringify(await record())); })();
+      const page = await ctxT.newPage();
+      const words = () => page.locator('#rr-panel [data-rr="changes"]').innerText();
+      const total = fxT.profile.rows.length;
+      const loaded = async () => { await page.waitForSelector("#rr-panel"); await page.waitForFunction((n) => document.querySelectorAll("#gsc_a_b tr.gsc_a_tr").length === n, total + fresh); };
+      let fresh = 0;
+      await page.goto(fxT.url); await loaded(); await page.waitForTimeout(2200);
+      assert.equal(await record(), null, "nothing is kept of a profile that is not tracked");
+      assert.equal(await page.locator('#rr-panel [data-rr="changes"]').isVisible(), false);
+      const star = page.locator('#rr-panel [data-act="track"]');
+      assert.equal(await star.getAttribute("aria-pressed"), "false");
+      await page.evaluate(() => document.querySelector('#rr-panel [data-act="track"]').click());
+      assert.equal(await record(), null, "a click that a script makes does not track a profile");
+      await star.click();
+      const first = await saved((r) => r && r.days.length === 1, "the first visit is kept");
+      assert.equal(Object.keys(first.papers).length, total, "every paper of the list");
+      assert.equal(await star.getAttribute("aria-pressed"), "true");
+      await page.waitForFunction(() => /Saved today/.test(document.querySelector('#rr-panel [data-rr="changes"]').innerText));
+
+      // a week later: one paper gained twelve, one lost three, one is new
+      const back = (days) => opts.evaluate(async (n) => { const k = "track:TEST", r = (await chrome.storage.local.get(k))[k]; r.days = r.days.map((d) => d - n); for (const s of Object.values(r.papers)) for (let i = 0; i < s.length; i += 2) s[i] -= n; r.last.day -= n; await chrome.storage.local.set({ [k]: r }); }, days);
+      await back(7);
+      const [up, down] = fxT.profile.rows;
+      up.cites += 12; down.cites -= 3;
+      fxT.profile.rows.push({ ...fxT.profile.rows[2], id: "TEST:NEW", title: "A paper that was not there", cites: 1 }); fresh = 1;
+      await page.reload(); await loaded();
+      await page.waitForFunction(() => document.querySelectorAll("#gsc_a_b .rr-delta").length === 2 && document.querySelector("#gsc_a_b .rr-chip-new"));
+      assert.deepEqual(await page.locator("#gsc_a_b .rr-delta").allTextContents(), ["+12", "\u22123"]);
+      assert.equal(await page.locator("tr.gsc_a_tr", { hasText: "A paper that was not there" }).locator(".rr-chip-new").textContent(), "New");
+      assert.equal(await page.locator(".rr-chip-new").count(), 1);
+      assert.match(await words(), /Changes[\s\S]*Citations\s*\+9[\s\S]*New papers\s*1[\s\S]*Compared with \w+ \d+, \d{4}/);
+      assert.equal(await page.locator('#rr-panel [data-rr="changes"] .rr-seg').count(), 0, "one earlier day: nothing to choose");
+      // the change under a count is not read as part of the count
+      const counts = await page.evaluate(() => new Promise((resolve) => { document.addEventListener("better-scholar:response", (e) => { if (e.detail.id === "t") resolve(e.detail.result.papers.map((x) => x.citations)); }); document.dispatchEvent(new CustomEvent("better-scholar:request", { detail: { id: "t", method: "papers", params: { filtered: false } } })); }));
+      assert.deepEqual(counts, fxT.profile.rows.map((r) => r.cites));
+      // the rows of the section list papers and narrow no count
+      const table = await readMatrix(page);
+      await page.click('#rr-panel [data-change="citations"]');
+      await page.waitForFunction(() => document.querySelectorAll("#gsc_a_b tr.gsc_a_tr:not(.rr-hide)").length === 2);
+      assert.deepEqual(await readMatrix(page), table, "the table still counts every paper");
+      assert.match(await page.locator("#rr-panel .rr-filterbar").innerText(), /Changes: Citations/);
+      await page.click('#rr-panel [data-change="fresh"]');
+      await page.waitForFunction(() => document.querySelectorAll("#gsc_a_b tr.gsc_a_tr:not(.rr-hide)").length === 1);
+      await page.keyboard.press("Escape");
+      await page.waitForFunction((n) => document.querySelectorAll("#gsc_a_b tr.gsc_a_tr:not(.rr-hide)").length === n, total + 1);
+      // with a filter on, the section counts the papers that the filter leaves, as the table does; a row with none of them stays, quiet, so that the panel does not move
+      const changeRows = () => page.locator('#rr-panel [data-change]').evaluateAll((els) => els.map((e) => [e.dataset.change, e.querySelector("b").textContent, !!e.disabled]));
+      const unfiltered = await changeRows(), tall = await page.locator('#rr-panel [data-rr="changes"]').evaluate((e) => e.offsetHeight);
+      await page.fill(".rr-search-input", `"${up.title}"`);
+      await page.waitForFunction(() => document.querySelector('#rr-panel [data-change="citations"] b').textContent === "+12");
+      assert.deepEqual((await changeRows()).filter((r) => r[0] !== "h"), [["citations", "+12", false], ["fresh", "0", true]], "the changes of the one paper that the filter leaves");
+      assert.equal(await page.locator('#rr-panel [data-rr="changes"]').evaluate((e) => e.offsetHeight), tall, "the section is as tall as it was");
+      await page.fill(".rr-search-input", "");
+      await page.waitForFunction(() => document.querySelector('#rr-panel [data-change="citations"] b').textContent === "+9");
+      assert.deepEqual(await changeRows(), unfiltered);
+      const two = await saved((r) => r && r.days.length === 2, "today's visit is added");
+      assert.equal(two.days[1] - two.days[0], 7);
+      assert.equal(two.papers[up.id.replace("TEST:", "")].length, 4, "a changed count has two points");
+      assert.equal(two.papers[fxT.profile.rows[2].id.replace("TEST:", "")].length, 2, "a count that stayed has one");
+      // the same day again: still compared with the earlier day
+      await page.reload(); await loaded();
+      await page.waitForFunction(() => document.querySelectorAll("#gsc_a_b .rr-delta").length === 2);
+      // a month on, there are two periods to choose from
+      await back(40);
+      await page.reload(); await loaded();
+      await page.waitForFunction(() => document.querySelector('#rr-panel [data-rr="changes"]') && /No change since/.test(document.querySelector('#rr-panel [data-rr="changes"]').innerText));
+      assert.equal(await page.locator("#gsc_a_b .rr-delta, #gsc_a_b .rr-chip-new").count(), 0);
+      await saved((r) => r && r.days.length === 3, "a third day");
+      await opts.evaluate(async () => { const k = "track:TEST", r = (await chrome.storage.local.get(k))[k]; const d = r.days[2]; r.days.splice(2, 0, d - 5); await chrome.storage.local.set({ [k]: r }); });
+      await page.waitForFunction(() => document.querySelectorAll('#rr-panel [data-rr="changes"] [data-period]').length === 2);
+      await page.click('#rr-panel [data-period="month"]');
+      await page.waitForFunction(() => document.querySelector('#rr-panel [data-period="month"]').getAttribute("aria-pressed") === "true");
+      await page.screenshot({ path: path.join(outDir, "tracked.png") });
+
+      // the settings page lists it, stops it (the open page follows, and does not write it again) and brings it back; the popup offers it off a profile
+      await opts.bringToFront();
+      const row = opts.locator('.track[data-track="TEST"]');
+      await row.waitFor();
+      assert.match(await row.innerText(), /Last visit: /);
+      await row.locator('[data-act="track-stop"]').click();
+      await opts.locator('.track[data-track="TEST"] [data-act="track-undo"]').waitFor();
+      assert.equal(await record(), null, "the record is deleted");
+      await page.bringToFront();
+      await page.waitForFunction(() => document.querySelector('#rr-panel [data-act="track"]').getAttribute("aria-pressed") === "false" && !document.querySelector("#gsc_a_b .rr-delta"));
+      await page.waitForTimeout(2000);
+      assert.equal(await record(), null, "the open page does not write it again");
+      await opts.bringToFront();
+      await opts.click('[data-act="track-undo"]');
+      await saved((r) => r && r.days.length === 4, "Undo brings the record back");
+      const popup = await ctxT.newPage();
+      await popup.goto(`chrome-extension://${extId}/popup/popup.html?tab=99999999`);
+      await popup.locator(".tracks a").waitFor();
+      assert.equal(await popup.locator(".tracks a").getAttribute("href"), "https://scholar.google.com/citations?user=TEST");
+      await popup.close();
+      // the star taken off on the page, and put back from its line
+      await page.bringToFront();
+      await page.waitForFunction(() => document.querySelector('#rr-panel [data-act="track"]').getAttribute("aria-pressed") === "true");
+      await star.click();
+      await saved((r) => r === null, "the star off: the record is deleted");
+      assert.match(await page.locator('#rr-panel [data-rr="track-note"]').innerText(), /No longer tracked/);
+      assert.match(await page.locator('#rr-panel [data-rr="announce"]').textContent(), /No longer tracked/, "said to a screen reader too");
+      await page.focus('#rr-panel [data-act="track-undo"]'); await page.keyboard.press("Enter");
+      await saved((r) => r && r.days.length >= 4, "and back");
+      await page.waitForFunction(() => document.querySelector('#rr-panel [data-rr="track-note"]').hidden);
+      assert.equal(await page.evaluate(() => document.activeElement.dataset.act), "track", "the keyboard is on the star");
+      // a folded panel says it too: a press beside the fold button must not delete the record without a word
+      await page.click('#rr-panel [data-act="collapse"]');
+      await star.click();
+      await saved((r) => r === null, "the star off in a folded panel");
+      assert.equal(await page.locator('#rr-panel [data-act="track-undo"]').isVisible(), true);
+      await page.click('#rr-panel [data-act="track-undo"]');
+      await saved((r) => r && r.days.length >= 4, "and back again");
+      await page.click('#rr-panel [data-act="collapse"]');
+      // stopped on the settings page, then the star pressed again on the profile's: the list there offers Stop, not an Undo that would write over the new record
+      await opts.bringToFront();
+      await opts.locator('.track[data-track="TEST"] [data-act="track-stop"]').click();
+      await opts.locator('.track[data-track="TEST"] [data-act="track-undo"]').waitFor();
+      await opts.waitForTimeout(200);
+      assert.equal(await opts.evaluate(() => document.activeElement.dataset.act), "track-undo", "the keyboard stays in the row");
+      await page.bringToFront();
+      await page.waitForFunction(() => document.querySelector('#rr-panel [data-act="track"]').getAttribute("aria-pressed") === "false");
+      await star.click();
+      await saved((r) => r && r.days.length === 1, "tracked anew");
+      await opts.bringToFront();
+      await opts.locator('.track[data-track="TEST"] [data-act="track-stop"]').waitFor();
+      assert.equal(await opts.locator('.track [data-act="track-undo"]').count(), 0);
+      // the profile's other lists (its trash) have no star, and nothing about changes
+      await page.bringToFront();
+      await page.goto(fxT.url + "&view_op=list_trash"); await page.waitForSelector("#rr-panel"); await page.waitForTimeout(400);
+      assert.deepEqual([await star.isVisible(), await page.locator('#rr-panel [data-rr="changes"]').isVisible()], [false, false]);
+      await page.goto(fxT.url); await loaded();
+
+      // a list that is not whole is not kept: every other paper would be new the next time
+      await setPref(opts, "autoLoad", false);
+      await opts.evaluate(() => chrome.storage.local.remove("track:TEST"));
+      await page.bringToFront(); await page.reload(); await page.waitForSelector("#rr-panel");
+      await star.click();
+      await page.waitForFunction(() => /once the whole list is loaded/.test(document.querySelector('#rr-panel [data-rr="changes"]').innerText));
+      await page.waitForTimeout(2000);
+      assert.deepEqual((await record()).days, [], "part of the list: no visit is kept");
+      await page.click('#rr-panel [data-act="load-all"]');
+      const whole = await saved((r) => r && r.days.length === 1, "the whole list: it is");
+      assert.equal(Object.keys(whole.papers).length, total + 1);
+      // the person presses "Show more" and Scholar is slow: the button is off as it is at the end of the list, but the visit is kept only with every paper in it
+      const fxS = await start({ slug: "showcase", pageSize: 5, latency: 5500 });
+      try {
+        await setPref(opts, "autoLoad", true);
+        await opts.evaluate(() => chrome.storage.local.set({ "track:TEST": { v: 1, name: "Alex Example", days: [], papers: {}, last: null } }));
+        await page.bringToFront(); await page.goto(fxS.url); await page.waitForSelector("#rr-panel");
+        await page.click("#gsc_bpf_more");
+        const slow = await (async () => { for (let i = 0; i < 300; i++) { const r = await record(); if (r && r.days.length) return r; await opts.waitForTimeout(100); } assert.fail("the visit was not kept"); })();
+        assert.equal(Object.keys(slow.papers).length, fxS.profile.rows.length, "every paper, not the part that was there while Scholar was slow");
+        await setPref(opts, "autoLoad", false);
+        await page.bringToFront(); await page.goto(fxT.url); await page.waitForSelector("#rr-panel");
+      } finally { await fxS.close(); }
+      ok("a tracked profile: kept only once its star is pressed and only when its list is whole; a later day shows what changed in the panel, under the counts and as a chip; Stop and Undo; the popup lists it");
+
+      // -- 35c. the copy formats: the first is a button, the others open with "Other formats" and stay open on this device
+      const shown = () => page.locator('[data-rr="export-row"] button').evaluateAll((els) => els.filter((e) => e.offsetParent).map((e) => e.dataset.act));
+      const on = prefsLib.copyButtons(prefsLib.defaults()).map((k) => "copy-" + k);
+      assert.deepEqual(await shown(), [on[0], "copy-more"]);
+      const more = page.locator('#rr-panel [data-act="copy-more"]');
+      assert.equal(await more.getAttribute("aria-expanded"), "false");
+      await more.focus(); await page.keyboard.press("Enter");
+      await page.waitForFunction(() => document.querySelector('#rr-panel [data-act="copy-bibtex"]'));
+      assert.equal(await page.evaluate(() => document.activeElement.dataset.act), "copy-more", "the keyboard stays on the button");
+      assert.deepEqual(await shown(), [on[0], "copy-more", ...on.slice(1)]);
+      await page.reload(); await page.waitForSelector('#rr-panel [data-act="copy-bibtex"]');
+      await more.click();
+      await page.waitForFunction(() => !document.querySelector('#rr-panel [data-act="copy-bibtex"]'));
+      await opts.evaluate(async () => { const B = RolesRanks, r = await chrome.storage.sync.get("prefs"); await chrome.storage.sync.set({ prefs: B.prefs.compact(B.prefs.apply(r.prefs, { panel: { copy: { table: false, papers: false, apa: false, bibtex: false, markdown: false, json: false } } }).prefs) }); });
+      await eventually(page, () => !document.querySelector('#rr-panel [data-act="copy-more"]') && !!document.querySelector('#rr-panel [data-act="copy-csv"]'));
+      assert.deepEqual(await shown(), ["copy-summary", "copy-csv"], "two formats: two buttons, nothing to fold");
+      ok("the copy formats: the first is a button, the others open with 'Other formats' and stay open; two formats are two buttons");
+    } finally { await ctxT.close(); await fxT.close(); }
+  }
 
   // -- 36. the extension is updated (or switched off) under an open page — Chrome updates while it runs: the panel, cut off, says so at the top, and "Reload this page"
   // reloads it (in this test browser chrome.runtime.reload() leaves the extension off, as switching it off would: the page comes back without a panel; after a real

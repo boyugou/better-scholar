@@ -228,3 +228,11 @@ Safari lives in `contrib/safari` as a best-effort wrapper and must never constra
   may add `…One` singular forms); `test/i18n.test.js` checks it. `README.md` and `README.zh-CN.md` say the same
   thing in the same structure.
 - Plain, descriptive names — no coined words.
+
+## Releasing
+
+1. Raise the version in `src/manifest.json`, add its entry to `CHANGELOG.md` (`## <version> — <date>`), run `npm run agents:doc` and `npm run check:all`.
+2. Push the commit, then the tag: `git tag v<version> && git push origin v<version>`.
+3. `.github/workflows/release.yml` tests, builds the zip (`scripts/package-chrome.sh`) and attaches it, with its SHA-256, to a **draft** release. The text is the
+   changelog's entry with the install steps over it (`scripts/release-notes.mjs`, which refuses a tag that is not the manifest's version).
+4. Read the draft on GitHub and publish it. Nothing is public before that.

@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ Paper, bei denen zwei Autoren der Profilinhaber sein könnten",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 Paper, bei dem zwei Autoren der Profilinhaber sein könnten"
+  },
   "coverAbsentOne": {
     "message": "1 Paper, bei dem der Name des Profilinhabers nicht in der Autorenliste steht"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Einstellungen"
   },
+  "trackOn": {
+    "message": "Änderungen an diesem Profil verfolgen"
+  },
+  "trackOff": {
+    "message": "Dieses Profil nicht mehr verfolgen"
+  },
+  "trackHint": {
+    "message": "Speichert die Zitierungen auf diesem Gerät und zeigt bei einem Besuch an einem späteren Tag, was sich geändert hat."
+  },
+  "trackStopped": {
+    "message": "Wird nicht mehr verfolgt. Die Aufzeichnung ist gelöscht."
+  },
+  "trackFailed": {
+    "message": "Chrome konnte die Aufzeichnung nicht speichern."
+  },
+  "undo": {
+    "message": "Rückgängig"
+  },
+  "changesTitle": {
+    "message": "Änderungen"
+  },
+  "changesNew": {
+    "message": "Neue Paper"
+  },
+  "changesSince": {
+    "message": "Verglichen mit: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Keine Änderung seit $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Heute gespeichert. An einem späteren Tag siehst du hier, was sich geändert hat."
+  },
+  "changesPartial": {
+    "message": "Dieser Besuch wird gespeichert, sobald die ganze Liste geladen ist."
+  },
+  "periodVisit": {
+    "message": "Letzter Besuch"
+  },
+  "periodMonth": {
+    "message": "30 Tage"
+  },
+  "periodYear": {
+    "message": "1 Jahr"
+  },
+  "chipNew": {
+    "message": "Neu"
+  },
   "optHeading": {
     "message": "Einstellungen"
+  },
+  "navPapers": {
+    "message": "Paper"
+  },
+  "navPanel": {
+    "message": "Übersicht"
+  },
+  "navPage": {
+    "message": "Scholar-Seite"
+  },
+  "navTools": {
+    "message": "Werkzeuge und Daten"
   },
   "optPreviewTitle": {
     "message": "Vorschau"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Kopieren & Export"
+  },
+  "optChangesTitle": {
+    "message": "Änderungen an verfolgten Profilen"
+  },
+  "optChangesHint": {
+    "message": "Mit dem Stern in der Titelleiste des Übersichtsfelds verfolgst du ein Profil. Besuchst du es an einem späteren Tag wieder, zeigt das Übersichtsfeld, was sich geändert hat."
+  },
+  "optRowChanges": {
+    "message": "Änderungen an jedem Paper"
+  },
+  "optRowChangesHint": {
+    "message": "+3 unter der Zahl der Zitierungen und „Neu“ an einem neuen Paper."
   },
   "optCopyHint": {
     "message": "Schaltflächen, die die angezeigten Paper oder die Übersicht als Text kopieren oder speichern. Das Übersichtsfeld und das Popup der Symbolleiste bieten dieselben an; ist davon keine eingeschaltet, gibt es keine Kopierzeile."
@@ -466,6 +559,23 @@
   },
   "optDataTitle": {
     "message": "Gespeicherte Daten"
+  },
+  "optTracked": {
+    "message": "Verfolgte Profile"
+  },
+  "optTrackedNone": {
+    "message": "Noch keine. Der Stern in einem Profil verfolgt es."
+  },
+  "optTrackedSeen": {
+    "message": "Letzter Besuch: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Nicht mehr verfolgen"
   },
   "optClearCache": {
     "message": "Gespeicherte Paper-Details löschen"
@@ -545,6 +655,9 @@
   },
   "exportCsv": {
     "message": "CSV exportieren"
+  },
+  "copyMore": {
+    "message": "Weitere Formate"
   },
   "copyEmpty": {
     "message": "Nichts zu kopieren"
@@ -1014,6 +1127,9 @@
   },
   "optHeadSettings": {
     "message": "Schaltfläche Einstellungen"
+  },
+  "optHeadTrack": {
+    "message": "Stern zum Verfolgen eines Profils"
   },
   "optHeadFold": {
     "message": "Schaltfläche Einklappen"

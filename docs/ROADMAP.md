@@ -7,7 +7,7 @@ reasons — so that neither is rediscovered from scratch. Roughly in order of va
 
 ## Exports
 
-**Built** (2.28–2.41). Twelve formats, each a button in the panel's copy row and in the toolbar popup with its own
+**Built** (2.28–2.41). Twelve formats, each a button in the panel and in the toolbar popup (the first in the row, the others under *Other formats* since 2.42) with its own
 switch under *Settings → Copy & export*: the summary as text, the summary table (tab-separated), the table as a picture
 (*Copy as image*, a PNG), the papers (tab-separated), APA 7th edition, IEEE, the ACM Reference Format, GB/T 7714-2015, BibTeX, Markdown, JSON, and CSV
 (saved as a file). IEEE, ACM, GB/T 7714 and the picture are off until switched on, so the default row is eight buttons. The table,
@@ -36,6 +36,14 @@ which papers are counted).
 characters, as typed in the search box), each with a switch, a place in the quick filters' order and a name (`labels.pillSearch1` …);
 fixed slots rather than a list kind in `SETTINGS`, so that the order, the preview's hide, move and rename and the presets work on them
 as on any other quick filter. `age:<=10` and the like need no button of their own now.
+
+**Built — what changed on a tracked profile** (2.42; `lib/history.js`, *Tracked profiles* in [`ARCHITECTURE.md`](ARCHITECTURE.md)). Scholar shows today's
+counts only, so a change can be known only from a record of an earlier visit. The choices: a record starts with the person's own press of the star, never by
+itself (a list of every profile someone opened would be a browsing history); a visit counts only with the whole list on the page; days, not
+hours, because Scholar's counts move by the day; and nothing is fetched to fill the days between, so a day without a visit is a day without a number.
+Not done: a small chart of a paper's or the profile's counts over the visits (the record holds what it needs; it is worth drawing only
+once a record has a few months), an export of the record, and a badge on the toolbar button (it would need requests in the background, which the
+extension does not make).
 
 ## Data freshness
 
@@ -252,6 +260,9 @@ So that they are not rediscovered from scratch:
 - **A roving-focus grid for the role × rank table** (one Tab stop, arrows in two dimensions): the table is 15–25 stops on a typical profile; the year bars, which were up to 50, are one stop now. The table is the panel's main control and keeps its plain buttons.
 
 ## Distribution
+
+A pushed version tag builds the zip and attaches it to a draft release on GitHub (`.github/workflows/release.yml`; the steps are in
+[`CONTRIBUTING.md`](../CONTRIBUTING.md), *Releasing*). No release has been published yet.
 
 Stores are a nice-to-have, not a requirement; GitHub plus *Load unpacked* is the primary route, and no store
 listing has been made. The listing kit is ready in [`store/README.md`](../store/README.md): the description,

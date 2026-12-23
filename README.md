@@ -31,10 +31,10 @@ Better Scholar is a free Chrome extension for [Google Scholar](https://scholar.g
 | **The venue rank**: from the CCF (2026, 7th edition) and CORE (ICORE 2026) lists | A chip beside the venue: `CCF A`, `CORE A*`. |
 | **Awards and talks**: from official award pages and from the authors' own words | A chip: `★ Best paper`, `Oral`, `Spotlight`, `Highlight`. |
 
-A panel beside the list counts your papers by role and by rank. It also shows citation totals and papers by year, and it has a search box and copy buttons.
+A panel beside the list counts your papers by role and by rank. It also shows citation totals and papers by year, and it has a search box and copy buttons. Press its star to track a profile: on a later day it shows the citations gained and the papers added since your last visit.
 
 - **No guesses.** A venue that the lists do not hold for certain gets no chip. The panel lists the venues that neither list holds (a preprint, a track such as a workshop or a demo, a report is counted in the table's "–" column, not listed). The tooltip of each chip names the venue, the rule that found it and the list's edition. You may tie such a venue to a listed one yourself; its chip is then dashed and every copy that gives a rank says "(your mapping)".
-- **Private.** No account, no analytics, no tracking. All the work happens in your browser. The only request to a site other than Scholar is the Semantic Scholar lookup, which is off by default.
+- **Private.** No account, no analytics, no tracking of you. All the work happens in your browser. The only request to a site other than Scholar is the Semantic Scholar lookup, which is off by default.
 - **Open and simple.** Open source (Apache 2.0), with no dependencies and no build step.
 
 <details>
@@ -42,15 +42,15 @@ A panel beside the list counts your papers by role and by rank. It also shows ci
 <br>
 <table>
   <tr>
-    <td align="center" width="50%"><img src="store/chrome/images/screenshot-2.jpg" alt="The panel: the role × rank table, copy and export buttons, awards and talks, filters" width="460"></td>
+    <td align="center" width="50%"><img src="store/chrome/images/screenshot-2.jpg" alt="The panel: the role × rank table, what changed on a tracked profile, copy and export, awards and talks, filters" width="460"></td>
     <td align="center" width="50%"><img src="store/chrome/images/screenshot-3.jpg" alt="Searching with role:first ccf:a cites:>100 narrows the list and its totals" width="460"></td>
   </tr>
   <tr>
-    <td align="center"><sub>The panel: role × rank table, copy and export, awards and talks, filters</sub></td>
+    <td align="center"><sub>The panel: role × rank table, changes on a tracked profile, copy and export, awards and talks, filters</sub></td>
     <td align="center"><sub>Search: <code>role:first ccf:a cites:&gt;100</code> narrows the list and the totals</sub></td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="store/chrome/images/screenshot-4.jpg" alt="The settings page with a switch for every part and a live preview" width="460"></td>
+    <td align="center" width="50%"><img src="store/chrome/images/screenshot-4.jpg" alt="The settings page: the list of sections, a switch for every part and a live preview" width="460"></td>
     <td align="center" width="50%"><img src="store/chrome/images/screenshot-5.jpg" alt="The toolbar popup with the open profile's table and the copy and export buttons" width="460"></td>
   </tr>
   <tr>
@@ -71,7 +71,7 @@ A panel beside the list counts your papers by role and by rank. It also shows ci
 Edge, Brave, Arc, Opera and other Chromium browsers use the same steps. Safari support is best effort: see [`contrib/safari/`](contrib/safari/README.md).
 
 > [!TIP]
-> After an update (`git pull`), click the reload icon on the Better Scholar card at `chrome://extensions`. Then reload the open Scholar tabs.
+> Update in the same folder (`git pull`, or replace its files): Chrome ties your settings and the profiles you track to the place of the folder. Then click the reload icon on the Better Scholar card at `chrome://extensions`, and reload the open Scholar tabs.
 
 ## How it works
 
@@ -158,7 +158,8 @@ Real examples. The middle column is what the lists give; by default the panel dr
 ### The panel
 
 - **Role × rank table**, for CCF or for CORE. Click a cell, a role or a rank to list those papers.
-- **Copy row**: one button for each format that is switched on. See [Copy and export](#copy-and-export).
+- **Changes** on a profile you track. Press the star in the panel's title bar; from the next day you visit, the panel shows the citations gained, the new papers and the h-index since the last visit, or since 30 days or a year ago. Each paper shows its own change under its citation count, and a new paper gets a *New* chip. Click a line to list its papers. With a filter on, it counts the papers that the filter leaves. The counts are kept on your device, only for the profiles whose star you pressed; press it again to delete them.
+- **Copy and export**: the first format is a button, and *Other formats* opens the rest. See [Copy and export](#copy-and-export).
 - **Awards and talks**: the counts. Click a count to list its papers.
 - **Search and filters**: words and [operators](#search-operators); quick buttons such as *CCF A*, *>100* (citations), *First*, *Awards* and *Last 5 years*, and up to three of your own words; *Only highlighted*; a year range. The table, the award counts and the copied summary count only the papers that the filters leave. (A switch on the settings page turns this off.)
 - **Citation totals**: papers, citations, h-index and i10-index of your highlighted papers, beside the totals of all papers. The **h-index** and **i10-index** buttons list the papers behind the number.
@@ -167,7 +168,7 @@ Real examples. The middle column is what the lists give; by default the panel dr
 - **Status lines**: how many papers are loaded; the roles that cut author lists hide (**Read full lists**); duplicate entries; papers at venues neither list holds, with **Copy list**, **Report**, and a **Check** link for each venue.
 - **The whole list.** Scholar shows the first papers of a profile, and more when you press its **Show more** button. By default the extension presses that button for you until the list is complete: one press at a time, about once a second, and only in the tab that you look at. It stops at the first press that brings no new papers. With **Load all papers automatically** off, the panel shows a **Load all** button.
 - A bar at the top of the panel says how many papers the filters show, and clears them. `Escape` on the page clears all filters too.
-- **Toolbar popup**: the table, the award counts and the copy buttons, for the profile in the open tab. On a profile still loading it says *Reading…* and asks again; it says when not all papers are loaded, and when the paper copies are only the papers the page's filters show. Off a profile it offers *Open my profile*; right after an install or update it says that a profile already open needs a reload.
+- **Toolbar popup**: the table, the award counts and the copy buttons, for the profile in the open tab. Off a profile it lists the profiles you track. On a profile still loading it says *Reading…* and asks again; it says when not all papers are loaded, and when the paper copies are only the papers the page's filters show. Off a profile it offers *Open my profile*; right after an install or update it says that a profile already open needs a reload.
 
 ### The settings page
 
@@ -181,7 +182,7 @@ All settings are on one page. A change is saved at once, and open Scholar tabs r
 - **Chip looks**: outline, soft, solid or text only; rounded or square; with the list's name or the tier only; a colour for CCF, CORE, awards and talks; six ready-made looks.
 - **Check a venue**: paste a venue line as Scholar prints it. The page shows the CCF and CORE rank, the name it matched and the rule. For a CCF venue it also shows the research area and a link to its DBLP page. When there is no rank, it says why. A line no rule ranks can be tied by you to a listed venue (*Assign it to a listed venue…*): it then gets that venue's rank in every edition of the same name, as *your mapping* — a dashed chip, a status line, "(your mapping)" in every copy that gives a rank — and never over a rank the lists give. The mappings are listed below the box, each with *Remove*.
 - **Presets and JSON**: *All features*, *Last author focus*, *First author focus*, *Minimalist*; copy, export, import or edit the configuration as JSON.
-- A search box above the cards filters the settings. `/` jumps to it (a switch turns the key off).
+- A list of the cards stays beside them, in groups (in a narrow window it is a strip above them). The search box over it filters the settings. `/` jumps to it (a switch turns the key off).
 
 <details>
 <summary>The cards of the settings page, in the order of the preview</summary>
@@ -193,7 +194,7 @@ All settings are on one page. A change is saved at once, and open Scholar tabs r
 | Colours | Five colour themes (Default, Cool, Warm, High contrast, Soft); a colour for each role (its row bar always at least 3:1); the row highlight: tint and bar, bar only, tint only, none |
 | Chips on each paper | CCF, CORE, award and talk chips; which list's chip shows where both rank a venue (CCF first, CORE first, both); the names of the award chips; the look of the chips |
 | Summary panel | The panel; the order of its parts; the parts of its title bar; the bar that says the list is filtered; *Compact* |
-| Role × rank table, Copy & export, Awards and talks, Filters, Citation totals, Papers by year, Top venues, Loaded papers and unranked venues, Name spelling help | One card for each part of the panel: its switch, a switch (and a name) for each thing in it, and its order where it has one |
+| Role × rank table, Changes on tracked profiles, Copy & export, Awards and talks, Filters, Citation totals, Papers by year, Top venues, Loaded papers and unranked venues, Name spelling help | One card for each part of the panel: its switch, a switch (and a name) for each thing in it, and its order where it has one |
 | Scholar's own blocks | Hide *Cited by* (or only its table or its chart), *Co-authors*, *Public access* |
 | Duplicate entries | *Merge duplicates*: entries with the same title and first author become one. The published, ranked entry that shows your name stays, before the most cited one; a conference paper and its journal version (two venues the lists know apart, or years more than one apart) stay two |
 | Paper list | *Load all papers automatically* |
@@ -201,9 +202,10 @@ All settings are on one page. A change is saved at once, and open Scholar tabs r
 | Check a venue | A text box for a venue line, and what the lists make of it; your venue mappings |
 | AI agents | *Copy guide for agents* |
 | Configuration & presets | The presets; *Copy configuration (JSON)*, *Export file*, *Import file*; a JSON editor |
-| Saved data | *View saved details*, *Clear saved paper details*, *Reset to defaults*, *Copy details for a bug report* |
+| Saved data | The profiles you track, each with *Stop tracking*; *View saved details*, *Clear saved paper details*, *Reset to defaults*, *Copy details for a bug report* |
 
 - **The configuration is JSON.** The editor and *Import file* take a patch in the shape of the exported record, for example `{ "panel": { "years": { "show": false }, "copy": { "order": ["bibtex", "summary"] } }, "rows": { "style": "bar" }, "labels": { "metricsTitle": "My papers" } }`. The page says what it applied, what it ignored, and why. A preset changes only the settings that it names. No preset turns on Semantic Scholar.
+- Only what differs from the defaults is stored, so a default that a later version changes reaches you unless you chose otherwise. A part that a later version adds goes to its own place in an order you made.
 - **Old settings are not migrated.** The stored record is read setting by setting. A value whose name and type still match a setting is kept. Anything else gets its default.
 - Chrome accepts 120 writes a minute to synced settings. The page writes at most about 100 a minute, and it says when Chrome refuses a write.
 
@@ -255,7 +257,7 @@ Press `/` on a profile to jump to the search box. (The panel and its filters mus
 
 ## Copy and export
 
-Each format is a button in the panel's copy row and in the toolbar popup. Each has its own switch under *Settings → Copy & export* (all are on by default, except *Copy as image*, IEEE, ACM and GB/T 7714).
+Each format is a button in the panel and in the toolbar popup: the first one is always there, and *Other formats* opens the others (the panel remembers that they are open). You choose the first one by its place in the order. Each has its own switch under *Settings → Copy & export* (all are on by default, except *Copy as image*, IEEE, ACM and GB/T 7714).
 
 - The paper formats take the papers that the page shows now, after the filters. They use the full author lists that *Read full lists* saved.
 - The summary and the table count the papers that the filters leave (in the panel; the popup counts every loaded paper). They say what they counted: "Showing 25 of 100 papers · 2021–…".
@@ -355,10 +357,10 @@ What the extension is made of, counted from its code and its data. Nothing here 
 <!-- numbers:begin -->
 | Number | What | Counted from |
 |---:|---|---|
-| **171** | settings you can change, in 18 cards: 94 switches, 55 names you can set, and 22 colours, choices, orders and languages | the settings tree (`src/lib/prefs.js`) |
-| **189** | nodes in that tree, 5 levels deep: card, panel switch, part switch, item, sub-item | cards and rows; each row hangs on its part's switch |
-| **9 · 12 · 13 · 6 · 4** | panel parts, copy formats and quick filters (each with a switch, most in an order you set), then chip looks and presets | `SECTIONS`, `COPY_BUTTONS`, `PILLS`, `CHIP_THEMES`, `PRESETS` |
-| **30** | interface languages: 392 strings each, 29 translated from English | `src/_locales/*/messages.json` |
+| **176** | settings you can change, in 19 cards: 98 switches, 56 names you can set, and 22 colours, choices, orders and languages | the settings tree (`src/lib/prefs.js`) |
+| **195** | nodes in that tree, 5 levels deep: card, panel switch, part switch, item, sub-item | cards and rows; each row hangs on its part's switch |
+| **10 · 12 · 13 · 6 · 4** | panel parts, copy formats and quick filters (each with a switch, most in an order you set), then chip looks and presets | `SECTIONS`, `COPY_BUTTONS`, `PILLS`, `CHIP_THEMES`, `PRESETS` |
+| **30** | interface languages: 424 strings each, 29 translated from English | `src/_locales/*/messages.json` |
 | **1,178** | ranked venues in 1,481 rows of the two lists (386 CCF conferences, 295 CCF journals, 800 CORE conferences); 299 venues have a row in both | the rows of `src/data/ccf.js` and `src/data/core.js`, linked by `idx.partners` |
 | **400+** | venue names that Scholar prints but the lists do not have, in 320+ curated entries: old and renamed venues, other spellings, the lists' own typos, and look-alike events that get no chip | `src/data/aliases.js` |
 | **2,500+** · **1,100+** | name forms and acronyms that the matcher looks up | the keys of its indexes |

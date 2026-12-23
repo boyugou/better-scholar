@@ -11,6 +11,12 @@
     const m = /[?&]user=([^&#]+)/.exec(location.search);
     return m ? decodeURIComponent(m[1]) : "";
   }
+  // Is the list on this page the profile's own list of papers, from its first one? (Scholar's address can ask for a later part of it — cstart — or for another list in the
+  // same table: the papers in a profile's trash, for its owner.)
+  function wholeList() {
+    const q = new URLSearchParams(location.search), view = q.get("view_op");
+    return (!view || view === "list_works") && !parseInt(q.get("cstart"), 10);
+  }
   const ownerName = () => (($("#gsc_prf_in") || {}).textContent || "").trim();
   const tbody = () => $("#gsc_a_b");
   // (the message of a profile with no articles — "There are no articles in this profile." — is a row of the table too, and no paper)
@@ -22,7 +28,7 @@
   function cleanText(el) {
     if (!el) return "";
     let text;
-    if (!el.querySelector(".rr-chips, .rr-name")) text = el.textContent || "";
+    if (!el.querySelector(".rr-chips, .rr-name, .rr-delta")) text = el.textContent || "";
     else {
       const c = el.cloneNode(true);
       c.querySelectorAll(".rr-chips").forEach((n) => {
@@ -30,6 +36,7 @@
         if (before && before.nodeType === 3 && before.textContent === " ") before.remove();      // (the space put before the chips)
         n.remove();
       });
+      c.querySelectorAll(".rr-delta").forEach((n) => n.remove());
       text = c.textContent || "";
     }
     return text.replace(/\u00a0/g, " ");
@@ -39,7 +46,7 @@
     const grays = tr.querySelectorAll("td.gsc_a_t .gs_gray");
     const link = tr.querySelector("a.gsc_a_at");
     const num = (el) => {
-      const n = parseInt(((el && el.textContent) || "").replace(/[^0-9]/g, ""), 10);
+      const n = parseInt(cleanText(el).replace(/[^0-9]/g, ""), 10);          // (without the change this extension writes under the count)
       return Number.isFinite(n) ? n : 0;
     };
     const y = parseInt((((tr.querySelector("td.gsc_a_y") || {}).textContent) || "").trim(), 10);
@@ -120,9 +127,11 @@
       if (foregroundOnly) { await waitUntil(lockFree, Infinity, signal); if (aborted()) break; takeLock(); }
       let btn = showMoreButton();
       // just after a batch Scholar may still be re-enabling the button: give it a moment before calling the list complete
-      // (a press still in flight — slow, or made by the user — is not the end either)
+      // (a press of the person's own still in flight is not the end either: its rows are waited for as long as those of a press made here)
+      if (stalls === 0 && awaiting()) await waitUntil(() => !awaiting(), T.rowTimeout, signal);
+      btn = showMoreButton();
       if (btn && btn.disabled) { await waitUntil(() => { const b = showMoreButton(); return !b || !b.disabled; }, T.regrace, signal); btn = showMoreButton(); }
-      if (!btn || btn.disabled) { if (stalls > 0) { if (foregroundOnly) dropLock(); return "stalled"; } break; }
+      if (!btn || btn.disabled) { if (stalls > 0 || awaiting()) { if (foregroundOnly) dropLock(); return "stalled"; } break; }
       if (aborted()) break;          // (cancelled while it waited for the button)
       const before = rowElements().length;
       btn.click();
@@ -136,7 +145,15 @@
     return aborted() ? "cancelled" : "done";
   }
 
+  // A press of "Show more" — the person's or the loader's — that has brought no rows yet. The button is off meanwhile, as it is at the end of the list: without this the
+  // part of the list on the page would be taken for all of it. `watchPresses` is called once, before anything presses.
+  let pressedAt = -1;          // the number of rows there were at the last press
+  const awaiting = () => pressedAt >= 0 && rowElements().length <= pressedAt;
+  function watchPresses() {
+    document.addEventListener("click", (e) => { if (e.target && e.target.closest && e.target.closest("#gsc_bpf_more") && canLoadMore()) pressedAt = rowElements().length; }, true);
+  }
+
   const canLoadMore = () => { const b = showMoreButton(); return !!b && !b.disabled; };
 
-  B.scholar = { isProfile, profileId, ownerName, tbody, rowElements, readRow, cleanText, layout, place, loadAll, canLoadMore };
+  B.scholar = { isProfile, profileId, wholeList, ownerName, tbody, rowElements, readRow, cleanText, layout, place, loadAll, canLoadMore, watchPresses, awaiting };
 })();

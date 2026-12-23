@@ -7,11 +7,11 @@ The file names in parentheses point at the code that does each thing, in the ext
 
 | Question | Answer |
 |---|---|
-| Account, analytics, tracking, advertising? | None. |
+| Account, analytics, tracking of you, advertising? | None. |
 | Where does the work happen? | In your browser. The rank lists and the award list are inside the extension. |
 | What goes over the network? | Requests to the Google Scholar site that you have open: Scholar's own *Show more* button, and the paper pages that *Read full lists* asks for after your click. A paper's title to Semantic Scholar, only if you turn that on (it is off by default). |
-| What is stored? | Your settings, your name spellings and your venue mappings (Chrome's synced storage). The full author lists that *Read full lists* found, for 90 days, and the Semantic Scholar API key if you enter one (this device only). |
-| What is never sent? | Your settings, your name spellings, your venue mappings, the saved paper details, and anything from your clipboard. |
+| What is stored? | Your settings, your name spellings and your venue mappings (Chrome's synced storage). The full author lists that *Read full lists* found (for 90 days), the Semantic Scholar API key if you enter one, and, for each profile whose star you pressed, its citation counts and the days on which you opened it (all three on this device only). |
+| What is never sent? | Your settings, your name spellings, your venue mappings, the saved paper details, the profiles whose star you pressed and their counts, and anything from your clipboard. |
 | Which permissions? | One: `storage`. (Chrome also lists the Scholar sites that the content scripts run on, as site access, when you install.) |
 
 ## Where it runs
@@ -36,7 +36,7 @@ sites it reads only the answers described under *What it sends*.
 
 In `chrome.storage.sync`. When Chrome sync is on, Chrome copies this storage to your other browsers (`content/store.js`):
 
-- `prefs`: your settings (the table `SETTINGS` in `lib/prefs.js`). Only the settings page writes them.
+- `prefs`: the settings that you changed from their defaults (the table `SETTINGS` in `lib/prefs.js`). Only the settings page writes them.
 - `variants`: the extra spellings of the profile owner's name that you add in the panel. They are kept per profile, by the
   `user=` id in the profile's address: at most 8 spellings per profile, and at most 40 profiles.
 - `mine`: your venue mappings, which you add on the settings page (*Check a venue* → *Assign it to a listed venue…*). Each is
@@ -45,7 +45,13 @@ In `chrome.storage.sync`. When Chrome sync is on, Chrome copies this storage to 
 
 In `chrome.storage.local`, on this device only (`content/store.js`):
 
-- `ui`: whether the panel is folded, and which list (CCF or CORE) its table shows.
+- `ui`: whether the panel is folded, which list (CCF or CORE) its table shows, whether the other copy formats are open, and which
+  period the changes are shown for.
+- `track:<profile id>`: only for a profile whose star you pressed in the panel's title bar (*Track changes on this profile*). It holds
+  the profile's name, the days on which you opened the profile with its whole list loaded, each paper's Scholar id with its citation count on
+  the days when it changed, and the last totals. The extension compares the page with it and shows what changed. It is kept until you press the star again or
+  *Stop tracking* on the settings page (*Saved data*); older days are thinned out to one a week, then one a month. It is never synced and
+  never sent (`lib/history.js`, `content/main.js`).
 - `resolved`: what *Read full lists* found. For each paper: Scholar's id for the paper on that profile, the full author list,
   the venue, the page range when the page gives one, the time it was read, whether it came from Semantic Scholar, and a lower-case form of the paper's title (the entry is used only for a row of that title). An entry older than 90 days is not used, and is
   deleted the next time a profile or the settings page reads the cache. At most 3,000 papers and three million characters are kept (the newest first).
@@ -66,9 +72,9 @@ In the Scholar site's own browser storage:
 - `sessionStorage`, key `rr-hl`: a language code and a time. It is written when *Open Scholar in* reopens a page, so that a page
   is never reopened in a loop. It is removed once the page is in that language (`content/lang-redirect.js`).
 
-To see or delete what is stored, use the *Saved data* card on the settings page: *View saved details*, *Clear saved paper
+To see or delete what is stored, use the *Saved data* card on the settings page: the profiles whose star you pressed, each with *Stop tracking*, *View saved details*, *Clear saved paper
 details* (a profile tab that is open forgets them too, and does not write them back), and *Reset to defaults* (every setting
-back to its default; the Semantic Scholar key stays, so empty its field to delete it). To remove a name spelling, click the × beside it in the panel. To remove a venue mapping, use *Remove* in
+back to its default; the tracked profiles stay, and so does the Semantic Scholar key: empty its field to delete it). To remove a name spelling, click the × beside it in the panel. To remove a venue mapping, use *Remove* in
 the list under *Check a venue*.
 
 The extension stores nothing else. It creates no account and no identifier of you.
@@ -112,7 +118,8 @@ A request to Semantic Scholar, off by default:
 
 Nothing else:
 
-- No analytics, no telemetry, no advertising, no tracking and no account.
+- No analytics, no telemetry, no advertising, no tracking of you and no account. (*Track changes on this profile* keeps a Scholar profile's
+  citation counts on your own device. It reads them from the page when you open it yourself, and makes no request.)
 - No code is loaded from the network. Every script runs from the extension package.
 - The rank lists (CCF 2026, ICORE 2026) and the list of award-winning papers are part of the package. They are never downloaded.
 - The background service worker only opens the settings page when the panel asks, reads the extension's own language files, and
@@ -124,15 +131,16 @@ Links, which open only when you click them:
   text: up to six of the unranked venue strings that it lists or, when Scholar's page layout cannot be read, the page's address without the
   host, with the profile's `user=` id replaced by "…".
 - The footer of the settings page links to the privacy page, the issue tracker and the GitHub repository. The toolbar popup
-  links to Google Scholar and to Scholar's own "My profile" page (`scholar.google.com/citations`) when the open tab is not a
-  profile.
+  links to Google Scholar, to Scholar's own "My profile" page (`scholar.google.com/citations`) and to the profiles that you track when
+  the open tab is not a profile.
 - For a CCF venue, *Check a venue* on the settings page shows a link to the venue's page on DBLP (`https://dblp.org/db/…`, the
   address that the CCF list itself gives). It is a plain link with `rel="noopener noreferrer"`. The extension sends nothing, and
   the page opens only when you click the link.
 
 ## What is never sent
 
-- The extension sends your settings, the name spellings, the venue mappings and the saved paper details nowhere. (If you use
+- The extension sends your settings, the name spellings, the venue mappings, the saved paper details and the records of the profiles you
+  track nowhere. (If you use
   Chrome sync, Chrome itself copies `chrome.storage.sync`, which holds the settings, the name spellings and the venue mappings,
   between your own browsers.) The Semantic
   Scholar key goes only to `api.semanticscholar.org`.
@@ -186,11 +194,11 @@ from the attribute that the extension is installed. There is no check of who ask
   those papers), and the text of a copy format. `summary` returns the profile's name as the page shows it, the lists'
   editions and counts, and no paper's title, authors or venue. `filter` and `clearFilters` change the filters of that page only.
 - The calls cannot change any setting or anything in storage. They make no network request. They do not return the settings
-  record, the Semantic Scholar key, the name spellings or the venue mappings (a rank from a mapping is marked `mine: true`).
+  record, the Semantic Scholar key, the name spellings, the records of tracked profiles or the venue mappings (a rank from a mapping is marked `mine: true`).
 - The panel's own buttons answer only to a person. A click or a key that a script makes (`click()`, `dispatchEvent`) does
   nothing. So a script cannot use them to press *Read full lists*, add a spelling or open the settings page.
 - What the extension draws on the page is part of the page, and a script there can read it, as with any extension that changes a
-  page: the panel and its texts (with the names you gave things), the chips, and the classes and style properties on `<html>`.
+  page: the panel and its texts (with the names you gave things, and on a tracked profile what changed), the chips, and the classes and style properties on `<html>`.
   The settings record itself, the Semantic Scholar key and the saved details are not on the page.
 
 ## The website's demo

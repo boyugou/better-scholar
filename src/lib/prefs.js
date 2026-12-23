@@ -3,7 +3,8 @@
 //
 // Two records, two writers (so a stale Scholar tab can never overwrite what the settings page saved):
 //   prefs — what to show, and in what order. Written by the settings page only; read by the pages and the popup.
-//   ui    — { collapsed, source }: whether the panel is folded and which ranking its table uses.
+//   ui    — { collapsed, source, formats, period }: whether the panel is folded, which ranking its table uses, whether the other copy formats are open, and the
+//           period the changes of a tracked profile are shown for.
 //           Written by the Scholar page only.
 //
 // The screen is described once, as CARDS: one card for each part of what the extension draws, in the order it is drawn (the settings page lists them in
@@ -32,7 +33,8 @@
   const COPY_BUTTONS = ["summary", "table", "image", "papers", "apa", "ieee", "acm", "gbt", "bibtex", "markdown", "json", "csv"];
   const HIDE_PARTS = ["cited", "citedTable", "citedChart", "coauthors", "access"];
   // The parts of the panel, in their default order (the panel's `order` setting is a permutation of these; each is also a card below)
-  const SECTIONS = ["table", "copy", "marks", "filters", "metrics", "years", "venues", "status", "names"];
+  const SECTIONS = ["table", "changes", "copy", "marks", "filters", "metrics", "years", "venues", "status", "names"];
+  const PERIODS = ["visit", "month", "year"];          // (what the changes of a tracked profile compare with: lib/history.js)
   // The quick filters under the search box: each adds one operator of lib/query.js to the search (a test keeps them valid)
   const PILL_OPERATORS = { ccfA: "ccf:a", coreA: "core:a*", cites100: "cites:>100", recent: "age:<5", first: "role:first", cofirst: "role:cofirst", second: "role:second", last: "role:last", award: "has:award", talk: "has:talk" };
   const PILLS_ON = ["ccfA", "cites100", "first", "award"];
@@ -109,6 +111,7 @@
     venuesTitle: ["the title of the venue list", "Where the highlighted papers appear"],
     loadAll: ["the Load all button", "Load all"],
     resolveBtn: ["the Read full lists button", "Read full lists"],
+    changesTitle: ["the title of what changed on a tracked profile", "Changes"],
     variantsTitle: ["the heading of the name help", "Name not matching? Add a spelling"],
     mkBest: ["the chip of a best paper award", "Best paper"],
     mkBestStudent: ["the chip of a best student paper award", "Best student paper"],
@@ -207,6 +210,7 @@
       bool("panel.show", true, "The panel in the right-hand column of the profile page: off hides all of it. The settings of the table, of the awards and talks counts and of the copy buttons still decide what the toolbar popup shows; every other panel.* setting has no effect then.", { label: "optPanelShow", hint: "optPanelShowHint" }),
       bool("panel.header.name", true, "The panel's title at the top.", { label: "optHeadName", parent: "panel.show" }),
       { parent: "panel.show", ...named("extShortName") },
+      bool("panel.header.track", true, "The star in the panel's title bar that tracks the profile (its citation counts are kept on this device, and the next visit shows what changed) or stops tracking it.", { label: "optHeadTrack", parent: "panel.show" }),
       bool("panel.header.settings", true, "The button in the panel's title bar that opens the settings page.", { label: "optHeadSettings", parent: "panel.show" }),
       bool("panel.header.fold", true, "The button that folds the panel to its title bar. Off: the panel is always open.", { label: "optHeadFold", parent: "panel.show" }),
       bool("panel.filters.bar", true, "The line in the panel's title bar that says how many papers the filters leave, and clears them: it takes the place of the title while a filter is on.", { label: "optFiltersBar", parent: "panel.show" }),
@@ -225,9 +229,15 @@
       ["hidden", true, "optTableHidden", "The \"Hidden\" row: papers whose cut-off author list does not show your position.", { name: "roleHidden" }],
       ["note", true, "optTableNote", "The note under the table that says the ranks are today's lists, not the rank at publication."]
     ], { popup: true })),
+    card("changes", "optChangesTitle", "optChangesHint", [
+      ...part("changes", "What changed on a profile you track (the star in the panel's title bar) since an earlier visit: citations gained, new papers, the h-index. Nothing on a profile that is not tracked.", [
+        ["title", true, "optPartTitle", "The title of the changes, beside the choice of the period.", { name: "changesTitle" }]
+      ]),
+      bool("rows.changes", true, "On a tracked profile: how much a paper's citation count changed, under the count, and a \"New\" chip on a paper that was not there.", { label: "optRowChanges", hint: "optRowChangesHint" })
+    ]),
     card("copy", "optCopyTitle", "optCopyHint", [
-      bool("panel.copy.show", true, "The row of copy and export buttons (also the toolbar popup's).", { label: "optShowSection" }),
-      order("panel.copy.order", COPY_BUTTONS, "The copy buttons, left to right: a list of ids (" + COPY_BUTTONS.join(", ") + "). Ids left out follow in the default order; a button's own switch hides it without changing its place.",
+      bool("panel.copy.show", true, "The copy and export buttons (also the toolbar popup's): the first format is a button, the others are behind \"Other formats\".", { label: "optShowSection" }),
+      order("panel.copy.order", COPY_BUTTONS, "The copy buttons, in order: a list of ids (" + COPY_BUTTONS.join(", ") + "). The first one that is on is always in view, the others open with \"Other formats\". Ids left out follow in the default order; a button's own switch hides it without changing its place.",
         { label: "optOrderButtons", parent: "panel.copy.show" }),
       ...COPY_BUTTONS.flatMap((k) => [bool(`panel.copy.${k}`, !COPY_OFF.includes(k), COPY_DOC[k], { label: COPY_LABEL[k], parent: "panel.copy.show" }), { parent: "panel.copy.show", ...named(COPY_LABEL[k]) }]),
       bool("panel.copy.source", true, "A line in the copied summary and the copied table with the profile's link (nothing else of the address) and the day, so that the numbers can be filed or sent on. A list that is not all loaded says so in the same place whatever this says.",
@@ -376,15 +386,43 @@
     return out;
   };
 
+  // A part that came with a later version, and the part it follows: a stored order that has every other part (the settings page always writes the whole list) gets it at
+  // its place. (An order a person or an agent wrote with some parts left out is another thing: what it leaves out follows at the end.)
+  const ADDED = { "panel.order": { changes: "table" } };
+  function placed(s, v) {
+    const added = ADDED[s.path];
+    if (!added || !Array.isArray(v) || !s.values.every((id) => id in added || v.includes(id))) return v;
+    const out = v.slice();
+    for (const [id, after] of Object.entries(added)) if (!out.includes(id)) out.splice(out.indexOf(after) + 1, 0, id);
+    return out;
+  }
+
+  // …and is left out of what is stored while it stands there: a version that does not know the part yet (another computer, not updated) would refuse the whole order for it
+  function unplaced(s, v) {
+    const added = ADDED[s.path];
+    if (!added) return v;
+    const short = v.filter((id) => !(id in added));
+    return same(placed(s, short), v) ? short : v;
+  }
+
   // Any stored value → a complete, well-typed record. Unknown keys are dropped, a wrong value falls back to the default.
   function normalize(raw) {
     const out = {};
     for (const s of SETTINGS) {
-      const v = read(raw, s.path);
+      const v = placed(s, read(raw, s.path));
       write(out, s.path, problem(s, v) === null ? clean(s, v) : initial(s));
     }
     return out;
   }
+
+  // The record as it is stored: only what differs from the default (`normalize` puts the rest back). A complete record had come to within a few bytes of what Chrome keeps
+  // for one item, with nothing in it that said anything. (So a default that a later version changes reaches everybody who never chose otherwise.)
+  function compact(prefs) {
+    const full = normalize(prefs), base = defaults(), out = {};
+    for (const s of SETTINGS) { const v = read(full, s.path); if (!same(v, read(base, s.path))) write(out, s.path, unplaced(s, v)); }
+    return out;
+  }
+  const storedSize = (prefs) => sizeOf(compact(prefs));
 
   // Every setting as { path, value }, in the table's order.
   const flatten = (prefs) => SETTINGS.map((s) => ({ path: s.path, value: read(prefs, s.path) }));
@@ -403,9 +441,9 @@
   function apply(current, patch) {
     const before = normalize(current);
     const r = applyPatch(current, patch);
-    const bytes = sizeOf(r.prefs);
+    const bytes = storedSize(r.prefs);
     // (a patch that makes the record larger than Chrome stores is refused whole, with the reason: it would be shown and never kept)
-    if (bytes > SYNC_LIMIT && bytes > sizeOf(before)) return { prefs: before, applied: [], unchanged: r.unchanged, ignored: [...r.ignored, { path: "", reason: `the settings would take ${bytes} bytes, more than Chrome's sync storage keeps for one item (${SYNC_LIMIT}): shorten the names` }] };
+    if (bytes > SYNC_LIMIT && bytes > storedSize(before)) return { prefs: before, applied: [], unchanged: r.unchanged, ignored: [...r.ignored, { path: "", reason: `the settings would take ${bytes} bytes, more than Chrome's sync storage keeps for one item (${SYNC_LIMIT}): shorten the names` }] };
     return r;
   }
   function applyPatch(current, patch) {
@@ -418,7 +456,7 @@
         if (s) {
           const why = problem(s, value);
           if (why) { ignored.push({ path, reason: why }); continue; }
-          const to = clean(s, value), from = read(prefs, path);
+          const to = clean(s, placed(s, value)), from = read(prefs, path);
           if (same(from, to)) { unchanged.push(path); continue; }
           write(prefs, path, to);
           applied.push({ path, from, to });
@@ -447,7 +485,7 @@
     minimal: {
       rows: { style: "tint" },
       hide: { citedTable: true, access: true },
-      panel: { show: true, table: { show: false }, copy: { show: false }, marks: { show: false }, filters: { show: true }, metrics: { show: true }, years: { show: false }, venues: { show: false }, status: { show: false }, names: { show: false } }
+      panel: { show: true, table: { show: false }, changes: { show: false }, copy: { show: false }, marks: { show: false }, filters: { show: true }, metrics: { show: true }, years: { show: false }, venues: { show: false }, status: { show: false }, names: { show: false } }
     }
   };
 
@@ -465,7 +503,11 @@
 
   function normalizeUi(raw) {
     const r = raw && typeof raw === "object" ? raw : {};
-    return { collapsed: r.collapsed === true, source: RANKS.includes(r.source) ? r.source : null };          // (null: no tab picked on this device yet — the one the settings prefer comes first)
+    return {
+      collapsed: r.collapsed === true, source: RANKS.includes(r.source) ? r.source : null,          // (null: no tab picked on this device yet — the one the settings prefer comes first)
+      formats: r.formats === true,                                                                    // (the copy formats after the first: open or not)
+      period: PERIODS.includes(r.period) ? r.period : PERIODS[0]                                      // (what the changes compare with)
+    };
   }
 
   // ---- what is drawn --------------------------------------------------------------------------------------------------------------------
@@ -527,6 +569,6 @@
   // The copy buttons that are switched on, in the order the panel and the popup draw them.
   const copyButtons = (prefs) => prefs.panel.copy.order.filter((k) => prefs.panel.copy[k]);
 
-  return { ROLES, RANKS, MARK_GROUPS, COPY_BUTTONS, HIDE_PARTS, SECTIONS, PILLS, PILL_OPERATORS, SEARCHES, SEARCH_MAX, pillWords, NAMES, NAME_MAX, CARDS, SETTINGS, PRESETS, CHIP_THEMES, defaults, normalize, normalizeUi, flatten, apply, SYNC_LIMIT, sizeOf, cleanName: (v) => clean({ kind: "text" }, v),
+  return { ROLES, RANKS, MARK_GROUPS, COPY_BUTTONS, HIDE_PARTS, SECTIONS, PERIODS, PILLS, PILL_OPERATORS, SEARCHES, SEARCH_MAX, pillWords, NAMES, NAME_MAX, CARDS, SETTINGS, PRESETS, CHIP_THEMES, defaults, normalize, normalizeUi, flatten, apply, compact, SYNC_LIMIT, sizeOf, storedSize, cleanName: (v) => clean({ kind: "text" }, v),
     lists, winner, chipLists, markShown, visibleMarks, chipMarks, panelMarks, pills, quickOnly, sources, source, copyButtons };
 });

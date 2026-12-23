@@ -115,6 +115,10 @@
     fullDiagram: () => s("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-linecap": "round", "stroke-linejoin": "round" },
       s("rect", { x: "3", y: "4", width: "18", height: "16", rx: "2", fill: "currentColor", "fill-opacity": "0.15" }),
       s("line", { x1: "7", y1: "4", x2: "7", y2: "20", "stroke-width": "3" })),
+    history: () => s("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-linecap": "round", "stroke-linejoin": "round" },
+      s("path", { d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" }),
+      s("path", { d: "M3 3v5h5" }),
+      s("path", { d: "M12 7v5l4 2" })),
     tintDiagram: () => s("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-linecap": "round", "stroke-linejoin": "round" },
       s("rect", { x: "3", y: "4", width: "18", height: "16", rx: "2", fill: "currentColor", "fill-opacity": "0.2" }))
   };
@@ -127,6 +131,7 @@
     chips: { icon: "star", color: "#ca8a04" },
     panel: { icon: "chart", color: "#0891b2" },
     table: { icon: "columns", color: "#d97706" },
+    changes: { icon: "history", color: "#9333ea" },
     copy: { icon: "duplicate", color: "#0f766e" },
     marks: { icon: "award", color: "#ca8a04" },
     filters: { icon: "sliders", color: "#2563eb" },
@@ -209,7 +214,7 @@
     writeTimer = 0;
     if (!dirty) return;
     // (more than Chrome keeps for one item, counted as Chrome counts: not written, not tried again, and said so: it would be refused every time)
-    if (B.prefs.sizeOf(B.prefs.normalize(prefs)) > B.prefs.SYNC_LIMIT) {
+    if (B.prefs.storedSize(prefs) > B.prefs.SYNC_LIMIT) {
       dirty = false;
       document.body.removeAttribute("data-rr-pending");
       const done = waiters; waiters = [];
@@ -592,6 +597,39 @@
       if (await B.dom.copyText(text)) done(diagBtn, t("optCopyDiagnostics"));
     }
   }, t("optCopyDiagnostics"));
+
+  // The profiles the person tracks (the star in the panel's title bar). Stop deletes a record at once; Undo, in its place, puts it back while this page is open.
+  const tracksBox = h("div", { class: "tracks" });
+  const stoppedTracks = new Map();          // id → { name, rec }
+  let tracksShown = 0;
+  const stopping = new Set();          // (their records are being deleted: still there for a moment, and not tracked again)
+  async function showTracks() {
+    const turn = ++tracksShown;
+    const kept = await B.store.loadTracks();
+    if (turn !== tracksShown) return;          // (a later reading is on its way: the last one is drawn)
+    for (const p of kept) if (!stopping.has(p.id)) stoppedTracks.delete(p.id);          // (tracked again, here or with the star on its page: the record there is now is the one that counts)
+    const row = (id, name, note, act, label, run) => h("li", { class: "track", "data-track": id }, h("span", { class: "track-what" }, h("bdi", { class: "track-name" }, name || id), h("span", { class: "faint" }, note)),
+      h("button", { class: "btn", type: "button", "data-act": act, "aria-label": `${label}: ${name || id}`, onClick: async () => { await run(); await showTracks(); } }, label));
+    const stop = async (p) => {
+      const rec = await B.store.loadTrack(p.id);
+      if (!rec) return;          // (stopped on its page meanwhile: the list is only drawn again)
+      stopping.add(p.id);
+      stoppedTracks.set(p.id, { name: p.name, rec });
+      await B.store.removeTrack(p.id);
+      stopping.delete(p.id);
+    };
+    const undo = async (id, rec) => { if (!(await B.store.loadTrack(id))) await B.store.saveTrack(id, rec); };
+    const rows = [
+      ...kept.map((p) => row(p.id, p.name, p.last ? t("optTrackedSeen", [B.dom.dayText(p.last.day)]) : "", "track-stop", t("optTrackedStop"), () => stop(p))),
+      ...[...stoppedTracks].filter(([id]) => !kept.some((p) => p.id === id)).map(([id, s]) => row(id, s.name, t("trackStopped"), "track-undo", t("undo"), () => undo(id, s.rec)))
+    ];
+    // (drawn again under the keyboard: the focus stays on the button of the same profile)
+    const at = tracksBox.contains(document.activeElement) ? document.activeElement.closest("[data-track]") : null;
+    tracksBox.replaceChildren(h("h3", { class: "mine-title" }, t("optTracked")), rows.length ? h("ul", { class: "track-items" }, ...rows) : h("p", { class: "faint" }, t("optTrackedNone")));
+    const again = at && tracksBox.querySelector(`[data-track="${CSS.escape(at.dataset.track)}"] button`);
+    if (again) again.focus({ preventScroll: true });
+  }
+  B.store.onTrackChanged(showTracks);          // (the star on a profile's page, a visit saved there, or this page's own buttons)
 
   const cacheNote = h("p", { class: "note" });
   async function showCacheCount() {
@@ -1058,30 +1096,51 @@
       h("div", { class: "row" }, copyConfigBtn, exportConfigBtn, importFileBtn, fileInput),
       configDetails,
       configStatus),
-    card("data", t("optDataTitle"), null, h("div", { class: "row" }, viewBtn, clearBtn, resetBox, diagBtn, cacheNote)));
-  showCacheCount();
+    card("data", t("optDataTitle"), null, tracksBox, h("div", { class: "row" }, viewBtn, clearBtn, resetBox, diagBtn, cacheNote)));
+  showCacheCount(); showTracks();
 
-  // Sticky TOC Navigation
+  // The links to the sections. In a wide window they are a column of their own beside the settings, under headings, with the search over them; in a narrower one they are a
+  // strip over the settings that scrolls sideways (options.css decides which: the elements are the same).
   const cards = [...$("controls").querySelectorAll(":scope > section.card")];
-  const toc = h("nav", { class: "toc", "aria-label": t("optHeading") },
-    ...cards.map((c) => {
+  const GROUPS = [
+    [null, ["language"]],
+    ["navPapers", ["highlight", "colors", "chips"]],
+    ["navPanel", ["panel", ...B.prefs.SECTIONS]],
+    ["navPage", ["hide", "merge", "load", "semantic"]],
+    ["navTools", ["venue", "agent", "config", "data"]]
+  ];
+  let pressed = null, onPress = () => {};          // (the section whose link was pressed last: it is the current one until the page is scrolled by hand)
+  const linkOf = new Map(cards.map((c) => {
       const titleSpan = c.querySelector(".card-title-text");
       const titleText = titleSpan ? titleSpan.textContent : c.querySelector("h2").textContent;
-      return h("a", {
+      return [c.id.replace(/^card-/, ""), h("a", {
         href: "#" + c.id,
         "data-card": c.id,
         "aria-label": titleText,
         onClick: (e) => {
           e.preventDefault();
-          const pvBox = document.querySelector(".preview"), covered = getComputedStyle(tocBar).position === "sticky" ? tocBar.offsetHeight : (pvBox && getComputedStyle(pvBox).position === "sticky" ? pvBox.offsetHeight : 0);          // (what stays at the top of the window: the links, or in one column the preview)
-          window.scrollTo({
-            top: Math.max(0, c.getBoundingClientRect().top + scrollY - covered - 14),
-            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
-          });
+          pressed = c; onPress();
+          showCard(c);
           if (e.detail === 0) { c.setAttribute("tabindex", "-1"); c.focus({ preventScroll: true }); }          // (a key press goes with the page: the next Tab is the first control of the section, not of the page)
         }
-      }, titleText);
+      }, titleText)];
     }));
+  // (a card of no group — a new one — is at the end, so that none is without a link)
+  const grouped = new Set(GROUPS.flatMap(([, ids]) => ids));
+  const toc = h("nav", { class: "toc", "aria-label": t("optHeading") },
+    ...[...GROUPS, [null, [...linkOf.keys()].filter((id) => !grouped.has(id))]].flatMap(([name, ids]) => {
+      const links = ids.map((id) => linkOf.get(id)).filter(Boolean);
+      return links.length ? [name ? h("span", { class: "toc-group", "aria-hidden": "true" }, t(name)) : null, ...links].filter(Boolean) : [];
+    }));
+  // What stays at the top of the window, over the settings: the strip of links, or in one column the preview; beside a column of links, nothing
+  function covered() {
+    const pvBox = document.querySelector(".preview");
+    if (getComputedStyle(tocBar).position === "sticky") return tocBar.offsetHeight;
+    return matchMedia("(max-width: 960px)").matches && pvBox ? pvBox.offsetHeight : 0;
+  }
+  function showCard(c) {
+    window.scrollTo({ top: Math.max(0, c.getBoundingClientRect().top + scrollY - covered() - 14), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
 
   const searchInput = h("input", { type: "search", class: "opt-search", "data-act": "filter-settings", placeholder: t("optSearchPlaceholder"), "aria-label": t("optSearchPlaceholder") });
   const searchIcon = h("span", { class: "opt-search-icon", "aria-hidden": "true" });
@@ -1098,7 +1157,7 @@
     const q = (query || "").trim().toLowerCase();
     searchClear.hidden = !q;
     searchKbd.hidden = !!q || !prefs.panel.filters.key;
-    cards.forEach((card, idx) => {
+    cards.forEach((card) => {
       const h2 = (card.querySelector("h2")?.textContent || "").toLowerCase();
       const desc = (card.querySelector(".desc")?.textContent || "").toLowerCase();
       const opts = [...card.querySelectorAll(".opt, .role-studio-card")];
@@ -1106,7 +1165,6 @@
         card.hidden = false;
         opts.forEach((o) => { o.hidden = false; });
         for (const li of card.querySelectorAll(".order-row")) li.hidden = false;
-        if (toc.children[idx]) toc.children[idx].hidden = false;
         return;
       }
       const cardMatch = h2.includes(q) || desc.includes(q);
@@ -1126,8 +1184,10 @@
       for (const li of card.querySelectorAll(".order-row")) li.hidden = [...li.querySelectorAll(".opt")].every((o) => o.hidden);          // (its arrows go with its rows)
       const show = cardMatch || optMatch;
       card.hidden = !show;
-      if (toc.children[idx]) toc.children[idx].hidden = !show;
     });
+    // (a link goes with its card, and a heading with its links)
+    for (const c of cards) linkOf.get(c.id.replace(/^card-/, "")).hidden = c.hidden;
+    for (const g of toc.querySelectorAll(".toc-group")) { let n = g.nextElementSibling; while (n && n.hidden && n.tagName === "A") n = n.nextElementSibling; g.hidden = !n || n.tagName !== "A"; }
     placeTocStop();          // (a hidden link cannot be the stop)
     const none = !!q && cards.every((card) => card.hidden);
     searchNone.hidden = !none;
@@ -1167,20 +1227,26 @@
     e.preventDefault();
     toc.scrollBy({ left: e.deltaY * side() });
   }, { passive: false });
-  $("controls").prepend(tocBar, searchBox, searchNone);
+  $("controls").prepend(h("div", { class: "side" }, h("div", { class: "side-in" }, searchBox, tocBar)), searchNone);
   // the section links are one stop for the Tab key (22 of them stood in front of the first setting): the arrows move among them, the section in view is the stop
   const placeTocStop = rove(toc, () => [...toc.querySelectorAll("a:not([hidden])")], (a) => a.hasAttribute("aria-current"));
   placeTocStop();
   try {
     const seen = new Set();
+    // (the last sections are too short to come to the top of the window: at the end of the page the last one is the one in view, and a link just pressed is its own section
+    // until the person scrolls)
+    let atEnd = false;
     const mark = () => {
-      const first = cards.find((c) => seen.has(c.id));
+      const shown = cards.filter((c) => !c.hidden);
+      const above = shown[0] && shown[0].getBoundingClientRect().top > 0 ? shown[0] : null;          // (over the first card there is only the preview of a narrow window: the first is next)
+      const first = pressed && !pressed.hidden ? pressed : atEnd ? shown[shown.length - 1] : cards.find((c) => seen.has(c.id)) || above;
       toc.querySelectorAll("a").forEach((a) => {
         if (first && a.dataset.card === first.id) {
           if (!a.hasAttribute("aria-current")) {
             a.setAttribute("aria-current", "true");
             const box = toc.getBoundingClientRect(), r = a.getBoundingClientRect();
-            if (r.left < box.left + 8 || r.right > box.right - 8) toc.scrollTo({ left: toc.scrollLeft + (r.left - box.left) - 24, behavior: "auto" });
+            if (toc.scrollWidth > toc.clientWidth + 2) { if (r.left < box.left + 8 || r.right > box.right - 8) toc.scrollTo({ left: toc.scrollLeft + (side() > 0 ? r.left - box.left - 24 : r.right - box.right + 24), behavior: "auto" }); }
+            else if (r.top < box.top + 8 || r.bottom > box.bottom - 8) toc.scrollTo({ top: toc.scrollTop + (r.top - box.top) - toc.clientHeight / 2, behavior: "auto" });          // (the column, in a low window)
           }
         } else {
           a.removeAttribute("aria-current");
@@ -1196,6 +1262,10 @@
       mark();
     }, { rootMargin: "-70px 0px -55% 0px" });
     cards.forEach((c) => io.observe(c));
+    const ends = () => { const now = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2; if (now !== atEnd) { atEnd = now; mark(); } };
+    window.addEventListener("scroll", ends, { passive: true });
+    for (const type of ["wheel", "touchmove", "pointerdown", "keydown"]) window.addEventListener(type, (e) => { if (pressed && !toc.contains(e.target)) { pressed = null; mark(); } }, { passive: true });
+    onPress = mark;
   } catch (e) { /* no observer */ }
 
   // ---- the preview -------------------------------------------------------
@@ -1203,17 +1273,19 @@
   const coreOnly = (abbr, name) => ({ ccf: null, core: { rank: "A", name, abbr, rule: "acronym" } });
   const SAMPLES = [
     // (in the order of the settings: the four positions, and each paper carries the next of the chips the settings name)
-    { role: "first", authors: ["A Author", "B Writer", "C Writer", "D Writer"], me: 0, venue: "ICLR 2025",
+    { role: "first", citations: 310, delta: 12, authors: ["A Author", "B Writer", "C Writer", "D Writer"], me: 0, venue: "ICLR 2025",
       ...top("ICLR", "International Conference on Learning Representations"),
       marks: [{ kind: "best", group: "award", source: "list", awardLabel: "Best Paper Award", venue: "ICLR", year: 2025 }] },
     // (WACV is ranked by CORE only: where the settings prefer CCF, its chip is the one that fills in)
-    { role: "cofirst", authors: ["A Author*", "B Writer*", "C Writer"], me: 0, venue: "WACV 2025 (Oral)",
+    { role: "cofirst", citations: 4, fresh: true, authors: ["A Author*", "B Writer*", "C Writer"], me: 0, venue: "WACV 2025 (Oral)",
       ...coreOnly("WACV", "IEEE/CVF Winter Conference on Applications of Computer Vision"), marks: [{ kind: "oral", group: "oral", source: "author", text: "Oral" }] },
-    { role: "second", authors: ["B Writer", "A Author", "C Writer"], me: 1, venue: "NeurIPS 2024 (Spotlight)",
+    { role: "second", citations: 55, delta: 2, authors: ["B Writer", "A Author", "C Writer"], me: 1, venue: "NeurIPS 2024 (Spotlight)",
       ...top("NeurIPS", "Conference on Neural Information Processing Systems"), marks: [{ kind: "spotlight", group: "spotlight", source: "author", text: "Spotlight" }] },
-    { role: "last", authors: ["B Writer", "C Writer", "D Writer", "A Author"], me: 3, venue: "ACL 2023 (Highlight)",
+    { role: "last", citations: 240, authors: ["B Writer", "C Writer", "D Writer", "A Author"], me: 3, venue: "ACL 2023 (Highlight)",
       ...top("ACL", "Annual Meeting of the Association for Computational Linguistics"), marks: [{ kind: "highlight", group: "highlight", source: "author", text: "Highlight" }] }
   ];
+  // (the preview is of a tracked profile, last seen a week ago)
+  const sinceText = () => B.dom.dayText(B.history.dayOf(new Date()) - { visit: 7, month: 30, year: 365 }[panelUi.period]);
   const EDITION = { ccf: "CCF 2026 (7th edition)", core: "ICORE 2026" };
 
   // (what a setting draws carries its path, so that the page can point from the setting to it)
@@ -1228,8 +1300,10 @@
     const chips = [], { shown, hidden } = B.prefs.chipLists(prefs, s);
     for (const k of shown) chips.push(marked(B.chips.tierChip(k, s[k], EDITION[k], hidden.length ? { kind: hidden[0], info: s[hidden[0]] } : null), "rows." + k));
     for (const m of B.prefs.chipMarks(prefs, s.marks)) chips.push(marked(B.chips.markChip(m), "rows." + (m.group === "finalist" ? "award" : m.group)));
+    if (prefs.rows.changes && s.fresh) chips.push(marked(B.chips.newChip(sinceText()), "rows.changes"));
     return h("tr", { class: lit ? "rr-r-" + s.role : "", ...(lit ? { "data-rr-part": "roles." + s.role } : {}) },
-      h("td", {}, h("a", {}, `${t("optSample")} ${i + 1}`), authors, h("div", { class: "g" }, s.venue, chips.length ? [" ", h("span", { class: "rr-chips" }, chips.flatMap((c, i) => (i ? [" ", c] : [c])))] : null)));
+      h("td", {}, h("a", {}, `${t("optSample")} ${i + 1}`), authors, h("div", { class: "g" }, s.venue, chips.length ? [" ", h("span", { class: "rr-chips" }, chips.flatMap((c, i) => (i ? [" ", c] : [c])))] : null)),
+      h("td", { class: "pv-cites" }, String(s.citations), prefs.rows.changes && s.delta ? marked(B.chips.deltaMark(s.delta, sinceText()), "rows.changes") : null));
   }
 
   const P = (role, ccf, core, citations, year, abbr, ...markKinds) => ({
@@ -1244,13 +1318,14 @@
     P("last", "A", "A*", 240, 2025, "ACL", "tot"), P("last", "C", "C", 12, 2021, "ICANN"), P("middle", "A", "A*", 402, 2024, "ICLR", "highlight"), P("middle", "B", "A", 87, 2023, "NeurIPS"), P("middle", null, null, 5, 2020, ""),
     Q("hidden"), Q("absent")
   ];
-  const panelCb = Object.fromEntries(["onSettings", "onCollapse", "onSource", "onSelect", "onOnly", "onYear", "onQuery", "onSearchNext", "onImpact", "onMarkGroup", "onVenue", "onToggleVenues", "onClearFilters", "onCopy", "onAddVariant", "onRemoveVariant", "onLoadAll", "onCancelLoad", "onResolve", "onCancelResolve"].map((k) => [k, () => {}]));
+  const panelCb = Object.fromEntries(["onSettings", "onCollapse", "onSource", "onSelect", "onOnly", "onYear", "onQuery", "onSearchNext", "onImpact", "onMarkGroup", "onVenue", "onToggleVenues", "onClearFilters", "onCopy", "onAddVariant", "onRemoveVariant", "onLoadAll", "onCancelLoad", "onResolve", "onCancelResolve", "onTrack", "onChange", "onFormats"].map((k) => [k, () => {}]));
   panelCb.onCopyUnmatched = async () => false;
   panelCb.onCheckVenue = (text) => showVenue(String(text).replace(/\s+/g, " ").trim().slice(0, 300));               // (on this page itself: the box is filled in and shown, nothing is stored)
-  panelCb.onSettings = () => { const c = document.getElementById("card-highlight"); if (c) window.scrollTo({ top: c.getBoundingClientRect().top + scrollY - 70, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
-  let panelUi = { collapsed: false, source: null };                                        // (no tab picked yet: the preview opens on the list the settings prefer)
+  panelCb.onSettings = () => { const c = document.getElementById("card-highlight"); if (c) showCard(c); };
+  let panelUi = { collapsed: false, source: null, formats: true, period: "visit" };                                        // (no tab picked yet: the preview opens on the list the settings prefer)
   panelCb.onCollapse = () => { panelUi.collapsed = !panelUi.collapsed; renderPreview(); };
   panelCb.onSource = (src) => { panelUi.source = src; renderPreview(); };
+  panelCb.onPeriod = (period) => { panelUi.period = period; renderPreview(); };
   const panel = B.panel.create(panelCb);
 
   function panelModel() {
@@ -1266,7 +1341,9 @@
       // (every part is drawn in the preview, whatever the data — it is what a part is pointed at by: with Merge duplicates on the real panel has no "repeats" line)
       coverage: { loaded: PAPERS.length, canLoadMore: true, complete: false, loadingAll: false, loadMessage: "", repeats: 1, hidden: 1, absent: 1, resolving: null, resolveMessage: "", layoutBroken: false,
         unmatched: [{ venue: "Example Workshop on Things", count: 2 }] },
-      variants: [], nameHints: { auto: [], suggestions: [{ name: "Author A", rows: 2 }] }
+      variants: [], nameHints: { auto: [], suggestions: [{ name: "Author A", rows: 2 }] },
+      track: { can: true, on: true, stopped: false, failed: false, saved: true, pick: null,
+        changes: { period: panelUi.period, periods: B.prefs.PERIODS, since: sinceText(), citations: 14, changed: 5, fresh: 1, h: { from: 9, to: 10 } } }
     };
   }
 
@@ -1298,7 +1375,7 @@
     return `${t(cardOf(row.card).title)} · ${t(row.label)}`;
   };
   // the switches that draw something on the preview and are off: each can be turned on again from the tray (what hangs on a part that is off waits until the part is on)
-  const PART_OF = /^panel\.(table|copy|marks|filters|metrics|years|venues|status|names)\./;
+  const PART_OF = new RegExp("^panel\\.(" + B.prefs.SECTIONS.join("|") + ")\\.");
   const hiddenParts = () => B.prefs.SETTINGS.filter((s) => {
     if (s.kind !== "bool" || !/^(panel|rows|roles)\./.test(s.path) || at(s.path)) return false;
     if (s.path === "panel.show") return true;

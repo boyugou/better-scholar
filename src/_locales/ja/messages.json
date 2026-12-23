@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ 件は本人の可能性がある著者が 2 人います",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 件は本人の可能性がある著者が 2 人います"
+  },
   "coverAbsentOne": {
     "message": "1 件は著者リストにプロフィール本人の名前がありません"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "設定"
   },
+  "trackOn": {
+    "message": "このプロフィールの変化を記録"
+  },
+  "trackOff": {
+    "message": "このプロフィールの記録をやめる"
+  },
+  "trackHint": {
+    "message": "被引用数をこの端末に保存し、後日また開いたときに変化を表示します。"
+  },
+  "trackStopped": {
+    "message": "記録をやめ、保存した記録を削除しました。"
+  },
+  "trackFailed": {
+    "message": "Chrome が記録を保存できませんでした。"
+  },
+  "undo": {
+    "message": "元に戻す"
+  },
+  "changesTitle": {
+    "message": "変化"
+  },
+  "changesNew": {
+    "message": "新しい論文"
+  },
+  "changesSince": {
+    "message": "$N1$ との比較",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "$N1$ から変化はありません",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "今日の分を保存しました。後日また開くと変化が表示されます。"
+  },
+  "changesPartial": {
+    "message": "リスト全体を読み込むと、今回の訪問が保存されます。"
+  },
+  "periodVisit": {
+    "message": "前回"
+  },
+  "periodMonth": {
+    "message": "30 日"
+  },
+  "periodYear": {
+    "message": "1 年"
+  },
+  "chipNew": {
+    "message": "新規"
+  },
   "optHeading": {
     "message": "設定"
+  },
+  "navPapers": {
+    "message": "論文"
+  },
+  "navPanel": {
+    "message": "パネル"
+  },
+  "navPage": {
+    "message": "Scholar のページ"
+  },
+  "navTools": {
+    "message": "ツールとデータ"
   },
   "optPreviewTitle": {
     "message": "プレビュー"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "コピーと出力"
+  },
+  "optChangesTitle": {
+    "message": "記録中のプロフィールの変化"
+  },
+  "optChangesHint": {
+    "message": "パネルのタイトルバーの星を押すと、プロフィールを記録します。後日また開くと、パネルに変化が表示されます。"
+  },
+  "optRowChanges": {
+    "message": "各論文の変化"
+  },
+  "optRowChangesHint": {
+    "message": "被引用数の下に +3、新しい論文に「新規」と表示します。"
   },
   "optCopyHint": {
     "message": "表示中の論文、または集計を、テキストとしてコピーまたは保存するボタンを選びます。パネルとツールバーのポップアップにも同じボタンがあります。すべてオフのときは、コピーの行は表示されません。"
@@ -466,6 +559,23 @@
   },
   "optDataTitle": {
     "message": "保存データ"
+  },
+  "optTracked": {
+    "message": "記録中のプロフィール"
+  },
+  "optTrackedNone": {
+    "message": "まだありません。プロフィールで星を押すと記録します。"
+  },
+  "optTrackedSeen": {
+    "message": "前回：$N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "記録をやめる"
   },
   "optClearCache": {
     "message": "保存した論文詳細を消去"
@@ -545,6 +655,9 @@
   },
   "exportCsv": {
     "message": "CSV をエクスポート"
+  },
+  "copyMore": {
+    "message": "その他の形式"
   },
   "copyEmpty": {
     "message": "コピー対象なし"
@@ -1014,6 +1127,9 @@
   },
   "optHeadSettings": {
     "message": "設定ボタン"
+  },
+  "optHeadTrack": {
+    "message": "プロフィールを記録する星"
   },
   "optHeadFold": {
     "message": "折りたたみボタン"

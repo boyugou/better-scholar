@@ -61,12 +61,25 @@ button.btn, a.btn { font: inherit; font-weight: 600; padding: 5px 12px; border: 
   min-width: 0; padding: 4px 6px; font-size: 11.5px; line-height: 1.25; text-align: center; overflow-wrap: anywhere;
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
 }
+.actions button.btn[hidden] { display: none; }
+/* "Other formats": the button that opens the formats after the first (a caret that turns, no picture) */
+.actions button.btn-more::after { content: ""; width: 6px; height: 6px; margin-block: -3px 0; margin-inline: 5px 2px; border-right: 1.5px solid var(--faint); border-bottom: 1.5px solid var(--faint); transform: rotate(45deg); transition: transform .15s; }
+.actions button.btn-more[aria-expanded="true"]::after { transform: rotate(-135deg); margin-top: 3px; }
+/* the tracked profiles, on a page that is no profile */
+.tracks { margin-top: 14px; }
+.tracks h2 { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
+.tracks ul { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; }
+.tracks li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 3px 0; }
+.tracks a { color: var(--accent); text-decoration: none; min-width: 0; overflow-wrap: anywhere; }
+.tracks a:hover { text-decoration: underline; }
+.tracks span { flex: none; color: var(--faint); font-size: 11.5px; }
 .actions button.btn::before {
   content: ""; display: inline-block; width: 11px; height: 11px; flex: none;
   background-color: currentColor; opacity: .7;
   -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center;
   mask-size: contain; mask-repeat: no-repeat; mask-position: center;
 }
+.actions button.btn-more::before { content: none; }
 .actions button.btn[data-act="copy-summary"]::before { -webkit-mask-image: var(--ico-summary); mask-image: var(--ico-summary); }
 .actions button.btn[data-act="copy-table"]::before { -webkit-mask-image: var(--ico-table); mask-image: var(--ico-table); }
 .actions button.btn[data-act="copy-bibtex"]::before { -webkit-mask-image: var(--ico-bibtex); mask-image: var(--ico-bibtex); }

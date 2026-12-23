@@ -1,4 +1,4 @@
-# Chrome Web Store 填写手册：Better Scholar 2.41.0
+# Chrome Web Store 填写手册：Better Scholar 2.42.0
 
 **用法：** 控制台左侧有 5 个页签：Package → Store listing → Privacy → Distribution → Test instructions。
 下面按这个顺序，**每个小标题就是页面上的字段名**，标题下面的代码块是要粘贴的内容（原样复制，不要改）。
@@ -11,7 +11,7 @@
 
 ## 页签 1：Package
 
-- 点 **Add new item**，上传 `dist/better-scholar-chrome-2.41.0.zip`。
+- 点 **Add new item**，上传 `dist/better-scholar-chrome-2.42.0.zip`。
 - 标题（Better Scholar）、摘要、版本都来自安装包，页面上是只读的，不用填。
 - 摘要（只读，供核对，130 字符，上限 132）：
 
@@ -23,7 +23,7 @@ On Google Scholar profiles: the profile owner's author role and the venue's CCF 
 
 ## 页签 2：Store listing
 
-### Description（必填，3210 字符，纯文本，原样粘贴）
+### Description（必填，3423 字符，纯文本，原样粘贴）
 
 ```text
 Better Scholar adds two things to Google Scholar profile pages: the profile owner's authorship role in each paper, and the rank of the venue it appeared in. A panel counts them in one table.
@@ -32,6 +32,7 @@ Better Scholar adds two things to Google Scholar profile pages: the profile owne
 • Ranks: venues on the China Computer Federation list (7th edition, 2026) or the ICORE 2026 conference ranking get a rank chip whose tooltip says how it was matched. Venues it cannot match get no chip, and the panel lists them (preprints and secondary tracks aside); you can tie such a venue to a listed one yourself, and its chip then says it is your own mapping.
 • Summary: a role × rank table (click a cell to list those papers), citation totals and h-index of the highlighted papers, and a chart by year.
 • Awards and talks: chips for awards on a bundled list (11,851 paper awards, nearly all at major conferences) and for the Oral, Spotlight and Highlight labels authors write in the title or venue.
+• Changes: press the star on a profile to track it, and on a later day see the citations gained and the papers added since. The counts stay on your device.
 • Search: press / and type, for example role:first ccf:a cites:>100; up to three searches of your own can be buttons under the box.
 • Copy and export: the summary or the papers shown, as plain text, a table, APA, BibTeX, Markdown, JSON or CSV, and, when switched on, IEEE, ACM, GB/T 7714 or the table as a picture; the table and the papers also paste into Word or Docs as a real table, APA, IEEE and ACM with real italics, and the papers, APA, IEEE, ACM and GB/T 7714 with the profile owner's name in bold. The toolbar button and page events for scripts or AI agents give the same data.
 • Settings: a switch for each role and for every part of the panel and every thing in it, in any order, with your own names for titles and buttons; the look and colours of the chips; a live preview that you edit by hovering it (hide, move, rename); a box that checks a venue against the lists; merging duplicate entries, hiding parts of the profile page, 30 languages, and reopening search and profile pages in a chosen language.
@@ -42,7 +43,7 @@ The ranks come from today's CCF and CORE lists, not the rank a venue had when th
 • When a long author list is cut off, "Read full lists" reads each paper's own page on the same site, only when you click it, about once a second, and stops at the first CAPTCHA.
 • An option, off by default, asks Semantic Scholar's public API for those lists first. Each request's only content is the paper's title (and your API key, if you add one); no cookies are sent.
 
-Everything else runs in your browser: no account, no analytics, no ads. Settings, and the name spellings and venue mappings you add, are kept in Chrome's storage; author lists it has read stay on this device for 90 days. Its one permission is storage, and it runs only on Scholar's pages.
+Everything else runs in your browser: no account, no analytics, no ads. Settings, and the name spellings and venue mappings you add, are kept in Chrome's storage; author lists it has read stay on this device for 90 days, and the counts of the profiles you track until you stop. Its one permission is storage, and it runs only on Scholar's pages.
 
 Free and open source (Apache 2.0). Better Scholar is an independent project and is not affiliated with or endorsed by Google.
 ```
@@ -68,9 +69,9 @@ Free and open source (Apache 2.0). Better Scholar is an independent project and 
 按顺序上传 `store/chrome/images/screenshot-1.jpg` 到 `screenshot-5.jpg`：
 
 1. 主页面：按角色着色的论文行、CCF/CORE 芯片和右侧面板。
-2. 面板特写：角色×等级表、复制与导出按钮、年份图。
+2. 面板特写：角色×等级表、跟踪主页的变化、复制与导出、年份图。
 3. 过滤：搜索 `role:first ccf:a cites:>100` 后剩下 5 篇。
-4. 设置页：开关、颜色和实时预览。
+4. 设置页：分组目录、开关、颜色和实时预览。
 5. 工具栏弹窗。
 
 （说明文字已画在图片里，商店没有单独的说明字段。）
@@ -115,10 +116,10 @@ https://github.com/boyugou/better-scholar/issues
 Better Scholar shows, on Google Scholar profile pages, the profile owner's authorship role in each paper (first, co-first, second or last author) and the CCF and CORE rank of the paper's venue, and counts the papers by role and rank in one table. Everything else serves that view: loading the whole paper list so that the count is complete, reading author lists that Scholar cuts off so that a hidden role can be found, filters, citation totals and copy or export of the same data, and settings for what is shown and in which language.
 ```
 
-### storage justification（必填，860 字符）
+### storage justification（必填，974 字符）
 
 ```text
-storage keeps the user's settings and the extension's working data; nothing in it is sent to the developer. chrome.storage.sync: the settings (what to show, order, colours, chip looks, the user's own names for titles and buttons, language), extra spellings of a profile owner's name that the user adds, and the user's own venue mappings, so they follow the user's Chrome profile. chrome.storage.local, on this device only: whether the panel is folded and which ranking it shows; the author lists, venue text and page ranges read with "Read full lists" (at most 3,000 papers, kept 90 days, viewable and clearable on the settings page); an optional Semantic Scholar API key the user may enter; a venue text (at most 300 characters) that the user asked the settings page to check; and a flag that lets the popup say an open profile needs a reload after an update.
+storage keeps the user's settings and the extension's working data; nothing in it is sent to the developer. chrome.storage.sync: the settings (what to show, order, colours, chip looks, the user's own names for titles and buttons, language), extra spellings of a profile owner's name that the user adds, and the user's own venue mappings, so they follow the user's Chrome profile. chrome.storage.local, on this device only: how the panel was left (folded, which ranking); for a profile whose star the user pressed, the citation counts seen there, to show what changed, until the user stops it; the author lists, venue text and page ranges read with "Read full lists" (at most 3,000 papers, kept 90 days, viewable and clearable on the settings page); an optional Semantic Scholar API key the user may enter; a venue text (at most 300 characters) that the user asked the settings page to check; and a flag that lets the popup say an open profile needs a reload after an update.
 ```
 
 ### Host permission justification（必填，964 字符）
@@ -139,14 +140,15 @@ All code is in the package. The content scripts, toolbar popup, settings page an
 
 ### Data usage — What user data do you plan to collect…
 
-只勾 3 项，其余 6 项**不勾**：
+勾 3 项，5 项**不勾**，1 项（Web history）由你决定：
 
 | 勾选 | 项目 | 原因 |
 |---|---|---|
 | ✅ | Personally identifiable information | 会读取并保存用户自己添加的姓名写法（保守读法；也可以不勾，见下） |
 | ✅ | Authentication information | 用户可选填的 Semantic Scholar API 密钥，只存本机，只发给 api.semanticscholar.org |
 | ✅ | Website content | 读取 Scholar 页面上的标题、作者、期刊、年份、引用数；仅在用户开启后把论文标题发给 Semantic Scholar |
-| 不勾 | Health information、Financial and payment information、Personal communications、Location、Web history、User activity | 代码里没有读取或保存这些 |
+| 不勾 | Health information、Financial and payment information、Personal communications、Location、User activity | 代码里没有读取或保存这些 |
+| 你来决定 | Web history | 2.42.0 起，用户按下星标的主页会在本机存一条记录，其中有打开该主页的日期（用来显示“自上次访问以来”的变化），从不发出。没按星标的页面什么都不记。保守读法是勾上；不勾的理由是它不是浏览历史，只是用户要求保存的那几个主页的引用数 |
 
 关于 Personally identifiable information：勾上是对 Google 用户数据 FAQ 的保守读法（姓名被处理和保存）。
 不勾的理由是姓名只是公开页面上印出的内容，属于 Website content。勾了会在商店页上显示这一项，隐私政策里写明它不会离开浏览器。你来决定。

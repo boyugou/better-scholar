@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "프로필 주인일 수 있는 저자가 두 명인 논문 $N1$편",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "프로필 주인일 수 있는 저자가 두 명인 논문 1편"
+  },
   "coverAbsentOne": {
     "message": "저자 목록에 프로필 주인의 이름이 없는 논문 1편"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "설정"
   },
+  "trackOn": {
+    "message": "이 프로필의 변화 추적"
+  },
+  "trackOff": {
+    "message": "이 프로필 추적 중지"
+  },
+  "trackHint": {
+    "message": "인용 수를 이 기기에 저장하고, 나중에 다시 방문하면 달라진 점을 보여 줍니다."
+  },
+  "trackStopped": {
+    "message": "추적을 중지하고 기록을 삭제했습니다."
+  },
+  "trackFailed": {
+    "message": "Chrome이 기록을 저장하지 못했습니다."
+  },
+  "undo": {
+    "message": "실행 취소"
+  },
+  "changesTitle": {
+    "message": "변화"
+  },
+  "changesNew": {
+    "message": "새 논문"
+  },
+  "changesSince": {
+    "message": "$N1$과 비교",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "$N1$ 이후 변화 없음",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "오늘 기록을 저장했습니다. 나중에 다시 방문하면 달라진 점이 보입니다."
+  },
+  "changesPartial": {
+    "message": "전체 목록을 불러오면 이번 방문이 저장됩니다."
+  },
+  "periodVisit": {
+    "message": "지난 방문"
+  },
+  "periodMonth": {
+    "message": "30일"
+  },
+  "periodYear": {
+    "message": "1년"
+  },
+  "chipNew": {
+    "message": "새 논문"
+  },
   "optHeading": {
     "message": "설정"
+  },
+  "navPapers": {
+    "message": "논문"
+  },
+  "navPanel": {
+    "message": "패널"
+  },
+  "navPage": {
+    "message": "Scholar 페이지"
+  },
+  "navTools": {
+    "message": "도구와 데이터"
   },
   "optPreviewTitle": {
     "message": "미리보기"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "복사 및 내보내기"
+  },
+  "optChangesTitle": {
+    "message": "추적 중인 프로필의 변화"
+  },
+  "optChangesHint": {
+    "message": "패널 제목 표시줄의 별을 누르면 프로필을 추적합니다. 나중에 다시 방문하면 패널에 달라진 점이 표시됩니다."
+  },
+  "optRowChanges": {
+    "message": "논문별 변화"
+  },
+  "optRowChangesHint": {
+    "message": "인용 수 아래에 +3, 새로 생긴 논문에 ‘새 논문’을 표시합니다."
   },
   "optCopyHint": {
     "message": "표시된 논문 또는 요약을 텍스트로 복사하거나 저장하는 버튼을 고릅니다. 패널과 도구 모음 팝업에도 같은 버튼이 나타납니다. 모두 끄면 복사 버튼 줄이 나타나지 않습니다."
@@ -466,6 +559,23 @@
   },
   "optDataTitle": {
     "message": "저장된 데이터"
+  },
+  "optTracked": {
+    "message": "추적 중인 프로필"
+  },
+  "optTrackedNone": {
+    "message": "아직 없습니다. 프로필에서 별을 누르면 추적합니다."
+  },
+  "optTrackedSeen": {
+    "message": "지난 방문: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "추적 중지"
   },
   "optClearCache": {
     "message": "저장된 논문 세부 정보 삭제"
@@ -545,6 +655,9 @@
   },
   "exportCsv": {
     "message": "CSV 내보내기"
+  },
+  "copyMore": {
+    "message": "다른 형식"
   },
   "copyEmpty": {
     "message": "복사할 내용 없음"
@@ -1014,6 +1127,9 @@
   },
   "optHeadSettings": {
     "message": "설정 버튼"
+  },
+  "optHeadTrack": {
+    "message": "프로필을 추적하는 별"
   },
   "optHeadFold": {
     "message": "접기 버튼"

@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ artikler hvor to forfattere kan være profilejeren",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 artikel hvor to forfattere kan være profilejeren"
+  },
   "coverAbsentOne": {
     "message": "1 artikel hvor profilejerens navn ikke står på forfatterlisten"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Indstillinger"
   },
+  "trackOn": {
+    "message": "Følg ændringer i denne profil"
+  },
+  "trackOff": {
+    "message": "Stop med at følge denne profil"
+  },
+  "trackHint": {
+    "message": "Gemmer antallet af citationer på denne enhed og viser, hvad der er ændret, når du kommer igen en senere dag."
+  },
+  "trackStopped": {
+    "message": "Følges ikke længere. De gemte oplysninger er slettet."
+  },
+  "trackFailed": {
+    "message": "Chrome kunne ikke gemme oplysningerne."
+  },
+  "undo": {
+    "message": "Fortryd"
+  },
+  "changesTitle": {
+    "message": "Ændringer"
+  },
+  "changesNew": {
+    "message": "Nye artikler"
+  },
+  "changesSince": {
+    "message": "Sammenlignet med $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Ingen ændringer siden $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Gemt i dag. Kom igen en senere dag for at se, hvad der er ændret."
+  },
+  "changesPartial": {
+    "message": "Dette besøg gemmes, når hele listen er indlæst."
+  },
+  "periodVisit": {
+    "message": "Sidste besøg"
+  },
+  "periodMonth": {
+    "message": "30 dage"
+  },
+  "periodYear": {
+    "message": "1 år"
+  },
+  "chipNew": {
+    "message": "Ny"
+  },
   "optHeading": {
     "message": "Indstillinger"
+  },
+  "navPapers": {
+    "message": "Artikler"
+  },
+  "navPanel": {
+    "message": "Panel"
+  },
+  "navPage": {
+    "message": "Scholar-siden"
+  },
+  "navTools": {
+    "message": "Værktøjer og data"
   },
   "optPreviewTitle": {
     "message": "Forhåndsvisning"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Kopiér og eksportér"
+  },
+  "optChangesTitle": {
+    "message": "Ændringer i profiler du følger"
+  },
+  "optChangesHint": {
+    "message": "Tryk på stjernen i panelets titellinje for at følge en profil. Når du kommer igen en senere dag, viser panelet, hvad der er ændret."
+  },
+  "optRowChanges": {
+    "message": "Ændringer på hver artikel"
+  },
+  "optRowChangesHint": {
+    "message": "+3 under antallet af citationer og »Ny« på en ny artikel."
   },
   "optCopyHint": {
     "message": "Knapper, der kopierer eller gemmer de viste artikler eller oversigten som tekst. Panelet og værktøjslinjens pop-up tilbyder de samme; er ingen slået til, vises ingen kopirække."
@@ -466,6 +559,23 @@
   },
   "optDataTitle": {
     "message": "Gemte data"
+  },
+  "optTracked": {
+    "message": "Profiler du følger"
+  },
+  "optTrackedNone": {
+    "message": "Ingen endnu. Tryk på stjernen på en profil for at følge den."
+  },
+  "optTrackedSeen": {
+    "message": "Sidste besøg: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Stop med at følge"
   },
   "optClearCache": {
     "message": "Ryd gemte artikeldetaljer"
@@ -545,6 +655,9 @@
   },
   "exportCsv": {
     "message": "Eksportér CSV"
+  },
+  "copyMore": {
+    "message": "Andre formater"
   },
   "copyEmpty": {
     "message": "Intet at kopiere"
@@ -1014,6 +1127,9 @@
   },
   "optHeadSettings": {
     "message": "Knappen Indstillinger"
+  },
+  "optHeadTrack": {
+    "message": "Stjerne til at følge en profil"
   },
   "optHeadFold": {
     "message": "Knappen Fold sammen"

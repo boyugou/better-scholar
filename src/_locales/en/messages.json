@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ papers where two authors could be the profile owner",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 paper where two authors could be the profile owner"
+  },
   "coverAbsentOne": {
     "message": "1 paper where the profile owner's name is not in the author list"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Settings"
   },
+  "trackOn": {
+    "message": "Track changes on this profile"
+  },
+  "trackOff": {
+    "message": "Stop tracking this profile"
+  },
+  "trackHint": {
+    "message": "Keeps its citation counts on this device, and shows what changed when you visit again on a later day."
+  },
+  "trackStopped": {
+    "message": "No longer tracked. Its record is deleted."
+  },
+  "trackFailed": {
+    "message": "Chrome could not save the record."
+  },
+  "undo": {
+    "message": "Undo"
+  },
+  "changesTitle": {
+    "message": "Changes"
+  },
+  "changesNew": {
+    "message": "New papers"
+  },
+  "changesSince": {
+    "message": "Compared with $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "No change since $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Saved today. Visit again on a later day to see what changed."
+  },
+  "changesPartial": {
+    "message": "This visit is saved once the whole list is loaded."
+  },
+  "periodVisit": {
+    "message": "Last visit"
+  },
+  "periodMonth": {
+    "message": "30 days"
+  },
+  "periodYear": {
+    "message": "1 year"
+  },
+  "chipNew": {
+    "message": "New"
+  },
   "optHeading": {
     "message": "Settings"
+  },
+  "navPapers": {
+    "message": "Papers"
+  },
+  "navPanel": {
+    "message": "Panel"
+  },
+  "navPage": {
+    "message": "Scholar page"
+  },
+  "navTools": {
+    "message": "Tools and data"
   },
   "optPreviewTitle": {
     "message": "Preview"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Copy & export"
+  },
+  "optChangesTitle": {
+    "message": "Changes on tracked profiles"
+  },
+  "optChangesHint": {
+    "message": "Press the star in the panel's title bar to track a profile. When you visit it again on a later day, the panel shows what changed."
+  },
+  "optRowChanges": {
+    "message": "Changes on each paper"
+  },
+  "optRowChangesHint": {
+    "message": "+3 under a citation count, and “New” on a new paper."
   },
   "optCopyHint": {
     "message": "Which buttons copy or save the papers shown, or the summary, as text. The panel and the toolbar popup offer the same ones; with none on, there is no copy row."
@@ -466,6 +559,23 @@
   },
   "optDataTitle": {
     "message": "Saved data"
+  },
+  "optTracked": {
+    "message": "Tracked profiles"
+  },
+  "optTrackedNone": {
+    "message": "None yet. Press the star on a profile to track it."
+  },
+  "optTrackedSeen": {
+    "message": "Last visit: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Stop tracking"
   },
   "optClearCache": {
     "message": "Clear saved paper details"
@@ -545,6 +655,9 @@
   },
   "exportCsv": {
     "message": "Export CSV"
+  },
+  "copyMore": {
+    "message": "Other formats"
   },
   "copyEmpty": {
     "message": "Nothing to copy"
@@ -1014,6 +1127,9 @@
   },
   "optHeadSettings": {
     "message": "Settings button"
+  },
+  "optHeadTrack": {
+    "message": "Star to track a profile"
   },
   "optHeadFold": {
     "message": "Fold button"

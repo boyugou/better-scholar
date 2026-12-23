@@ -31,7 +31,7 @@ assert.equal(built.status, 0, built.stderr || built.stdout);
 const root = path.join(repo, "dist", "demo");
 const manifest = JSON.parse(fs.readFileSync(path.join(repo, "src", "manifest.json"), "utf8"));
 const { codes } = require(path.join(repo, "src", "lib", "i18n.js"));
-const { PRESETS } = require(path.join(repo, "src", "lib", "prefs.js"));
+const { PRESETS, normalize } = require(path.join(repo, "src", "lib", "prefs.js"));
 const messagesOf = (folder) => JSON.parse(fs.readFileSync(path.join(root, "_locales", folder, "messages.json"), "utf8"));
 
 const problems = [];                 // console errors, uncaught errors, failed requests: none is allowed
@@ -95,7 +95,7 @@ const until = async (page, fn, arg, timeout = 10000) => {
 };
 const ccfChips = (page) => page.locator('#preview .rr-chip[data-kind="ccf"]').count();
 // (the page writes a change a moment after it is made, at most 100 times a minute: a read of what it saved waits for that write)
-const stored = async (page) => { await until(page, () => !document.body.hasAttribute("data-rr-pending")); return page.evaluate(() => JSON.parse(localStorage.getItem("rr-demo:sync:prefs"))); };
+const stored = async (page) => { await until(page, () => !document.body.hasAttribute("data-rr-pending")); return normalize(JSON.parse(await page.evaluate(() => localStorage.getItem("rr-demo:sync:prefs")))); };          // (the page keeps only what differs from the defaults)
 
 try {
   // -- 1. what the build wrote

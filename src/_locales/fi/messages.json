@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ artikkelia, joissa kaksi kirjoittajaa voi olla profiilin omistaja",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 artikkeli, jossa kaksi kirjoittajaa voi olla profiilin omistaja"
+  },
   "coverAbsentOne": {
     "message": "1 artikkeli, jossa profiilin omistajan nimeä ei ole kirjoittajaluettelossa"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Asetukset"
   },
+  "trackOn": {
+    "message": "Seuraa tämän profiilin muutoksia"
+  },
+  "trackOff": {
+    "message": "Lopeta tämän profiilin seuraaminen"
+  },
+  "trackHint": {
+    "message": "Tallentaa viittausmäärät tälle laitteelle ja näyttää, mikä on muuttunut, kun palaat jonain myöhempänä päivänä."
+  },
+  "trackStopped": {
+    "message": "Ei enää seurannassa. Tallennetut tiedot on poistettu."
+  },
+  "trackFailed": {
+    "message": "Chrome ei voinut tallentaa tietoja."
+  },
+  "undo": {
+    "message": "Kumoa"
+  },
+  "changesTitle": {
+    "message": "Muutokset"
+  },
+  "changesNew": {
+    "message": "Uudet artikkelit"
+  },
+  "changesSince": {
+    "message": "Vertailupäivä: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Ei muutoksia, vertailupäivä: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Tallennettu tänään. Palaa jonain myöhempänä päivänä, niin näet muutokset."
+  },
+  "changesPartial": {
+    "message": "Tämä käynti tallennetaan, kun koko luettelo on ladattu."
+  },
+  "periodVisit": {
+    "message": "Edellinen käynti"
+  },
+  "periodMonth": {
+    "message": "30 päivää"
+  },
+  "periodYear": {
+    "message": "1 vuosi"
+  },
+  "chipNew": {
+    "message": "Uusi"
+  },
   "optHeading": {
     "message": "Asetukset"
+  },
+  "navPapers": {
+    "message": "Artikkelit"
+  },
+  "navPanel": {
+    "message": "Paneeli"
+  },
+  "navPage": {
+    "message": "Scholarin sivu"
+  },
+  "navTools": {
+    "message": "Työkalut ja tiedot"
   },
   "optPreviewTitle": {
     "message": "Esikatselu"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Kopiointi ja vienti"
+  },
+  "optChangesTitle": {
+    "message": "Seurattujen profiilien muutokset"
+  },
+  "optChangesHint": {
+    "message": "Seuraa profiilia painamalla paneelin otsikkorivin tähteä. Kun palaat jonain myöhempänä päivänä, paneeli näyttää, mikä on muuttunut."
+  },
+  "optRowChanges": {
+    "message": "Muutokset jokaisessa artikkelissa"
+  },
+  "optRowChangesHint": {
+    "message": "+3 viittausmäärän alla ja ”Uusi” uudessa artikkelissa."
   },
   "optCopyHint": {
     "message": "Painikkeet, jotka kopioivat tai tallentavat näytetyt artikkelit tai yhteenvedon tekstinä. Paneeli ja työkalupalkin ponnahdusikkuna tarjoavat samat; jos mitään ei ole päällä, kopiointirivi puuttuu."
@@ -466,6 +559,23 @@
   },
   "optDataTitle": {
     "message": "Tallennetut tiedot"
+  },
+  "optTracked": {
+    "message": "Seuratut profiilit"
+  },
+  "optTrackedNone": {
+    "message": "Ei vielä yhtään. Seuraa profiilia painamalla sen tähteä."
+  },
+  "optTrackedSeen": {
+    "message": "Edellinen käynti: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Lopeta seuraaminen"
   },
   "optClearCache": {
     "message": "Tyhjennä tallennetut artikkelitiedot"
@@ -545,6 +655,9 @@
   },
   "exportCsv": {
     "message": "Vie CSV"
+  },
+  "copyMore": {
+    "message": "Muut muodot"
   },
   "copyEmpty": {
     "message": "Ei kopioitavaa"
@@ -1014,6 +1127,9 @@
   },
   "optHeadSettings": {
     "message": "Asetuspainike"
+  },
+  "optHeadTrack": {
+    "message": "Tähti profiilin seuraamiseen"
   },
   "optHeadFold": {
     "message": "Tiivistyspainike"

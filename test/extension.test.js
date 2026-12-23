@@ -31,6 +31,20 @@ test("scripts/check-data-fresh.mjs is valid and reads the addresses and checksum
   assert.ok(fs.readFileSync(path.join(root, ".github", "workflows", "data-fresh.yml"), "utf8").includes("scripts/check-data-fresh.mjs"), "the weekly workflow runs it");
 });
 
+test("scripts/release-notes.mjs: the changelog's entry of the tagged version; a tag of another version, or a version with no entry, is refused", async () => {
+  const { entry, notes } = await import("../scripts/release-notes.mjs");
+  const changelog = "# Changelog\n\n## 2.10.0 — 2026-01-02\n\n- Ten.\n\n### More\n\n- Eleven.\n\n## 2.1.0 — 2026-01-01\n\n- One.\n";
+  assert.equal(entry(changelog, "2.10.0"), "- Ten.\n\n### More\n\n- Eleven.");
+  assert.equal(entry(changelog, "2.1.0"), "- One.", "the last entry; 2.1.0 is not 2.10.0");
+  assert.equal(entry(changelog, "2.1"), null);
+  assert.match(notes("v2.1.0", { manifest: { version: "2.1.0" }, changelog }), /better-scholar-chrome-2\.1\.0\.zip[\s\S]*- One\./);
+  assert.throws(() => notes("v2.1.0", { manifest: { version: "2.10.0" }, changelog }), /the tag is v2\.1\.0/);
+  assert.throws(() => notes("v3.0.0", { manifest: { version: "3.0.0" }, changelog }), /no entry for 3\.0\.0/);
+  assert.ok(entry(fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8"), manifest.version), "the changelog has an entry for the version of the manifest");
+  const release = fs.readFileSync(path.join(root, ".github", "workflows", "release.yml"), "utf8");
+  assert.ok(release.includes("scripts/release-notes.mjs") && release.includes("--draft"), "a pushed tag makes a draft: publishing is the owner's click");
+});
+
 test("manifest: MV3, least privilege, nothing in the background but the options-page relay", () => {
   assert.equal(manifest.manifest_version, 3);
   assert.deepEqual(manifest.permissions, ["storage"]);
@@ -84,7 +98,7 @@ test("manifest: every referenced file exists, and scripts load in dependency ord
 });
 
 test("pages: the popup and the settings page load only files that exist, dependencies first", () => {
-  for (const [page, scripts] of [["popup/popup.html", ["lib/i18n.js", "lib/query.js", "lib/prefs.js", "lib/marks.js", "content/dom.js", "content/store.js", "popup/popup.js"]], ["options/options.html", ["lib/i18n.js", "lib/query.js", "lib/prefs.js", "lib/palette.js", "lib/agent.js", "lib/marks.js", "lib/metrics.js", "lib/venues.js", "data/aliases.js", "data/ccf.js", "data/core.js", "content/dom.js", "content/chips.js", "content/panel.js", "content/store.js", "options/editor.js", "options/options.js"]]]) {
+  for (const [page, scripts] of [["popup/popup.html", ["lib/i18n.js", "lib/query.js", "lib/prefs.js", "lib/marks.js", "lib/metrics.js", "lib/history.js", "content/dom.js", "content/store.js", "popup/popup.js"]], ["options/options.html", ["lib/i18n.js", "lib/query.js", "lib/prefs.js", "lib/palette.js", "lib/agent.js", "lib/marks.js", "lib/metrics.js", "lib/history.js", "lib/venues.js", "data/aliases.js", "data/ccf.js", "data/core.js", "content/dom.js", "content/chips.js", "content/panel.js", "content/store.js", "options/editor.js", "options/options.js"]]]) {
     const html = read(page);
     const refs = [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => path.posix.normalize(path.posix.join(path.posix.dirname(page), m[1])));
     assert.deepEqual(refs, scripts, page);

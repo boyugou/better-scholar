@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ מאמרים שבהם שני מחברים עשויים להיות בעל הפרופיל",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "מאמר אחד שבו שני מחברים עשויים להיות בעל הפרופיל"
+  },
   "coverAbsentOne": {
     "message": "מאמר אחד שבו שם בעל הפרופיל אינו ברשימת המחברים"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "הגדרות"
   },
+  "trackOn": {
+    "message": "מעקב אחר שינויים בפרופיל הזה"
+  },
+  "trackOff": {
+    "message": "הפסקת המעקב אחר הפרופיל הזה"
+  },
+  "trackHint": {
+    "message": "שומר את מספרי הציטוטים במכשיר הזה, ומראה מה השתנה כשחוזרים ביום אחר."
+  },
+  "trackStopped": {
+    "message": "המעקב הופסק והרישום נמחק."
+  },
+  "trackFailed": {
+    "message": "Chrome לא הצליח לשמור את הרישום."
+  },
+  "undo": {
+    "message": "ביטול הפעולה"
+  },
+  "changesTitle": {
+    "message": "שינויים"
+  },
+  "changesNew": {
+    "message": "מאמרים חדשים"
+  },
+  "changesSince": {
+    "message": "בהשוואה ל: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "אין שינוי מאז $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "נשמר היום. חזרו ביום אחר כדי לראות מה השתנה."
+  },
+  "changesPartial": {
+    "message": "הביקור הזה יישמר אחרי שכל הרשימה תיטען."
+  },
+  "periodVisit": {
+    "message": "הביקור הקודם"
+  },
+  "periodMonth": {
+    "message": "30 יום"
+  },
+  "periodYear": {
+    "message": "שנה"
+  },
+  "chipNew": {
+    "message": "חדש"
+  },
   "optHeading": {
     "message": "הגדרות"
+  },
+  "navPapers": {
+    "message": "מאמרים"
+  },
+  "navPanel": {
+    "message": "לוח"
+  },
+  "navPage": {
+    "message": "הדף של Scholar"
+  },
+  "navTools": {
+    "message": "כלים ונתונים"
   },
   "optPreviewTitle": {
     "message": "תצוגה מקדימה"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "העתקה וייצוא"
+  },
+  "optChangesTitle": {
+    "message": "שינויים בפרופילים שבמעקב"
+  },
+  "optChangesHint": {
+    "message": "לחצו על הכוכב בשורת הכותרת של הלוח כדי לעקוב אחר פרופיל. כשתחזרו ביום אחר, הלוח יראה מה השתנה."
+  },
+  "optRowChanges": {
+    "message": "שינויים בכל מאמר"
+  },
+  "optRowChangesHint": {
+    "message": "‎+3 מתחת למספר הציטוטים, ו\"חדש\" על מאמר חדש."
   },
   "optCopyHint": {
     "message": "בחרו אילו כפתורים מעתיקים או שומרים את המאמרים המוצגים, או את הסיכום, כטקסט. הלוח והחלון הקופץ מסרגל הכלים מציעים את אותם כפתורים; אם אף אחד מהם לא פעיל, אין שורת העתקה."
@@ -466,6 +559,23 @@
   },
   "optDataTitle": {
     "message": "נתונים שמורים"
+  },
+  "optTracked": {
+    "message": "פרופילים במעקב"
+  },
+  "optTrackedNone": {
+    "message": "אין עדיין. לחצו על הכוכב בפרופיל כדי לעקוב אחריו."
+  },
+  "optTrackedSeen": {
+    "message": "הביקור הקודם: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "הפסקת המעקב"
   },
   "optClearCache": {
     "message": "ניקוי פרטי מאמרים שמורים"
@@ -545,6 +655,9 @@
   },
   "exportCsv": {
     "message": "ייצוא CSV"
+  },
+  "copyMore": {
+    "message": "תבניות אחרות"
   },
   "copyEmpty": {
     "message": "אין מה להעתיק"
@@ -1014,6 +1127,9 @@
   },
   "optHeadSettings": {
     "message": "לחצן ההגדרות"
+  },
+  "optHeadTrack": {
+    "message": "כוכב למעקב אחר פרופיל"
   },
   "optHeadFold": {
     "message": "לחצן כיווץ"

@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "Статей, где владельцем профиля могут быть два автора: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "Статья, где владельцем профиля могут быть два автора: 1"
+  },
   "coverAbsentOne": {
     "message": "Статья, где имени владельца профиля нет среди авторов: 1"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Настройки"
   },
+  "trackOn": {
+    "message": "Отслеживать изменения в этом профиле"
+  },
+  "trackOff": {
+    "message": "Не отслеживать этот профиль"
+  },
+  "trackHint": {
+    "message": "Хранит числа цитирований на этом устройстве и показывает, что изменилось, когда вы вернётесь в другой день."
+  },
+  "trackStopped": {
+    "message": "Профиль больше не отслеживается. Его записи удалены."
+  },
+  "trackFailed": {
+    "message": "Chrome не смог сохранить записи."
+  },
+  "undo": {
+    "message": "Отменить"
+  },
+  "changesTitle": {
+    "message": "Изменения"
+  },
+  "changesNew": {
+    "message": "Новые статьи"
+  },
+  "changesSince": {
+    "message": "Сравнение с датой: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Без изменений с даты: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Сегодня сохранено. Вернитесь в другой день, чтобы увидеть, что изменилось."
+  },
+  "changesPartial": {
+    "message": "Это посещение сохранится, когда загрузится весь список."
+  },
+  "periodVisit": {
+    "message": "Прошлый визит"
+  },
+  "periodMonth": {
+    "message": "30 дней"
+  },
+  "periodYear": {
+    "message": "1 год"
+  },
+  "chipNew": {
+    "message": "Новая"
+  },
   "optHeading": {
     "message": "Настройки"
+  },
+  "navPapers": {
+    "message": "Статьи"
+  },
+  "navPanel": {
+    "message": "Панель"
+  },
+  "navPage": {
+    "message": "Страница Scholar"
+  },
+  "navTools": {
+    "message": "Инструменты и данные"
   },
   "optPreviewTitle": {
     "message": "Предпросмотр"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Копирование и экспорт"
+  },
+  "optChangesTitle": {
+    "message": "Изменения в отслеживаемых профилях"
+  },
+  "optChangesHint": {
+    "message": "Нажмите звёздочку в заголовке панели, чтобы отслеживать профиль. Когда вы вернётесь в другой день, панель покажет, что изменилось."
+  },
+  "optRowChanges": {
+    "message": "Изменения у каждой статьи"
+  },
+  "optRowChangesHint": {
+    "message": "+3 под числом цитирований и «Новая» у новой статьи."
   },
   "optCopyHint": {
     "message": "Какие кнопки копируют или сохраняют показанные статьи или сводку в виде текста. Панель и всплывающее окно на панели инструментов предлагают те же кнопки. Если ни одна не включена, строки копирования нет."
@@ -466,6 +559,23 @@
   },
   "optDataTitle": {
     "message": "Сохранённые данные"
+  },
+  "optTracked": {
+    "message": "Отслеживаемые профили"
+  },
+  "optTrackedNone": {
+    "message": "Пока нет. Нажмите звёздочку в профиле, чтобы отслеживать его."
+  },
+  "optTrackedSeen": {
+    "message": "Прошлый визит: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Не отслеживать"
   },
   "optClearCache": {
     "message": "Очистить сохранённые сведения о статьях"
@@ -545,6 +655,9 @@
   },
   "exportCsv": {
     "message": "Экспорт CSV"
+  },
+  "copyMore": {
+    "message": "Другие форматы"
   },
   "copyEmpty": {
     "message": "Нечего копировать"
@@ -1014,6 +1127,9 @@
   },
   "optHeadSettings": {
     "message": "Кнопка настроек"
+  },
+  "optHeadTrack": {
+    "message": "Звёздочка для отслеживания профиля"
   },
   "optHeadFold": {
     "message": "Кнопка сворачивания"

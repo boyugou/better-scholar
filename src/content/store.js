@@ -4,8 +4,9 @@
 // stayed open) everything degrades to in-memory state.
 //
 // Keys (see lib/prefs.js for the shapes and who writes what):
-//   sync  prefs      what to show — written by the settings page
-//   local ui         { collapsed, source } — written by the Scholar page
+//   sync  prefs      what to show, only where it differs from the defaults — written by the settings page
+//   local ui         { collapsed, source, formats, period } — written by the Scholar page
+//   local track:<id> the record of a profile the person tracks (lib/history.js): its citation counts, day by day. No such key: not tracked
 //   sync  variants   { profileId: [name spellings] }
 //   local resolved   { paperId: { ts, authors } } — author lists read with "Read full lists"
 //   local askVenue   a venue text the panel asks the settings page to check (left until the page takes it)
@@ -38,7 +39,7 @@
   }
 
   const loadPrefs = async () => B.prefs.normalize(await get("sync", "prefs"));
-  const savePrefs = (prefs) => set("sync", "prefs", B.prefs.normalize(prefs));       // → true when written
+  const savePrefs = (prefs) => set("sync", "prefs", B.prefs.compact(prefs));       // (only what differs from the defaults) → true when written
 
   const loadUi = async () => B.prefs.normalizeUi(await get("local", "ui"));
   const saveUi = (ui) => set("local", "ui", B.prefs.normalizeUi(ui));
@@ -115,6 +116,33 @@
     return () => { try { chrome.storage.onChanged.removeListener(listener); } catch (e) { /* gone */ } };
   }
 
+  // The profiles the person tracks (the star in the panel's title bar): one record each, on this device only. One key for each profile, so that two profile pages open at
+  // once cannot write over each other's.
+  const TRACK = "track:";
+  const loadTrack = async (id) => (id ? B.history.normalize(await get("local", TRACK + id)) : null);
+  const saveTrack = (id, rec) => set("local", TRACK + id, rec);          // → true when written
+  const removeTrack = (id) => remove("local", TRACK + id);
+  // (the record as it is now, changed: another tab may have written since this page read it, and a profile that is no longer tracked is not tracked again:
+  // null then, else whether it was written)
+  async function updateTrack(id, fn) {
+    const now = await loadTrack(id);
+    return now ? saveTrack(id, fn(now)) : null;
+  }
+  // [{ id, name, last, since }]: the tracked profiles, the one seen last first
+  async function loadTracks() {
+    let all = {};
+    try { all = live() ? await chrome.storage.local.get(null) : mem.local; } catch (e) { /* none */ }
+    return Object.keys(all).filter((k) => k.startsWith(TRACK)).map((k) => { const r = B.history.normalize(all[k]); return r && { id: k.slice(TRACK.length), name: r.name, last: r.last, since: r.days[0] || null }; })
+      .filter(Boolean).sort((a, b) => ((b.last && b.last.day) || 0) - ((a.last && a.last.day) || 0) || a.name.localeCompare(b.name));
+  }
+  // Run `fn(id, record | null)` when a profile's record is written or removed (in any tab, this one too)
+  function onTrackChanged(fn) {
+    if (!live()) return () => {};
+    const listener = (changes, area) => { if (area === "local") for (const [k, c] of Object.entries(changes)) if (k.startsWith(TRACK)) fn(k.slice(TRACK.length), B.history.normalize(c.newValue)); };
+    try { chrome.storage.onChanged.addListener(listener); } catch (e) { return () => {}; }
+    return () => { try { chrome.storage.onChanged.removeListener(listener); } catch (e) { /* gone */ } };
+  }
+
   // The optional Semantic Scholar API key: on this device only (never synced), sent only to Semantic Scholar
   const loadS2Key = async () => { const k = await get("local", "s2key"); return typeof k === "string" ? k.replace(/[^\x21-\x7e]/g, "") : ""; };      // (visible ASCII only: a header cannot carry anything else)
   const saveS2Key = (key) => (key ? set("local", "s2key", key.trim().slice(0, 200)) : remove("local", "s2key"));
@@ -134,5 +162,5 @@
     return () => { try { chrome.storage.onChanged.removeListener(listener); } catch (e) { /* gone */ } };
   }
 
-  B.store = { loadMine, saveMine, onMineChanged, cleanMine, askVenue, takeVenue, onVenueAsked, loadS2Key, saveS2Key, loadPrefs, savePrefs, loadUi, saveUi, onPrefsChanged, loadVariants, saveVariants, loadResolved, saveResolved, clearResolved, onResolvedCleared };
+  B.store = { loadTrack, saveTrack, removeTrack, updateTrack, loadTracks, onTrackChanged, loadMine, saveMine, onMineChanged, cleanMine, askVenue, takeVenue, onVenueAsked, loadS2Key, saveS2Key, loadPrefs, savePrefs, loadUi, saveUi, onPrefsChanged, loadVariants, saveVariants, loadResolved, saveResolved, clearResolved, onResolvedCleared };
 })();

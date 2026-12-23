@@ -10,7 +10,7 @@
   const starting = (msg, _sender, send) => { if (calling || !msg || msg.type !== "rr:call") return false; send({ ok: false, error: "starting" }); return false; };
   try { chrome.runtime.onMessage.addListener(starting); } catch (e) { /* no extension context */ }
 
-  const { venues, analysis, metrics, marks, names, formats, chips: chip } = B;
+  const { venues, analysis, metrics, history, marks, names, formats, chips: chip } = B;
   const { h, t, copyText, frame } = B.dom;
   const td = B.dom.tDefault;                       // (the exports keep the language's own words, not the names the person gave things on the screen)
   await B.dom.useLanguage();
@@ -22,6 +22,7 @@
   const ui = await B.store.loadUi();              // { collapsed, source }: written here
   let variants = await B.store.loadVariants(profileId);
   const resolvedCache = await B.store.loadResolved();
+  let track = await B.store.loadTrack(profileId);          // the record of the profile's citation counts (lib/history.js): null when the person does not track it
 
   // (the person's own venue mappings fill the lines no rule ranks, marked as theirs: rule "mine"; a change on the settings page builds the resolver again)
   const makeResolver = (mine) => venues.createResolver({ ccf: B.data.ccf.venues, core: B.data.core.venues, aliases: B.aliases, mine });
@@ -38,6 +39,8 @@
     selection: null,                            // matrix cell / row / column filter
     venueKey: null,                             // a venue of the panel's venue list: only its papers are shown
     markGroup: null,                            // 'award' | 'oral' | 'spotlight' | 'highlight' filter
+    change: null,                               // 'citations' | 'fresh': the papers whose count changed, or that are new, on a tracked profile
+    trackFailed: false,                         // Chrome refused to keep the record of a tracked profile
     filters: { onlyHighlighted: false, yearStart: null, yearEnd: null, query: "", minCitations: null, impact: null },     // impact: null | "h" | "i10" — the highlighted papers behind that number
     barYear: null,                                // a year bar pressed: the highlighted papers of that year, what the bar counts (the From / To range lists every paper)
     searchCursor: -1,
@@ -74,7 +77,7 @@
   const currentSource = () => B.prefs.source(prefs, ui);
   // Is the whole list here? Only when the page offered nothing more at the start, our loader ran to its end ("done"), or rows came that the loader did not ask for and
   // Scholar's button stayed off (checkComplete): after a cancel or a stall the button can be disabled just because a request is still in flight, which says nothing.
-  const listComplete = () => state.complete && !state.loadingAll && !B.scholar.canLoadMore();
+  const listComplete = () => state.complete && !state.loadingAll && !B.scholar.canLoadMore() && !B.scholar.awaiting();
   // Nothing on the profile is on a list that is switched on (a biologist's, say) and nothing more is coming: the tier columns and the switch between the lists
   // would be empty, so the table is by role only (the model says so in `noRanks`; the lists that are on stay in `sources`, for the note)
   function noRanks(list) {
@@ -144,6 +147,59 @@
   // the spelling list or the author lists changed: look again at what the rows say, then analyse every row
   const rehint = () => { updateHints(); reanalyze(); };
 
+  // ---- a tracked profile: what changed since an earlier visit (lib/history.js) ---------------------------------
+
+  const today = history.dayOf(new Date());          // (the day the page was opened: a tab left open past midnight is still that visit)
+  const canTrack = !!profileId && B.scholar.wholeList();
+  const paperId = (r) => (r.raw.id.startsWith(profileId + ":") ? r.raw.id.slice(profileId.length + 1) : r.raw.id);
+  const trackRows = () => state.rows.map((r) => ({ id: paperId(r), citations: r.raw.citations }));
+  let untracked = null;          // the record of a profile whose star was just taken off: putting it back on this page brings the record back
+
+  // The changes of each row (`row.change`: { was, now }; an entry hidden as a duplicate adds its own to the one that stays, as its citations are added) and of the profile, against the day of
+  // the chosen period: null when the profile is not tracked or was first seen today
+  let changes = null;
+  function findChanges() {
+    for (const r of state.rows) r.change = null;
+    changes = null;
+    const bases = track && canTrack ? history.baselines(track, today) : {}, periods = Object.keys(bases);
+    if (!periods.length) return;
+    const period = history.periodFor(track, today, ui.period);
+    const d = history.compare(track, trackRows(), bases[period]);
+    for (const r of state.rows) {
+      const c = d.get(paperId(r));
+      if (!c) continue;
+      const to = r.dupHidden ? state.rows[r.dupInto] : r;
+      to.change = history.merge(to.change, c);
+    }
+    changes = { period, periods, since: B.dom.dayText(bases[period]), ...tally(live()) };
+  }
+  const tally = (rows) => history.totals(rows.map((r) => r.change).filter(Boolean));
+  // What the panel says of them: with a filter on, the changes of the papers it leaves, as the table and the awards rows count (`whole` keeps the rows there are without it: the panel does not move)
+  function changesShown() {
+    if (!changes || !prefs.panel.filters.follow || !scopeFiltering()) return changes;
+    return { ...changes, ...tally(counted()), whole: changes };
+  }
+  const changePasses = (r) => !!r.change && (state.change === "fresh" ? history.isFresh(r.change) : history.delta(r.change) !== 0);
+
+  // The visit is written into the record once the whole list is here: a moment after, as Scholar may still be enabling its "Show more" button when the page opens (a
+  // part of the list kept as the whole would make every other paper new the next time). Rows that come or go later are written again: a day has one entry.
+  let recordTimer = 0, recordedRows = -1;
+  const canRecord = () => !!track && canTrack && listComplete() && state.rows.length > 0 && state.rows.length !== recordedRows && !layoutBroken();
+  function recordVisit() {
+    clearTimeout(recordTimer);
+    if (!canRecord()) return;
+    recordTimer = setTimeout(async () => {
+      if (!canRecord() || B.dom.orphaned()) return;
+      const rows = trackRows();
+      if (track.last && track.last.citations > 0 && !rows.some((r) => r.citations)) return;          // (not one count on a page that had some: Scholar did not show them, nobody lost them)
+      recordedRows = rows.length;
+      const written = await B.store.updateTrack(profileId, (rec) => history.record(rec, { name: headerName, day: today, rows }));
+      if (written === false) { state.trackFailed = true; refresh(); }
+    }, 1500);
+  }
+  // (written or removed in this tab or another, or on the settings page)
+  B.store.onTrackChanged((id, rec) => { if (id !== profileId) return; track = rec; if (rec) untracked = null; else recordedRows = -1; scheduleRefresh(); });
+
   // ---- decoration ---------------------------------------------------------
 
   const ROLE_NAME = { first: "copyFirst", cofirst: "copyCofirst", second: "copySecond", last: "copyLast" };   // "First author", …
@@ -191,6 +247,7 @@
     const a = row.a, v = a.venue || {};
     return [namesSig, analysis.isHighlighted(a, prefs.roles), a.role, a.index, a.tokens ? a.tokens.length : 0, a.fromDetail, prefs.rows.name, prefs.rows.ccf && v.ccf ? v.ccf.tier + v.ccf.name : "", prefs.rows.core && v.core ? v.core.rank + v.core.name : "", prefs.rows.prefer,
       B.prefs.chipMarks(prefs, a.marks).map((m) => m.kind + m.source + (m.venue || "") + (m.year || "") + (m.text || "")).join(","), prefs.roles.first, prefs.roles.cofirst, prefs.roles.second, prefs.roles.last,
+      prefs.rows.changes && row.change ? history.delta(row.change) + (history.isFresh(row.change) ? "n" : "") + changes.since : "",
       row.raw.authorsEl ? row.raw.authorsEl.isConnected : 0, row.raw.venueEl ? row.raw.venueEl.querySelector(":scope > .rr-chips") !== null : 0].join("|");
   }
 
@@ -201,6 +258,12 @@
     const { tr, venueEl } = row.raw;
     const a = row.a;
     row.highlighted = analysis.isHighlighted(a, prefs.roles);
+    const change = prefs.rows.changes && row.change;
+    const cited = tr.querySelector("td.gsc_a_c");
+    if (cited) {
+      cited.querySelectorAll(":scope > .rr-delta").forEach((n) => n.remove());
+      if (change && history.delta(change)) cited.append(chip.deltaMark(history.delta(change), changes.since));
+    }
     for (const r of analysis.ROLE_KEYS) tr.classList.toggle("rr-r-" + r, row.highlighted && a.role === r);
     if (venueEl) {
       venueEl.querySelectorAll(":scope > .rr-chips").forEach((n) => {
@@ -211,6 +274,7 @@
       const chips = [], { shown, hidden } = B.prefs.chipLists(prefs, a.venue);
       for (const k of shown) chips.push(chip.tierChip(k, a.venue[k], edition[k], hidden.length ? { kind: hidden[0], info: a.venue[hidden[0]] } : null));
       chips.push(...chip.markChips(B.prefs.chipMarks(prefs, a.marks)));
+      if (change && history.isFresh(change)) chips.push(chip.newChip(changes.since));
       if (chips.length) {
         // the chips of a row stay together (they wrap to the next line as one) and start at the text's edge there: a real space before them, no margin
         const space = document.createTextNode(" ");
@@ -254,6 +318,7 @@ const impactMin = (source) => (state.filters.impact === "h" ? Math.max(1, metric
     if (min && !(row.highlighted && row.shown >= min)) return false;
     // (an awards or talks row counts the papers that may be the person's — not one whose complete author list lacks the name: the list it opens holds the same)
     if (!skip.marks && state.markGroup && (a.status === "absent" || !marks.inGroup({ marks: B.prefs.panelMarks(prefs, a.marks) }, state.markGroup))) return false;
+    if (!skip.marks && state.change && !changePasses(row)) return false;                // (a pick like an awards row: it lists papers and narrows no count)
     if (!skip.venue && state.venueKey && metrics.venueKey(a.venue, B.prefs.lists(prefs), B.prefs.winner(prefs)) !== state.venueKey) return false;
     if (!skip.selection && state.selection && !metrics.inSelection({ status: a.status, role: a.role, venue: a.venue }, state.selection, source)) return false;
     return true;
@@ -295,7 +360,7 @@ const impactMin = (source) => (state.filters.impact === "h" ? Math.max(1, metric
   const layoutBroken = () => state.rows.length >= 5 && state.rows.filter((r) => !r.raw.authorsText.trim()).length / state.rows.length >= 0.5;
 
   // is any filter narrowing the list (a matrix cell, a group, a venue, "only highlighted", a year range, or a search query)?
-  const filtering = () => !!(state.selection || state.markGroup || state.venueKey || state.filters.onlyHighlighted || state.filters.yearStart != null || state.filters.yearEnd != null || state.filters.query || state.filters.minCitations != null || state.filters.impact);
+  const filtering = () => !!(state.selection || state.markGroup || state.change || state.venueKey || state.filters.onlyHighlighted || state.filters.yearStart != null || state.filters.yearEnd != null || state.filters.query || state.filters.minCitations != null || state.filters.impact);
 
   // The numbers of the highlighted papers (citations, h-index, i10) and the venue list follow all the filters — the year range, an awards row, a matrix cell and a venue narrow what is
   // counted; the venue list is not narrowed by its own choice. (The table, the awards and talks counts and the copied summary count by `counted()` below; the year bars stay whole:
@@ -383,11 +448,12 @@ const impactMin = (source) => (state.filters.impact === "h" ? Math.max(1, metric
       metrics: { highlighted: metrics.citationMetrics(scoped(source, { skipImpact: true, skipPicks: state.filters.impact === "h" })).highlighted, all: metrics.citationMetrics(list).all },
       byYear: yearBars.bars, byYearOlder: yearBars.older,
       topVenues: venueList(source), venueKey: state.venueKey,
+      track: { can: canTrack, on: !!track, stopped: !track && !!untracked, failed: state.trackFailed, saved: !!track && track.days.includes(today), changes: changesShown(), pick: state.change },
       venuesHasMore: allVenues.length > 6, venuesExpanded: state.venuesExpanded,
       coverage: {
         loaded: list.length, canLoadMore: B.scholar.canLoadMore(), complete: listComplete(), loadingAll: state.loadingAll, loadMessage: state.loadMessage,
         repeats: prefs.mergeDuplicates ? 0 : B.duplicates.plan(state.rows.map(dupEntry)).keep.filter((k) => !k).length,
-        hasAmbiguous: state.rows.some((r) => r.a.ambiguous && canResolve(r)),
+        ambiguous: state.rows.filter((r) => r.a.ambiguous && canResolve(r)).length,
         hidden: whole.hidden, absent: whole.absent, resolving: state.resolving, resolveMessage: state.resolveMessage, layoutBroken: layoutBroken(), updated: state.updated,
         unmatched: metrics.unmatchedVenues(list), mapped: source ? mappedCount(tableRows(true), [source]) : 0
       },
@@ -579,7 +645,7 @@ const impactMin = (source) => (state.filters.impact === "h" ? Math.max(1, metric
   }
 
   function clearAllFilters() {
-    state.selection = null; state.markGroup = null; state.venueKey = null; state.barYear = null;
+    state.selection = null; state.markGroup = null; state.change = null; state.venueKey = null; state.barYear = null;
     Object.assign(state.filters, { onlyHighlighted: false, yearStart: null, yearEnd: null, query: "", minCitations: null, impact: null });
     state.searchCursor = -1; clearFocusedRow();
     refresh();
@@ -608,6 +674,25 @@ const impactMin = (source) => (state.filters.impact === "h" ? Math.max(1, metric
     onVenue(k) { state.venueKey = state.venueKey === k ? null : k; state.searchCursor = -1; clearFocusedRow(); refresh(); },
     onToggleVenues() { state.venuesExpanded = !state.venuesExpanded; refresh(); },
     onMarkGroup(g) { state.markGroup = state.markGroup === g ? null : g; state.searchCursor = -1; clearFocusedRow(); refresh(); },
+    onChange(kind) { state.change = state.change === kind ? null : kind; state.searchCursor = -1; clearFocusedRow(); refresh(); },
+    onPeriod(period) { ui.period = period; B.store.saveUi(ui); refresh(); },
+    onFormats() { ui.formats = !ui.formats; B.store.saveUi(ui); refresh(); },
+    // the star: a record of the profile's citation counts begins, or is deleted (and comes back when the star is put back on this page)
+    async onTrack() {
+      if (B.dom.orphaned()) { checkOrphan(); return; }
+      state.trackFailed = false;
+      if (track) {
+        untracked = track; track = null; recordedRows = -1;
+        refresh();
+        await B.store.removeTrack(profileId);
+      } else {
+        track = untracked || { v: 1, name: headerName, days: [], papers: {}, last: null };
+        untracked = null; recordedRows = -1;
+        const kept = await B.store.saveTrack(profileId, track);
+        if (!kept) { track = null; state.trackFailed = true; }
+        refresh();
+      }
+    },
     onOnly(on) { state.filters.onlyHighlighted = on; state.searchCursor = -1; clearFocusedRow(); refresh(); },
     onImpact(kind) { state.filters.impact = state.filters.impact === kind ? null : kind; state.searchCursor = -1; clearFocusedRow(); refresh(); },
     onQuery(q) {
@@ -712,6 +797,7 @@ const impactMin = (source) => (state.filters.impact === "h" ? Math.max(1, metric
   function refresh() {
     namesSig = JSON.stringify(prefs.labels);
     applyMerge();
+    findChanges();
     for (const row of state.rows) decorate(row);
     pruneFilters();                                                                      // (a filter whose control the settings took away: after decorate, the year chart is drawn from the papers that are highlighted now)
     // a venue filter whose venue cannot be in the panel's list any more (the roles, the merge, the lists or the venue list changed) has no control left to undo it
@@ -724,6 +810,7 @@ const impactMin = (source) => (state.filters.impact === "h" ? Math.max(1, metric
     applyFilters();
     panel.el.hidden = !prefs.panel.show;
     if (prefs.panel.show) panel.update(model());
+    recordVisit();
   }
   // Scholar's own blocks the settings ask to hide (a class on <html>, styled in styles.css)
   const prefsHide = (p) => { for (const k of B.prefs.HIDE_PARTS) document.documentElement.classList.toggle("rr-hide-" + k, !!p.hide[k]); };
@@ -735,9 +822,10 @@ const impactMin = (source) => (state.filters.impact === "h" ? Math.max(1, metric
   // control are cleared. (A matrix cell, an awards row, a venue, the search words, "only highlighted", a year, the h-index or i10 papers: each has its own switch.)
   function pruneFilters() {
     const p = prefs.panel, f = state.filters, sel = state.selection;
-    if (!p.show) { state.selection = null; state.markGroup = null; state.venueKey = null; Object.assign(f, { onlyHighlighted: false, yearStart: null, yearEnd: null, query: "", minCitations: null, impact: null }); return; }
+    if (!p.show) { state.selection = null; state.markGroup = null; state.change = null; state.venueKey = null; Object.assign(f, { onlyHighlighted: false, yearStart: null, yearEnd: null, query: "", minCitations: null, impact: null }); return; }
     if (sel && !(sel.role === "absent" ? p.status.show && p.status.absent : p.table.show && (sel.tier !== "none" || p.table.unranked) && (sel.role !== "middle" || p.table.other) && (sel.role !== "hidden" || p.table.hidden))) state.selection = null;
     if (state.markGroup && !(p.marks.show && marks.rows(p.marks.grouping).includes(state.markGroup) && marks.members(state.markGroup).some((g) => p.marks[g]))) state.markGroup = null;
+    if (state.change && !(p.changes.show && live().some(changePasses))) state.change = null;          // (its row is gone: the part is off, the star is, or the period has no such paper)
     if (!p.venues.show) state.venueKey = null;
     if (!(p.filters.show && p.filters.search)) {                                                                                  // (no search box: only the words of the quick filters stay, a button can take them off)
       f.query = p.filters.show ? B.prefs.quickOnly(prefs, f.query) : "";          // (in lower case: the buttons read the words as the operators are written; the values of one operator that are quick filters stay)
@@ -775,6 +863,7 @@ const impactMin = (source) => (state.filters.impact === "h" ? Math.max(1, metric
 
   // ---- boot ---------------------------------------------------------------
 
+  B.scholar.watchPresses();
   ingest();
   state.complete = !B.scholar.canLoadMore();                                          // (a profile of up to a hundred papers: Scholar's button is disabled from the start)
   B.scholar.place(panel.el);

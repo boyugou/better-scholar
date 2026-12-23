@@ -1,0 +1,29 @@
+name: release
+
+# A pushed version tag (v2.42.0) builds the package and attaches it to a DRAFT release. Nothing is public until the owner opens the draft on GitHub and presses
+# Publish. The tag must be the version in src/manifest.json, and CHANGELOG.md must have an entry for it (the entry is the release's text).
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04          # (pinned, as in test.yml)
+    permissions:
+      contents: write          # (to create the draft release: this job only)
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm test
+      - run: npm run check:claims
+      - run: scripts/package-chrome.sh
+      - run: node scripts/release-notes.mjs "$GITHUB_REF_NAME" > dist/notes.md
+      - run: (cd dist && sha256sum better-scholar-chrome-*.zip > SHA256SUMS.txt)
+      - run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Better Scholar ${GITHUB_REF_NAME#v}" --notes-file dist/notes.md dist/better-scholar-chrome-*.zip dist/SHA256SUMS.txt
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "Práce, kde majitelem profilu mohou být dva autoři: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "Práce, kde majitelem profilu mohou být dva autoři: 1"
+  },
   "coverAbsentOne": {
     "message": "Práce, kde jméno majitele profilu není mezi autory: 1"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Nastavení"
   },
+  "trackOn": {
+    "message": "Sledovat změny v tomto profilu"
+  },
+  "trackOff": {
+    "message": "Přestat sledovat tento profil"
+  },
+  "trackHint": {
+    "message": "Ukládá počty citací v tomto zařízení a ukáže, co se změnilo, když se vrátíte jiný den."
+  },
+  "trackStopped": {
+    "message": "Profil už není sledován. Jeho záznam je smazán."
+  },
+  "trackFailed": {
+    "message": "Chrome nemohl záznam uložit."
+  },
+  "undo": {
+    "message": "Zpět"
+  },
+  "changesTitle": {
+    "message": "Změny"
+  },
+  "changesNew": {
+    "message": "Nové práce"
+  },
+  "changesSince": {
+    "message": "Porovnáno se dnem: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Beze změny ode dne: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Dnes uloženo. Vraťte se jiný den a uvidíte, co se změnilo."
+  },
+  "changesPartial": {
+    "message": "Tato návštěva se uloží, až se načte celý seznam."
+  },
+  "periodVisit": {
+    "message": "Poslední návštěva"
+  },
+  "periodMonth": {
+    "message": "30 dní"
+  },
+  "periodYear": {
+    "message": "1 rok"
+  },
+  "chipNew": {
+    "message": "Nová"
+  },
   "optHeading": {
     "message": "Nastavení"
+  },
+  "navPapers": {
+    "message": "Práce"
+  },
+  "navPanel": {
+    "message": "Panel"
+  },
+  "navPage": {
+    "message": "Stránka Scholar"
+  },
+  "navTools": {
+    "message": "Nástroje a data"
   },
   "optPreviewTitle": {
     "message": "Náhled"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Kopírování a export"
+  },
+  "optChangesTitle": {
+    "message": "Změny ve sledovaných profilech"
+  },
+  "optChangesHint": {
+    "message": "Stisknutím hvězdičky v záhlaví panelu začnete profil sledovat. Když se vrátíte jiný den, panel ukáže, co se změnilo."
+  },
+  "optRowChanges": {
+    "message": "Změny u každé práce"
+  },
+  "optRowChangesHint": {
+    "message": "+3 pod počtem citací a „Nová“ u nové práce."
   },
   "optCopyHint": {
     "message": "Tlačítka, která kopírují nebo ukládají zobrazené práce, případně přehled, jako text. Panel a vyskakovací okno na panelu nástrojů nabízejí stejná tlačítka; když není zapnuto žádné, řádek kopírování se nezobrazí."
@@ -466,6 +559,23 @@
   },
   "optDataTitle": {
     "message": "Uložená data"
+  },
+  "optTracked": {
+    "message": "Sledované profily"
+  },
+  "optTrackedNone": {
+    "message": "Zatím žádné. Profil začnete sledovat stisknutím hvězdičky."
+  },
+  "optTrackedSeen": {
+    "message": "Poslední návštěva: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Přestat sledovat"
   },
   "optClearCache": {
     "message": "Vymazat uložené podrobnosti o pracích"
@@ -545,6 +655,9 @@
   },
   "exportCsv": {
     "message": "Exportovat CSV"
+  },
+  "copyMore": {
+    "message": "Další formáty"
   },
   "copyEmpty": {
     "message": "Není co kopírovat"
@@ -1014,6 +1127,9 @@
   },
   "optHeadSettings": {
     "message": "Tlačítko Nastavení"
+  },
+  "optHeadTrack": {
+    "message": "Hvězdička pro sledování profilu"
   },
   "optHeadFold": {
     "message": "Tlačítko Sbalit"

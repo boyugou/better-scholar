@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ 篇論文有兩位作者都可能是本人",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 篇論文有兩位作者都可能是本人"
+  },
   "coverAbsentOne": {
     "message": "1 篇論文的作者列表中找不到本人姓名"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "設定"
   },
+  "trackOn": {
+    "message": "追蹤這個頁面的變化"
+  },
+  "trackOff": {
+    "message": "停止追蹤這個頁面"
+  },
+  "trackHint": {
+    "message": "在本機儲存引用次數，日後再來時顯示有哪些變化。"
+  },
+  "trackStopped": {
+    "message": "已停止追蹤，記錄已刪除。"
+  },
+  "trackFailed": {
+    "message": "Chrome 無法儲存這份記錄。"
+  },
+  "undo": {
+    "message": "復原"
+  },
+  "changesTitle": {
+    "message": "變化"
+  },
+  "changesNew": {
+    "message": "新論文"
+  },
+  "changesSince": {
+    "message": "與 $N1$ 相比",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "自 $N1$ 以來沒有變化",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "今天已儲存。日後再來，就能看到變化。"
+  },
+  "changesPartial": {
+    "message": "整個列表載入完成後，才會儲存這次造訪。"
+  },
+  "periodVisit": {
+    "message": "上次造訪"
+  },
+  "periodMonth": {
+    "message": "30 天"
+  },
+  "periodYear": {
+    "message": "1 年"
+  },
+  "chipNew": {
+    "message": "新"
+  },
   "optHeading": {
     "message": "設定"
+  },
+  "navPapers": {
+    "message": "論文"
+  },
+  "navPanel": {
+    "message": "面板"
+  },
+  "navPage": {
+    "message": "Scholar 頁面"
+  },
+  "navTools": {
+    "message": "工具與資料"
   },
   "optPreviewTitle": {
     "message": "預覽"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "複製與匯出"
+  },
+  "optChangesTitle": {
+    "message": "追蹤頁面的變化"
+  },
+  "optChangesHint": {
+    "message": "按下面板標題列的星號即可追蹤一個作者頁面。日後再來時，面板會顯示有哪些變化。"
+  },
+  "optRowChanges": {
+    "message": "每篇論文的變化"
+  },
+  "optRowChangesHint": {
+    "message": "引用次數下方顯示 +3，新論文帶「新」標籤。"
   },
   "optCopyHint": {
     "message": "哪些按鈕會把顯示的論文或摘要以文字形式複製或儲存。面板和工具列彈出視窗提供的是同樣的按鈕；全部關閉時，就沒有複製列。"
@@ -466,6 +559,23 @@
   },
   "optDataTitle": {
     "message": "已儲存的資料"
+  },
+  "optTracked": {
+    "message": "追蹤的頁面"
+  },
+  "optTrackedNone": {
+    "message": "還沒有。在作者頁面按下星號即可追蹤。"
+  },
+  "optTrackedSeen": {
+    "message": "上次造訪：$N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "停止追蹤"
   },
   "optClearCache": {
     "message": "清除已儲存的論文詳情"
@@ -545,6 +655,9 @@
   },
   "exportCsv": {
     "message": "匯出 CSV"
+  },
+  "copyMore": {
+    "message": "其他格式"
   },
   "copyEmpty": {
     "message": "沒有可複製的內容"
@@ -1014,6 +1127,9 @@
   },
   "optHeadSettings": {
     "message": "設定按鈕"
+  },
+  "optHeadTrack": {
+    "message": "追蹤頁面的星號"
   },
   "optHeadFold": {
     "message": "收合按鈕"

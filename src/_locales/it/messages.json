@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ articoli in cui due autori potrebbero essere il titolare del profilo",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 articolo in cui due autori potrebbero essere il titolare del profilo"
+  },
   "coverAbsentOne": {
     "message": "1 articolo in cui il nome del titolare del profilo non compare tra gli autori"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Impostazioni"
   },
+  "trackOn": {
+    "message": "Segui le modifiche di questo profilo"
+  },
+  "trackOff": {
+    "message": "Non seguire più questo profilo"
+  },
+  "trackHint": {
+    "message": "Conserva i numeri di citazioni su questo dispositivo e mostra che cosa è cambiato quando torni un altro giorno."
+  },
+  "trackStopped": {
+    "message": "Non più seguito. Il suo storico è stato eliminato."
+  },
+  "trackFailed": {
+    "message": "Chrome non ha potuto salvare lo storico."
+  },
+  "undo": {
+    "message": "Annulla"
+  },
+  "changesTitle": {
+    "message": "Modifiche"
+  },
+  "changesNew": {
+    "message": "Nuovi articoli"
+  },
+  "changesSince": {
+    "message": "Rispetto a: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Nessuna modifica da: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Salvato oggi. Torna un altro giorno per vedere che cosa è cambiato."
+  },
+  "changesPartial": {
+    "message": "Questa visita viene salvata quando l’intero elenco è caricato."
+  },
+  "periodVisit": {
+    "message": "Ultima visita"
+  },
+  "periodMonth": {
+    "message": "30 giorni"
+  },
+  "periodYear": {
+    "message": "1 anno"
+  },
+  "chipNew": {
+    "message": "Nuovo"
+  },
   "optHeading": {
     "message": "Impostazioni"
+  },
+  "navPapers": {
+    "message": "Articoli"
+  },
+  "navPanel": {
+    "message": "Pannello"
+  },
+  "navPage": {
+    "message": "Pagina di Scholar"
+  },
+  "navTools": {
+    "message": "Strumenti e dati"
   },
   "optPreviewTitle": {
     "message": "Anteprima"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Copia ed esporta"
+  },
+  "optChangesTitle": {
+    "message": "Modifiche nei profili seguiti"
+  },
+  "optChangesHint": {
+    "message": "Premi la stella nella barra del titolo del pannello per seguire un profilo. Quando torni un altro giorno, il pannello mostra che cosa è cambiato."
+  },
+  "optRowChanges": {
+    "message": "Modifiche su ogni articolo"
+  },
+  "optRowChangesHint": {
+    "message": "+3 sotto il numero di citazioni e «Nuovo» su un nuovo articolo."
   },
   "optCopyHint": {
     "message": "Scegli quali pulsanti copiano o salvano come testo gli articoli mostrati o il riepilogo. Il pannello e il popup della barra degli strumenti offrono gli stessi; se nessuno è attivo, non compare la riga di copia."
@@ -466,6 +559,23 @@
   },
   "optDataTitle": {
     "message": "Dati salvati"
+  },
+  "optTracked": {
+    "message": "Profili seguiti"
+  },
+  "optTrackedNone": {
+    "message": "Ancora nessuno. Premi la stella su un profilo per seguirlo."
+  },
+  "optTrackedSeen": {
+    "message": "Ultima visita: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Non seguire più"
   },
   "optClearCache": {
     "message": "Cancella i dettagli degli articoli salvati"
@@ -545,6 +655,9 @@
   },
   "exportCsv": {
     "message": "Esporta CSV"
+  },
+  "copyMore": {
+    "message": "Altri formati"
   },
   "copyEmpty": {
     "message": "Niente da copiare"
@@ -1014,6 +1127,9 @@
   },
   "optHeadSettings": {
     "message": "Pulsante Impostazioni"
+  },
+  "optHeadTrack": {
+    "message": "Stella per seguire un profilo"
   },
   "optHeadFold": {
     "message": "Pulsante Comprimi"

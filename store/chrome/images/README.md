@@ -13,9 +13,9 @@ A Scholar profile with the extension on: each paper's row is tinted by the owner
 
 ## screenshot-2.jpg (1280×800)
 
-**Papers by role and rank.** One table, with awards and talks, citation totals and one-click copy or export.
+**Papers by role and rank.** One table, with awards and talks, what changed on a profile you track, and copy or export.
 
-The panel up close, in the two-column layout it takes in a narrower window: the role × rank table with its CCF / CORE switch, the copy and export buttons (summary, table, papers, APA, BibTeX, Markdown, JSON, CSV), the note that the ranks are today's lists, the Awards & talks counts, the highlighted papers by year, the filters and the citation totals of the highlighted papers.
+The panel up close, in the two-column layout it takes in a narrower window: the role × rank table with its CCF / CORE switch, what changed since the last visit (the profile is tracked; the earlier counts are invented, as the profile is), Copy summary with the other formats folded under it, the note that the ranks are today's lists, the Awards & talks counts, the highlighted papers by year, the filters and the citation totals of the highlighted papers.
 
 ## screenshot-3.jpg (1280×800)
 
@@ -27,13 +27,13 @@ The panel's search box with the query `role:first ccf:a cites:>100` typed in: th
 
 **Choose what you see.** Every part of the panel has its own switch and every colour its own picker, with a live preview.
 
-The settings page (light): the "Highlight my papers" switches for each authorship role and for marking your name, the start of the Colours section with its palettes, and on the right the live preview (sample papers and the real panel), which is always Scholar's light page.
+The settings page (light): the "Highlight my papers" switches for each authorship role and for marking your name, the start of the Colours section with its palettes, on the left the list of sections with the search box over it, and on the right the live preview (sample papers and the real panel), which is always Scholar's light page.
 
 ## screenshot-5.jpg (1280×800)
 
 **Your summary in the toolbar.** The toolbar button shows the open profile's table, with the same copy and export.
 
-The toolbar popup open over the profile page: the profile owner and paper count, the role × rank table (here by CORE rank; CCF is one click away), the Awards & talks line, the copy and export buttons and the note on where the ranks come from.
+The toolbar popup open over the profile page: the profile owner and paper count, the role × rank table (here by CORE rank; CCF is one click away), the Awards & talks line, Copy summary with the other formats folded under it, and the note on where the ranks come from.
 
 ## promo-small.jpg (440×280)
 

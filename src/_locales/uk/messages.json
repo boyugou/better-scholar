@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "Статей, де власником профілю можуть бути два автори: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "Стаття, де власником профілю можуть бути два автори: 1"
+  },
   "coverAbsentOne": {
     "message": "Стаття, де імені власника профілю немає серед авторів: 1"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Налаштування"
   },
+  "trackOn": {
+    "message": "Відстежувати зміни в цьому профілі"
+  },
+  "trackOff": {
+    "message": "Не відстежувати цей профіль"
+  },
+  "trackHint": {
+    "message": "Зберігає кількість цитувань на цьому пристрої та показує, що змінилося, коли ви повернетеся іншого дня."
+  },
+  "trackStopped": {
+    "message": "Профіль більше не відстежується. Його записи видалено."
+  },
+  "trackFailed": {
+    "message": "Chrome не зміг зберегти записи."
+  },
+  "undo": {
+    "message": "Скасувати"
+  },
+  "changesTitle": {
+    "message": "Зміни"
+  },
+  "changesNew": {
+    "message": "Нові статті"
+  },
+  "changesSince": {
+    "message": "Порівняння з датою: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Без змін від дати: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Сьогодні збережено. Поверніться іншого дня, щоб побачити, що змінилося."
+  },
+  "changesPartial": {
+    "message": "Це відвідування збережеться, коли завантажиться весь список."
+  },
+  "periodVisit": {
+    "message": "Минулий візит"
+  },
+  "periodMonth": {
+    "message": "30 днів"
+  },
+  "periodYear": {
+    "message": "1 рік"
+  },
+  "chipNew": {
+    "message": "Нова"
+  },
   "optHeading": {
     "message": "Налаштування"
+  },
+  "navPapers": {
+    "message": "Статті"
+  },
+  "navPanel": {
+    "message": "Панель"
+  },
+  "navPage": {
+    "message": "Сторінка Scholar"
+  },
+  "navTools": {
+    "message": "Інструменти й дані"
   },
   "optPreviewTitle": {
     "message": "Попередній перегляд"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Копіювання та експорт"
+  },
+  "optChangesTitle": {
+    "message": "Зміни у відстежуваних профілях"
+  },
+  "optChangesHint": {
+    "message": "Натисніть зірочку в заголовку панелі, щоб відстежувати профіль. Коли ви повернетеся іншого дня, панель покаже, що змінилося."
+  },
+  "optRowChanges": {
+    "message": "Зміни в кожній статті"
+  },
+  "optRowChangesHint": {
+    "message": "+3 під кількістю цитувань і «Нова» біля нової статті."
   },
   "optCopyHint": {
     "message": "Які кнопки копіюють або зберігають показані статті чи зведення як текст. Панель і спливаюче вікно на панелі інструментів пропонують ті самі кнопки. Якщо жодну не увімкнено, рядка копіювання немає."
@@ -466,6 +559,23 @@
   },
   "optDataTitle": {
     "message": "Збережені дані"
+  },
+  "optTracked": {
+    "message": "Відстежувані профілі"
+  },
+  "optTrackedNone": {
+    "message": "Поки немає. Натисніть зірочку в профілі, щоб відстежувати його."
+  },
+  "optTrackedSeen": {
+    "message": "Минулий візит: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Не відстежувати"
   },
   "optClearCache": {
     "message": "Очистити збережені дані про статті"
@@ -545,6 +655,9 @@
   },
   "exportCsv": {
     "message": "Експорт CSV"
+  },
+  "copyMore": {
+    "message": "Інші формати"
   },
   "copyEmpty": {
     "message": "Нічого копіювати"
@@ -1014,6 +1127,9 @@
   },
   "optHeadSettings": {
     "message": "Кнопка налаштувань"
+  },
+  "optHeadTrack": {
+    "message": "Зірочка для відстеження профілю"
   },
   "optHeadFold": {
     "message": "Кнопка згортання"

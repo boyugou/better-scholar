@@ -23,12 +23,17 @@
   // (said only while it can be so: from an install or update until a profile has answered — not on every other page, for good)
   let reloadHint = false;
   try { reloadHint = !!(await chrome.storage.local.get("reloadHint")).reloadHint; } catch (e) { /* no storage */ }
-  function notProfile() {
+  async function notProfile() {
+    // (the profiles the person tracks, the last seen first: the way back to them)
+    const tracks = (await B.store.loadTracks()).filter((p) => /^[\w-]+$/.test(p.id));
     main.replaceChildren(...[          // (an absent part dropped: replaceChildren would print "null")
       h("p", { class: "empty" }, t("popupNotProfile")),
       // (Scholar's own "My profile" address: the person's profile when signed in; most people look at their own first)
       h("div", { class: "actions" }, h("a", { class: "btn primary", href: "https://scholar.google.com/citations", target: "_blank", rel: "noopener" }, t("popupMyProfile")),
         h("a", { class: "btn", href: "https://scholar.google.com/", target: "_blank", rel: "noopener" }, t("popupOpenScholar"))),
+      tracks.length ? h("section", { class: "tracks" }, h("h2", {}, t("optTracked")), h("ul", {}, ...tracks.map((p) => h("li", {},
+        h("a", { href: "https://scholar.google.com/citations?user=" + encodeURIComponent(p.id), target: "_blank", rel: "noopener", dir: "auto" }, p.name || p.id),
+        p.last ? h("span", {}, B.dom.dayText(p.last.day)) : null)))) : null,
       // (a tab opened before the extension was installed or updated has no script of it: the popup cannot tell it from any other page without a permission to read
       // the tab's address, so the advice is general, and given only in the time after an install or update)
       reloadHint ? h("p", { class: "note" }, t("popupReloadHint")) : null].filter(Boolean));
@@ -58,6 +63,7 @@
     const sources = data.noRanks ? [] : listed;                     // (nothing on this profile is on a list that is on: roles only)
     let source = sources.includes(B.prefs.source(prefs, ui)) ? B.prefs.source(prefs, ui) : sources[0] || "none";
     const tp = prefs.panel.table;
+    let formats = !!(ui && ui.formats);          // (the copy formats after the first: open here when they are open in the panel)
     // what the "not ranked" column holds, kind by kind (on hover), as in the panel
     const unrankedWords = (s) => (s.unranked ? [["unrankedPreprints", s.unranked.preprint], ["unrankedSecondary", s.unranked.secondary], ["unrankedOther", s.unranked.other]].filter(([, n]) => n).map(([k, n]) => `${t(k)} ${n}`).join(" · ") : "");
     const draw = () => {
@@ -111,8 +117,14 @@
         else say(button, t("copyFailed"), false);          // (the clipboard refused: said, as the panel says it)
       };
       const copyKinds = prefs.panel.copy.show ? B.prefs.copyButtons(prefs) : [];
-      const copyBar = copyKinds.length ? h("div", { class: "actions" },
-        ...copyKinds.map((kind) => h("button", { class: "btn", "data-act": "copy-" + kind, type: "button", onClick: deliver(kind) }, t(B.dom.COPY_LABEL[kind])))) : null;
+      // (the first format is a button, the others open with "Other formats", as in the panel)
+      const copyButton = (kind) => h("button", { class: "btn", "data-act": "copy-" + kind, type: "button", onClick: deliver(kind) }, t(B.dom.COPY_LABEL[kind]));
+      const rest = copyKinds.slice(1).map(copyButton), folds = copyKinds.length > 2;
+      const more = folds ? h("button", { class: "btn btn-more", type: "button", "data-act": "copy-more", "aria-expanded": String(formats), onClick: () => {
+        formats = !formats; more.setAttribute("aria-expanded", String(formats)); rest.forEach((b) => { b.hidden = !formats; });
+      } }, t("copyMore")) : null;
+      if (folds) rest.forEach((b) => { b.hidden = !formats; });
+      const copyBar = copyKinds.length ? h("div", { class: "actions" }, ...[copyButton(copyKinds[0]), more, ...rest].filter(Boolean)) : null;
       // (replaceChildren would print a literal "null" for an absent part, so absent parts are dropped first)
       main.replaceChildren(...[
         h("div", { class: "who" }, h("b", { title: data.owner }, data.owner),
@@ -131,7 +143,7 @@
         tp.show && tp.note && (data.noRanks || sources.length) ? h("p", { class: "note" }, t(data.noRanks ? "noRanksNote" : "dataNote", [(listed.length ? listed : ["ccf", "core"]).map((k) => listName(data.edition[k])).join(" · ")])) : null
       ].filter(Boolean));
       // two columns while every label fits in half the row, else one (popup.css), as in the panel: the widest label measured on one line
-      if (copyBar) { copyBar.classList.add("measure"); const w = Math.max(0, ...[...copyBar.children].map((b) => b.getBoundingClientRect().width)); copyBar.classList.remove("measure"); copyBar.style.setProperty("--copy-w", Math.ceil(w) + "px"); }
+      if (copyBar) { const shut = [...copyBar.children].filter((b) => b.hidden); shut.forEach((b) => { b.hidden = false; }); copyBar.classList.add("measure"); const w = Math.max(0, ...[...copyBar.children].map((b) => b.getBoundingClientRect().width)); copyBar.classList.remove("measure"); shut.forEach((b) => { b.hidden = true; }); copyBar.style.setProperty("--copy-w", Math.ceil(w) + "px"); }
     };
     draw();
   }
@@ -144,5 +156,5 @@
   if (answer && answer.ok) {
     if (reloadHint) { try { await chrome.storage.local.remove("reloadHint"); } catch (e) { /* no storage */ } }          // (a profile answered: the extension runs in the pages opened now)
     const prefs = await B.store.loadPrefs(); B.dom.setLabels(prefs.labels); render(answer.result, prefs, await B.store.loadUi());
-  } else notProfile();
+  } else await notProfile();
 })();

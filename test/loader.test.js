@@ -164,3 +164,32 @@ test("automatic runs share a lock between tabs: another tab's fresh lock holds t
     assert.equal(store.has("rr-load-lock"), false, "released at the end");
   } finally { delete globalThis.localStorage; }
 });
+
+// (the last test: it leaves the module watching the presses)
+test("a press of the person's own that Scholar is slow to answer: the list is not whole meanwhile, and the loader waits for its rows and goes on", async () => {
+  const { watchPresses, awaiting } = globalThis.RolesRanks.scholar;
+  const p = page({ first: 3, batches: [3, 3, 3] });
+  let onClick = null;
+  globalThis.document.addEventListener = (type, fn, capture) => { assert.deepEqual([type, capture], ["click", true]); onClick = fn; };
+  watchPresses();
+  assert.equal(awaiting(), false);
+  const target = { closest: (sel) => (sel === "#gsc_bpf_more" ? p.btn : null) };
+  onClick({ target: { closest: () => null } });
+  assert.equal(awaiting(), false, "a click elsewhere");
+  onClick({ target });          // (the listener sees the press first, then the page's own script turns the button off and asks for the rows)
+  p.btn.disabled = true;
+  setTimeout(() => { for (let i = 0; i < 3; i++) p.rows.push({ querySelector: () => null }); p.btn.disabled = false; }, 200);
+  assert.equal(awaiting(), true);
+  const run = loadAll({ timing: { ...FAST, rowTimeout: 1000, regrace: 40 } });          // (the wait for a button that comes back is much shorter than the answer)
+  await wait(100);
+  assert.equal(awaiting(), true);
+  assert.equal(await run, "done");
+  assert.equal(p.rows.length, 15, "the rows of that press, and all the rest");
+  assert.equal(awaiting(), false);
+  // one that is never answered: not the end of the list either
+  const q = page({ first: 20, batches: [3] });
+  onClick({ target: { closest: () => q.btn } });
+  q.btn.disabled = true;
+  assert.equal(await loadAll({ timing: { ...FAST, rowTimeout: 60, regrace: 40 } }), "stalled");
+  assert.equal(awaiting(), true);
+});

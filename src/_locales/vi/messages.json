@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ bài có hai tác giả đều có thể là chủ hồ sơ",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 bài có hai tác giả đều có thể là chủ hồ sơ"
+  },
   "coverAbsentOne": {
     "message": "1 bài có danh sách tác giả không chứa tên chủ hồ sơ"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Cài đặt"
   },
+  "trackOn": {
+    "message": "Theo dõi thay đổi của hồ sơ này"
+  },
+  "trackOff": {
+    "message": "Ngừng theo dõi hồ sơ này"
+  },
+  "trackHint": {
+    "message": "Lưu số trích dẫn trên thiết bị này và cho biết những gì đã thay đổi khi bạn quay lại vào một ngày khác."
+  },
+  "trackStopped": {
+    "message": "Đã ngừng theo dõi. Dữ liệu của hồ sơ đã bị xóa."
+  },
+  "trackFailed": {
+    "message": "Chrome không lưu được dữ liệu."
+  },
+  "undo": {
+    "message": "Hoàn tác"
+  },
+  "changesTitle": {
+    "message": "Thay đổi"
+  },
+  "changesNew": {
+    "message": "Bài báo mới"
+  },
+  "changesSince": {
+    "message": "So với $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Không có thay đổi từ $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Đã lưu hôm nay. Hãy quay lại vào một ngày khác để xem những gì đã thay đổi."
+  },
+  "changesPartial": {
+    "message": "Lần xem này được lưu khi toàn bộ danh sách đã tải xong."
+  },
+  "periodVisit": {
+    "message": "Lần trước"
+  },
+  "periodMonth": {
+    "message": "30 ngày"
+  },
+  "periodYear": {
+    "message": "1 năm"
+  },
+  "chipNew": {
+    "message": "Mới"
+  },
   "optHeading": {
     "message": "Cài đặt"
+  },
+  "navPapers": {
+    "message": "Bài báo"
+  },
+  "navPanel": {
+    "message": "Bảng"
+  },
+  "navPage": {
+    "message": "Trang Scholar"
+  },
+  "navTools": {
+    "message": "Công cụ và dữ liệu"
   },
   "optPreviewTitle": {
     "message": "Xem trước"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Sao chép và xuất"
+  },
+  "optChangesTitle": {
+    "message": "Thay đổi ở hồ sơ đang theo dõi"
+  },
+  "optChangesHint": {
+    "message": "Nhấn ngôi sao trên thanh tiêu đề của bảng để theo dõi một hồ sơ. Khi bạn quay lại vào một ngày khác, bảng cho biết những gì đã thay đổi."
+  },
+  "optRowChanges": {
+    "message": "Thay đổi ở mỗi bài báo"
+  },
+  "optRowChangesHint": {
+    "message": "+3 dưới số trích dẫn và “Mới” ở bài báo mới."
   },
   "optCopyHint": {
     "message": "Nút nào sao chép hoặc lưu các bài báo đang hiển thị, hoặc bản tóm tắt, dưới dạng văn bản. Bảng tóm tắt và cửa sổ bật lên trên thanh công cụ có cùng các nút này; nếu không bật nút nào thì không có hàng sao chép."
@@ -466,6 +559,23 @@
   },
   "optDataTitle": {
     "message": "Dữ liệu đã lưu"
+  },
+  "optTracked": {
+    "message": "Hồ sơ đang theo dõi"
+  },
+  "optTrackedNone": {
+    "message": "Chưa có. Nhấn ngôi sao trên một hồ sơ để theo dõi."
+  },
+  "optTrackedSeen": {
+    "message": "Lần trước: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Ngừng theo dõi"
   },
   "optClearCache": {
     "message": "Xóa chi tiết bài báo đã lưu"
@@ -545,6 +655,9 @@
   },
   "exportCsv": {
     "message": "Xuất CSV"
+  },
+  "copyMore": {
+    "message": "Định dạng khác"
   },
   "copyEmpty": {
     "message": "Không có gì để sao chép"
@@ -1014,6 +1127,9 @@
   },
   "optHeadSettings": {
     "message": "Nút cài đặt"
+  },
+  "optHeadTrack": {
+    "message": "Ngôi sao để theo dõi hồ sơ"
   },
   "optHeadFold": {
     "message": "Nút thu gọn"

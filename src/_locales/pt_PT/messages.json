@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ artigos em que dois autores podem ser o titular do perfil",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 artigo em que dois autores podem ser o titular do perfil"
+  },
   "coverAbsentOne": {
     "message": "1 artigo em que o nome do titular do perfil não consta da lista de autores"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Definições"
   },
+  "trackOn": {
+    "message": "Acompanhar as alterações deste perfil"
+  },
+  "trackOff": {
+    "message": "Deixar de acompanhar este perfil"
+  },
+  "trackHint": {
+    "message": "Guarda os números de citações neste dispositivo e mostra o que mudou quando volta noutro dia."
+  },
+  "trackStopped": {
+    "message": "Já não é acompanhado. O registo foi eliminado."
+  },
+  "trackFailed": {
+    "message": "O Chrome não conseguiu guardar o registo."
+  },
+  "undo": {
+    "message": "Anular"
+  },
+  "changesTitle": {
+    "message": "Alterações"
+  },
+  "changesNew": {
+    "message": "Artigos novos"
+  },
+  "changesSince": {
+    "message": "Em comparação com: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Sem alterações desde: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Guardado hoje. Volte noutro dia para ver o que mudou."
+  },
+  "changesPartial": {
+    "message": "Esta visita é guardada quando toda a lista estiver carregada."
+  },
+  "periodVisit": {
+    "message": "Última visita"
+  },
+  "periodMonth": {
+    "message": "30 dias"
+  },
+  "periodYear": {
+    "message": "1 ano"
+  },
+  "chipNew": {
+    "message": "Novo"
+  },
   "optHeading": {
     "message": "Definições"
+  },
+  "navPapers": {
+    "message": "Artigos"
+  },
+  "navPanel": {
+    "message": "Painel"
+  },
+  "navPage": {
+    "message": "Página do Scholar"
+  },
+  "navTools": {
+    "message": "Ferramentas e dados"
   },
   "optPreviewTitle": {
     "message": "Pré-visualização"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Copiar e exportar"
+  },
+  "optChangesTitle": {
+    "message": "Alterações nos perfis acompanhados"
+  },
+  "optChangesHint": {
+    "message": "Prima a estrela na barra de título do painel para acompanhar um perfil. Quando volta noutro dia, o painel mostra o que mudou."
+  },
+  "optRowChanges": {
+    "message": "Alterações em cada artigo"
+  },
+  "optRowChangesHint": {
+    "message": "+3 por baixo do número de citações e «Novo» num artigo novo."
   },
   "optCopyHint": {
     "message": "Que botões copiam ou guardam, como texto, os artigos mostrados ou o resumo. O painel e a janela da barra de ferramentas oferecem os mesmos; sem nenhum ativo, não há linha de cópia."
@@ -466,6 +559,23 @@
   },
   "optDataTitle": {
     "message": "Dados guardados"
+  },
+  "optTracked": {
+    "message": "Perfis acompanhados"
+  },
+  "optTrackedNone": {
+    "message": "Ainda nenhum. Prima a estrela num perfil para o acompanhar."
+  },
+  "optTrackedSeen": {
+    "message": "Última visita: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Deixar de acompanhar"
   },
   "optClearCache": {
     "message": "Limpar detalhes guardados dos artigos"
@@ -545,6 +655,9 @@
   },
   "exportCsv": {
     "message": "Exportar CSV"
+  },
+  "copyMore": {
+    "message": "Outros formatos"
   },
   "copyEmpty": {
     "message": "Nada para copiar"
@@ -1014,6 +1127,9 @@
   },
   "optHeadSettings": {
     "message": "Botão de definições"
+  },
+  "optHeadTrack": {
+    "message": "Estrela para acompanhar um perfil"
   },
   "optHeadFold": {
     "message": "Botão de recolher"

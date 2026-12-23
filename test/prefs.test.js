@@ -17,8 +17,8 @@ test("defaults: complete, in the table's order, and a fresh object each time", (
   assert.deepEqual(d.roles, { first: true, cofirst: true, second: true, last: true });
   assert.deepEqual(d.colors, { first: "", cofirst: "", second: "", last: "", ccf: "", core: "", award: "", talk: "" });
   assert.deepEqual(d.chips, { style: "outline", shape: "pill", label: "full" });
-  assert.deepEqual(d.rows, { name: true, style: "full", ccf: true, core: true, prefer: "ccf", award: true, oral: true, spotlight: true, highlight: true });
-  assert.deepEqual(d.panel.order, ["table", "copy", "marks", "filters", "metrics", "years", "venues", "status", "names"]);
+  assert.deepEqual(d.rows, { name: true, style: "full", ccf: true, core: true, prefer: "ccf", award: true, oral: true, spotlight: true, highlight: true, changes: true });
+  assert.deepEqual(d.panel.order, ["table", "changes", "copy", "marks", "filters", "metrics", "years", "venues", "status", "names"]);
   assert.deepEqual(d.panel.copy.order, ["summary", "table", "image", "papers", "apa", "ieee", "acm", "gbt", "bibtex", "markdown", "json", "csv"]);
   assert.deepEqual(d.panel.filters.pills.order, ["ccfA", "coreA", "cites100", "recent", "first", "cofirst", "second", "last", "award", "talk", "search1", "search2", "search3"]);
   assert.deepEqual(d.panel.filters.searches, { search1: "", search2: "", search3: "" }, "your own quick filters have no words until you give them some");
@@ -105,7 +105,7 @@ test("normalize: keeps real choices, drops unknown keys, repairs wrong values, n
 
 test("an order is always a whole permutation: ids left out follow in the default order, an unknown or repeated id spoils the list", () => {
   const first = prefs.normalize({ panel: { order: ["filters", "table"] } }).panel.order;
-  assert.deepEqual(first, ["filters", "table", "copy", "marks", "metrics", "years", "venues", "status", "names"], "named first, the rest after");
+  assert.deepEqual(first, ["filters", "table", "changes", "copy", "marks", "metrics", "years", "venues", "status", "names"], "named first, the rest after");
   assert.deepEqual(prefs.normalize({ panel: { order: ["names", "table", "names"] } }).panel.order, prefs.defaults().panel.order, "a repeated id: the default");
   assert.deepEqual(prefs.normalize({ panel: { order: ["table", "bogus"] } }).panel.order, prefs.defaults().panel.order, "an unknown id: the default");
   assert.deepEqual(prefs.normalize({ panel: { order: "table" } }).panel.order, prefs.defaults().panel.order);
@@ -209,9 +209,10 @@ test("presets are patches the table accepts, and each does what its name says", 
 });
 
 test("normalizeUi", () => {
-  assert.deepEqual(prefs.normalizeUi(null), { collapsed: false, source: null }, "no tab picked yet");
-  assert.deepEqual(prefs.normalizeUi({ collapsed: true, source: "core" }), { collapsed: true, source: "core" });
-  assert.deepEqual(prefs.normalizeUi({ collapsed: "yes", source: "x" }), { collapsed: false, source: null });
+  const none = { collapsed: false, source: null, formats: false, period: "visit" };
+  assert.deepEqual(prefs.normalizeUi(null), none, "no tab picked yet");
+  assert.deepEqual(prefs.normalizeUi({ collapsed: true, source: "core", formats: true, period: "year" }), { collapsed: true, source: "core", formats: true, period: "year" });
+  assert.deepEqual(prefs.normalizeUi({ collapsed: "yes", source: "x", formats: 1, period: "week" }), none);
 });
 
 test("the ranking the table uses: the remembered one if it has a tab, else the first that has, else none", () => {
@@ -332,12 +333,57 @@ test("the record, with every name at its longest in a language that takes three 
   const worst = prefs.apply(prefs.defaults(), { labels, colors: { first: "#abcdef", cofirst: "#abcdef", second: "#abcdef", last: "#abcdef" },
     panel: { order: [...prefs.SECTIONS].reverse(), copy: { order: [...prefs.COPY_BUTTONS].reverse() }, filters: { pills: { order: [...prefs.PILLS].reverse() } } } });
   assert.deepEqual(worst.ignored, []);
-  const bytes = Buffer.byteLength(JSON.stringify(worst.prefs)) + "prefs".length;
+  const bytes = Buffer.byteLength(JSON.stringify(prefs.compact(worst.prefs))) + "prefs".length;
   assert.ok(bytes < prefs.SYNC_LIMIT - 120, "the record is " + bytes + " bytes: room for a search of your own beside every name at its longest");
-  // (every name and three searches of your own at their longest are more than one item holds: such a change is refused whole, with the reason, and the settings stay as they were)
   const searches = Object.fromEntries(prefs.SEARCHES.map((id) => [id, "ccf:a ".repeat(prefs.SEARCH_MAX / 6).trim()]));
-  const over = prefs.apply(worst.prefs, { panel: { filters: { searches } } });
-  assert.ok(over.ignored.some((x) => /bytes/.test(x.reason)) && over.prefs.panel.filters.searches.search1 === "", JSON.stringify(over.ignored));
+  const full = prefs.apply(worst.prefs, { panel: { filters: { searches } } });
+  assert.deepEqual(full.ignored, [], "and three searches of your own at their longest");
+  // (every switch turned over as well is more than one item holds: such a change is refused whole, with the reason, and the settings stay as they were)
+  const flipped = {};
+  for (const s of prefs.SETTINGS.filter((x) => x.kind === "bool")) { const keys = s.path.split("."), last = keys.pop(); let at = flipped; for (const k of keys) at = at[k] = at[k] || {}; at[last] = !s.def; }
+  const over = prefs.apply(full.prefs, flipped);
+  assert.ok(over.ignored.some((x) => /bytes/.test(x.reason)), JSON.stringify(over.ignored));
+  assert.deepEqual(over.prefs, full.prefs);
+});
+
+test("the stored record holds only what differs from the defaults, and reads back whole", () => {
+  assert.deepEqual(prefs.compact(prefs.defaults()), {});
+  const changed = prefs.apply(prefs.defaults(), { roles: { last: false }, labels: { metricsTitle: "Mine" }, panel: { order: ["years"], years: { show: false } } }).prefs;
+  const stored = prefs.compact(changed);
+  assert.deepEqual(stored, { roles: { last: false }, labels: { metricsTitle: "Mine" }, panel: { order: changed.panel.order.filter((id) => id !== "changes"), years: { show: false } } });
+  assert.deepEqual(prefs.normalize(stored), changed, "what is left out is the default");
+  assert.deepEqual(prefs.normalize(prefs.normalize(stored)), changed, "a complete record, as earlier versions wrote it, reads the same");
+  assert.deepEqual(prefs.compact({ panel: { years: { show: "no" } }, bogus: 1 }), {}, "what is no setting is not stored");
+  for (const [name, preset] of Object.entries(prefs.PRESETS)) { const p = prefs.apply(prefs.defaults(), preset).prefs; assert.deepEqual(prefs.normalize(prefs.compact(p)), p, name); }
+});
+
+test("an order is stored without the later part while that stands in its place, so that a version that does not know the part can read the order", () => {
+  const known = prefs.SECTIONS.filter((id) => id !== "changes");          // (what 2.41 takes: an order with any other word in it is refused whole)
+  const own = prefs.apply(prefs.defaults(), { panel: { order: ["names", "table"] } }).prefs;
+  const kept = prefs.compact(own).panel.order;
+  assert.ok(kept.every((id) => known.includes(id)) && kept.length === known.length, kept.join());
+  assert.deepEqual(prefs.normalize({ panel: { order: kept } }), own, "and here it reads back whole");
+  const moved = prefs.apply(prefs.defaults(), { panel: { order: ["changes", "table"] } }).prefs;
+  assert.deepEqual(prefs.compact(moved).panel.order, moved.panel.order, "a part moved elsewhere is stored where it is");
+  assert.deepEqual(prefs.normalize(prefs.compact(moved)), moved);
+});
+
+test("a configuration exported by an earlier version changes nothing it does not say: the later part keeps its place", () => {
+  const exported = JSON.parse(JSON.stringify(prefs.defaults()));
+  exported.panel.order = exported.panel.order.filter((id) => id !== "changes");
+  delete exported.panel.changes; delete exported.rows.changes; delete exported.panel.header.track;
+  const r = prefs.apply(prefs.defaults(), exported);
+  assert.deepEqual([r.applied, r.ignored], [[], []]);
+  assert.deepEqual(r.prefs, prefs.defaults());
+});
+
+test("a part that came with a later version goes to its place in a stored order, not to its end", () => {
+  const before = ["copy", "names", "table", "marks", "filters", "metrics", "years", "venues", "status"];          // (all the parts there were, in an order of the person's own)
+  const order = prefs.normalize({ panel: { order: before } }).panel.order;
+  assert.deepEqual(order, ["copy", "names", "table", "changes", "marks", "filters", "metrics", "years", "venues", "status"]);
+  assert.deepEqual(before.length, 9, "the stored list itself is left as it is");
+  assert.deepEqual(prefs.normalize({ panel: { order: ["changes", ...before] } }).panel.order, ["changes", ...before], "an order that has it is kept");
+  assert.deepEqual(prefs.normalize({ panel: { order: ["names", "table"] } }).panel.order.slice(0, 3), ["names", "table", "changes"], "a short list: the rest follows in the default order");
 });
 
 test("names: nothing in a name shows nothing or turns the text around, and what some scripts need stays", () => {

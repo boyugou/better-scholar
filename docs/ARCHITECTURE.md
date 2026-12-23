@@ -21,6 +21,7 @@ flowchart LR
   MAIN --> PANEL["content/panel.js<br/>the panel"]
   MAIN --> ROWS["the rows<br/>tint, chips, marked name"]
   MAIN --> MET["lib/metrics.js<br/>summary, h-index, years"]
+  MAIN --> HIS["lib/history.js<br/>what changed since a visit"]
   MAIN --> FMT["lib/formats.js<br/>copy and export text"]
   MAIN --> BR["content/bridge.js<br/>lib/agent.js calls"]
   POP["popup/"] -. "rr:call" .-> BR
@@ -46,8 +47,9 @@ code on real Scholar data, and why there is no build step.
 | `lib/analysis.js` | One row → `{ status, role, venue, marks, … }`, folding in a paper's detail page when there is one; `isHighlighted`; `needsDetail`; `queryMatcher(q, marksOf)`, which compiles a search query (`lib/query.js`) once into a test of a row — the words are looked for in the title, the author line (and the whole list once *Read full lists* has read it), the venue line (and the paper page's own line once read), the venue's abbreviation and name in each list, the year, the role and the marks that the settings leave on. |
 | `lib/query.js` | The search language. `OPERATORS` — `cites`, `year`, `age` (compared with `>` `>=` `<` `<=` `=`), `ccf`, `core`, `role`, `type`, `has`, and the fields `author`, `title`, `venue` — each with its value pattern, an example, the suggestions and a line of documentation; `POPULAR` (what the panel offers on an empty box); `fold` (accents, capitals and full-width letters aside); `parse(q)` → `{ terms, errors, problems }` (quoted phrases, `-word` / `NOT word`, `a OR b`; a listed operator's values past a space or an ideographic comma; an operator with a value it does not take becomes a term that matches nothing, named in `errors`); `matches(parsed, fields)` (a word at the start of a word, one of one or two letters or digits as a whole word, a word without Latin letters anywhere). The quick-filter helpers (`hasValue`, `toggleValue`, `keepOnly`, `searchParts`, `hasAll`, `toggleAll`) read the query in the same units — a phrase, NOT and what follows, an OR group are never a button's. The panel's suggestions, the agent guide and the matcher all read `OPERATORS`. |
 | `lib/metrics.js` | h-index / i10 and the citation totals (highlighted and all), the role × tier summary (`summarize`, by role only with `source` null), matrix selection, the year bars (`yearBars`, at most `YEAR_BARS` = 50 years), top venues, unmatched venues. |
+| `lib/history.js` | What changed on a tracked profile: `record(prev, { name, day, rows })` (the record with today's counts; one entry a day, a point for a paper only where its count changed), `baselines(rec, today)` → the day that each of `PERIODS` (last visit, 30 days, a year) compares with, `periodFor` (the one to show for the person's choice), `compare(rec, rows, day)` → each paper's `{ was, now }`, `merge` (two entries of one paper), `totals` (citations gained, papers changed and new, the h-index then and now), and `normalize`. A day is a whole number: the person's own calendar day. Every day of the last five weeks is kept, then one a week for a year, then one a month, and the first day for good. A paper that Scholar drops keeps its points, so it is not new when it comes back. |
 | `lib/formats.js` | The text of the copy buttons, the popup and the `export` call: `summaryText`, `summaryTsv`, `papersTsv`, `papersCsv`, `bibtex`, `markdown`, `apa`, `ieee`, `acm`, `gbt`, `json`, the HTML flavours `summaryHtml`, `papersHtml`, `apaHtml`, `ieeeHtml`, `acmHtml`, `gbtHtml`, and `venueParts`, the one reading of a venue line that the reference styles share (see [Exports](#exports)). Titles and names are treated as untrusted text. |
-| `lib/prefs.js` | The screen, described once: `CARDS`, a card for each part of what the extension draws in the order it is drawn (`{ id, title, hint, rows }`; the settings page lists them in that order beside the preview), and `SETTINGS`, the cards' rows in one list `{ path, kind, def, doc, label, … }` (kind: `bool`, `choice`, `color`, `language`, `order`, `text`). Derived from it: `defaults()`, `normalize(raw)` (a complete, well-typed record; unknown keys dropped, wrong values back to the default; an order is always a whole permutation), `apply(current, patch)` → `{ prefs, applied, unchanged, ignored }` (imports, presets, the editor), `flatten()`. Also `NAMES` (the texts a person can name (55; `npm run numbers` counts them): where each is drawn and its English words, checked against the catalogue), `PRESETS` (`all`, `last`, `first`, `minimal`), `CHIP_THEMES`, `normalizeUi`, and the rules: what is drawn (`listShown`, `lists`, `markShown`, `visibleMarks` for the search and the exports, `chipMarks` for the rows, `panelMarks` for the counts), which list's rank stands alone where both rank a venue (`winner` for the venue list and the notes of the copies, `chipLists` for the chips: `rows.prefer`, CCF first by default; between lists that are drawn only; the table, the search and the table copies keep both), the quick filters that are drawn (`pills`), which ranking the table uses (`sources`, `source`) and which copy buttons are on, in order (`copyButtons`). |
+| `lib/prefs.js` | The screen, described once: `CARDS`, a card for each part of what the extension draws in the order it is drawn (`{ id, title, hint, rows }`; the settings page lists them in that order beside the preview), and `SETTINGS`, the cards' rows in one list `{ path, kind, def, doc, label, … }` (kind: `bool`, `choice`, `color`, `language`, `order`, `text`). Derived from it: `defaults()`, `normalize(raw)` (a complete, well-typed record; unknown keys dropped, wrong values back to the default; an order is always a whole permutation), `apply(current, patch)` → `{ prefs, applied, unchanged, ignored }` (imports, presets, the editor), `compact(prefs)` (what is stored: only what differs from the defaults), `flatten()`. A part of the panel added later goes to its place in a stored or imported order (`ADDED`: the part it follows), and is left out of the stored one while it stands there: an older version on another computer would refuse an order with a word it does not know. Also `NAMES` (the texts a person can name (55; `npm run numbers` counts them): where each is drawn and its English words, checked against the catalogue), `PRESETS` (`all`, `last`, `first`, `minimal`), `CHIP_THEMES`, `normalizeUi`, and the rules: what is drawn (`listShown`, `lists`, `markShown`, `visibleMarks` for the search and the exports, `chipMarks` for the rows, `panelMarks` for the counts), which list's rank stands alone where both rank a venue (`winner` for the venue list and the notes of the copies, `chipLists` for the chips: `rows.prefer`, CCF first by default; between lists that are drawn only; the table, the search and the table copies keep both), the quick filters that are drawn (`pills`), which ranking the table uses (`sources`, `source`) and which copy buttons are on, in order (`copyButtons`). |
 | `lib/palette.js` | The chips' colours from one colour per family (`ccf`, `core`, `award`, `talk`): `vars(family, hex)` → the custom properties (`--rr-ccf-1-ink`, …; the tiers fade, the text on a solid fill is white or near black by contrast), `on`, `mix`, `contrast`. `styles.css` reads them with the built-in colours as the fallback of each. Also the row bar's shade of a role colour: `bar(hex)` darkens a colour too light to stand out from the white page until it is 3:1 (`dom.js` sets it as `--rr-b-<role>`; the built-in amber of Second is `#c38500` in its bar). |
 | `lib/agent.js` | The calls of the page events and the popup: `METHODS` (`ping`, `summary`, `papers`, `export`, `filter`, `clearFilters`, each with its parameters and result), `validate(method, params)`, `EVENTS` (`better-scholar:request`, `better-scholar:response`, the marker `data-rr-ready`), `FORMATS` (= `COPY_BUTTONS`), and `guide({ current, version })`: the Markdown guide for AI agents, written from `SETTINGS`, `PRESETS`, `METHODS` and `OPERATORS`. |
 | `lib/i18n.js` | The 30 interface languages, Scholar's `hl=` value for each, and Chrome's message format (`format`). |
@@ -73,19 +75,19 @@ The main content script runs at `document_idle` on `https://scholar.google.<doma
 (`manifest.json`; a test checks the dependencies):
 
 ```
-lib/i18n.js → lib/names.js → lib/venues.js → lib/metrics.js → lib/marks.js → lib/awards.js → lib/duplicates.js →
+lib/i18n.js → lib/names.js → lib/venues.js → lib/metrics.js → lib/history.js → lib/marks.js → lib/awards.js → lib/duplicates.js →
 lib/query.js → lib/prefs.js → lib/palette.js → lib/formats.js → lib/analysis.js → lib/agent.js →
 data/aliases.js → data/ccf.js → data/core.js → data/awards.js →
 content/dom.js → content/chips.js → content/store.js → content/scholar.js → content/semantic.js → content/detail.js →
 content/panel.js → content/image.js → content/bridge.js → content/main.js
 ```
 
-`prefs` needs `i18n` and `query`; `awards` needs `names`; `duplicates` needs `names` and `awards`; `analysis` needs `names`,
+`prefs` needs `i18n` and `query`; `history` needs `metrics`; `awards` needs `names`; `duplicates` needs `names` and `awards`; `analysis` needs `names`,
 `marks` and `query`; `agent` needs `prefs`, `i18n` and `query`; the `content/` files need `dom`; `main.js` comes last
 and calls `bridge.install`. The second content script — `lib/i18n.js`, `content/lang-redirect.js` — runs at
 `document_start` on every page of the same domains. The popup loads `lib/i18n.js`, `lib/query.js`, `lib/prefs.js`, `lib/marks.js`,
-`content/dom.js`, `content/store.js`, `popup/popup.js`; the settings page loads `lib/i18n.js`, `lib/query.js`, `lib/prefs.js`,
-`lib/palette.js`, `lib/agent.js`, `lib/marks.js`, `lib/metrics.js`, `lib/venues.js` with `data/aliases.js`, `data/ccf.js` and
+`lib/metrics.js`, `lib/history.js`, `content/dom.js`, `content/store.js`, `popup/popup.js`; the settings page loads `lib/i18n.js`, `lib/query.js`, `lib/prefs.js`,
+`lib/palette.js`, `lib/agent.js`, `lib/marks.js`, `lib/metrics.js`, `lib/history.js`, `lib/venues.js` with `data/aliases.js`, `data/ccf.js` and
 `data/core.js` (for *Check a venue*, which runs the page's own resolver on a text), `content/dom.js`, `content/chips.js`,
 `content/panel.js`, `content/store.js`, `options/editor.js`, `options/options.js`.
 
@@ -328,8 +330,9 @@ Scholar drops the sidebar *below* the list) as the window is resized. Styles are
 `#rr-panel` and out-rank the reset that stops Scholar's global button/input styles bleeding in.
 
 What it shows, and in what order, is decided by the settings, never by the panel itself (it holds only per-visit view state: folded
-or not, the ranking tab). The parts are the `panel.<part>.show` rows of `SETTINGS` and the order is `panel.order` (`SECTIONS`):
-`table` (the role × rank table and its note), `copy` (one button for each `panel.copy.*` switch that is on, in `panel.copy.order`),
+or not, the ranking tab, the open copy formats, the period of the changes). The parts are the `panel.<part>.show` rows of `SETTINGS` and the order is `panel.order` (`SECTIONS`):
+`table` (the role × rank table and its note), `changes` (a tracked profile: what changed since an earlier visit; see [Tracked profiles](#tracked-profiles)),
+`copy` (one button for each `panel.copy.*` switch that is on, in `panel.copy.order`: the first is always drawn, the others while *Other formats* is open, `ui.formats`; with two there is nothing to fold),
 `marks` (awards and talks counts), `filters` (the search box, the quick filters in `panel.filters.pills.order`, *Only highlighted*, the
 year range), `metrics` (citation totals), `years` (papers per year), `venues` (the only part off by default), `status` (loaded
 papers, *Load all*, *Read full lists*, repeats, absent names, unranked venues) and `names` (the spellings found, the box that adds
@@ -432,6 +435,26 @@ every bar a pixel wide. The papers before the first bar are counted (`byYearOlde
 Layout: in the wide layout (window narrow, panel above the list) the parts are set in CSS columns (`columns: 2 280px`, `rr-onecol` when the panel is one column wide); the
 arrangement is redone when the window crosses the breakpoint. When Scholar's layout has changed (`layoutBroken`) only the warning (top slot) and the loading status are shown.
 
+## Tracked profiles
+
+The star in the title bar (`panel.header.track`) starts a record of the profile, and deletes it when it is pressed again; a line under the title bar
+(`track-note`, seen in a folded panel too, and said by the live region) says so and offers *Undo* for as long as the page is open. Nothing is kept of a profile whose star was not pressed.
+
+- **When a visit is recorded** (`recordVisit` in `main.js`): 1.5 s after the last change of the rows, and only when the whole list is on the page
+  (`listComplete()`: the button is off, and no press of it is still waiting for its rows, `scholar.awaiting()` — while Scholar answers, the button is off
+  as it is at the end), the address asks for the profile's own list from its start (`scholar.wholeList()`), the page's layout is read, and the
+  counts are there (a page with no count at all, on a profile that had some, is not one that lost them). A part of the list kept as the
+  whole would make every other paper new the next time.
+- **What is compared**: the rows on the page, whether or not today is recorded yet, with the day of the chosen period. The day is fixed when the
+  page opens, so a tab left open past midnight is still one visit. An entry hidden as a duplicate adds its counts to the one that stays, then and now; the
+  group is new only when every entry of it is.
+- **What is drawn**: the part `changes` of the panel (two of its rows are picks, as the awards rows are: they list papers and narrow no
+  count; with a filter on it counts the papers the filter leaves, as they do, `changesShown`), and with `rows.changes` a `.rr-delta` under the count and a *New* chip. `scholar.js` reads a count without the `.rr-delta`.
+- **Storage**: a key for each profile (`track:<id>`), so that two open profiles cannot write over each other's. A write goes through
+  `updateTrack`, which reads the record again and does nothing when it is gone: a page left open does not bring back a profile that was stopped
+  on the settings page. A write that Chrome refuses is said in the panel.
+- The page calls give none of it. (What is drawn on the page can be read there, as everything the extension draws.)
+
 ## The toolbar popup
 
 The popup sends `{ type: "rr:call", method: "summary" }` to the active tab (`chrome.tabs.sendMessage`; no `tabs`
@@ -441,7 +464,7 @@ the papers ranked by the person's own mappings — numbers and names, no paper. 
 one that is starting answers `{ ok: false, error: "starting" }` until its calls exist: the popup says *Reading…* and asks again, for
 ten seconds at most, while the tab loads (`chrome.tabs.get(id).status`). What to draw is read from the settings by the popup itself (`B.store.loadPrefs()`), so it obeys the
 same switches, order and names as the panel. A copy button asks for `export` and copies the text (with its HTML, or for *Copy as image* the `png` the page drew); CSV is saved as a file. A tab that
-is not a profile gets no answer, and the popup offers *Open my profile* and Google Scholar; right after an install or update
+is not a profile gets no answer, and the popup offers *Open my profile* and Google Scholar, and lists the tracked profiles; right after an install or update
 (`reloadHint`) it says that a profile already open needs a reload. It says when not all papers are loaded, and when the paper
 copies are only the papers the page's filters show.
 
@@ -458,7 +481,8 @@ writes a minute and refuses silently: runs of changes are coalesced, a refused w
 taken for another tab's change); open Scholar tabs redraw on `chrome.storage.onChanged`. The cards: *Language*, *Highlight my
 papers*, *Colours*, *Chips on each paper* (and their look), *Summary panel*, one card for each part of the panel, *Scholar's own
 blocks*, *Duplicate entries*, *Paper list*, *Semantic Scholar*, *Check a venue*, *AI agents*, *Configuration & presets* and *Saved data*. Groups of
-switches have *Enable all* / *Disable all*. A search box and a row of links to the cards sit above them.
+switches have *Enable all* / *Disable all*. The links to the cards are one `nav` that `options.css` lays out in two ways: from 1,240 px a column beside the cards, in groups
+(`GROUPS`), that stays in the window with the search box over it; below that a strip over the cards that scrolls sideways.
 
 The preview is an editor, not only a picture (`options/editor.js`). Hovering a setting outlines what it draws; hovering a thing in
 the preview shows a tag (✕ hides it, ✎ renames it, ⠿ moves it where it has an order, ⚙ shows its setting) and a part of the panel a rail (hide, move, setting);
@@ -468,7 +492,7 @@ by measuring, because the preview is drawn again after every change; all of it c
 `save`), so the two sides are one. The preview is a picture for the eye and the mouse: `quiet()` takes it out of the tab order and the
 accessibility tree after every drawing (the controls on the left are the page for a keyboard and a screen reader; the tray stays for use).
 
-For the keyboard, a row of like buttons is one Tab stop (`rove()` in `options.js`; the year bars of the panel do the same): the section links under the header and
+For the keyboard, a row of like buttons is one Tab stop (`rove()` in `options.js`; the year bars of the panel do the same): the section links and
 each colour row, the arrows (mirrored in a right-to-left page), Home and End move among them and the one that is on, or in view, is the stop — 22 links and 40 swatches
 did not stand in front of the first setting any more. In one column (a window under 960 px) the preview is a sticky strip of at most 40% of the window's height that
 scrolls inside, so that the settings are in the first screen and a change is seen as it is made; a link to a section scrolls it to just below the strip.
@@ -558,10 +582,11 @@ Six buttons put a second flavour on the clipboard: *Copy as table* (`summaryHtml
 
 | Area | Key | What | Written by |
 |---|---|---|---|
-| `chrome.storage.sync` | `prefs` | The settings record (`SETTINGS`), names and orders included: under 7 KB at its worst (a test); the item limit is 8 KB, counted as Chrome counts it (`sizeOf`: a `<` is six bytes), and a record over it is not written, not retried, and the page says so | the settings page only |
+| `chrome.storage.sync` | `prefs` | The settings (`SETTINGS`) that differ from the defaults (`prefs.compact`), names and orders included: under 7 KB with every name and search at its longest (a test); the item limit is 8 KB, counted as Chrome counts it (`sizeOf`: a `<` is six bytes), and a record over it is not written, not retried, and the page says so | the settings page only |
 | `chrome.storage.sync` | `variants` | `{ profileId: [spellings] }`, at most 8 per profile, 40 profiles | the Scholar page |
 | `chrome.storage.sync` | `mine` | the person's venue mappings `[{ text, list, name, kind }]`, as many as fit 8 KB (about fifty; the page says when the oldest go) | the settings page |
-| `chrome.storage.local` | `ui` | `{ collapsed, source }` | the Scholar page only |
+| `chrome.storage.local` | `ui` | `{ collapsed, source, formats, period }` | the Scholar page only |
+| `chrome.storage.local` | `track:<profile id>` | The record of a tracked profile (`lib/history.js`): its name, the days it was seen, each paper's citation counts, the last totals | the Scholar page; the settings page (*Stop tracking*, *Undo*) |
 | `chrome.storage.local` | `resolved` | `{ paperId: { authors, venue, pages?, ts, via? } }` from *Read full lists*; 90 days, at most 3,000; saved ten at a time, merged into what is stored (another tab's papers stay) | the Scholar page; cleared from the settings page (an open profile tab forgets them too) |
 | `chrome.storage.local` | `s2key` | The optional Semantic Scholar API key (never synced) | the settings page |
 | `chrome.storage.local` | `askVenue` | A venue text and the time, from the unranked list's *Check* link, until the settings page takes it (it then fills *Check a venue*; an entry older than 30 s is ignored) | the Scholar page; the settings page removes it |
@@ -592,6 +617,7 @@ Six buttons put a second flavour on the clipboard: *Copy as table* (`summaryHtml
 | `test/marks.test.js`, `test/awards.test.js` | award and talk words the authors wrote; matching the bundled award list |
 | `test/awards-sources.test.js`, `test/awards-merge.test.js` | the award page readers on synthetic pages; the merge gate that refuses rows it cannot verify |
 | `test/metrics.test.js`, `test/duplicates.test.js` | h-index, the matrix, filtering, year bars, top venues; duplicate entries |
+| `test/history.test.js`, `test/analysis.test.js` | the record of a tracked profile: days, thinning, the periods, what counts as new; an author line that holds the owner's initials twice |
 | `test/formats.test.js` | every copy / export format, including formula, TeX and Markdown injection; the venue line over all real lines keeps every word |
 | `test/formats-snapshot.test.js` | the reviewed GB/T reading (type code and fields) of the 22,744 real venue lines |
 | `test/query.test.js` | the search language: parsing, every operator, hostile queries |

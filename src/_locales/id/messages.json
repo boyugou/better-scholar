@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ makalah dengan dua penulis yang mungkin pemilik profil",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 makalah dengan dua penulis yang mungkin pemilik profil"
+  },
   "coverAbsentOne": {
     "message": "1 makalah yang daftar penulisnya tidak memuat nama pemilik profil"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Pengaturan"
   },
+  "trackOn": {
+    "message": "Pantau perubahan profil ini"
+  },
+  "trackOff": {
+    "message": "Berhenti memantau profil ini"
+  },
+  "trackHint": {
+    "message": "Menyimpan jumlah sitasi di perangkat ini dan menunjukkan apa yang berubah saat Anda berkunjung lagi di hari lain."
+  },
+  "trackStopped": {
+    "message": "Tidak lagi dipantau. Catatannya sudah dihapus."
+  },
+  "trackFailed": {
+    "message": "Chrome tidak dapat menyimpan catatan."
+  },
+  "undo": {
+    "message": "Urungkan"
+  },
+  "changesTitle": {
+    "message": "Perubahan"
+  },
+  "changesNew": {
+    "message": "Makalah baru"
+  },
+  "changesSince": {
+    "message": "Dibandingkan dengan $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Tidak ada perubahan sejak $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Tersimpan hari ini. Kunjungi lagi di hari lain untuk melihat apa yang berubah."
+  },
+  "changesPartial": {
+    "message": "Kunjungan ini disimpan setelah seluruh daftar dimuat."
+  },
+  "periodVisit": {
+    "message": "Kunjungan terakhir"
+  },
+  "periodMonth": {
+    "message": "30 hari"
+  },
+  "periodYear": {
+    "message": "1 tahun"
+  },
+  "chipNew": {
+    "message": "Baru"
+  },
   "optHeading": {
     "message": "Pengaturan"
+  },
+  "navPapers": {
+    "message": "Makalah"
+  },
+  "navPanel": {
+    "message": "Panel"
+  },
+  "navPage": {
+    "message": "Halaman Scholar"
+  },
+  "navTools": {
+    "message": "Alat dan data"
   },
   "optPreviewTitle": {
     "message": "Pratinjau"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Salin & ekspor"
+  },
+  "optChangesTitle": {
+    "message": "Perubahan pada profil yang dipantau"
+  },
+  "optChangesHint": {
+    "message": "Tekan bintang di bilah judul panel untuk memantau profil. Saat Anda berkunjung lagi di hari lain, panel menunjukkan apa yang berubah."
+  },
+  "optRowChanges": {
+    "message": "Perubahan di setiap makalah"
+  },
+  "optRowChangesHint": {
+    "message": "+3 di bawah jumlah sitasi, dan “Baru” pada makalah baru."
   },
   "optCopyHint": {
     "message": "Pilih tombol mana yang menyalin atau menyimpan makalah yang ditampilkan, atau ringkasan, sebagai teks. Panel dan popup bilah alat menawarkan tombol yang sama; jika tidak ada yang aktif, tidak ada baris salin."
@@ -466,6 +559,23 @@
   },
   "optDataTitle": {
     "message": "Data tersimpan"
+  },
+  "optTracked": {
+    "message": "Profil yang dipantau"
+  },
+  "optTrackedNone": {
+    "message": "Belum ada. Tekan bintang di suatu profil untuk memantaunya."
+  },
+  "optTrackedSeen": {
+    "message": "Kunjungan terakhir: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Berhenti memantau"
   },
   "optClearCache": {
     "message": "Hapus detail makalah tersimpan"
@@ -545,6 +655,9 @@
   },
   "exportCsv": {
     "message": "Ekspor CSV"
+  },
+  "copyMore": {
+    "message": "Format lain"
   },
   "copyEmpty": {
     "message": "Tidak ada yang disalin"
@@ -1014,6 +1127,9 @@
   },
   "optHeadSettings": {
     "message": "Tombol Pengaturan"
+  },
+  "optHeadTrack": {
+    "message": "Bintang untuk memantau profil"
   },
   "optHeadFold": {
     "message": "Tombol Ciutkan"

@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ 篇有两位作者都可能是本人",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 篇有两位作者都可能是本人"
+  },
   "coverAbsentOne": {
     "message": "1 篇的作者列表里没找到本人姓名"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "设置"
   },
+  "trackOn": {
+    "message": "跟踪这个主页的变化"
+  },
+  "trackOff": {
+    "message": "停止跟踪这个主页"
+  },
+  "trackHint": {
+    "message": "在本机保存引用数，以后某天再来时显示有哪些变化。"
+  },
+  "trackStopped": {
+    "message": "已停止跟踪，记录已删除。"
+  },
+  "trackFailed": {
+    "message": "Chrome 没能保存这份记录。"
+  },
+  "undo": {
+    "message": "撤销"
+  },
+  "changesTitle": {
+    "message": "变化"
+  },
+  "changesNew": {
+    "message": "新论文"
+  },
+  "changesSince": {
+    "message": "与 $N1$ 相比",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "自 $N1$ 以来没有变化",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "今天已保存。以后某天再来，就能看到变化。"
+  },
+  "changesPartial": {
+    "message": "整个列表加载完后，才会保存这次访问。"
+  },
+  "periodVisit": {
+    "message": "上次访问"
+  },
+  "periodMonth": {
+    "message": "30 天"
+  },
+  "periodYear": {
+    "message": "1 年"
+  },
+  "chipNew": {
+    "message": "新"
+  },
   "optHeading": {
     "message": "设置"
+  },
+  "navPapers": {
+    "message": "论文"
+  },
+  "navPanel": {
+    "message": "面板"
+  },
+  "navPage": {
+    "message": "Scholar 页面"
+  },
+  "navTools": {
+    "message": "工具与数据"
   },
   "optPreviewTitle": {
     "message": "预览"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "复制与导出"
+  },
+  "optChangesTitle": {
+    "message": "跟踪主页的变化"
+  },
+  "optChangesHint": {
+    "message": "按下面板标题栏的星标即可跟踪一个主页。以后某天再来时，面板会显示有哪些变化。"
+  },
+  "optRowChanges": {
+    "message": "每篇论文的变化"
+  },
+  "optRowChangesHint": {
+    "message": "引用数下方显示 +3，新论文带“新”标签。"
   },
   "optCopyHint": {
     "message": "哪些按钮会把显示的论文或摘要以文本形式复制或保存。面板和工具栏弹窗提供的是同样的按钮；全部关闭时，就没有复制行。"
@@ -466,6 +559,23 @@
   },
   "optDataTitle": {
     "message": "已保存的数据"
+  },
+  "optTracked": {
+    "message": "跟踪的主页"
+  },
+  "optTrackedNone": {
+    "message": "还没有。在主页上按下星标即可跟踪。"
+  },
+  "optTrackedSeen": {
+    "message": "上次访问：$N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "停止跟踪"
   },
   "optClearCache": {
     "message": "清除已保存的论文详情"
@@ -545,6 +655,9 @@
   },
   "exportCsv": {
     "message": "导出 CSV"
+  },
+  "copyMore": {
+    "message": "其他格式"
   },
   "copyEmpty": {
     "message": "没有可复制的内容"
@@ -1014,6 +1127,9 @@
   },
   "optHeadSettings": {
     "message": "设置按钮"
+  },
+  "optHeadTrack": {
+    "message": "跟踪主页的星标"
   },
   "optHeadFold": {
     "message": "收起按钮"

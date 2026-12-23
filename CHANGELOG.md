@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.42.0 — 2026-12-22
+
+- **What changed on a profile.** Press the star in the panel's title bar to track a profile. When you open it again on a later day, the panel
+  shows the citations gained, the new papers and the h-index since the last visit, or since 30 days or a year ago. Each paper shows its own
+  change under its citation count, and a new paper gets a *New* chip. The counts are kept on your device, only for the profiles whose star you
+  pressed, and only from visits on which the whole list was loaded. Press the star again, or *Stop tracking* under *Settings → Saved data*, to
+  delete a record; *Undo* brings it back while the page is open. The toolbar popup lists the tracked profiles when the tab is no profile.
+  The part and the marks on the papers have their own switches (*Changes on tracked profiles*).
+- **The copy buttons are one row.** The first format is a button, and *Other formats* opens the rest, in the panel and in the toolbar popup. The
+  panel remembers that they are open. The order of the formats, on the settings page, decides which one is first.
+- **The settings page has a list of its sections beside them**, in groups, with the search box over it. It stays in the window while the page
+  scrolls. In a window narrower than 1,240 pixels it is the strip above the cards, as before. The last sections, too short to reach the top of the
+  window, are marked as the current one too.
+- **Two authors with your initials** ([#2](https://github.com/boyugou/better-scholar/pull/2), by @unline2005). A complete author list can still
+  hold your printed name twice ("J Lee, A Smith, J Lee"). The panel now counts such papers, and *Read full lists* settles them from the full
+  names; your name is marked only where the full list and the line agree.
+- **Settings are stored as what differs from the defaults.** The complete record had come to within a few bytes of Chrome's limit for one item. Every
+  name and search of your own can now be at its longest at once. A record of an earlier version is read as before.
+- The check of the bundled CORE ranks compares the ranks, not the file: the ICORE portal changed the bytes of its export and no rank in it.
+
 ## 2.41.0 — 2026-10-15
 
 Not released yet: the version was set on 2026-10-15 and the work went on under it. In short, for release notes (the entries below
