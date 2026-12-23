@@ -94,6 +94,13 @@ function ciBrowser() {
 
 async function main() {
   const args = process.argv.slice(2), has = (f) => args.includes(f);
+  // (a word it does not know must not start all the checks: the usage is the comment at the top of this file)
+  const odd = args.find((a, i) => a.startsWith("-") && !["--all", "--list", "--since", "--ci-browser"].includes(a));
+  if (odd) {
+    const usage = fs.readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1).filter((l, i, all) => i < all.findIndex((x) => !x.startsWith("//"))).map((l) => l.replace(/^\/\/ ?/, "")).join("\n");
+    console.log((["--help", "-h"].includes(odd) ? "" : `unknown option ${odd}\n\n`) + usage);
+    process.exit(["--help", "-h"].includes(odd) ? 0 : 2);
+  }
   const since = has("--since") ? args[args.indexOf("--since") + 1] : "origin/main";
   const named = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--since");
   const unknown = named.filter((n) => !CHECKS.some((c) => c.name === n));
