@@ -67,5 +67,6 @@ export const IEEE_MEANT = {
   "IIEEE International Conference on Acoustics Speech and Signal Processing": "IEEE International Conference on Acoustics, Speech and Signal Processing",
   "2007 IEEE Internatonal Conference on Mobile Adhoc and Sensor Systems": "IEEE International Conference on Mobile Ad Hoc and Sensor Systems",
   "2006 IEEE International Conference on Mobile Ad Hoc and Sensor Sysetems": "IEEE International Conference on Mobile Ad Hoc and Sensor Systems",
-  "Proceedings of Joint 4th International Computer Science Conference and 4th Asia Pacific Software Engineering Conference": "Asia-Pacific Software Engineering Conference"
+  "Proceedings of Joint 4th International Computer Science Conference and 4th Asia Pacific Software Engineering Conference": "Asia-Pacific Software Engineering Conference",
+  "8th International Conference one-Health Networking, Applications and Services, 2006. HEALTHCOM 2006.": "International Conference on e-Health Networking, Applications and Services"
 };

@@ -208,7 +208,7 @@ for (const p of pages) {
   // The IEEE's, every paper of it (a file for each month, scripts/links/pull.mjs): the listed venues' with their venue, and those of workshops and companions. The others, four of five, are not written down,
   // but the numbers that were not read are: such a number says nothing, since it may be of a volume under another publisher's DOIs (some years of ICSE, DAC, SC and MICRO). So a number that is in no row was
   // read and is of no listed venue. A few numbers are lacking everywhere (front matter, withdrawn papers): a hole too small for a volume, between two papers of no listed venue, counts as read.
-  const HOLE = 5, titles = new Map(), kinds = new Map();
+  const HOLE = 5, titles = new Map(), kinds = new Map(), torn = new Set();
   for (const f of fs.readdirSync(path.join(root, ".cache", "links", "ieee")).filter((x) => x.endsWith(".json")).sort())
     for (const [t, rows] of Object.entries(read("ieee/" + f.slice(0, -5)).titles)) titles.set(t, [...(titles.get(t) || []), ...readRows(rows)]);
   const each = (rows, f) => { for (const [from, to] of rows) for (let n = from; n <= to; n++) f(n); };
@@ -222,9 +222,11 @@ for (const p of pages) {
     const [, name, code] = CODE.exec(text(t)) || [], line = IEEE_MEANT[t] || name || text(t), kind = ranked(line) && !NOT_LISTED.test(t) ? 2 : beside(line) ? 1 : 0;
     if (kind && ASTRAY.has(code)) continue;
     if (kind === 2) { const numbers = []; each(rows, (n) => numbers.push(n)); volumes.push([line, numbers]); }
-    each(rows, (n) => kinds.set(n, Math.max(kind, kinds.get(n) || 0)));
+    each(rows, (n) => { if (kinds.has(n) && kinds.get(n) !== kind) torn.add(n); kinds.set(n, kind); });
   }
-  for (const n of papers("ieee", volumes)) kinds.delete(n);          // (claimed twice: as if not read)
+  // (a number under two titles that do not agree is as if it was not read: 156 are of VTC 2003-Fall and of a symposium on design for the environment)
+  for (const n of papers("ieee", volumes.map(([line, numbers]) => [line, numbers.filter((n) => !torn.has(n))]))) torn.add(n);
+  for (const n of torn) kinds.delete(n);
   const aside = [], unread = [];
   let last = -1, before = -1;
   for (const n of [...kinds.keys()].sort((a, b) => a - b)) {
