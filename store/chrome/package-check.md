@@ -19,7 +19,7 @@ history of this file).
    | Check | Command | Expect |
    |---|---|---|
    | The name carries the version | `grep '"version"' src/manifest.json` | the number in the zip's name |
-   | Size | `stat -f%z Z` | a few hundred KB; the store takes up to 2GB (limits table below) |
+   | Size | `stat -f%z Z` | about 2 MB; the store takes up to 2GB (limits table below) |
    | Not damaged | `unzip -t Z` | "No errors detected in compressed data" |
    | `manifest.json` at the top | `unzip -l Z \| grep ' manifest.json$'` | one line, no folder before the name |
    | The zip is `src/` and nothing else | `d=$(mktemp -d) && unzip -q Z -d "$d" && diff -rq "$d" src` | no output |
@@ -40,87 +40,94 @@ The SHA-256 of the zip file identifies the file you upload. The zip stores each 
 gives another file hash from the same commit; the digest of the contents is what two builds of the same `src/` have in common.
 
 <!-- record:start (written by scripts/package-record.mjs) -->
-## B. Record: better-scholar-chrome-2.42.0.zip
+## B. Record: better-scholar-chrome-2.43.0.zip
 
-Built from `src/` as of commit `f0a2746a`, version 2.42.0; written by `scripts/package-record.mjs` on 2026-12-22. When `src/` changes, build again and
+Built from `src/` as of commit `f6b3907e`, version 2.43.0; written by `scripts/package-record.mjs` on 2026-12-24. When `src/` changes, build again and
 replace this record (part A).
 
 | | |
 |---|---|
-| File | `dist/better-scholar-chrome-2.42.0.zip` |
-| Size | 1,074,483 bytes |
-| SHA-256 of the file | `c0e5412a34ab06baec728567befa1e01c55c0c771a557f531ef4a519318a6c93` |
-| Digest of the contents | `a09fa63a01c08a434ae89ac85aec52317f7de0fba3b33fa7f0f4396b938ccee0` |
-| Entries | 110: 73 files and 37 folders |
-| Uncompressed | 3,698,218 bytes |
+| File | `dist/better-scholar-chrome-2.43.0.zip` |
+| Size | 1,921,607 bytes |
+| SHA-256 of the file | `85b03be03dfc4fe5ab2769643ede4aaf4d36957db55e311864bbb472309d1898` |
+| Digest of the contents | `689958302cf85956b65c7548f9a34ba19861e291ba85a299d94ff1891b69905b` |
+| Entries | 116: 79 files and 37 folders |
+| Uncompressed | 5,375,783 bytes |
 | `unzip -t` | no errors |
 | Against `src/` | the same files, byte for byte |
-| Content script 1 | 28 JS files on 187 patterns |
+| Content script 1 | 30 JS files on 187 patterns |
 | Content script 2 | 2 JS files on 187 patterns |
+| Content script 3 | 20 JS files on 187 patterns |
 
 By folder:
 
 | Folder | Files | Uncompressed bytes |
 |---|---|---|
-| `data/` | 4 | 1,484,671 (40%) |
-| `_locales/` | 30 | 1,308,567 (35%) |
-| `lib/` | 14 | 397,187 (11%) |
-| `content/` | 12 | 269,373 (7%) |
-| `options/` | 4 | 178,888 (5%) |
-| `popup/` | 3 | 30,516 (1%) |
-| `(root)` | 2 | 19,924 (1%) |
+| `data/` | 5 | 2,971,829 (55%) |
+| `_locales/` | 30 | 1,383,610 (26%) |
+| `lib/` | 17 | 469,807 (9%) |
+| `content/` | 14 | 292,667 (5%) |
+| `options/` | 4 | 185,227 (3%) |
+| `popup/` | 3 | 33,833 (1%) |
+| `(root)` | 2 | 29,718 (1%) |
 | `icons/` | 4 | 9,092 (0%) |
-| Total | 73 | 3,698,218 |
+| Total | 79 | 5,375,783 |
 
-The files, with their sizes in bytes (the 30 files `_locales/<code>/messages.json` are 37,397 to 61,840 bytes each):
+The files, with their sizes in bytes (the 30 files `_locales/<code>/messages.json` are 39,508 to 65,507 bytes each):
 
 ```text
     1252  background.js
     2197  content/bridge.js
-    5238  content/chips.js
-    6223  content/detail.js
+    6566  content/chips.js
+    6305  content/detail.js
    12737  content/dom.js
     5117  content/image.js
     2322  content/lang-redirect.js
-   72968  content/main.js
+   72046  content/main.js
+    4252  content/pages.js
    80715  content/panel.js
+   16351  content/results.js
     9662  content/scholar.js
     3701  content/semantic.js
-   11462  content/store.js
-   57031  content/styles.css
-   69136  data/aliases.js
+   12006  content/store.js
+   58690  content/styles.css
+  122593  data/aliases.js
  1184972  data/awards.js
   147837  data/ccf.js
    82726  data/core.js
+ 1433701  data/links.js
     5696  icons/icon-128.png
      496  icons/icon-16.png
      755  icons/icon-32.png
     2145  icons/icon-48.png
    20083  lib/agent.js
-    7725  lib/analysis.js
+    8215  lib/analysis.js
     7605  lib/awards.js
     4043  lib/duplicates.js
    54366  lib/formats.js
    12011  lib/history.js
     4035  lib/i18n.js
+   25704  lib/links.js
    21027  lib/marks.js
    10865  lib/metrics.js
    30081  lib/names.js
+    3629  lib/pages.js
     5433  lib/palette.js
-   51831  lib/prefs.js
+   53183  lib/prefs.js
    21345  lib/query.js
-  146737  lib/venues.js
-   18672  manifest.json
+    6776  lib/results.js
+  181406  lib/venues.js
+   28466  manifest.json
    14784  options/editor.js
-   57842  options/options.css
+   59938  options/options.css
     2323  options/options.html
-  103939  options/options.js
-   14143  popup/popup.css
+  108182  options/options.js
+   15387  popup/popup.css
      901  popup/popup.html
-   15472  popup/popup.js
+   17545  popup/popup.js
 ```
 
-The description's length in characters, longest first (the store takes 132): da 132, el 132, es 132, nl 132, pt_BR 132, tr 131, en 130, fi 130, fr 130, it 130, no 130, sv 130, de 129, pt_PT 129, ro 129, id 128, uk 128, hi 126, pl 126, cs 125, ru 125, hu 123, vi 123, th 121, he 100, ar 99, ja 76, ko 72, zh_CN 68, zh_TW 65.
+The description's length in characters, longest first (the store takes 132): es 131, ru 130, uk 129, en 128, vi 128, it 127, pt_BR 127, ro 127, da 126, fr 126, id 126, pt_PT 126, hu 125, hi 124, cs 123, fi 123, de 122, pl 122, tr 122, nl 121, no 120, el 118, sv 118, th 117, ar 110, he 105, ko 82, ja 81, zh_CN 78, zh_TW 76.
 <!-- record:end -->
 
 ### Anything that should not ship?

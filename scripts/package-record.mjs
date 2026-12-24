@@ -44,7 +44,7 @@ const locales = inside.filter((x) => x.f.startsWith("_locales/")).map((x) => ({ 
 const lengths = locales.map((l) => [l.code, [...l.m.extDescription.message].length]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
 need(lengths[0][1] <= 132, "a description is longer than 132 characters: " + lengths[0].join(" "));
 const patterns = manifest.content_scripts.flatMap((c) => c.matches);
-need(patterns.every((p) => /^https:\/\/scholar\.google\.[a-z.]+\/(citations)?\*$/.test(p)), "a match pattern that is not Scholar's");
+need(patterns.every((p) => /^https:\/\/scholar\.google\.[a-z.]+\/(citations|scholar\?)?\*$/.test(p)), "a match pattern that is not Scholar's");
 need(JSON.stringify(manifest.permissions) === '["storage"]' && !manifest.host_permissions && !manifest.optional_permissions, "a permission beyond storage");
 
 if (problems.length) { for (const p of problems) console.error("package-record: " + p); process.exit(1); }
