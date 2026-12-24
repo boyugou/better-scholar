@@ -64,7 +64,9 @@ for (const l of languages) if (!menu.includes(l)) menu.push(l);
 
 // (the four role colours, in turn: the colour code of the product, not a rainbow)
 const COLOURS = ["#4d8ff5", "#b36cf6", "#fbbc04", "#34a853"];
-const FEATURES = ["awards", "complete", "merge", "check", "image", "agents", "yours", "private", "lang"];
+const FEATURES = ["results", "awards", "complete", "changes", "merge", "check", "image", "agents", "yours", "private", "lang"];
+// (cards whose words are the extension's own, title and text, in every language: the names of its settings)
+const EXT_CARDS = { results: ["optResultsShow", "optResultsHint"], changes: ["trackOn", "trackHint"] };
 
 // The export section shows what the extension's own export code writes (src/lib/formats.js of EXT_DIR) for the invented papers of the settings
 // page's preview, where "A Author" is you: the text a copy button puts on the clipboard, never sample output made by hand, and no real person's papers.
@@ -284,7 +286,7 @@ ${explainer(lang, t)}
     <div class="wrap">
       <h2>${t("features.title")}</h2>
       <div class="grid">
-${FEATURES.map((k, i) => `        <article style="--c:${COLOURS[i % 4]}"><h3>${t(`f.${k}.title`)}</h3><p>${t(`f.${k}.text`)}</p></article>`).join("\n")}
+${FEATURES.map((k, i) => { const [title, text] = EXT_CARDS[k] ? EXT_CARDS[k].map((w) => esc(extWords[lang.code][w].message)) : [t(`f.${k}.title`), t(`f.${k}.text`)]; return `        <article style="--c:${COLOURS[i % 4]}"><h3>${title}</h3><p>${text}</p></article>`; }).join("\n")}
       </div>
     </div>
   </section>
