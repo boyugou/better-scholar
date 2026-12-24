@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "在 Google Scholar 作者頁面上，顯示本人在每篇論文的位次，以及發表處的 CCF 與 CORE 等級，並彙整成一張表。"
+    "message": "在 Google Scholar 作者頁面和搜尋結果上顯示發表處的 CCF 與 CORE 等級；在作者頁面上還顯示本人在每篇論文的位次，並彙整成一張表。"
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ 篇論文有兩位作者都可能是本人",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 篇論文有兩位作者都可能是本人"
+  },
   "coverAbsentOne": {
     "message": "1 篇論文的作者列表中找不到本人姓名"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "設定"
   },
+  "trackOn": {
+    "message": "追蹤這個頁面的變化"
+  },
+  "trackOff": {
+    "message": "停止追蹤這個頁面"
+  },
+  "trackHint": {
+    "message": "在本機儲存引用次數，日後再來時顯示有哪些變化。"
+  },
+  "trackStopped": {
+    "message": "已停止追蹤，記錄已刪除。"
+  },
+  "trackFailed": {
+    "message": "Chrome 無法儲存這份記錄。"
+  },
+  "undo": {
+    "message": "復原"
+  },
+  "changesTitle": {
+    "message": "變化"
+  },
+  "changesNew": {
+    "message": "新論文"
+  },
+  "changesSince": {
+    "message": "與 $N1$ 相比",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "自 $N1$ 以來沒有變化",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "今天已儲存。日後再來，就能看到變化。"
+  },
+  "changesPartial": {
+    "message": "整個列表載入完成後，才會儲存這次造訪。"
+  },
+  "periodVisit": {
+    "message": "上次造訪"
+  },
+  "periodMonth": {
+    "message": "30 天"
+  },
+  "periodYear": {
+    "message": "1 年"
+  },
+  "chipNew": {
+    "message": "新"
+  },
   "optHeading": {
     "message": "設定"
+  },
+  "navPapers": {
+    "message": "論文"
+  },
+  "navPanel": {
+    "message": "面板"
+  },
+  "navPage": {
+    "message": "Scholar 頁面"
+  },
+  "navTools": {
+    "message": "工具與資料"
   },
   "optPreviewTitle": {
     "message": "預覽"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "複製與匯出"
+  },
+  "optChangesTitle": {
+    "message": "追蹤頁面的變化"
+  },
+  "optChangesHint": {
+    "message": "按下面板標題列的星號即可追蹤一個作者頁面。日後再來時，面板會顯示有哪些變化。"
+  },
+  "optRowChanges": {
+    "message": "每篇論文的變化"
+  },
+  "optRowChangesHint": {
+    "message": "引用次數下方顯示 +3，新論文帶「新」標籤。"
   },
   "optCopyHint": {
     "message": "哪些按鈕會把顯示的論文或摘要以文字形式複製或儲存。面板和工具列彈出視窗提供的是同樣的按鈕；全部關閉時，就沒有複製列。"
@@ -466,6 +559,37 @@
   },
   "optDataTitle": {
     "message": "已儲存的資料"
+  },
+  "optTracked": {
+    "message": "追蹤的頁面"
+  },
+  "optTrackedNone": {
+    "message": "還沒有。在作者頁面按下星號即可追蹤。"
+  },
+  "optTrackedSeen": {
+    "message": "上次造訪：$N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "停止追蹤"
+  },
+  "optTrackedHint": {
+    "message": "這些記錄只儲存在本機。可以匯出為檔案，用來備份或移到另一台電腦。匯入檔案只會補充這裡的記錄，不會刪除任何內容。"
+  },
+  "optTrackedImported": {
+    "message": "已匯入頁面：$N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "這個檔案裡沒有追蹤的頁面。"
   },
   "optClearCache": {
     "message": "清除已儲存的論文詳情"
@@ -545,6 +669,9 @@
   },
   "exportCsv": {
     "message": "匯出 CSV"
+  },
+  "copyMore": {
+    "message": "其他格式"
   },
   "copyEmpty": {
     "message": "沒有可複製的內容"
@@ -1003,6 +1130,64 @@
   "optChipsHint": {
     "message": "論文發表處後的小標籤：等級，以及獲獎或報告形式。"
   },
+  "optResultsTitle": {
+    "message": "Scholar 的其他頁面"
+  },
+  "optResultsHint": {
+    "message": "在個人檔案以外也顯示同樣的標籤：搜尋、「被引用次數」、「相關文章」、Scholar Metrics 和單篇論文的頁面。"
+  },
+  "optResultsShow": {
+    "message": "在搜尋結果上顯示標籤"
+  },
+  "optResultsShowHint": {
+    "message": "標籤接在作者和發表處那一行之後。Scholar 常在這裡截斷發表處的名稱；這樣的結果只有在論文連結能說明發表處時才標示等級。"
+  },
+  "optResultsAsk": {
+    "message": "名稱被截斷時顯示「查等級」按鈕"
+  },
+  "optResultsAskHint": {
+    "message": "從 Scholar 自己的引用資訊（即「引用」顯示的內容）讀取完整名稱：每按一次向 Scholar 請求一次，不按就不請求。"
+  },
+  "optResultsPages": {
+    "message": "在 Scholar Metrics 和論文頁面上顯示標籤"
+  },
+  "optResultsPagesHint": {
+    "message": "在 Scholar 依 h5 指數排列的榜單裡，標籤接在每個期刊或會議之後；在單篇論文的頁面上，接在所發表的期刊或會議之後。"
+  },
+  "resultsAsk": {
+    "message": "查等級"
+  },
+  "resultsAskTip": {
+    "message": "Scholar 截斷了發表處的名稱。按下後從 Scholar 對這篇論文的引用資訊中讀取完整名稱。"
+  },
+  "resultsNoVenue": {
+    "message": "Scholar 對這篇論文的引用資訊沒有寫明發表處"
+  },
+  "resultsUnreadable": {
+    "message": "已停止：無法讀取 Scholar 的引用資訊，請稍後再試。"
+  },
+  "resultsReading": {
+    "message": "正在讀取… $N1$ / $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "查等級（$N1$）",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "讀取本頁被 Scholar 截斷的發表處完整名稱，約每秒一篇。"
+  },
   "optPanelOrder": {
     "message": "各部分的順序"
   },
@@ -1014,6 +1199,9 @@
   },
   "optHeadSettings": {
     "message": "設定按鈕"
+  },
+  "optHeadTrack": {
+    "message": "追蹤頁面的星號"
   },
   "optHeadFold": {
     "message": "收合按鈕"
@@ -1300,6 +1488,17 @@
   },
   "ruleMine": {
     "message": "你自己設定的對應（設定 → 檢查發表處），而非清單的規則"
+  },
+  "ruleLink": {
+    "message": "依論文連結比對"
+  },
+  "ruleCited": {
+    "message": "Scholar 引用資訊中的完整名稱：$N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "關聯到清單中的發表處…"

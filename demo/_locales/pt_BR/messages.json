@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "Nos perfis do Google Scholar: a posição de autoria do dono do perfil e o ranking CCF e CORE do veículo por artigo, em uma só tabela."
+    "message": "Rankings CCF e CORE em perfis e resultados do Google Scholar; no perfil, também a posição de autoria do dono, em uma só tabela."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ artigos em que dois autores podem ser o dono do perfil",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 artigo em que dois autores podem ser o dono do perfil"
+  },
   "coverAbsentOne": {
     "message": "1 artigo em que o nome do dono do perfil não consta na lista de autores"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Configurações"
   },
+  "trackOn": {
+    "message": "Acompanhar as mudanças deste perfil"
+  },
+  "trackOff": {
+    "message": "Parar de acompanhar este perfil"
+  },
+  "trackHint": {
+    "message": "Guarda os números de citações neste dispositivo e mostra o que mudou quando você volta em outro dia."
+  },
+  "trackStopped": {
+    "message": "Não é mais acompanhado. O registro foi excluído."
+  },
+  "trackFailed": {
+    "message": "O Chrome não conseguiu salvar o registro."
+  },
+  "undo": {
+    "message": "Desfazer"
+  },
+  "changesTitle": {
+    "message": "Mudanças"
+  },
+  "changesNew": {
+    "message": "Artigos novos"
+  },
+  "changesSince": {
+    "message": "Em comparação com: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Sem mudanças desde: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Salvo hoje. Volte em outro dia para ver o que mudou."
+  },
+  "changesPartial": {
+    "message": "Esta visita é salva quando a lista inteira for carregada."
+  },
+  "periodVisit": {
+    "message": "Última visita"
+  },
+  "periodMonth": {
+    "message": "30 dias"
+  },
+  "periodYear": {
+    "message": "1 ano"
+  },
+  "chipNew": {
+    "message": "Novo"
+  },
   "optHeading": {
     "message": "Configurações"
+  },
+  "navPapers": {
+    "message": "Artigos"
+  },
+  "navPanel": {
+    "message": "Painel"
+  },
+  "navPage": {
+    "message": "Página do Scholar"
+  },
+  "navTools": {
+    "message": "Ferramentas e dados"
   },
   "optPreviewTitle": {
     "message": "Pré-visualização"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Copiar e exportar"
+  },
+  "optChangesTitle": {
+    "message": "Mudanças nos perfis acompanhados"
+  },
+  "optChangesHint": {
+    "message": "Pressione a estrela na barra de título do painel para acompanhar um perfil. Quando você volta em outro dia, o painel mostra o que mudou."
+  },
+  "optRowChanges": {
+    "message": "Mudanças em cada artigo"
+  },
+  "optRowChangesHint": {
+    "message": "+3 abaixo do número de citações e “Novo” em um artigo novo."
   },
   "optCopyHint": {
     "message": "Quais botões copiam ou salvam como texto os artigos mostrados ou o resumo. O painel e o pop-up da barra de ferramentas oferecem os mesmos botões; sem nenhum ativado, não há linha de cópia."
@@ -466,6 +559,37 @@
   },
   "optDataTitle": {
     "message": "Dados salvos"
+  },
+  "optTracked": {
+    "message": "Perfis acompanhados"
+  },
+  "optTrackedNone": {
+    "message": "Nenhum ainda. Pressione a estrela em um perfil para acompanhá-lo."
+  },
+  "optTrackedSeen": {
+    "message": "Última visita: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Parar de acompanhar"
+  },
+  "optTrackedHint": {
+    "message": "Estes registros ficam somente neste dispositivo. Exporte-os para um arquivo como backup ou para levá-los a outro computador. Importar um arquivo acrescenta dados aos registros daqui e não exclui nada."
+  },
+  "optTrackedImported": {
+    "message": "Perfis importados: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Este arquivo não contém perfis acompanhados."
   },
   "optClearCache": {
     "message": "Limpar detalhes salvos dos artigos"
@@ -545,6 +669,9 @@
   },
   "exportCsv": {
     "message": "Exportar CSV"
+  },
+  "copyMore": {
+    "message": "Outros formatos"
   },
   "copyEmpty": {
     "message": "Nada para copiar"
@@ -1003,6 +1130,64 @@
   "optChipsHint": {
     "message": "As pequenas etiquetas após o veículo de cada artigo: o ranking, e prêmios ou apresentações."
   },
+  "optResultsTitle": {
+    "message": "Outras páginas do Scholar"
+  },
+  "optResultsHint": {
+    "message": "As mesmas etiquetas fora de um perfil: uma pesquisa, “Citado por”, “Artigos relacionados”, Scholar Metrics e a página de um artigo."
+  },
+  "optResultsShow": {
+    "message": "Etiquetas nos resultados da pesquisa"
+  },
+  "optResultsShowHint": {
+    "message": "Vêm depois da linha com os autores e o veículo. O Scholar costuma cortar ali o nome do veículo. Um resultado assim só recebe ranking se o link do artigo indicar o veículo."
+  },
+  "optResultsAsk": {
+    "message": "Botão “Buscar ranking” onde o nome está cortado"
+  },
+  "optResultsAskHint": {
+    "message": "Lê o nome completo na citação que o Scholar dá do artigo (o que “Citar” mostra): uma solicitação ao Scholar por clique, nenhuma sem clique."
+  },
+  "optResultsPages": {
+    "message": "Etiquetas no Scholar Metrics e na página de um artigo"
+  },
+  "optResultsPagesHint": {
+    "message": "Depois de cada periódico e conferência nas classificações do Scholar por índice h5, e depois do periódico ou da conferência na página de um artigo."
+  },
+  "resultsAsk": {
+    "message": "Buscar ranking"
+  },
+  "resultsAskTip": {
+    "message": "O Scholar cortou o nome do veículo. Lê o nome completo na citação que o Scholar dá do artigo."
+  },
+  "resultsNoVenue": {
+    "message": "A citação do Scholar para este artigo não indica o veículo"
+  },
+  "resultsUnreadable": {
+    "message": "Interrompido: não foi possível ler a citação do Scholar. Tente novamente mais tarde."
+  },
+  "resultsReading": {
+    "message": "Lendo… $N1$ de $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Buscar rankings ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Lê os nomes completos dos veículos que o Scholar cortou nesta página, cerca de um por segundo."
+  },
   "optPanelOrder": {
     "message": "Ordem das partes"
   },
@@ -1014,6 +1199,9 @@
   },
   "optHeadSettings": {
     "message": "Botão de configurações"
+  },
+  "optHeadTrack": {
+    "message": "Estrela para acompanhar um perfil"
   },
   "optHeadFold": {
     "message": "Botão de recolher"
@@ -1300,6 +1488,17 @@
   },
   "ruleMine": {
     "message": "Mapeamento próprio (Configurações → Verificar um veículo), não a regra da lista"
+  },
+  "ruleLink": {
+    "message": "Identificado pelo link do artigo"
+  },
+  "ruleCited": {
+    "message": "Nome completo na citação do Scholar: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Atribuir a um veículo da lista…"

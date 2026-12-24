@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "Pe profilurile Google Scholar: rolul de autor al titularului și rangul CCF și CORE al venue-ului fiecărei lucrări, într-un tabel."
+    "message": "Rangurile CCF și CORE pe profiluri și în rezultatele Google Scholar; pe profil și rolul de autor al titularului, într-un tabel."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "Lucrările în care doi autori ar putea fi titularul profilului: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "Lucrarea în care doi autori ar putea fi titularul profilului: 1"
+  },
   "coverAbsentOne": {
     "message": "Lucrarea în care numele titularului profilului nu apare în lista de autori: 1"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Setări"
   },
+  "trackOn": {
+    "message": "Urmărește modificările acestui profil"
+  },
+  "trackOff": {
+    "message": "Nu mai urmări acest profil"
+  },
+  "trackHint": {
+    "message": "Păstrează numărul de citări pe acest dispozitiv și arată ce s-a schimbat când revii în altă zi."
+  },
+  "trackStopped": {
+    "message": "Profilul nu mai este urmărit. Istoricul lui a fost șters."
+  },
+  "trackFailed": {
+    "message": "Chrome nu a putut salva istoricul."
+  },
+  "undo": {
+    "message": "Anulează"
+  },
+  "changesTitle": {
+    "message": "Modificări"
+  },
+  "changesNew": {
+    "message": "Lucrări noi"
+  },
+  "changesSince": {
+    "message": "Comparat cu: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Nicio modificare din: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Salvat azi. Revino în altă zi ca să vezi ce s-a schimbat."
+  },
+  "changesPartial": {
+    "message": "Vizita aceasta se salvează după ce se încarcă toată lista."
+  },
+  "periodVisit": {
+    "message": "Ultima vizită"
+  },
+  "periodMonth": {
+    "message": "30 de zile"
+  },
+  "periodYear": {
+    "message": "1 an"
+  },
+  "chipNew": {
+    "message": "Nou"
+  },
   "optHeading": {
     "message": "Setări"
+  },
+  "navPapers": {
+    "message": "Lucrări"
+  },
+  "navPanel": {
+    "message": "Panou"
+  },
+  "navPage": {
+    "message": "Pagina Scholar"
+  },
+  "navTools": {
+    "message": "Instrumente și date"
   },
   "optPreviewTitle": {
     "message": "Previzualizare"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Copiere și export"
+  },
+  "optChangesTitle": {
+    "message": "Modificări la profilurile urmărite"
+  },
+  "optChangesHint": {
+    "message": "Apasă steaua din bara de titlu a panoului ca să urmărești un profil. Când revii în altă zi, panoul arată ce s-a schimbat."
+  },
+  "optRowChanges": {
+    "message": "Modificări la fiecare lucrare"
+  },
+  "optRowChangesHint": {
+    "message": "+3 sub numărul de citări și „Nou” la o lucrare nouă."
   },
   "optCopyHint": {
     "message": "Ce butoane copiază sau salvează ca text lucrările afișate sau rezumatul. Panoul și fereastra din bara de instrumente oferă aceleași butoane; dacă niciunul nu este activat, nu există rând de copiere."
@@ -466,6 +559,37 @@
   },
   "optDataTitle": {
     "message": "Date salvate"
+  },
+  "optTracked": {
+    "message": "Profiluri urmărite"
+  },
+  "optTrackedNone": {
+    "message": "Încă niciunul. Apasă steaua de pe un profil ca să îl urmărești."
+  },
+  "optTrackedSeen": {
+    "message": "Ultima vizită: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Nu mai urmări"
+  },
+  "optTrackedHint": {
+    "message": "Aceste date se află doar pe acest dispozitiv. Exportă-le într-un fișier ca să ai o copie de rezervă sau ca să le muți pe alt calculator. Importul unui fișier completează datele de aici și nu șterge nimic."
+  },
+  "optTrackedImported": {
+    "message": "Profiluri importate: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Acest fișier nu conține profiluri urmărite."
   },
   "optClearCache": {
     "message": "Șterge detaliile salvate ale lucrărilor"
@@ -545,6 +669,9 @@
   },
   "exportCsv": {
     "message": "Exportă CSV"
+  },
+  "copyMore": {
+    "message": "Alte formate"
   },
   "copyEmpty": {
     "message": "Nimic de copiat"
@@ -1003,6 +1130,64 @@
   "optChipsHint": {
     "message": "Etichetele mici de după venue-ul unei lucrări: rangul, și premiile sau prezentările."
   },
+  "optResultsTitle": {
+    "message": "Alte pagini Scholar"
+  },
+  "optResultsHint": {
+    "message": "Aceleași etichete în afara unui profil: o căutare, „Citat de”, „Articole cu conținut similar”, Scholar Metrics și pagina unui articol."
+  },
+  "optResultsShow": {
+    "message": "Etichete la rezultatele căutării"
+  },
+  "optResultsShowHint": {
+    "message": "Urmează după rândul cu autorii și venue-ul. Scholar taie des numele venue-ului acolo. Un astfel de rezultat primește rang doar dacă linkul lucrării arată venue-ul."
+  },
+  "optResultsAsk": {
+    "message": "Butonul „Caută rangul” unde numele este tăiat"
+  },
+  "optResultsAskHint": {
+    "message": "Citește numele complet din citarea lucrării dată chiar de Scholar (ce arată „Citați”): o cerere către Scholar la fiecare apăsare, niciuna fără apăsare."
+  },
+  "optResultsPages": {
+    "message": "Etichete în Scholar Metrics și pe pagina unui articol"
+  },
+  "optResultsPagesHint": {
+    "message": "După fiecare revistă și conferință din clasamentele Scholar după indicele h5 și după revista sau conferința de pe pagina unui articol."
+  },
+  "resultsAsk": {
+    "message": "Caută rangul"
+  },
+  "resultsAskTip": {
+    "message": "Scholar a tăiat numele venue-ului. Citește numele complet din citarea Scholar a lucrării."
+  },
+  "resultsNoVenue": {
+    "message": "Citarea Scholar a acestei lucrări nu numește niciun venue"
+  },
+  "resultsUnreadable": {
+    "message": "Oprit: citarea Scholar nu a putut fi citită. Încearcă din nou mai târziu."
+  },
+  "resultsReading": {
+    "message": "Se citește… $N1$ din $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Caută rangurile ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Citește numele complete ale venue-urilor tăiate pe această pagină, cam unul pe secundă."
+  },
   "optPanelOrder": {
     "message": "Ordinea părților"
   },
@@ -1014,6 +1199,9 @@
   },
   "optHeadSettings": {
     "message": "Butonul de setări"
+  },
+  "optHeadTrack": {
+    "message": "Stea pentru urmărirea unui profil"
   },
   "optHeadFold": {
     "message": "Butonul de restrângere"
@@ -1300,6 +1488,17 @@
   },
   "ruleMine": {
     "message": "Maparea ta proprie (setări → Verifică un venue), nu regula listei"
+  },
+  "ruleLink": {
+    "message": "Potrivit după linkul lucrării"
+  },
+  "ruleCited": {
+    "message": "Numele complet din citarea Scholar: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Atribuie-l unui venue din listă…"

@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "Na profilach Google Scholar: rola autorska właściciela profilu i ranking CCF i CORE miejsc publikacji prac, zliczone w tabeli."
+    "message": "Rankingi CCF i CORE na profilach i w wynikach Google Scholar; na profilu także rola autorska właściciela, w jednej tabeli."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "Prace, w których dwie osoby mogą być właścicielem profilu: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "Praca, w której dwie osoby mogą być właścicielem profilu: 1"
+  },
   "coverAbsentOne": {
     "message": "Praca, w której nie ma nazwiska właściciela profilu: 1"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Ustawienia"
   },
+  "trackOn": {
+    "message": "Śledź zmiany w tym profilu"
+  },
+  "trackOff": {
+    "message": "Przestań śledzić ten profil"
+  },
+  "trackHint": {
+    "message": "Zapisuje liczby cytowań na tym urządzeniu i pokazuje, co się zmieniło, gdy wrócisz innego dnia."
+  },
+  "trackStopped": {
+    "message": "Profil nie jest już śledzony. Jego zapis usunięto."
+  },
+  "trackFailed": {
+    "message": "Chrome nie mógł zapisać danych."
+  },
+  "undo": {
+    "message": "Cofnij"
+  },
+  "changesTitle": {
+    "message": "Zmiany"
+  },
+  "changesNew": {
+    "message": "Nowe prace"
+  },
+  "changesSince": {
+    "message": "Porównanie z dniem: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Bez zmian od dnia: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Zapisano dzisiaj. Wróć innego dnia, aby zobaczyć, co się zmieniło."
+  },
+  "changesPartial": {
+    "message": "Ta wizyta zostanie zapisana po wczytaniu całej listy."
+  },
+  "periodVisit": {
+    "message": "Ostatnia wizyta"
+  },
+  "periodMonth": {
+    "message": "30 dni"
+  },
+  "periodYear": {
+    "message": "1 rok"
+  },
+  "chipNew": {
+    "message": "Nowa"
+  },
   "optHeading": {
     "message": "Ustawienia"
+  },
+  "navPapers": {
+    "message": "Prace"
+  },
+  "navPanel": {
+    "message": "Panel"
+  },
+  "navPage": {
+    "message": "Strona Scholar"
+  },
+  "navTools": {
+    "message": "Narzędzia i dane"
   },
   "optPreviewTitle": {
     "message": "Podgląd"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Kopiowanie i eksport"
+  },
+  "optChangesTitle": {
+    "message": "Zmiany w śledzonych profilach"
+  },
+  "optChangesHint": {
+    "message": "Naciśnij gwiazdkę na pasku tytułu panelu, aby śledzić profil. Gdy wrócisz innego dnia, panel pokaże, co się zmieniło."
+  },
+  "optRowChanges": {
+    "message": "Zmiany przy każdej pracy"
+  },
+  "optRowChangesHint": {
+    "message": "+3 pod liczbą cytowań i „Nowa” przy nowej pracy."
   },
   "optCopyHint": {
     "message": "Przyciski, które kopiują lub zapisują jako tekst pokazane prace albo zestawienie. Panel i okienko na pasku narzędzi mają te same przyciski; gdy żaden nie jest włączony, wiersz kopiowania się nie pokazuje."
@@ -466,6 +559,37 @@
   },
   "optDataTitle": {
     "message": "Zapisane dane"
+  },
+  "optTracked": {
+    "message": "Śledzone profile"
+  },
+  "optTrackedNone": {
+    "message": "Jeszcze żadnych. Naciśnij gwiazdkę w profilu, aby go śledzić."
+  },
+  "optTrackedSeen": {
+    "message": "Ostatnia wizyta: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Przestań śledzić"
+  },
+  "optTrackedHint": {
+    "message": "Te zapisy są tylko na tym urządzeniu. Wyeksportuj je do pliku jako kopię zapasową lub aby przenieść je na inny komputer. Import pliku uzupełnia zapisy i niczego nie usuwa."
+  },
+  "optTrackedImported": {
+    "message": "Zaimportowane profile: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Ten plik nie zawiera śledzonych profili."
   },
   "optClearCache": {
     "message": "Wyczyść zapisane szczegóły prac"
@@ -545,6 +669,9 @@
   },
   "exportCsv": {
     "message": "Eksportuj CSV"
+  },
+  "copyMore": {
+    "message": "Inne formaty"
   },
   "copyEmpty": {
     "message": "Nie ma czego kopiować"
@@ -1003,6 +1130,64 @@
   "optChipsHint": {
     "message": "Małe etykiety za miejscem publikacji: ranking, a także nagrody lub wystąpienia."
   },
+  "optResultsTitle": {
+    "message": "Inne strony Scholar"
+  },
+  "optResultsHint": {
+    "message": "Te same etykiety poza profilem: wyszukiwanie, „Cytowane przez”, „Powiązane artykuły”, Scholar Metrics i strona jednego artykułu."
+  },
+  "optResultsShow": {
+    "message": "Etykiety przy wynikach wyszukiwania"
+  },
+  "optResultsShowHint": {
+    "message": "Stoją za wierszem z autorami i miejscem publikacji. Scholar często obcina tam nazwę miejsca. Taki wynik dostaje ranking tylko wtedy, gdy link do pracy wskazuje miejsce publikacji."
+  },
+  "optResultsAsk": {
+    "message": "Przycisk „Znajdź ranking” tam, gdzie nazwa jest obcięta"
+  },
+  "optResultsAskHint": {
+    "message": "Odczytuje pełną nazwę z cytowania pracy podawanego przez Scholar (to, co pokazuje „Cytuj”): jedno zapytanie do Scholar na kliknięcie, bez kliknięcia żadnego."
+  },
+  "optResultsPages": {
+    "message": "Etykiety w Scholar Metrics i na stronie artykułu"
+  },
+  "optResultsPagesHint": {
+    "message": "Po każdym czasopiśmie i każdej konferencji w rankingach Scholar według indeksu h5 oraz po czasopiśmie lub konferencji na stronie jednego artykułu."
+  },
+  "resultsAsk": {
+    "message": "Znajdź ranking"
+  },
+  "resultsAskTip": {
+    "message": "Scholar obciął nazwę miejsca publikacji. Odczytuje pełną nazwę z cytowania tej pracy w Scholar."
+  },
+  "resultsNoVenue": {
+    "message": "Cytowanie tej pracy w Scholar nie podaje miejsca publikacji"
+  },
+  "resultsUnreadable": {
+    "message": "Zatrzymano: nie udało się odczytać cytowania w Scholar. Spróbuj ponownie później."
+  },
+  "resultsReading": {
+    "message": "Odczytywanie… $N1$ z $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Znajdź rankingi ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Odczytuje pełne nazwy miejsc publikacji obcięte na tej stronie, mniej więcej jedną na sekundę."
+  },
   "optPanelOrder": {
     "message": "Kolejność części"
   },
@@ -1014,6 +1199,9 @@
   },
   "optHeadSettings": {
     "message": "Przycisk ustawień"
+  },
+  "optHeadTrack": {
+    "message": "Gwiazdka do śledzenia profilu"
   },
   "optHeadFold": {
     "message": "Przycisk zwijania"
@@ -1300,6 +1488,17 @@
   },
   "ruleMine": {
     "message": "Własne przypisanie (Ustawienia → Sprawdź miejsce publikacji), a nie reguła listy"
+  },
+  "ruleLink": {
+    "message": "Dopasowano po linku do pracy"
+  },
+  "ruleCited": {
+    "message": "Pełna nazwa z cytowania w Scholar: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Przypisz do miejsca z listy…"

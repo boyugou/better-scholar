@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "בפרופילים ב-Google Scholar: תפקיד בעל הפרופיל כמחבר ודירוג CCF ו-CORE של הבמה של כל מאמר, בטבלה אחת."
+    "message": "דירוגי CCF ו-CORE בפרופילים ובתוצאות החיפוש של Google Scholar, ובפרופיל גם תפקיד הבעלים כמחבר, בטבלה אחת."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ מאמרים שבהם שני מחברים עשויים להיות בעל הפרופיל",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "מאמר אחד שבו שני מחברים עשויים להיות בעל הפרופיל"
+  },
   "coverAbsentOne": {
     "message": "מאמר אחד שבו שם בעל הפרופיל אינו ברשימת המחברים"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "הגדרות"
   },
+  "trackOn": {
+    "message": "מעקב אחר שינויים בפרופיל הזה"
+  },
+  "trackOff": {
+    "message": "הפסקת המעקב אחר הפרופיל הזה"
+  },
+  "trackHint": {
+    "message": "שומר את מספרי הציטוטים במכשיר הזה, ומראה מה השתנה כשחוזרים ביום אחר."
+  },
+  "trackStopped": {
+    "message": "המעקב הופסק והרישום נמחק."
+  },
+  "trackFailed": {
+    "message": "Chrome לא הצליח לשמור את הרישום."
+  },
+  "undo": {
+    "message": "ביטול הפעולה"
+  },
+  "changesTitle": {
+    "message": "שינויים"
+  },
+  "changesNew": {
+    "message": "מאמרים חדשים"
+  },
+  "changesSince": {
+    "message": "בהשוואה ל: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "אין שינוי מאז $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "נשמר היום. חזרו ביום אחר כדי לראות מה השתנה."
+  },
+  "changesPartial": {
+    "message": "הביקור הזה יישמר אחרי שכל הרשימה תיטען."
+  },
+  "periodVisit": {
+    "message": "הביקור הקודם"
+  },
+  "periodMonth": {
+    "message": "30 יום"
+  },
+  "periodYear": {
+    "message": "שנה"
+  },
+  "chipNew": {
+    "message": "חדש"
+  },
   "optHeading": {
     "message": "הגדרות"
+  },
+  "navPapers": {
+    "message": "מאמרים"
+  },
+  "navPanel": {
+    "message": "לוח"
+  },
+  "navPage": {
+    "message": "הדף של Scholar"
+  },
+  "navTools": {
+    "message": "כלים ונתונים"
   },
   "optPreviewTitle": {
     "message": "תצוגה מקדימה"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "העתקה וייצוא"
+  },
+  "optChangesTitle": {
+    "message": "שינויים בפרופילים שבמעקב"
+  },
+  "optChangesHint": {
+    "message": "לחצו על הכוכב בשורת הכותרת של הלוח כדי לעקוב אחר פרופיל. כשתחזרו ביום אחר, הלוח יראה מה השתנה."
+  },
+  "optRowChanges": {
+    "message": "שינויים בכל מאמר"
+  },
+  "optRowChangesHint": {
+    "message": "‎+3 מתחת למספר הציטוטים, ו\"חדש\" על מאמר חדש."
   },
   "optCopyHint": {
     "message": "בחרו אילו כפתורים מעתיקים או שומרים את המאמרים המוצגים, או את הסיכום, כטקסט. הלוח והחלון הקופץ מסרגל הכלים מציעים את אותם כפתורים; אם אף אחד מהם לא פעיל, אין שורת העתקה."
@@ -466,6 +559,37 @@
   },
   "optDataTitle": {
     "message": "נתונים שמורים"
+  },
+  "optTracked": {
+    "message": "פרופילים במעקב"
+  },
+  "optTrackedNone": {
+    "message": "אין עדיין. לחצו על הכוכב בפרופיל כדי לעקוב אחריו."
+  },
+  "optTrackedSeen": {
+    "message": "הביקור הקודם: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "הפסקת המעקב"
+  },
+  "optTrackedHint": {
+    "message": "הרישומים נמצאים רק במכשיר הזה. אפשר לייצא אותם לקובץ כגיבוי או כדי להעביר אותם למחשב אחר. ייבוא קובץ מוסיף לרישומים שכאן ולא מוחק דבר."
+  },
+  "optTrackedImported": {
+    "message": "פרופילים שיובאו: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "אין בקובץ הזה פרופילים במעקב."
   },
   "optClearCache": {
     "message": "ניקוי פרטי מאמרים שמורים"
@@ -545,6 +669,9 @@
   },
   "exportCsv": {
     "message": "ייצוא CSV"
+  },
+  "copyMore": {
+    "message": "תבניות אחרות"
   },
   "copyEmpty": {
     "message": "אין מה להעתיק"
@@ -1003,6 +1130,64 @@
   "optChipsHint": {
     "message": "התגיות הקטנות אחרי הבמה של המאמר: הדירוגים שלו, וכן פרסים או הרצאות."
   },
+  "optResultsTitle": {
+    "message": "דפים אחרים של Scholar"
+  },
+  "optResultsHint": {
+    "message": "אותן תגיות מחוץ לפרופיל: חיפוש, ”צוטט על ידי“, ”מאמרים קשורים“, Scholar Metrics והדף של מאמר יחיד."
+  },
+  "optResultsShow": {
+    "message": "תגיות בתוצאות חיפוש"
+  },
+  "optResultsShowHint": {
+    "message": "הן מופיעות אחרי השורה עם המחברים והבמה. לעיתים קרובות Scholar קוטע שם את שם הבמה. תוצאה כזו מקבלת דירוג רק כשהקישור של המאמר מגלה את הבמה."
+  },
+  "optResultsAsk": {
+    "message": "כפתור ”מצא דירוג“ במקום שבו השם קטוע"
+  },
+  "optResultsAskHint": {
+    "message": "קורא את השם המלא מהציטוט ש-Scholar עצמו נותן למאמר (מה ש”צטט“ מציג): בקשה אחת ל-Scholar לכל לחיצה, ואף אחת בלי לחיצה."
+  },
+  "optResultsPages": {
+    "message": "תגיות ב-Scholar Metrics ובדף של מאמר"
+  },
+  "optResultsPagesHint": {
+    "message": "אחרי כל כתב עת וכנס בדירוגים של Scholar לפי מדד h5, ואחרי כתב העת או הכנס בדף של מאמר יחיד."
+  },
+  "resultsAsk": {
+    "message": "מצא דירוג"
+  },
+  "resultsAskTip": {
+    "message": "Scholar קטע את שם הבמה. קורא את השם המלא מהציטוט של Scholar למאמר."
+  },
+  "resultsNoVenue": {
+    "message": "הציטוט של Scholar למאמר הזה אינו מציין במה"
+  },
+  "resultsUnreadable": {
+    "message": "הופסק: לא ניתן היה לקרוא את הציטוט של Scholar. נסו שוב מאוחר יותר."
+  },
+  "resultsReading": {
+    "message": "קורא… $N1$ מתוך $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "מצא דירוגים ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "קורא את השמות המלאים של הבמות שנקטעו בדף הזה, בערך אחד בשנייה."
+  },
   "optPanelOrder": {
     "message": "סדר החלקים"
   },
@@ -1014,6 +1199,9 @@
   },
   "optHeadSettings": {
     "message": "לחצן ההגדרות"
+  },
+  "optHeadTrack": {
+    "message": "כוכב למעקב אחר פרופיל"
   },
   "optHeadFold": {
     "message": "לחצן כיווץ"
@@ -1300,6 +1488,17 @@
   },
   "ruleMine": {
     "message": "שיוך עצמי (הגדרות ← בדיקת במה), לא כלל הרשימה"
+  },
+  "ruleLink": {
+    "message": "הותאם לפי הקישור של המאמר"
+  },
+  "ruleCited": {
+    "message": "השם המלא מהציטוט של Scholar: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "שיוך לבמה מהרשימה…"

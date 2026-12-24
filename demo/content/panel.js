@@ -17,6 +17,10 @@
   const MARK_KEY = { award: "markAward", oral: "markOral", spotlight: "markSpotlight", highlight: "markHighlight", "spotlight+highlight": "markSpotlightHighlight", "oral+spotlight+highlight": "markTalks" };
   const ROLE_KEY = { first: "roleFirst", cofirst: "roleCofirst", second: "roleSecond", last: "roleLast", middle: "roleMiddle", hidden: "roleHidden" };
 
+  // the rows of the changes that list papers: a count that changed, a paper that was not there
+  const CHANGE_KEY = { citations: "mCitations", fresh: "changesNew" };
+  const PERIOD_KEY = { visit: "periodVisit", month: "periodMonth", year: "periodYear" };
+
   const sameSel = (a, b) => !!a && !!b && a.role === b.role && a.tier === b.tier;
   const dot = (role) => h("span", { class: "rr-dot", style: "background:" + ROLE_COLOR[role] });
 
@@ -99,7 +103,8 @@
     const title = h("span", { class: "rr-title", ...P("panel.header.name"), ...L("extShortName") });
     const settingsBtn = h("button", { class: "rr-icon rr-ico-settings", "data-act": "settings", type: "button", ...P("panel.header.settings"), onClick: () => cb.onSettings() });
     const collapseBtn = h("button", { class: "rr-icon rr-ico-caret", "data-act": "collapse", type: "button", ...P("panel.header.fold"), onClick: () => cb.onCollapse() });
-    const head = h("header", { class: "rr-head" }, title, settingsBtn, collapseBtn);
+    const trackBtn = h("button", { class: "rr-icon rr-ico-track", "data-act": "track", type: "button", ...P("panel.header.track"), onClick: () => cb.onTrack() });
+    const head = h("header", { class: "rr-head" }, title, trackBtn, settingsBtn, collapseBtn);
 
     // the table: a title line (the title and the tabs), the matrix, and the note on where the ranks come from
     const summaryHead = h("div", { class: "rr-sec-head" });
@@ -110,6 +115,9 @@
     const actions = h("div", { class: "rr-actions rr-copybar", "data-rr-order": "panel.copy.order", "data-rr-axis": "x" });
     const flashSr = h("span", { class: "rr-sr", role: "status", "aria-live": "polite" });       // what a copy button says, for a screen reader (apart from the status lines)
     const copySec = h("div", { class: "rr-sec rr-copy", "data-rr": "export-row", ...P("panel.copy.show") }, actions, flashSr);
+
+    // A tracked profile: what changed since an earlier visit (absent on a profile that is not tracked)
+    const changesSec = h("div", { class: "rr-sec rr-changes", "data-rr": "changes", hidden: true, ...P("panel.changes.show") });
 
     // Awards & talks: one row per group that occurs; the section is absent when nothing qualifies
     const marksTitle = h("span", { class: "rr-sec-title", ...P("panel.marks.title"), ...L("marksTitle") });
@@ -423,7 +431,7 @@
     const namesSec = h("div", { class: "rr-sec rr-names", ...P("panel.names.show") }, suggestBox, variantBox);
 
     // the parts, by the ids of the settings' panel.order
-    const sections = { table: summarySec, copy: copySec, marks: marksSec, filters: filtersSec, metrics: metricsSec, years: yearsSec, venues: venuesSec, status: coverSec, names: namesSec };
+    const sections = { table: summarySec, changes: changesSec, copy: copySec, marks: marksSec, filters: filtersSec, metrics: metricsSec, years: yearsSec, venues: venuesSec, status: coverSec, names: namesSec };
     for (const [id, sec] of Object.entries(sections)) sec.setAttribute("data-section", id);
     const body = h("div", { class: "rr-body", "data-rr-order": "panel.order" });
     // a bar that says the list is filtered, by what and by how much, and clears every filter: the filter first ("Last · CCF A"), then the count as a
@@ -447,10 +455,12 @@
     const filterBar = h("div", { class: "rr-filterbar", "data-rr": "filterbar", hidden: true, ...P("panel.filters.bar") }, fbText, fbClear);
     // Scholar's page changed under us: the warning is the first thing in the panel
     const warnBar = h("div", { class: "rr-warn", "data-rr": "layout-warning", hidden: true });
+    // The star taken off (its record is deleted: Undo), or a record that could not be saved. Under the title bar, not in the part "changes": it is seen in a folded panel too, and with that part switched off
+    const trackBar = h("div", { class: "rr-notice", "data-rr": "track-note", hidden: true });
     const updatedText = [t("extUpdated"), t("reloadPage")];          // (read now: once the extension is updated under the page, its words may not be readable)
     // What a screen reader is told when the panel's status changes (loading stopped, reading the full lists finished): a live region that stays in the page
     const announce = h("div", { class: "rr-sr", role: "status", "aria-live": "polite", "data-rr": "announce" });
-    const el = h("section", { id: "rr-panel", "data-rr": "panel", role: "region", dir: B.dom.dir(), lang: B.dom.langTag() }, head, warnBar, filterBar, body, announce);
+    const el = h("section", { id: "rr-panel", "data-rr": "panel", role: "region", dir: B.dom.dir(), lang: B.dom.langTag() }, head, warnBar, trackBar, filterBar, body, announce);
 
     // The words that are set once and drawn again whenever they may have changed (the language is fixed for the life of the page, but a name typed in the
     // settings is not)
@@ -487,6 +497,7 @@
         parts.push([m.selection.role ? tr(m.selection.role === "hidden" ? "roleHidden" : m.selection.role === "absent" ? "filterAbsent" : ROLE_KEY[m.selection.role]) : "", m.selection.tier ? (m.selection.tier === "none" ? tr("tipUnranked") : `${srcName} ${m.selection.tier}`) : ""].filter(Boolean).join(tr === t ? B.dom.comma() : ", "));
       }
       if (m.markGroup) parts.push(tr(MARK_KEY[m.markGroup]));
+      if (m.track && m.track.pick) parts.push(tr("changesTitle") + B.dom.colon() + tr(CHANGE_KEY[m.track.pick]));
       if (m.venueKey) parts.push(m.venueKey);
       if (withOnly && m.filters.onlyHighlighted) parts.push(tr("onlyHighlighted"));
       if (m.filters.yearStart != null || m.filters.yearEnd != null) {
@@ -561,23 +572,61 @@
       matrixBox.replaceChildren(h("table", { class: "rr-matrix" + (showTotal ? "" : " rr-no-total"), "aria-label": tableName }, h("thead", {}, headRow), h("tbody", {}, ...bodyRows), h("tfoot", {}, foot, hiddenRow)));
     }
 
+    // The first format is a button; the others open under it with "Other formats" (and stay open until they are closed: `ui.formats`). With two formats there is nothing to
+    // fold away. The settings' preview draws them all (`allFormats`), as it draws every part: it is where they are hidden, moved and named.
     function renderActions(m) {
-      const on = B.prefs.copyButtons(m.prefs);
+      const on = B.prefs.copyButtons(m.prefs), folds = on.length > 2;
+      const open = !folds || !!m.ui.formats || !!m.allFormats;
       copySec.hidden = !m.prefs.panel.copy.show || !on.length;
       const focused = focusKeyOf(document.activeElement);                 // (the buttons are drawn again: the keyboard stays on the one that had the focus)
-      actions.replaceChildren(...on.map((kind) => {
+      const button = (kind) => {
         const flashed = ui.flash && ui.flash.kind === kind;
         const cls = "rr-btn" + (flashed && !ui.flash.mode ? " rr-btn-flashed" : "");          // (only a copy that happened is green: not "Nothing to copy", not "Not copied")
         // (a flashed button keeps its height, so that the shorter word does not let the rows under it move up: the next click would land on another button)
         return h("button", { class: cls, type: "button", "data-act": "copy-" + kind, style: flashed && ui.flash.height ? `min-height:${ui.flash.height}px` : null, ...P("panel.copy." + kind), "data-rr-item": kind, ...L(B.dom.COPY_LABEL[kind]), onClick: () => cb.onCopy(kind) },
           flashed ? flashText() : t(B.dom.COPY_LABEL[kind]));
-      }));
-      copyWant = on.map((k) => t(B.dom.COPY_LABEL[k])).join("\u0001");
+      };
+      const more = folds ? h("button", { class: "rr-btn rr-btn-more", type: "button", "data-act": "copy-more", "aria-expanded": String(open), onClick: () => cb.onFormats() }, t("copyMore"), h("span", { class: "rr-dd-caret", "aria-hidden": "true" })) : null;
+      actions.replaceChildren(...[...on.slice(0, 1).map(button), more, ...(open ? on.slice(1).map(button) : [])].filter(Boolean));
+      copyWant = [...on.map((k) => t(B.dom.COPY_LABEL[k])), folds ? t("copyMore") : "", open].join("\u0001");
       measureCopy();
       restoreFocus(focused);
     }
     // what a copy button says for a moment after it was pressed: done, or why nothing was copied
     const flashText = () => (ui.flash.mode === "empty" ? t("copyEmpty") : ui.flash.mode === "failed" ? t("copyFailed") : ui.flash.kind === "csv" ? t("exported") : t("copied"));
+
+    // What changed on a tracked profile since the day of the chosen period. The first two rows are picks, as the awards rows are: one click lists those papers.
+    function renderChanges(m) {
+      const tr = m.track || {}, d = tr.changes, cp = m.prefs.panel.changes;
+      const told = !tr.can ? "" : tr.failed ? "trackFailed" : tr.stopped ? "trackStopped" : "";
+      if (trackBar.hidden !== !told || trackBar.dataset.told !== told) {          // (drawn when it changes, not with every refresh: the focus stays on Undo)
+        trackBar.hidden = !told;
+        trackBar.dataset.told = told;
+        trackBar.replaceChildren(...(told ? [t(told) + " ", told === "trackStopped" ? h("button", { class: "rr-link", type: "button", "data-act": "track-undo", onClick: () => { trackBtn.focus(); cb.onTrack(); } }, t("undo")) : null].filter(Boolean) : []));
+      }
+      changesSec.hidden = !cp.show || !tr.can || !tr.on;
+      if (changesSec.hidden) return;
+      const note = (...what) => h("div", { class: "rr-faint", "data-rr": "changes-note" }, ...what);
+      const title = cp.title ? h("span", { class: "rr-sec-title", ...P("panel.changes.title"), ...L("changesTitle") }, t("changesTitle")) : null;
+      const periods = d && d.periods.length > 1
+        ? h("span", { class: "rr-seg", role: "group" }, ...d.periods.map((p) => h("button", { type: "button", "data-period": p, "aria-pressed": String(p === d.period), onClick: () => cb.onPeriod(p) }, t(PERIOD_KEY[p])))) : null;
+      // (a row that the filters leave no paper of stays, quiet, as the awards rows do)
+      const row = (kind, icon, text, any) => h("button", { class: "rr-markrow" + (any || tr.pick === kind ? "" : " rr-markrow-zero"), type: "button", disabled: any || tr.pick === kind ? null : true, "data-change": kind, "aria-pressed": String(tr.pick === kind), onClick: () => cb.onChange(kind) },
+        h("span", { class: "rr-mi rr-mi-" + icon }), h("span", { class: "rr-lab" }, t(CHANGE_KEY[kind])), h("b", { dir: "ltr" }, text));
+      const whole = d && (d.whole || d);
+      const rows = d ? [
+        whole.changed ? row("citations", d.citations < 0 ? "down" : "up", B.chips.signed(d.citations), d.changed) : null,
+        whole.fresh ? row("fresh", "new", B.dom.number(d.fresh), d.fresh) : null,
+        whole.h.from !== whole.h.to ? h("div", { class: "rr-markrow rr-markrow-plain", "data-change": "h" }, h("span", { class: "rr-mi rr-mi-h" }), h("span", { class: "rr-lab" }, t("mH")), h("b", { dir: "ltr" }, d.h.from === d.h.to ? String(d.h.to) : `${d.h.from} \u2192 ${d.h.to}`)) : null
+      ].filter(Boolean) : [];
+      const c = m.coverage;
+      changesSec.replaceChildren(...[
+        title || periods ? h("div", { class: "rr-sec-head" }, title, periods) : null,
+        rows.length ? h("div", { class: "rr-markrows" }, ...rows) : null,
+        note(!d ? t(tr.saved ? "changesFirst" : "changesPartial") : t(rows.length ? "changesSince" : "changesNone", [d.since])),
+        d && !tr.saved && !c.complete && !c.loadingAll && c.canLoadMore ? note(t("changesPartial")) : null          // (a visit is kept when the whole list was seen)
+      ].filter(Boolean));
+    }
 
     // A row for each award / talk group that occurs on the loaded papers; click one to list just those.
     function renderMarks(m) {
@@ -610,9 +659,11 @@
         if (c.loadMessage) status.push(h("div", { class: "rr-faint", "data-rr": "load-msg", ...P("panel.status.loaded") }, c.loadMessage));
       }
       if (sp.cutoff) {
-        if (c.hidden > 0 || c.resolving) {
+        // (two things the full list settles: an author line that is cut before the owner, and one where two authors are written as the owner is — "J Lee, A Smith, J Lee")
+        const unsettled = [c.hidden > 0 ? tn("coverHidden", c.hidden, [String(c.hidden)]) : "", c.ambiguous > 0 ? tn("coverAmbiguous", c.ambiguous, [String(c.ambiguous)]) : ""].filter(Boolean);
+        if (unsettled.length || c.resolving) {
           status.push(h("div", { class: "rr-cover-line", ...P("panel.status.cutoff") },
-            h("span", { class: "rr-note" }, c.resolving ? t("resolving", [String(c.resolving.done), String(c.resolving.total)]) : tn("coverHidden", c.hidden, [String(c.hidden)])),
+            h("div", {}, ...(c.resolving ? [t("resolving", [String(c.resolving.done), String(c.resolving.total)])] : unsettled).map((words) => h("div", { class: "rr-note" }, words))),
             c.resolving ? h("button", { class: "rr-link", type: "button", "data-focus": "resolve", onClick: () => cb.onCancelResolve() }, t("cancel"))
               : c.loadingAll ? null          // (not while the list is loading: Scholar would get both at once, and the papers still to come would be left out)
               : h("button", { class: "rr-link", type: "button", "data-focus": "resolve", "data-act": "resolve", ...L("resolveBtn"), onClick: () => cb.onResolve() }, t("resolveBtn"))));
@@ -704,7 +755,7 @@
     function renderMetrics(m) {
       const mp = m.prefs.panel.metrics;
       const hi = m.metrics.highlighted, all = m.metrics.all;
-      const fmt = (n) => { try { return n.toLocaleString(B.dom.langTag() + "-u-nu-latn"); } catch (e) { return n.toLocaleString("en-US"); } };
+      const fmt = B.dom.number;
       // "11 of 12" in the language's own order (Hindi puts the total first): the message carries both numbers, which are put in as styled nodes
       const ofNodes = (a, b) => (!mp.of ? [h("b", {}, fmt(a))] : t("metricsOfN", ["", ""]).split(/(|)/).filter(Boolean)
         .map((part) => (part === "" ? h("b", {}, fmt(a)) : part === "" ? h("span", { class: "rr-faint", ...P("panel.metrics.of") }, fmt(b)) : h("i", {}, part))));
@@ -828,15 +879,20 @@
       el.classList.toggle("rr-collapsed", !!m.ui.collapsed && hp.fold);                // (with no fold button a folded panel could not be opened again)
       collapseBtn.title = t(m.ui.collapsed ? "expand" : "collapse");
       collapseBtn.setAttribute("aria-expanded", String(!m.ui.collapsed));
+      const canTrack = !!(m.track && m.track.can) && hp.track, tracked = !!(m.track && m.track.on);
+      trackBtn.hidden = !canTrack;
+      trackBtn.setAttribute("aria-pressed", String(tracked));
+      trackBtn.title = tracked ? t("trackOff") : t("trackOn") + "\n" + t("trackHint");
+      trackBtn.setAttribute("aria-label", t("trackOn"));          // (one name, pressed or not)
       settingsBtn.hidden = !hp.settings; collapseBtn.hidden = !hp.fold;
-      head.hidden = !(hp.name || hp.settings || hp.fold);
+      head.hidden = !(hp.name || canTrack || hp.settings || hp.fold);
       head.classList.toggle("rr-head-notitle", !hp.name);
       const barOn = !!m.filterBar && m.prefs.panel.filters.bar;
       filterBar.hidden = !barOn;
       // The bar says "Showing 25 of 100 papers" in the title bar, in place of the title while a filter is on: the panel is as tall as it was, so that nothing under the pointer or the caret
       // moves when a filter is switched on (a bar of its own pushed the table, the search box and everything else down). With no title bar it stands in front of the parts.
       const barInHead = barOn && !head.hidden;
-      if (!head.hidden ? filterBar.parentNode !== head : filterBar.parentNode !== el) { if (!head.hidden) head.insertBefore(filterBar, settingsBtn); else el.insertBefore(filterBar, body); }
+      if (!head.hidden ? filterBar.parentNode !== head : filterBar.parentNode !== el) { if (!head.hidden) head.insertBefore(filterBar, trackBtn); else el.insertBefore(filterBar, body); }
       head.classList.toggle("rr-head-filtered", barInHead);
       head.classList.toggle("rr-head-empty", barInHead && m.filterBar.shown === 0);
       title.hidden = !hp.name || barInHead;
@@ -857,11 +913,11 @@
         }
       }
       summarySec.hidden = !m.prefs.panel.table.show;
-      renderSummaryHead(m); renderMatrix(m); renderActions(m); renderMarks(m); renderCoverage(m); renderYears(m); renderVenues(m); syncFilters(m); renderMetrics(m); renderNames(m);
+      renderSummaryHead(m); renderMatrix(m); renderActions(m); renderChanges(m); renderMarks(m); renderCoverage(m); renderYears(m); renderVenues(m); syncFilters(m); renderMetrics(m); renderNames(m);
       const mt = m.prefs.panel.metrics;
       metricsSec.hidden = !mt.show || !(mt.papers || mt.citations || mt.h || mt.i10);                               // (a title and a scope line with no number under them are no part)
       coverSec.hidden = !m.prefs.panel.status.show || !(coverTop.childNodes.length || coverList.childNodes.length);
-      const say = [m.coverage.loadMessage, m.coverage.resolveMessage].filter(Boolean).join(" ");
+      const say = [m.coverage.loadMessage, m.coverage.resolveMessage, trackBar.dataset.told ? t(trackBar.dataset.told) : ""].filter(Boolean).join(" ");
       if (announce.textContent !== say) announce.textContent = say;
       // Scholar's page changed under us: the table, the counts and the filters would all be zeros, which is worse than nothing, so only the warning and the loading status stay
       if (m.coverage.layoutBroken) {
@@ -875,7 +931,7 @@
       el.classList.toggle("rr-onecol", Object.values(sections).filter((s) => !s.hidden).length < 2);
       body.hidden = Object.values(sections).every((s) => s.hidden);
       el.classList.toggle("rr-bare", body.hidden);
-      el.hidden = head.hidden && body.hidden && filterBar.hidden && warnBar.hidden;                                                      // (nothing of it is drawn: no empty frame on the page)
+      el.hidden = head.hidden && body.hidden && filterBar.hidden && warnBar.hidden && trackBar.hidden;                                                      // (nothing of it is drawn: no empty frame on the page)
       // (the lists' names without their edition note, unbreakable, and isolated so that right-to-left text cannot reorder them: "CCF 2026 · ICORE 2026")
       const listName = (label) => "⁨" + String(label).replace(/\s*\(.*?\)\s*$/, "").replace(/ /g, " ") + "⁩";
       const lists = (m.sources.length ? m.sources : ["ccf", "core"]).map((s) => listName(m.edition[s])).join(" · ");
@@ -890,7 +946,7 @@
     }
 
     // A control the panel draws again keeps the keyboard where it was: when the focus fell to the page with the old control, it is put on the one with the same name
-    const FOCUS_ATTRS = ["data-year", "data-metric", "data-venue", "data-mark-group", "data-role", "data-tier", "data-act", "data-src", "data-pill", "data-focus"];          // (data-focus: a place that holds one button at a time — "Load all", then "Cancel")
+    const FOCUS_ATTRS = ["data-year", "data-metric", "data-venue", "data-mark-group", "data-change", "data-period", "data-role", "data-tier", "data-act", "data-src", "data-pill", "data-focus"];          // (data-focus: a place that holds one button at a time — "Load all", then "Cancel")
     const sectionOf = (node) => { const sec = node.closest("[data-rr]"); return sec ? sec.getAttribute("data-rr") : ""; };
     function focusKeyOf(node) {
       if (!node || node === document.body || !el.contains(node)) return null;

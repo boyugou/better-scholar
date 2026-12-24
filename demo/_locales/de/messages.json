@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "In Profilen auf Google Scholar: Autorenrolle des Profilinhabers, CCF- und CORE-Rang der Venue je Paper, in einer Tabelle gezählt."
+    "message": "CCF- und CORE-Ränge auf Google-Scholar-Profilen und in Suchergebnissen; im Profil auch die Autorenrolle, in einer Tabelle."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ Paper, bei denen zwei Autoren der Profilinhaber sein könnten",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 Paper, bei dem zwei Autoren der Profilinhaber sein könnten"
+  },
   "coverAbsentOne": {
     "message": "1 Paper, bei dem der Name des Profilinhabers nicht in der Autorenliste steht"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Einstellungen"
   },
+  "trackOn": {
+    "message": "Änderungen an diesem Profil verfolgen"
+  },
+  "trackOff": {
+    "message": "Dieses Profil nicht mehr verfolgen"
+  },
+  "trackHint": {
+    "message": "Speichert die Zitierungen auf diesem Gerät und zeigt bei einem Besuch an einem späteren Tag, was sich geändert hat."
+  },
+  "trackStopped": {
+    "message": "Wird nicht mehr verfolgt. Die Aufzeichnung ist gelöscht."
+  },
+  "trackFailed": {
+    "message": "Chrome konnte die Aufzeichnung nicht speichern."
+  },
+  "undo": {
+    "message": "Rückgängig"
+  },
+  "changesTitle": {
+    "message": "Änderungen"
+  },
+  "changesNew": {
+    "message": "Neue Paper"
+  },
+  "changesSince": {
+    "message": "Verglichen mit: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Keine Änderung seit $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Heute gespeichert. An einem späteren Tag siehst du hier, was sich geändert hat."
+  },
+  "changesPartial": {
+    "message": "Dieser Besuch wird gespeichert, sobald die ganze Liste geladen ist."
+  },
+  "periodVisit": {
+    "message": "Letzter Besuch"
+  },
+  "periodMonth": {
+    "message": "30 Tage"
+  },
+  "periodYear": {
+    "message": "1 Jahr"
+  },
+  "chipNew": {
+    "message": "Neu"
+  },
   "optHeading": {
     "message": "Einstellungen"
+  },
+  "navPapers": {
+    "message": "Paper"
+  },
+  "navPanel": {
+    "message": "Übersicht"
+  },
+  "navPage": {
+    "message": "Scholar-Seite"
+  },
+  "navTools": {
+    "message": "Werkzeuge und Daten"
   },
   "optPreviewTitle": {
     "message": "Vorschau"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Kopieren & Export"
+  },
+  "optChangesTitle": {
+    "message": "Änderungen an verfolgten Profilen"
+  },
+  "optChangesHint": {
+    "message": "Mit dem Stern in der Titelleiste des Übersichtsfelds verfolgst du ein Profil. Besuchst du es an einem späteren Tag wieder, zeigt das Übersichtsfeld, was sich geändert hat."
+  },
+  "optRowChanges": {
+    "message": "Änderungen an jedem Paper"
+  },
+  "optRowChangesHint": {
+    "message": "+3 unter der Zahl der Zitierungen und „Neu“ an einem neuen Paper."
   },
   "optCopyHint": {
     "message": "Schaltflächen, die die angezeigten Paper oder die Übersicht als Text kopieren oder speichern. Das Übersichtsfeld und das Popup der Symbolleiste bieten dieselben an; ist davon keine eingeschaltet, gibt es keine Kopierzeile."
@@ -466,6 +559,37 @@
   },
   "optDataTitle": {
     "message": "Gespeicherte Daten"
+  },
+  "optTracked": {
+    "message": "Verfolgte Profile"
+  },
+  "optTrackedNone": {
+    "message": "Noch keine. Der Stern in einem Profil verfolgt es."
+  },
+  "optTrackedSeen": {
+    "message": "Letzter Besuch: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Nicht mehr verfolgen"
+  },
+  "optTrackedHint": {
+    "message": "Diese Aufzeichnungen liegen nur auf diesem Gerät. Exportieren Sie sie in eine Datei, als Sicherung oder für einen anderen Computer. Beim Importieren wird ergänzt und nichts gelöscht."
+  },
+  "optTrackedImported": {
+    "message": "Importierte Profile: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Diese Datei enthält keine verfolgten Profile."
   },
   "optClearCache": {
     "message": "Gespeicherte Paper-Details löschen"
@@ -545,6 +669,9 @@
   },
   "exportCsv": {
     "message": "CSV exportieren"
+  },
+  "copyMore": {
+    "message": "Weitere Formate"
   },
   "copyEmpty": {
     "message": "Nichts zu kopieren"
@@ -1003,6 +1130,64 @@
   "optChipsHint": {
     "message": "Die kleinen Kennzeichen hinter der Venue eines Papers: seine Ränge sowie Auszeichnungen oder Vorträge."
   },
+  "optResultsTitle": {
+    "message": "Andere Scholar-Seiten"
+  },
+  "optResultsHint": {
+    "message": "Dieselben Kennzeichen außerhalb eines Profils: Suche, „Zitiert von“, „Ähnliche Artikel“, Scholar Metrics und die Seite eines einzelnen Artikels."
+  },
+  "optResultsShow": {
+    "message": "Kennzeichen bei Suchergebnissen"
+  },
+  "optResultsShowHint": {
+    "message": "Sie stehen hinter der Zeile mit den Autoren und der Venue. Scholar schneidet den Venue-Namen dort oft ab. Ein solches Ergebnis bekommt nur dann einen Rang, wenn der Link des Papers die Venue verrät."
+  },
+  "optResultsAsk": {
+    "message": "Schaltfläche „Rang suchen“, wo der Name abgeschnitten ist"
+  },
+  "optResultsAskHint": {
+    "message": "Liest den vollständigen Namen aus Scholars eigener Zitierangabe des Papers (was „Zitieren“ zeigt): eine Anfrage an Scholar je Klick, ohne Klick keine."
+  },
+  "optResultsPages": {
+    "message": "Kennzeichen in Scholar Metrics und auf der Seite eines Artikels"
+  },
+  "optResultsPagesHint": {
+    "message": "Nach jeder Zeitschrift und Konferenz in Scholars Ranglisten nach h5-Index und nach der Zeitschrift oder Konferenz auf der Seite eines einzelnen Artikels."
+  },
+  "resultsAsk": {
+    "message": "Rang suchen"
+  },
+  "resultsAskTip": {
+    "message": "Scholar hat den Venue-Namen abgeschnitten. Liest den vollständigen Namen aus Scholars Zitierangabe des Papers."
+  },
+  "resultsNoVenue": {
+    "message": "Scholars Zitierangabe dieses Papers nennt keine Venue"
+  },
+  "resultsUnreadable": {
+    "message": "Angehalten: Scholars Zitierangabe konnte nicht gelesen werden. Versuche es später erneut."
+  },
+  "resultsReading": {
+    "message": "Wird gelesen… $N1$ von $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Ränge suchen ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Liest die auf dieser Seite abgeschnittenen Venue-Namen vollständig, etwa einen pro Sekunde."
+  },
   "optPanelOrder": {
     "message": "Reihenfolge der Teile"
   },
@@ -1014,6 +1199,9 @@
   },
   "optHeadSettings": {
     "message": "Schaltfläche Einstellungen"
+  },
+  "optHeadTrack": {
+    "message": "Stern zum Verfolgen eines Profils"
   },
   "optHeadFold": {
     "message": "Schaltfläche Einklappen"
@@ -1300,6 +1488,17 @@
   },
   "ruleMine": {
     "message": "Eigene Zuordnung (Einstellungen → Venue prüfen), nicht die Regel der Liste"
+  },
+  "ruleLink": {
+    "message": "Über den Link des Papers zugeordnet"
+  },
+  "ruleCited": {
+    "message": "Vollständiger Name aus Scholars Zitierangabe: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Einer gelisteten Venue zuordnen…"

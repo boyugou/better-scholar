@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "Google Scholar-profilokon: tulajdonos szerzőségi szerepe, valamint cikkenként a venue CCF- és CORE-rangja, egy táblázatban."
+    "message": "CCF- és CORE-rangok a Google Scholar profiljain és találatai között; a profilon a tulajdonos szerzői szerepe is, táblázatban."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ cikk, amelynél két szerző is lehet a profil tulajdonosa",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 cikk, amelynél két szerző is lehet a profil tulajdonosa"
+  },
   "coverAbsentOne": {
     "message": "1 cikk, amelynek szerzői listájában nincs ott a profil tulajdonosának neve"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Beállítások"
   },
+  "trackOn": {
+    "message": "A profil változásainak követése"
+  },
+  "trackOff": {
+    "message": "A profil követésének leállítása"
+  },
+  "trackHint": {
+    "message": "Ezen az eszközön tárolja a hivatkozások számát, és megmutatja, mi változott, ha egy későbbi napon visszatérsz."
+  },
+  "trackStopped": {
+    "message": "A követés leállt, a mentett adatok törölve."
+  },
+  "trackFailed": {
+    "message": "A Chrome nem tudta menteni az adatokat."
+  },
+  "undo": {
+    "message": "Visszavonás"
+  },
+  "changesTitle": {
+    "message": "Változások"
+  },
+  "changesNew": {
+    "message": "Új cikkek"
+  },
+  "changesSince": {
+    "message": "Az összehasonlítás napja: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Nincs változás. Az összehasonlítás napja: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Ma mentve. Térj vissza egy későbbi napon, és látod, mi változott."
+  },
+  "changesPartial": {
+    "message": "Ez a látogatás akkor mentődik, amikor a teljes lista betöltődött."
+  },
+  "periodVisit": {
+    "message": "Legutóbb"
+  },
+  "periodMonth": {
+    "message": "30 nap"
+  },
+  "periodYear": {
+    "message": "1 év"
+  },
+  "chipNew": {
+    "message": "Új"
+  },
   "optHeading": {
     "message": "Beállítások"
+  },
+  "navPapers": {
+    "message": "Cikkek"
+  },
+  "navPanel": {
+    "message": "Panel"
+  },
+  "navPage": {
+    "message": "Scholar-oldal"
+  },
+  "navTools": {
+    "message": "Eszközök és adatok"
   },
   "optPreviewTitle": {
     "message": "Előnézet"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Másolás és exportálás"
+  },
+  "optChangesTitle": {
+    "message": "Változások a követett profilokban"
+  },
+  "optChangesHint": {
+    "message": "A panel címsorában lévő csillaggal követhetsz egy profilt. Ha egy későbbi napon visszatérsz, a panel megmutatja, mi változott."
+  },
+  "optRowChanges": {
+    "message": "Változások minden cikknél"
+  },
+  "optRowChangesHint": {
+    "message": "+3 a hivatkozások száma alatt, és „Új” az új cikkeknél."
   },
   "optCopyHint": {
     "message": "Válaszd ki, mely gombok másolják vagy mentik szövegként a megjelenített cikkeket vagy az összesítést. A panel és az eszköztár felugró ablaka ugyanezeket kínálja; ha egyik sincs bekapcsolva, a másolósor nem látszik."
@@ -466,6 +559,37 @@
   },
   "optDataTitle": {
     "message": "Mentett adatok"
+  },
+  "optTracked": {
+    "message": "Követett profilok"
+  },
+  "optTrackedNone": {
+    "message": "Még nincs. Egy profilt a csillagjával követhetsz."
+  },
+  "optTrackedSeen": {
+    "message": "Legutóbbi látogatás: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Követés leállítása"
+  },
+  "optTrackedHint": {
+    "message": "Ezek az adatok csak ezen az eszközön vannak meg. Exportáld őket fájlba biztonsági mentésként, vagy hogy átvidd őket egy másik számítógépre. A fájl importálása kiegészíti az itteni adatokat, és semmit sem töröl."
+  },
+  "optTrackedImported": {
+    "message": "Importált profilok: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Ebben a fájlban nincsenek követett profilok."
   },
   "optClearCache": {
     "message": "A cikkek mentett részleteinek törlése"
@@ -545,6 +669,9 @@
   },
   "exportCsv": {
     "message": "CSV exportálása"
+  },
+  "copyMore": {
+    "message": "Más formátumok"
   },
   "copyEmpty": {
     "message": "Nincs mit másolni"
@@ -1003,6 +1130,64 @@
   "optChipsHint": {
     "message": "A cikk venue-ja után álló kis címkék: a rangjai, valamint díjak vagy előadások."
   },
+  "optResultsTitle": {
+    "message": "A Scholar más oldalai"
+  },
+  "optResultsHint": {
+    "message": "Ugyanezek a címkék a profilon kívül: keresés, „Idézetek száma”, „Kapcsolódó cikkek”, Scholar Metrics és egy cikk saját oldala."
+  },
+  "optResultsShow": {
+    "message": "Címkék a keresési találatokon"
+  },
+  "optResultsShowHint": {
+    "message": "A szerzőket és a venue-t tartalmazó sor után állnak. A Scholar ott gyakran levágja a venue nevét. Az ilyen találat csak akkor kap rangot, ha a cikk linkje elárulja a venue-t."
+  },
+  "optResultsAsk": {
+    "message": "„Rang keresése” gomb, ahol a név le van vágva"
+  },
+  "optResultsAskHint": {
+    "message": "A teljes nevet a Scholar saját hivatkozásából olvassa ki (amit az „Idézés” mutat): kattintásonként egy kérés a Scholarhoz, kattintás nélkül egy sem."
+  },
+  "optResultsPages": {
+    "message": "Címkék a Scholar Metricsben és egy cikk oldalán"
+  },
+  "optResultsPagesHint": {
+    "message": "Minden folyóirat és konferencia után a Scholar h5-index szerinti rangsoraiban, valamint a folyóirat vagy a konferencia után egy cikk saját oldalán."
+  },
+  "resultsAsk": {
+    "message": "Rang keresése"
+  },
+  "resultsAskTip": {
+    "message": "A Scholar levágta a venue nevét. A teljes nevet a cikk Scholar-hivatkozásából olvassa ki."
+  },
+  "resultsNoVenue": {
+    "message": "A cikk Scholar-hivatkozása nem nevez meg venue-t"
+  },
+  "resultsUnreadable": {
+    "message": "Leállítva: a Scholar hivatkozását nem sikerült beolvasni. Próbáld újra később."
+  },
+  "resultsReading": {
+    "message": "Olvasás… $N1$ / $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Rangok keresése ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Kiolvassa az ezen az oldalon levágott venue-k teljes nevét, másodpercenként körülbelül egyet."
+  },
   "optPanelOrder": {
     "message": "A részek sorrendje"
   },
@@ -1014,6 +1199,9 @@
   },
   "optHeadSettings": {
     "message": "Beállítások gomb"
+  },
+  "optHeadTrack": {
+    "message": "Csillag a profil követéséhez"
   },
   "optHeadFold": {
     "message": "Összecsukás gomb"
@@ -1300,6 +1488,17 @@
   },
   "ruleMine": {
     "message": "Saját hozzárendelés (Beállítások → Venue ellenőrzése), nem a listák szabálya"
+  },
+  "ruleLink": {
+    "message": "A cikk linkje alapján egyeztetve"
+  },
+  "ruleCited": {
+    "message": "Teljes név a Scholar hivatkozásából: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Hozzárendelés listán szereplő venue-hez…"

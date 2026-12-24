@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "У профілях Google Scholar: порядок власника профілю серед співавторів і ранг CCF та CORE видання кожної статті, в одній таблиці."
+    "message": "Ранги CCF та CORE у профілях і результатах пошуку Google Scholar; у профілі — ще й місце власника серед авторів, в одній таблиці."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "Статей, де власником профілю можуть бути два автори: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "Стаття, де власником профілю можуть бути два автори: 1"
+  },
   "coverAbsentOne": {
     "message": "Стаття, де імені власника профілю немає серед авторів: 1"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Налаштування"
   },
+  "trackOn": {
+    "message": "Відстежувати зміни в цьому профілі"
+  },
+  "trackOff": {
+    "message": "Не відстежувати цей профіль"
+  },
+  "trackHint": {
+    "message": "Зберігає кількість цитувань на цьому пристрої та показує, що змінилося, коли ви повернетеся іншого дня."
+  },
+  "trackStopped": {
+    "message": "Профіль більше не відстежується. Його записи видалено."
+  },
+  "trackFailed": {
+    "message": "Chrome не зміг зберегти записи."
+  },
+  "undo": {
+    "message": "Скасувати"
+  },
+  "changesTitle": {
+    "message": "Зміни"
+  },
+  "changesNew": {
+    "message": "Нові статті"
+  },
+  "changesSince": {
+    "message": "Порівняння з датою: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Без змін від дати: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Сьогодні збережено. Поверніться іншого дня, щоб побачити, що змінилося."
+  },
+  "changesPartial": {
+    "message": "Це відвідування збережеться, коли завантажиться весь список."
+  },
+  "periodVisit": {
+    "message": "Минулий візит"
+  },
+  "periodMonth": {
+    "message": "30 днів"
+  },
+  "periodYear": {
+    "message": "1 рік"
+  },
+  "chipNew": {
+    "message": "Нова"
+  },
   "optHeading": {
     "message": "Налаштування"
+  },
+  "navPapers": {
+    "message": "Статті"
+  },
+  "navPanel": {
+    "message": "Панель"
+  },
+  "navPage": {
+    "message": "Сторінка Scholar"
+  },
+  "navTools": {
+    "message": "Інструменти й дані"
   },
   "optPreviewTitle": {
     "message": "Попередній перегляд"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Копіювання та експорт"
+  },
+  "optChangesTitle": {
+    "message": "Зміни у відстежуваних профілях"
+  },
+  "optChangesHint": {
+    "message": "Натисніть зірочку в заголовку панелі, щоб відстежувати профіль. Коли ви повернетеся іншого дня, панель покаже, що змінилося."
+  },
+  "optRowChanges": {
+    "message": "Зміни в кожній статті"
+  },
+  "optRowChangesHint": {
+    "message": "+3 під кількістю цитувань і «Нова» біля нової статті."
   },
   "optCopyHint": {
     "message": "Які кнопки копіюють або зберігають показані статті чи зведення як текст. Панель і спливаюче вікно на панелі інструментів пропонують ті самі кнопки. Якщо жодну не увімкнено, рядка копіювання немає."
@@ -466,6 +559,37 @@
   },
   "optDataTitle": {
     "message": "Збережені дані"
+  },
+  "optTracked": {
+    "message": "Відстежувані профілі"
+  },
+  "optTrackedNone": {
+    "message": "Поки немає. Натисніть зірочку в профілі, щоб відстежувати його."
+  },
+  "optTrackedSeen": {
+    "message": "Минулий візит: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Не відстежувати"
+  },
+  "optTrackedHint": {
+    "message": "Ці записи є лише на цьому пристрої. Експортуйте їх у файл як резервну копію або щоб перенести на інший комп’ютер. Імпорт файлу доповнює наявні записи й нічого не видаляє."
+  },
+  "optTrackedImported": {
+    "message": "Імпортовано профілів: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "У цьому файлі немає відстежуваних профілів."
   },
   "optClearCache": {
     "message": "Очистити збережені дані про статті"
@@ -545,6 +669,9 @@
   },
   "exportCsv": {
     "message": "Експорт CSV"
+  },
+  "copyMore": {
+    "message": "Інші формати"
   },
   "copyEmpty": {
     "message": "Нічого копіювати"
@@ -1003,6 +1130,64 @@
   "optChipsHint": {
     "message": "Невеликі мітки після видання статті: її ранги, а також нагороди чи доповіді."
   },
+  "optResultsTitle": {
+    "message": "Інші сторінки Scholar"
+  },
+  "optResultsHint": {
+    "message": "Ті самі мітки поза профілем: пошук, «Цитовано», «Пов’язані статті», Scholar Metrics і сторінка однієї статті."
+  },
+  "optResultsShow": {
+    "message": "Мітки в результатах пошуку"
+  },
+  "optResultsShowHint": {
+    "message": "Вони стоять після рядка з авторами й виданням. Scholar часто обрізає там назву видання. Такий результат отримує ранг, лише якщо видання видно з посилання на статтю."
+  },
+  "optResultsAsk": {
+    "message": "Кнопка «Знайти ранг» там, де назву обрізано"
+  },
+  "optResultsAskHint": {
+    "message": "Читає повну назву з бібліографічного посилання, яке дає сам Scholar (його показує «Цитувати»): один запит до Scholar на натискання, без натискання — жодного."
+  },
+  "optResultsPages": {
+    "message": "Мітки у Scholar Metrics і на сторінці статті"
+  },
+  "optResultsPagesHint": {
+    "message": "Після кожного журналу й кожної конференції в рейтингах Scholar за індексом h5 та після журналу чи конференції на сторінці однієї статті."
+  },
+  "resultsAsk": {
+    "message": "Знайти ранг"
+  },
+  "resultsAskTip": {
+    "message": "Scholar обрізав назву видання. Читає повну назву з бібліографічного посилання Scholar на цю статтю."
+  },
+  "resultsNoVenue": {
+    "message": "У бібліографічному посиланні Scholar на цю статтю видання не вказано"
+  },
+  "resultsUnreadable": {
+    "message": "Зупинено: не вдалося прочитати бібліографічне посилання Scholar. Спробуйте пізніше."
+  },
+  "resultsReading": {
+    "message": "Читання… $N1$ з $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Знайти ранги ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Читає повні назви видань, обрізані на цій сторінці, приблизно по одній на секунду."
+  },
   "optPanelOrder": {
     "message": "Порядок розділів"
   },
@@ -1014,6 +1199,9 @@
   },
   "optHeadSettings": {
     "message": "Кнопка налаштувань"
+  },
+  "optHeadTrack": {
+    "message": "Зірочка для відстеження профілю"
   },
   "optHeadFold": {
     "message": "Кнопка згортання"
@@ -1300,6 +1488,17 @@
   },
   "ruleMine": {
     "message": "Ваше власне зіставлення (налаштування → Перевірити видання), а не правило списку"
+  },
+  "ruleLink": {
+    "message": "Знайдено за посиланням на статтю"
+  },
+  "ruleCited": {
+    "message": "Повна назва з посилання Scholar: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Прив’язати до видання зі списку…"

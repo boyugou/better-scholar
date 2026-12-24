@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "Di profil Google Scholar: peran penulis pemilik serta peringkat CCF dan CORE dari venue tiap makalah, dihitung dalam satu tabel."
+    "message": "Peringkat CCF dan CORE di profil dan hasil penelusuran Google Scholar; di profil juga peran penulis pemilik, dalam satu tabel."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ makalah dengan dua penulis yang mungkin pemilik profil",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 makalah dengan dua penulis yang mungkin pemilik profil"
+  },
   "coverAbsentOne": {
     "message": "1 makalah yang daftar penulisnya tidak memuat nama pemilik profil"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Pengaturan"
   },
+  "trackOn": {
+    "message": "Pantau perubahan profil ini"
+  },
+  "trackOff": {
+    "message": "Berhenti memantau profil ini"
+  },
+  "trackHint": {
+    "message": "Menyimpan jumlah sitasi di perangkat ini dan menunjukkan apa yang berubah saat Anda berkunjung lagi di hari lain."
+  },
+  "trackStopped": {
+    "message": "Tidak lagi dipantau. Catatannya sudah dihapus."
+  },
+  "trackFailed": {
+    "message": "Chrome tidak dapat menyimpan catatan."
+  },
+  "undo": {
+    "message": "Urungkan"
+  },
+  "changesTitle": {
+    "message": "Perubahan"
+  },
+  "changesNew": {
+    "message": "Makalah baru"
+  },
+  "changesSince": {
+    "message": "Dibandingkan dengan $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Tidak ada perubahan sejak $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Tersimpan hari ini. Kunjungi lagi di hari lain untuk melihat apa yang berubah."
+  },
+  "changesPartial": {
+    "message": "Kunjungan ini disimpan setelah seluruh daftar dimuat."
+  },
+  "periodVisit": {
+    "message": "Kunjungan terakhir"
+  },
+  "periodMonth": {
+    "message": "30 hari"
+  },
+  "periodYear": {
+    "message": "1 tahun"
+  },
+  "chipNew": {
+    "message": "Baru"
+  },
   "optHeading": {
     "message": "Pengaturan"
+  },
+  "navPapers": {
+    "message": "Makalah"
+  },
+  "navPanel": {
+    "message": "Panel"
+  },
+  "navPage": {
+    "message": "Halaman Scholar"
+  },
+  "navTools": {
+    "message": "Alat dan data"
   },
   "optPreviewTitle": {
     "message": "Pratinjau"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Salin & ekspor"
+  },
+  "optChangesTitle": {
+    "message": "Perubahan pada profil yang dipantau"
+  },
+  "optChangesHint": {
+    "message": "Tekan bintang di bilah judul panel untuk memantau profil. Saat Anda berkunjung lagi di hari lain, panel menunjukkan apa yang berubah."
+  },
+  "optRowChanges": {
+    "message": "Perubahan di setiap makalah"
+  },
+  "optRowChangesHint": {
+    "message": "+3 di bawah jumlah sitasi, dan “Baru” pada makalah baru."
   },
   "optCopyHint": {
     "message": "Pilih tombol mana yang menyalin atau menyimpan makalah yang ditampilkan, atau ringkasan, sebagai teks. Panel dan popup bilah alat menawarkan tombol yang sama; jika tidak ada yang aktif, tidak ada baris salin."
@@ -466,6 +559,37 @@
   },
   "optDataTitle": {
     "message": "Data tersimpan"
+  },
+  "optTracked": {
+    "message": "Profil yang dipantau"
+  },
+  "optTrackedNone": {
+    "message": "Belum ada. Tekan bintang di suatu profil untuk memantaunya."
+  },
+  "optTrackedSeen": {
+    "message": "Kunjungan terakhir: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Berhenti memantau"
+  },
+  "optTrackedHint": {
+    "message": "Catatan ini hanya ada di perangkat ini. Ekspor ke berkas sebagai cadangan atau untuk memindahkannya ke komputer lain. Mengimpor berkas menambah catatan di sini dan tidak menghapus apa pun."
+  },
+  "optTrackedImported": {
+    "message": "Profil yang diimpor: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Berkas ini tidak berisi profil yang dipantau."
   },
   "optClearCache": {
     "message": "Hapus detail makalah tersimpan"
@@ -545,6 +669,9 @@
   },
   "exportCsv": {
     "message": "Ekspor CSV"
+  },
+  "copyMore": {
+    "message": "Format lain"
   },
   "copyEmpty": {
     "message": "Tidak ada yang disalin"
@@ -1003,6 +1130,64 @@
   "optChipsHint": {
     "message": "Label kecil setelah venue makalah: peringkatnya, serta penghargaan atau presentasi."
   },
+  "optResultsTitle": {
+    "message": "Halaman Scholar lainnya"
+  },
+  "optResultsHint": {
+    "message": "Label yang sama di luar profil: penelusuran, “Dirujuk”, “Artikel terkait”, Scholar Metrics, dan halaman satu artikel."
+  },
+  "optResultsShow": {
+    "message": "Label pada hasil penelusuran"
+  },
+  "optResultsShowHint": {
+    "message": "Label muncul setelah baris penulis dan venue. Scholar sering memotong nama venue di sana. Hasil seperti itu hanya mendapat peringkat jika tautan makalah menunjukkan venue-nya."
+  },
+  "optResultsAsk": {
+    "message": "Tombol “Cari peringkat” saat nama terpotong"
+  },
+  "optResultsAskHint": {
+    "message": "Membaca nama lengkap dari kutipan makalah milik Scholar sendiri (yang ditampilkan “Kutip”): satu permintaan ke Scholar per klik, tidak ada tanpa klik."
+  },
+  "optResultsPages": {
+    "message": "Label di Scholar Metrics dan di halaman artikel"
+  },
+  "optResultsPagesHint": {
+    "message": "Setelah setiap jurnal dan konferensi dalam peringkat Scholar menurut indeks h5, dan setelah jurnal atau konferensi di halaman satu artikel."
+  },
+  "resultsAsk": {
+    "message": "Cari peringkat"
+  },
+  "resultsAskTip": {
+    "message": "Scholar memotong nama venue. Tombol ini membaca nama lengkap dari kutipan Scholar untuk makalah ini."
+  },
+  "resultsNoVenue": {
+    "message": "Kutipan Scholar untuk makalah ini tidak menyebut venue"
+  },
+  "resultsUnreadable": {
+    "message": "Dihentikan: kutipan Scholar tidak dapat dibaca. Coba lagi nanti."
+  },
+  "resultsReading": {
+    "message": "Membaca… $N1$ dari $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Cari peringkat ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Membaca nama lengkap venue yang terpotong di halaman ini, sekitar satu per detik."
+  },
   "optPanelOrder": {
     "message": "Urutan bagian"
   },
@@ -1014,6 +1199,9 @@
   },
   "optHeadSettings": {
     "message": "Tombol Pengaturan"
+  },
+  "optHeadTrack": {
+    "message": "Bintang untuk memantau profil"
   },
   "optHeadFold": {
     "message": "Tombol Ciutkan"
@@ -1300,6 +1488,17 @@
   },
   "ruleMine": {
     "message": "Pemetaan sendiri (Pengaturan → Periksa venue), bukan aturan daftar"
+  },
+  "ruleLink": {
+    "message": "Cocok menurut tautan makalah"
+  },
+  "ruleCited": {
+    "message": "Nama lengkap dari kutipan Scholar: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Tetapkan ke venue dalam daftar…"

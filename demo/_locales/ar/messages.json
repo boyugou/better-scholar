@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "في ملفات Google Scholar: دور صاحب الملف في التأليف وتصنيف CCF وCORE لمنصة نشر كل بحث، في جدول واحد."
+    "message": "تصنيفات CCF وCORE لمنصات النشر في ملفات Google Scholar ونتائج البحث، ودور صاحب الملف في التأليف، في جدول واحد."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "الأوراق التي قد يكون اثنان من مؤلفيها صاحب الملف الشخصي: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "الورقة التي قد يكون اثنان من مؤلفيها صاحب الملف الشخصي: 1"
+  },
   "coverAbsentOne": {
     "message": "الورقة التي لا يظهر فيها اسم صاحب الملف الشخصي في قائمة المؤلفين: 1"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "الإعدادات"
   },
+  "trackOn": {
+    "message": "تتبّع تغيّرات هذا الملف الشخصي"
+  },
+  "trackOff": {
+    "message": "إيقاف تتبّع هذا الملف الشخصي"
+  },
+  "trackHint": {
+    "message": "يحفظ أعداد الاستشهادات على هذا الجهاز، ويعرض ما تغيّر عندما تعود في يوم آخر."
+  },
+  "trackStopped": {
+    "message": "توقّف التتبّع وحُذف السجل."
+  },
+  "trackFailed": {
+    "message": "تعذّر على Chrome حفظ السجل."
+  },
+  "undo": {
+    "message": "تراجع"
+  },
+  "changesTitle": {
+    "message": "التغيّرات"
+  },
+  "changesNew": {
+    "message": "أوراق جديدة"
+  },
+  "changesSince": {
+    "message": "مقارنةً بتاريخ $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "لا تغيّر منذ $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "حُفظ اليوم. عُد في يوم آخر لترى ما تغيّر."
+  },
+  "changesPartial": {
+    "message": "تُحفظ هذه الزيارة بعد تحميل القائمة كاملة."
+  },
+  "periodVisit": {
+    "message": "آخر زيارة"
+  },
+  "periodMonth": {
+    "message": "30 يومًا"
+  },
+  "periodYear": {
+    "message": "سنة"
+  },
+  "chipNew": {
+    "message": "جديدة"
+  },
   "optHeading": {
     "message": "الإعدادات"
+  },
+  "navPapers": {
+    "message": "الأوراق"
+  },
+  "navPanel": {
+    "message": "اللوحة"
+  },
+  "navPage": {
+    "message": "صفحة Scholar"
+  },
+  "navTools": {
+    "message": "الأدوات والبيانات"
   },
   "optPreviewTitle": {
     "message": "معاينة"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "النسخ والتصدير"
+  },
+  "optChangesTitle": {
+    "message": "تغيّرات الملفات المتتبَّعة"
+  },
+  "optChangesHint": {
+    "message": "اضغط النجمة في شريط عنوان اللوحة لتتبّع ملف شخصي. عندما تعود في يوم آخر، تعرض اللوحة ما تغيّر."
+  },
+  "optRowChanges": {
+    "message": "التغيّرات في كل ورقة"
+  },
+  "optRowChangesHint": {
+    "message": "‎+3 تحت عدد الاستشهادات، و«جديدة» على الورقة الجديدة."
   },
   "optCopyHint": {
     "message": "الأزرار التي تنسخ الأوراق المعروضة أو الملخص كنص، أو تحفظها. تعرض اللوحة ونافذة شريط الأدوات المنبثقة الأزرار نفسها، وإذا لم يكن أي منها مفعّلًا فلا يظهر صف النسخ."
@@ -466,6 +559,37 @@
   },
   "optDataTitle": {
     "message": "البيانات المحفوظة"
+  },
+  "optTracked": {
+    "message": "الملفات المتتبَّعة"
+  },
+  "optTrackedNone": {
+    "message": "لا شيء بعد. اضغط النجمة في ملف شخصي لتتبّعه."
+  },
+  "optTrackedSeen": {
+    "message": "آخر زيارة: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "إيقاف التتبّع"
+  },
+  "optTrackedHint": {
+    "message": "هذه السجلات موجودة على هذا الجهاز فقط. صدِّرها إلى ملف للاحتفاظ بنسخة احتياطية أو لنقلها إلى حاسوب آخر. استيراد ملف يضيف إلى السجلات هنا ولا يحذف شيئًا."
+  },
+  "optTrackedImported": {
+    "message": "الملفات الشخصية المستوردة: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "لا يحتوي هذا الملف على ملفات شخصية متتبَّعة."
   },
   "optClearCache": {
     "message": "مسح تفاصيل الأوراق المحفوظة"
@@ -545,6 +669,9 @@
   },
   "exportCsv": {
     "message": "تصدير CSV"
+  },
+  "copyMore": {
+    "message": "صيغ أخرى"
   },
   "copyEmpty": {
     "message": "لا شيء للنسخ"
@@ -1003,6 +1130,64 @@
   "optChipsHint": {
     "message": "الشارات الصغيرة بعد منصة نشر الورقة: تصنيفاتها، وكذلك الجوائز أو العروض."
   },
+  "optResultsTitle": {
+    "message": "صفحات Scholar الأخرى"
+  },
+  "optResultsHint": {
+    "message": "الشارات نفسها خارج الملف الشخصي: البحث و«تم اقتباسها في» و«مقالات ذات صلة» وScholar Metrics وصفحة البحث الواحد."
+  },
+  "optResultsShow": {
+    "message": "الشارات في نتائج البحث"
+  },
+  "optResultsShowHint": {
+    "message": "تأتي بعد السطر الذي فيه المؤلفون ومنصة النشر. كثيرًا ما يقصّ Scholar اسم المنصة هناك، ولا تحصل نتيجة كهذه على تصنيف إلا إذا دلّ رابط الورقة على المنصة."
+  },
+  "optResultsAsk": {
+    "message": "زر «ابحث عن التصنيف» حيث يكون الاسم مقصوصًا"
+  },
+  "optResultsAskHint": {
+    "message": "يقرأ الاسم الكامل من صيغة الاقتباس التي يعطيها Scholar نفسه للورقة (ما يعرضه «اقتباس»): طلب واحد إلى Scholar عند كل ضغطة، ولا طلب من دونها."
+  },
+  "optResultsPages": {
+    "message": "الشارات في Scholar Metrics وصفحة البحث الواحد"
+  },
+  "optResultsPagesHint": {
+    "message": "بعد كل جهة نشر في تصنيفات Scholar حسب مؤشر h5، وبعد اسم المجلة أو المؤتمر في صفحة البحث الواحد."
+  },
+  "resultsAsk": {
+    "message": "ابحث عن التصنيف"
+  },
+  "resultsAskTip": {
+    "message": "قصّ Scholar اسم منصة النشر. يقرأ هذا الزر الاسم الكامل من صيغة الاقتباس في Scholar."
+  },
+  "resultsNoVenue": {
+    "message": "لا تذكر صيغة الاقتباس في Scholar لهذه الورقة أي منصة نشر"
+  },
+  "resultsUnreadable": {
+    "message": "توقّف: تعذّرت قراءة صيغة الاقتباس في Scholar. أعد المحاولة لاحقًا."
+  },
+  "resultsReading": {
+    "message": "جارٍ القراءة… $N1$ من $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "ابحث عن التصنيفات ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "يقرأ الأسماء الكاملة للمنصات المقصوصة في هذه الصفحة، نحو اسم واحد في الثانية."
+  },
   "optPanelOrder": {
     "message": "ترتيب الأجزاء"
   },
@@ -1014,6 +1199,9 @@
   },
   "optHeadSettings": {
     "message": "زر الإعدادات"
+  },
+  "optHeadTrack": {
+    "message": "نجمة لتتبّع ملف شخصي"
   },
   "optHeadFold": {
     "message": "زر الطيّ"
@@ -1300,6 +1488,17 @@
   },
   "ruleMine": {
     "message": "ربطك الخاص (الإعدادات ← تحقّق من منصة النشر)، لا قاعدة القائمة"
+  },
+  "ruleLink": {
+    "message": "طابق برابط الورقة"
+  },
+  "ruleCited": {
+    "message": "الاسم الكامل من صيغة الاقتباس في Scholar: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "ربطه بمنصة مدرجة…"

@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "บนโปรไฟล์ Google Scholar: บทบาทผู้เขียนของเจ้าของโปรไฟล์ และอันดับ CCF และ CORE ของ venue ในแต่ละงานวิจัย นับในตารางเดียว"
+    "message": "อันดับ CCF และ CORE ของ venue บนโปรไฟล์และผลการค้นหาของ Google Scholar และบทบาทผู้เขียนของเจ้าของโปรไฟล์ ในตารางเดียว"
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ เรื่องที่มีผู้เขียนสองคนซึ่งอาจเป็นเจ้าของโปรไฟล์",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 เรื่องที่มีผู้เขียนสองคนซึ่งอาจเป็นเจ้าของโปรไฟล์"
+  },
   "coverAbsentOne": {
     "message": "1 เรื่องที่ไม่มีชื่อเจ้าของโปรไฟล์ในรายชื่อผู้เขียน"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "การตั้งค่า"
   },
+  "trackOn": {
+    "message": "ติดตามการเปลี่ยนแปลงของโปรไฟล์นี้"
+  },
+  "trackOff": {
+    "message": "เลิกติดตามโปรไฟล์นี้"
+  },
+  "trackHint": {
+    "message": "เก็บจำนวนการอ้างอิงไว้ในอุปกรณ์นี้ และแสดงสิ่งที่เปลี่ยนไปเมื่อคุณกลับมาในวันอื่น"
+  },
+  "trackStopped": {
+    "message": "เลิกติดตามแล้ว และลบบันทึกแล้ว"
+  },
+  "trackFailed": {
+    "message": "Chrome บันทึกข้อมูลไม่ได้"
+  },
+  "undo": {
+    "message": "เลิกทำ"
+  },
+  "changesTitle": {
+    "message": "การเปลี่ยนแปลง"
+  },
+  "changesNew": {
+    "message": "งานวิจัยใหม่"
+  },
+  "changesSince": {
+    "message": "เทียบกับ $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "ไม่มีการเปลี่ยนแปลงตั้งแต่ $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "บันทึกของวันนี้แล้ว กลับมาในวันอื่นเพื่อดูสิ่งที่เปลี่ยนไป"
+  },
+  "changesPartial": {
+    "message": "การเข้าชมครั้งนี้จะบันทึกเมื่อโหลดรายการครบแล้ว"
+  },
+  "periodVisit": {
+    "message": "ครั้งก่อน"
+  },
+  "periodMonth": {
+    "message": "30 วัน"
+  },
+  "periodYear": {
+    "message": "1 ปี"
+  },
+  "chipNew": {
+    "message": "ใหม่"
+  },
   "optHeading": {
     "message": "การตั้งค่า"
+  },
+  "navPapers": {
+    "message": "งานวิจัย"
+  },
+  "navPanel": {
+    "message": "แผง"
+  },
+  "navPage": {
+    "message": "หน้า Scholar"
+  },
+  "navTools": {
+    "message": "เครื่องมือและข้อมูล"
   },
   "optPreviewTitle": {
     "message": "ตัวอย่าง"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "คัดลอกและส่งออก"
+  },
+  "optChangesTitle": {
+    "message": "การเปลี่ยนแปลงของโปรไฟล์ที่ติดตาม"
+  },
+  "optChangesHint": {
+    "message": "กดดาวบนแถบชื่อของแผงเพื่อติดตามโปรไฟล์ เมื่อคุณกลับมาในวันอื่น แผงจะแสดงสิ่งที่เปลี่ยนไป"
+  },
+  "optRowChanges": {
+    "message": "การเปลี่ยนแปลงของแต่ละงานวิจัย"
+  },
+  "optRowChangesHint": {
+    "message": "+3 ใต้จำนวนการอ้างอิง และ “ใหม่” ที่งานวิจัยใหม่"
   },
   "optCopyHint": {
     "message": "ปุ่มใดบ้างที่คัดลอกหรือบันทึกงานวิจัยที่แสดงอยู่ หรือสรุป เป็นข้อความ แผงและป๊อปอัปบนแถบเครื่องมือมีปุ่มชุดเดียวกัน หากไม่เปิดปุ่มใดเลย ก็จะไม่มีแถวคัดลอก"
@@ -466,6 +559,37 @@
   },
   "optDataTitle": {
     "message": "ข้อมูลที่บันทึกไว้"
+  },
+  "optTracked": {
+    "message": "โปรไฟล์ที่ติดตาม"
+  },
+  "optTrackedNone": {
+    "message": "ยังไม่มี กดดาวบนโปรไฟล์เพื่อติดตาม"
+  },
+  "optTrackedSeen": {
+    "message": "ครั้งก่อน: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "เลิกติดตาม"
+  },
+  "optTrackedHint": {
+    "message": "บันทึกเหล่านี้อยู่ในอุปกรณ์นี้เท่านั้น ส่งออกเป็นไฟล์เพื่อสำรองข้อมูลหรือย้ายไปยังคอมพิวเตอร์เครื่องอื่น การนำเข้าไฟล์จะเพิ่มข้อมูลลงในบันทึกที่นี่และไม่ลบสิ่งใด"
+  },
+  "optTrackedImported": {
+    "message": "โปรไฟล์ที่นำเข้า: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "ไฟล์นี้ไม่มีโปรไฟล์ที่ติดตาม"
   },
   "optClearCache": {
     "message": "ล้างรายละเอียดงานวิจัยที่บันทึกไว้"
@@ -545,6 +669,9 @@
   },
   "exportCsv": {
     "message": "ส่งออก CSV"
+  },
+  "copyMore": {
+    "message": "รูปแบบอื่น"
   },
   "copyEmpty": {
     "message": "ไม่มีอะไรให้คัดลอก"
@@ -1003,6 +1130,64 @@
   "optChipsHint": {
     "message": "ป้ายเล็ก ๆ ที่อยู่หลัง venue ของงานวิจัย: อันดับ และรางวัลหรือการนำเสนอ"
   },
+  "optResultsTitle": {
+    "message": "หน้าอื่นของ Scholar"
+  },
+  "optResultsHint": {
+    "message": "ป้ายเดียวกันนอกหน้าโปรไฟล์: การค้นหา “อ้างโดย” “บทความที่เกี่ยวข้อง” Scholar Metrics และหน้าของบทความหนึ่ง"
+  },
+  "optResultsShow": {
+    "message": "ป้ายกำกับบนผลการค้นหา"
+  },
+  "optResultsShowHint": {
+    "message": "ป้ายอยู่หลังบรรทัดที่มี venue และผู้แต่ง ซึ่ง Scholar มักตัดชื่อ venue ให้สั้นลง ผลลัพธ์แบบนี้จะมีอันดับก็ต่อเมื่อลิงก์ของงานวิจัยบอก venue ได้"
+  },
+  "optResultsAsk": {
+    "message": "ปุ่ม “ค้นหาอันดับ” เมื่อชื่อถูกตัด"
+  },
+  "optResultsAskHint": {
+    "message": "อ่านชื่อเต็มจากข้อมูลอ้างอิงของ Scholar เอง (สิ่งที่ “อ้างอิง” แสดง): หนึ่งคำขอไปยัง Scholar ต่อการกดหนึ่งครั้ง ถ้าไม่กดก็ไม่มีคำขอ"
+  },
+  "optResultsPages": {
+    "message": "ป้ายกำกับใน Scholar Metrics และบนหน้าของบทความ"
+  },
+  "optResultsPagesHint": {
+    "message": "ต่อท้ายวารสารและการประชุมแต่ละรายการในอันดับของ Scholar ตามดัชนี h5 และต่อท้ายวารสารหรือการประชุมบนหน้าของบทความหนึ่ง"
+  },
+  "resultsAsk": {
+    "message": "ค้นหาอันดับ"
+  },
+  "resultsAskTip": {
+    "message": "Scholar ตัดชื่อ venue ปุ่มนี้อ่านชื่อเต็มจากข้อมูลอ้างอิงของ Scholar สำหรับงานวิจัยนี้"
+  },
+  "resultsNoVenue": {
+    "message": "ข้อมูลอ้างอิงของ Scholar สำหรับงานวิจัยนี้ไม่ได้ระบุ venue"
+  },
+  "resultsUnreadable": {
+    "message": "หยุดแล้ว: ไม่สามารถอ่านข้อมูลอ้างอิงของ Scholar ได้ โปรดลองอีกครั้งภายหลัง"
+  },
+  "resultsReading": {
+    "message": "กำลังอ่าน… $N1$ จาก $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "ค้นหาอันดับ ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "อ่านชื่อเต็มของ venue ที่ถูกตัดในหน้านี้ ประมาณหนึ่งชื่อต่อวินาที"
+  },
   "optPanelOrder": {
     "message": "ลำดับของแต่ละส่วน"
   },
@@ -1014,6 +1199,9 @@
   },
   "optHeadSettings": {
     "message": "ปุ่มการตั้งค่า"
+  },
+  "optHeadTrack": {
+    "message": "ดาวสำหรับติดตามโปรไฟล์"
   },
   "optHeadFold": {
     "message": "ปุ่มย่อ"
@@ -1300,6 +1488,17 @@
   },
   "ruleMine": {
     "message": "การจับคู่ของคุณเอง (การตั้งค่า → ตรวจสอบ venue) ไม่ใช่กฎของรายชื่อ"
+  },
+  "ruleLink": {
+    "message": "จับคู่จากลิงก์ของงานวิจัย"
+  },
+  "ruleCited": {
+    "message": "ชื่อเต็มจากข้อมูลอ้างอิงของ Scholar: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "เชื่อมกับ venue ในรายชื่อ…"

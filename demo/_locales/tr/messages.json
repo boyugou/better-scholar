@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "Google Scholar profillerinde: profil sahibinin yazar rolü, her makalenin yayın yerinin CCF ve CORE sıralaması, tek tabloda sayılır."
+    "message": "Google Scholar profillerinde ve arama sonuçlarında CCF ve CORE sıralamaları; profilde sahibinin yazar rolü de tek tabloda."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "İki yazarın profil sahibi olabileceği $N1$ makale",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "İki yazarın profil sahibi olabileceği 1 makale"
+  },
   "coverAbsentOne": {
     "message": "Profil sahibinin adının yazar listesinde olmadığı 1 makale"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Ayarlar"
   },
+  "trackOn": {
+    "message": "Bu profildeki değişiklikleri izle"
+  },
+  "trackOff": {
+    "message": "Bu profili izlemeyi bırak"
+  },
+  "trackHint": {
+    "message": "Atıf sayılarını bu cihazda saklar ve başka bir gün yeniden geldiğinizde nelerin değiştiğini gösterir."
+  },
+  "trackStopped": {
+    "message": "Artık izlenmiyor. Kaydı silindi."
+  },
+  "trackFailed": {
+    "message": "Chrome kaydı saklayamadı."
+  },
+  "undo": {
+    "message": "Geri al"
+  },
+  "changesTitle": {
+    "message": "Değişiklikler"
+  },
+  "changesNew": {
+    "message": "Yeni makaleler"
+  },
+  "changesSince": {
+    "message": "Karşılaştırılan gün: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Değişiklik yok. Karşılaştırılan gün: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Bugün kaydedildi. Nelerin değiştiğini görmek için başka bir gün yeniden gelin."
+  },
+  "changesPartial": {
+    "message": "Bu ziyaret, listenin tamamı yüklendiğinde kaydedilir."
+  },
+  "periodVisit": {
+    "message": "Son ziyaret"
+  },
+  "periodMonth": {
+    "message": "30 gün"
+  },
+  "periodYear": {
+    "message": "1 yıl"
+  },
+  "chipNew": {
+    "message": "Yeni"
+  },
   "optHeading": {
     "message": "Ayarlar"
+  },
+  "navPapers": {
+    "message": "Makaleler"
+  },
+  "navPanel": {
+    "message": "Panel"
+  },
+  "navPage": {
+    "message": "Scholar sayfası"
+  },
+  "navTools": {
+    "message": "Araçlar ve veriler"
   },
   "optPreviewTitle": {
     "message": "Önizleme"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Kopyala ve dışa aktar"
+  },
+  "optChangesTitle": {
+    "message": "İzlenen profillerdeki değişiklikler"
+  },
+  "optChangesHint": {
+    "message": "Bir profili izlemek için panelin başlık çubuğundaki yıldıza basın. Başka bir gün yeniden geldiğinizde panel nelerin değiştiğini gösterir."
+  },
+  "optRowChanges": {
+    "message": "Her makaledeki değişiklikler"
+  },
+  "optRowChangesHint": {
+    "message": "Atıf sayısının altında +3, yeni makalede “Yeni”."
   },
   "optCopyHint": {
     "message": "Gösterilen makaleleri ya da özeti metin olarak kopyalayan veya kaydeden düğmeler. Panel ve araç çubuğu açılır penceresi aynı düğmeleri sunar; hiçbiri açık değilse kopyalama satırı yoktur."
@@ -466,6 +559,37 @@
   },
   "optDataTitle": {
     "message": "Kayıtlı veriler"
+  },
+  "optTracked": {
+    "message": "İzlenen profiller"
+  },
+  "optTrackedNone": {
+    "message": "Henüz yok. Bir profili izlemek için profildeki yıldıza basın."
+  },
+  "optTrackedSeen": {
+    "message": "Son ziyaret: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "İzlemeyi bırak"
+  },
+  "optTrackedHint": {
+    "message": "Bu kayıtlar yalnızca bu cihazdadır. Yedeklemek veya başka bir bilgisayara taşımak için dosyaya aktarın. Dosya içe aktarıldığında buradaki kayıtlara ekleme yapılır, hiçbir şey silinmez."
+  },
+  "optTrackedImported": {
+    "message": "İçe aktarılan profiller: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Bu dosyada izlenen profil yok."
   },
   "optClearCache": {
     "message": "Kayıtlı makale ayrıntılarını temizle"
@@ -545,6 +669,9 @@
   },
   "exportCsv": {
     "message": "CSV dışa aktar"
+  },
+  "copyMore": {
+    "message": "Diğer biçimler"
   },
   "copyEmpty": {
     "message": "Kopyalanacak şey yok"
@@ -1003,6 +1130,64 @@
   "optChipsHint": {
     "message": "Makalenin yayın yerinden sonra gelen küçük etiketler: sıralaması, ödüller veya sunumlar."
   },
+  "optResultsTitle": {
+    "message": "Scholar'ın diğer sayfaları"
+  },
+  "optResultsHint": {
+    "message": "Aynı etiketler profil dışında: arama, “Alıntılanma sayısı”, “İlgili makaleler”, Scholar Metrics ve bir makalenin kendi sayfası."
+  },
+  "optResultsShow": {
+    "message": "Arama sonuçlarında etiketler"
+  },
+  "optResultsShowHint": {
+    "message": "Yazarların ve yayın yerinin bulunduğu satırdan sonra gelir. Scholar burada yayın yerinin adını sık sık keser. Böyle bir sonuç, yalnızca makalenin bağlantısı yayın yerini gösteriyorsa sıralama alır."
+  },
+  "optResultsAsk": {
+    "message": "Adın kesildiği yerde “Sıralamayı bul” düğmesi"
+  },
+  "optResultsAskHint": {
+    "message": "Tam adı Scholar'ın kendi alıntı bilgisinden okur (“Alıntı yap”ın gösterdiği): her basışta Scholar'a bir istek, basılmadan hiç istek yok."
+  },
+  "optResultsPages": {
+    "message": "Scholar Metrics'te ve makale sayfasında etiketler"
+  },
+  "optResultsPagesHint": {
+    "message": "Scholar'ın h5 endeksi sıralamalarında her dergi ve konferansın ardından, bir makalenin kendi sayfasında da dergi veya konferansın ardından."
+  },
+  "resultsAsk": {
+    "message": "Sıralamayı bul"
+  },
+  "resultsAskTip": {
+    "message": "Scholar yayın yerinin adını kesti. Tam adı makalenin Scholar alıntı bilgisinden okur."
+  },
+  "resultsNoVenue": {
+    "message": "Bu makalenin Scholar alıntı bilgisinde yayın yeri yok"
+  },
+  "resultsUnreadable": {
+    "message": "Durduruldu: Scholar'ın alıntı bilgisi okunamadı. Daha sonra tekrar deneyin."
+  },
+  "resultsReading": {
+    "message": "Okunuyor… $N1$ / $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Sıralamaları bul ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Bu sayfada kesilen yayın yerlerinin tam adlarını saniyede yaklaşık bir tane olmak üzere okur."
+  },
   "optPanelOrder": {
     "message": "Bölümlerin sırası"
   },
@@ -1014,6 +1199,9 @@
   },
   "optHeadSettings": {
     "message": "Ayarlar düğmesi"
+  },
+  "optHeadTrack": {
+    "message": "Profil izleme yıldızı"
   },
   "optHeadFold": {
     "message": "Daraltma düğmesi"
@@ -1300,6 +1488,17 @@
   },
   "ruleMine": {
     "message": "Kendi eşlemen (ayarlar → Yayın yerini kontrol et), listenin kuralı değil"
+  },
+  "ruleLink": {
+    "message": "Makalenin bağlantısına göre eşleşti"
+  },
+  "ruleCited": {
+    "message": "Scholar'ın alıntı bilgisindeki tam ad: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Listedeki bir yayın yerine ata…"

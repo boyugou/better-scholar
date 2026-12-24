@@ -117,6 +117,14 @@
     return t(key, subs);
   }
 
+  // A number and a day in the language of the interface, in Latin digits as Scholar writes them. A day is a whole number (lib/history.js), formatted as that calendar
+  // day wherever the person is.
+  const number = (n) => { try { return n.toLocaleString(langTag() + "-u-nu-latn"); } catch (e) { return n.toLocaleString("en-US"); } };
+  function dayText(day) {
+    const date = B.history.dateOf(day);
+    try { return new Intl.DateTimeFormat(langTag() + "-u-nu-latn-ca-gregory", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(date); } catch (e) { return date.toISOString().slice(0, 10); }
+  }
+
   // A picture on the clipboard, with its text beside it (a text field takes the text); false when the browser refuses it
   async function copyImage(blob, text) {
     try {
@@ -184,5 +192,5 @@
   // the words on the copy buttons (panel, toolbar popup, settings page): one per format of lib/prefs.js COPY_BUTTONS
   const COPY_LABEL = { summary: "copySummary", table: "copyTable", image: "copyImage", papers: "copyPapers", apa: "copyApa", ieee: "copyIeee", acm: "copyAcm", gbt: "copyGbt", bibtex: "copyBibtex", markdown: "copyMarkdown", json: "copyJson", csv: "exportCsv" };
 
-  B.dom = { h, t, tn, tDefault, ownName, setLabels, searchProblem, COPY_LABEL, applyColors, applyRowStyle, applyChips, useLanguage, dir, langTag, colon, comma, quote, copyText, copyImage, downloadFile, sleep, orphaned, frame, issueUrl, REPO };
+  B.dom = { h, t, tn, tDefault, number, dayText, ownName, setLabels, searchProblem, COPY_LABEL, applyColors, applyRowStyle, applyChips, useLanguage, dir, langTag, colon, comma, quote, copyText, copyImage, downloadFile, sleep, orphaned, frame, issueUrl, REPO };
 })();

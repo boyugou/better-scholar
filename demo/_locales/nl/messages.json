@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "Op profielen van Google Scholar: auteursrol van de profieleigenaar en CCF- en CORE-rang van de venue per paper, geteld in één tabel."
+    "message": "CCF- en CORE-rangen op profielen en in zoekresultaten van Google Scholar; op een profiel ook de auteursrol, in één tabel."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ papers waarin twee auteurs de profieleigenaar kunnen zijn",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 paper waarin twee auteurs de profieleigenaar kunnen zijn"
+  },
   "coverAbsentOne": {
     "message": "1 paper waarin de naam van de profieleigenaar niet in de auteurslijst staat"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Instellingen"
   },
+  "trackOn": {
+    "message": "Wijzigingen in dit profiel volgen"
+  },
+  "trackOff": {
+    "message": "Dit profiel niet meer volgen"
+  },
+  "trackHint": {
+    "message": "Bewaart de aantallen citaties op dit apparaat en toont wat er is veranderd als je op een latere dag terugkomt."
+  },
+  "trackStopped": {
+    "message": "Wordt niet meer gevolgd. De gegevens zijn verwijderd."
+  },
+  "trackFailed": {
+    "message": "Chrome kon de gegevens niet opslaan."
+  },
+  "undo": {
+    "message": "Ongedaan maken"
+  },
+  "changesTitle": {
+    "message": "Wijzigingen"
+  },
+  "changesNew": {
+    "message": "Nieuwe papers"
+  },
+  "changesSince": {
+    "message": "Vergeleken met $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Geen wijzigingen sinds $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Vandaag opgeslagen. Kom op een latere dag terug om te zien wat er is veranderd."
+  },
+  "changesPartial": {
+    "message": "Dit bezoek wordt opgeslagen zodra de hele lijst is geladen."
+  },
+  "periodVisit": {
+    "message": "Laatste bezoek"
+  },
+  "periodMonth": {
+    "message": "30 dagen"
+  },
+  "periodYear": {
+    "message": "1 jaar"
+  },
+  "chipNew": {
+    "message": "Nieuw"
+  },
   "optHeading": {
     "message": "Instellingen"
+  },
+  "navPapers": {
+    "message": "Papers"
+  },
+  "navPanel": {
+    "message": "Paneel"
+  },
+  "navPage": {
+    "message": "Scholar-pagina"
+  },
+  "navTools": {
+    "message": "Hulpmiddelen en gegevens"
   },
   "optPreviewTitle": {
     "message": "Voorbeeld"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Kopiëren en exporteren"
+  },
+  "optChangesTitle": {
+    "message": "Wijzigingen in gevolgde profielen"
+  },
+  "optChangesHint": {
+    "message": "Klik op de ster in de titelbalk van het paneel om een profiel te volgen. Kom je op een latere dag terug, dan toont het paneel wat er is veranderd."
+  },
+  "optRowChanges": {
+    "message": "Wijzigingen bij elk paper"
+  },
+  "optRowChangesHint": {
+    "message": "+3 onder het aantal citaties, en ‘Nieuw’ bij een nieuw paper."
   },
   "optCopyHint": {
     "message": "Welke knoppen de getoonde papers of het overzicht als tekst kopiëren of opslaan. Het paneel en de popup van de werkbalk bieden dezelfde knoppen; staat er geen enkele aan, dan is er geen kopieerrij."
@@ -466,6 +559,37 @@
   },
   "optDataTitle": {
     "message": "Opgeslagen gegevens"
+  },
+  "optTracked": {
+    "message": "Gevolgde profielen"
+  },
+  "optTrackedNone": {
+    "message": "Nog geen. Klik op de ster in een profiel om het te volgen."
+  },
+  "optTrackedSeen": {
+    "message": "Laatste bezoek: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Niet meer volgen"
+  },
+  "optTrackedHint": {
+    "message": "Deze gegevens staan alleen op dit apparaat. Exporteer ze naar een bestand als back-up of om ze naar een andere computer over te zetten. Een bestand importeren vult de gegevens hier aan en verwijdert niets."
+  },
+  "optTrackedImported": {
+    "message": "Geïmporteerde profielen: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Dit bestand bevat geen gevolgde profielen."
   },
   "optClearCache": {
     "message": "Opgeslagen paperdetails wissen"
@@ -545,6 +669,9 @@
   },
   "exportCsv": {
     "message": "CSV exporteren"
+  },
+  "copyMore": {
+    "message": "Andere formaten"
   },
   "copyEmpty": {
     "message": "Niets om te kopiëren"
@@ -1003,6 +1130,64 @@
   "optChipsHint": {
     "message": "De kleine labels na de venue van een paper: de rangen, en prijzen of talks."
   },
+  "optResultsTitle": {
+    "message": "Andere pagina's van Scholar"
+  },
+  "optResultsHint": {
+    "message": "Dezelfde labels buiten een profiel: een zoekopdracht, ‘Geciteerd door’, ‘Verwante artikelen’, Scholar Metrics en de pagina van één artikel."
+  },
+  "optResultsShow": {
+    "message": "Labels bij zoekresultaten"
+  },
+  "optResultsShowHint": {
+    "message": "Ze staan na de regel met de auteurs en de venue. Scholar kapt de naam van de venue daar vaak af. Zo'n resultaat krijgt alleen een rang als de link van het paper de venue verraadt."
+  },
+  "optResultsAsk": {
+    "message": "Knop ‘Rang zoeken’ waar de naam is afgekapt"
+  },
+  "optResultsAskHint": {
+    "message": "Leest de volledige naam uit Scholars eigen bronvermelding van het paper (wat ‘Citeren’ toont): één verzoek aan Scholar per klik, zonder klik geen."
+  },
+  "optResultsPages": {
+    "message": "Labels in Scholar Metrics en op de pagina van een artikel"
+  },
+  "optResultsPagesHint": {
+    "message": "Na elk tijdschrift en elke conferentie in Scholars ranglijsten op h5-index, en na het tijdschrift of de conferentie op de pagina van één artikel."
+  },
+  "resultsAsk": {
+    "message": "Rang zoeken"
+  },
+  "resultsAskTip": {
+    "message": "Scholar heeft de naam van de venue afgekapt. Leest de volledige naam uit Scholars bronvermelding van het paper."
+  },
+  "resultsNoVenue": {
+    "message": "Scholars bronvermelding van dit paper noemt geen venue"
+  },
+  "resultsUnreadable": {
+    "message": "Gestopt: Scholars bronvermelding kon niet worden gelezen. Probeer het later opnieuw."
+  },
+  "resultsReading": {
+    "message": "Bezig met lezen… $N1$ van $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Rangen zoeken ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Leest de volledige venuenamen die Scholar op deze pagina heeft afgekapt, ongeveer één per seconde."
+  },
   "optPanelOrder": {
     "message": "Volgorde van de onderdelen"
   },
@@ -1014,6 +1199,9 @@
   },
   "optHeadSettings": {
     "message": "Instellingenknop"
+  },
+  "optHeadTrack": {
+    "message": "Ster om een profiel te volgen"
   },
   "optHeadFold": {
     "message": "Inklapknop"
@@ -1300,6 +1488,17 @@
   },
   "ruleMine": {
     "message": "Je eigen koppeling (Instellingen → Venue controleren), niet de regel van de lijsten"
+  },
+  "ruleLink": {
+    "message": "Gevonden via de link van het paper"
+  },
+  "ruleCited": {
+    "message": "Volledige naam uit Scholars bronvermelding: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Koppelen aan een venue op de lijst…"

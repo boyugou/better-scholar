@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "En perfiles de Google Scholar: posición de autor del titular y rango CCF y CORE del congreso/revista de cada artículo, en una tabla."
+    "message": "Rangos CCF y CORE en perfiles y resultados de Google Scholar; en un perfil, también la posición de autor del titular, en una tabla."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ artículos en los que dos autores podrían ser el titular del perfil",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 artículo en el que dos autores podrían ser el titular del perfil"
+  },
   "coverAbsentOne": {
     "message": "1 artículo en el que el nombre del titular del perfil no figura entre los autores"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Ajustes"
   },
+  "trackOn": {
+    "message": "Seguir los cambios de este perfil"
+  },
+  "trackOff": {
+    "message": "Dejar de seguir este perfil"
+  },
+  "trackHint": {
+    "message": "Guarda sus números de citas en este dispositivo y muestra qué ha cambiado cuando vuelves otro día."
+  },
+  "trackStopped": {
+    "message": "Ya no se sigue. Su registro se ha eliminado."
+  },
+  "trackFailed": {
+    "message": "Chrome no ha podido guardar el registro."
+  },
+  "undo": {
+    "message": "Deshacer"
+  },
+  "changesTitle": {
+    "message": "Cambios"
+  },
+  "changesNew": {
+    "message": "Artículos nuevos"
+  },
+  "changesSince": {
+    "message": "En comparación con: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Sin cambios desde: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Guardado hoy. Vuelve otro día para ver qué ha cambiado."
+  },
+  "changesPartial": {
+    "message": "Esta visita se guarda cuando se ha cargado toda la lista."
+  },
+  "periodVisit": {
+    "message": "Última visita"
+  },
+  "periodMonth": {
+    "message": "30 días"
+  },
+  "periodYear": {
+    "message": "1 año"
+  },
+  "chipNew": {
+    "message": "Nuevo"
+  },
   "optHeading": {
     "message": "Ajustes"
+  },
+  "navPapers": {
+    "message": "Artículos"
+  },
+  "navPanel": {
+    "message": "Panel"
+  },
+  "navPage": {
+    "message": "Página de Scholar"
+  },
+  "navTools": {
+    "message": "Herramientas y datos"
   },
   "optPreviewTitle": {
     "message": "Vista previa"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Copiar y exportar"
+  },
+  "optChangesTitle": {
+    "message": "Cambios en los perfiles que sigues"
+  },
+  "optChangesHint": {
+    "message": "Pulsa la estrella de la barra de título del panel para seguir un perfil. Cuando vuelvas otro día, el panel muestra qué ha cambiado."
+  },
+  "optRowChanges": {
+    "message": "Cambios en cada artículo"
+  },
+  "optRowChangesHint": {
+    "message": "+3 bajo el número de citas y «Nuevo» en un artículo nuevo."
   },
   "optCopyHint": {
     "message": "Elige qué botones copian o guardan como texto los artículos mostrados o el resumen. El panel y la ventana emergente de la barra de herramientas ofrecen los mismos; si no hay ninguno activado, no aparece la fila de copia."
@@ -466,6 +559,37 @@
   },
   "optDataTitle": {
     "message": "Datos guardados"
+  },
+  "optTracked": {
+    "message": "Perfiles que sigues"
+  },
+  "optTrackedNone": {
+    "message": "Ninguno todavía. Pulsa la estrella de un perfil para seguirlo."
+  },
+  "optTrackedSeen": {
+    "message": "Última visita: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Dejar de seguir"
+  },
+  "optTrackedHint": {
+    "message": "Estos registros solo están en este dispositivo. Expórtalos a un archivo como copia de seguridad o para llevarlos a otro ordenador. Al importar un archivo se añaden datos a los registros de aquí y no se borra nada."
+  },
+  "optTrackedImported": {
+    "message": "Perfiles importados: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Este archivo no contiene perfiles seguidos."
   },
   "optClearCache": {
     "message": "Borrar los detalles de artículos guardados"
@@ -545,6 +669,9 @@
   },
   "exportCsv": {
     "message": "Exportar CSV"
+  },
+  "copyMore": {
+    "message": "Otros formatos"
   },
   "copyEmpty": {
     "message": "Nada que copiar"
@@ -1003,6 +1130,64 @@
   "optChipsHint": {
     "message": "Las pequeñas etiquetas tras el congreso o la revista de un artículo: sus rangos, y premios o ponencias."
   },
+  "optResultsTitle": {
+    "message": "Otras páginas de Scholar"
+  },
+  "optResultsHint": {
+    "message": "Las mismas etiquetas fuera de un perfil: una búsqueda, «Citado por», «Artículos relacionados», Scholar Metrics y la página de un artículo."
+  },
+  "optResultsShow": {
+    "message": "Etiquetas en los resultados de búsqueda"
+  },
+  "optResultsShowHint": {
+    "message": "Van tras la línea de los autores y del congreso o la revista. Scholar suele cortar ahí ese nombre. Un resultado así solo recibe rango si el enlace del artículo indica dónde se publicó."
+  },
+  "optResultsAsk": {
+    "message": "Botón «Buscar rango» donde el nombre está cortado"
+  },
+  "optResultsAskHint": {
+    "message": "Lee el nombre completo en la cita que Scholar da del artículo (lo que muestra «Citar»): una petición a Scholar por clic, ninguna sin clic."
+  },
+  "optResultsPages": {
+    "message": "Etiquetas en Scholar Metrics y en la página de un artículo"
+  },
+  "optResultsPagesHint": {
+    "message": "Tras cada revista y congreso en las clasificaciones de Scholar por índice h5, y tras la revista o el congreso en la página de un artículo."
+  },
+  "resultsAsk": {
+    "message": "Buscar rango"
+  },
+  "resultsAskTip": {
+    "message": "Scholar cortó el nombre del congreso o la revista. Lee el nombre completo en la cita que Scholar da del artículo."
+  },
+  "resultsNoVenue": {
+    "message": "La cita de Scholar de este artículo no indica congreso ni revista"
+  },
+  "resultsUnreadable": {
+    "message": "Detenido: no se pudo leer la cita de Scholar. Vuelve a intentarlo más tarde."
+  },
+  "resultsReading": {
+    "message": "Leyendo… $N1$ de $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Buscar rangos ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Lee los nombres completos que Scholar cortó en esta página, aproximadamente uno por segundo."
+  },
   "optPanelOrder": {
     "message": "Orden de las partes"
   },
@@ -1014,6 +1199,9 @@
   },
   "optHeadSettings": {
     "message": "Botón Ajustes"
+  },
+  "optHeadTrack": {
+    "message": "Estrella para seguir un perfil"
   },
   "optHeadFold": {
     "message": "Botón Contraer"
@@ -1300,6 +1488,17 @@
   },
   "ruleMine": {
     "message": "Asignación propia (Ajustes → Comprobar congreso/revista), no la regla de la lista"
+  },
+  "ruleLink": {
+    "message": "Coincide por el enlace del artículo"
+  },
+  "ruleCited": {
+    "message": "Nombre completo según la cita de Scholar: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Asignar a un congreso/revista de la lista…"

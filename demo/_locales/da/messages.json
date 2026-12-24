@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "På Google Scholar-profiler: profilejerens forfatterrolle og CCF- og CORE-rang for hver artikels publikationssted, samlet i én tabel."
+    "message": "CCF- og CORE-rang på Google Scholar-profiler og i søgeresultater; på en profil også ejerens forfatterrolle, samlet i én tabel."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ artikler hvor to forfattere kan være profilejeren",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 artikel hvor to forfattere kan være profilejeren"
+  },
   "coverAbsentOne": {
     "message": "1 artikel hvor profilejerens navn ikke står på forfatterlisten"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Indstillinger"
   },
+  "trackOn": {
+    "message": "Følg ændringer i denne profil"
+  },
+  "trackOff": {
+    "message": "Stop med at følge denne profil"
+  },
+  "trackHint": {
+    "message": "Gemmer antallet af citationer på denne enhed og viser, hvad der er ændret, når du kommer igen en senere dag."
+  },
+  "trackStopped": {
+    "message": "Følges ikke længere. De gemte oplysninger er slettet."
+  },
+  "trackFailed": {
+    "message": "Chrome kunne ikke gemme oplysningerne."
+  },
+  "undo": {
+    "message": "Fortryd"
+  },
+  "changesTitle": {
+    "message": "Ændringer"
+  },
+  "changesNew": {
+    "message": "Nye artikler"
+  },
+  "changesSince": {
+    "message": "Sammenlignet med $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Ingen ændringer siden $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Gemt i dag. Kom igen en senere dag for at se, hvad der er ændret."
+  },
+  "changesPartial": {
+    "message": "Dette besøg gemmes, når hele listen er indlæst."
+  },
+  "periodVisit": {
+    "message": "Sidste besøg"
+  },
+  "periodMonth": {
+    "message": "30 dage"
+  },
+  "periodYear": {
+    "message": "1 år"
+  },
+  "chipNew": {
+    "message": "Ny"
+  },
   "optHeading": {
     "message": "Indstillinger"
+  },
+  "navPapers": {
+    "message": "Artikler"
+  },
+  "navPanel": {
+    "message": "Panel"
+  },
+  "navPage": {
+    "message": "Scholar-siden"
+  },
+  "navTools": {
+    "message": "Værktøjer og data"
   },
   "optPreviewTitle": {
     "message": "Forhåndsvisning"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Kopiér og eksportér"
+  },
+  "optChangesTitle": {
+    "message": "Ændringer i profiler du følger"
+  },
+  "optChangesHint": {
+    "message": "Tryk på stjernen i panelets titellinje for at følge en profil. Når du kommer igen en senere dag, viser panelet, hvad der er ændret."
+  },
+  "optRowChanges": {
+    "message": "Ændringer på hver artikel"
+  },
+  "optRowChangesHint": {
+    "message": "+3 under antallet af citationer og »Ny« på en ny artikel."
   },
   "optCopyHint": {
     "message": "Knapper, der kopierer eller gemmer de viste artikler eller oversigten som tekst. Panelet og værktøjslinjens pop-up tilbyder de samme; er ingen slået til, vises ingen kopirække."
@@ -466,6 +559,37 @@
   },
   "optDataTitle": {
     "message": "Gemte data"
+  },
+  "optTracked": {
+    "message": "Profiler du følger"
+  },
+  "optTrackedNone": {
+    "message": "Ingen endnu. Tryk på stjernen på en profil for at følge den."
+  },
+  "optTrackedSeen": {
+    "message": "Sidste besøg: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Stop med at følge"
+  },
+  "optTrackedHint": {
+    "message": "Oplysningerne findes kun på denne enhed. Eksportér dem til en fil som sikkerhedskopi eller for at flytte dem til en anden computer. Import af en fil føjer til det, der er her, og sletter intet."
+  },
+  "optTrackedImported": {
+    "message": "Importerede profiler: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Filen indeholder ingen profiler, du følger."
   },
   "optClearCache": {
     "message": "Ryd gemte artikeldetaljer"
@@ -545,6 +669,9 @@
   },
   "exportCsv": {
     "message": "Eksportér CSV"
+  },
+  "copyMore": {
+    "message": "Andre formater"
   },
   "copyEmpty": {
     "message": "Intet at kopiere"
@@ -1003,6 +1130,64 @@
   "optChipsHint": {
     "message": "De små mærker efter en artikels publikationssted: dens rang samt priser eller oplæg."
   },
+  "optResultsTitle": {
+    "message": "Andre sider på Scholar"
+  },
+  "optResultsHint": {
+    "message": "De samme mærker uden for en profil: en søgning, “Citeret af”, “Relaterede artikler”, Scholar Metrics og en artikels egen side."
+  },
+  "optResultsShow": {
+    "message": "Mærker på søgeresultater"
+  },
+  "optResultsShowHint": {
+    "message": "De følger linjen med forfatterne og publikationsstedet. Scholar skærer ofte navnet af der. Et sådant resultat får kun en rang, når artiklens link viser publikationsstedet."
+  },
+  "optResultsAsk": {
+    "message": "Knappen “Find rang”, hvor navnet er skåret af"
+  },
+  "optResultsAskHint": {
+    "message": "Læser hele navnet i Scholars egen henvisning til artiklen (det, “Citér” viser): én anmodning til Scholar pr. klik, ingen uden klik."
+  },
+  "optResultsPages": {
+    "message": "Mærker i Scholar Metrics og på en artikels side"
+  },
+  "optResultsPagesHint": {
+    "message": "Efter hvert tidsskrift og hver konference i Scholars ranglister efter h5-indeks og efter tidsskriftet eller konferencen på en artikels egen side."
+  },
+  "resultsAsk": {
+    "message": "Find rang"
+  },
+  "resultsAskTip": {
+    "message": "Scholar har skåret publikationsstedets navn af. Læser hele navnet i Scholars henvisning til artiklen."
+  },
+  "resultsNoVenue": {
+    "message": "Scholars henvisning til denne artikel nævner intet publikationssted"
+  },
+  "resultsUnreadable": {
+    "message": "Stoppet: Scholars henvisning kunne ikke læses. Prøv igen senere."
+  },
+  "resultsReading": {
+    "message": "Læser… $N1$ af $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Find rang ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Læser de fulde navne, som Scholar har skåret af på denne side, cirka ét i sekundet."
+  },
   "optPanelOrder": {
     "message": "Rækkefølge af dele"
   },
@@ -1014,6 +1199,9 @@
   },
   "optHeadSettings": {
     "message": "Knappen Indstillinger"
+  },
+  "optHeadTrack": {
+    "message": "Stjerne til at følge en profil"
   },
   "optHeadFold": {
     "message": "Knappen Fold sammen"
@@ -1300,6 +1488,17 @@
   },
   "ruleMine": {
     "message": "Egen kobling (Indstillinger → Tjek et publikationssted), ikke listens regel"
+  },
+  "ruleLink": {
+    "message": "Matchet på artiklens link"
+  },
+  "ruleCited": {
+    "message": "Hele navnet fra Scholars henvisning: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Tilknyt det til et publikationssted fra listen…"

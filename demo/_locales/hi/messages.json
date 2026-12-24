@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "Google Scholar प्रोफ़ाइल पर: प्रोफ़ाइल स्वामी की लेखक भूमिका और हर पेपर के venue की CCF व CORE रैंक, उनकी गिनती एक तालिका में।"
+    "message": "Google Scholar प्रोफ़ाइल और खोज परिणामों में venue की CCF व CORE रैंक; प्रोफ़ाइल पर स्वामी की लेखक भूमिका भी, एक तालिका में।"
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ पेपर जिनमें दो लेखक प्रोफ़ाइल स्वामी हो सकते हैं",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 पेपर जिसमें दो लेखक प्रोफ़ाइल स्वामी हो सकते हैं"
+  },
   "coverAbsentOne": {
     "message": "1 पेपर जिसकी लेखक सूची में प्रोफ़ाइल स्वामी का नाम नहीं है"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "सेटिंग्स"
   },
+  "trackOn": {
+    "message": "इस प्रोफ़ाइल के बदलावों पर नज़र रखें"
+  },
+  "trackOff": {
+    "message": "इस प्रोफ़ाइल पर नज़र रखना बंद करें"
+  },
+  "trackHint": {
+    "message": "उद्धरणों की संख्या इसी डिवाइस पर रखता है, और किसी और दिन दोबारा आने पर दिखाता है कि क्या बदला।"
+  },
+  "trackStopped": {
+    "message": "अब इस पर नज़र नहीं रखी जा रही। इसका रिकॉर्ड मिटा दिया गया है।"
+  },
+  "trackFailed": {
+    "message": "Chrome रिकॉर्ड सहेज नहीं सका।"
+  },
+  "undo": {
+    "message": "पूर्ववत करें"
+  },
+  "changesTitle": {
+    "message": "बदलाव"
+  },
+  "changesNew": {
+    "message": "नए पेपर"
+  },
+  "changesSince": {
+    "message": "$N1$ से तुलना",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "$N1$ से कोई बदलाव नहीं",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "आज का रिकॉर्ड सहेजा गया। क्या बदला, यह देखने के लिए किसी और दिन दोबारा आएँ।"
+  },
+  "changesPartial": {
+    "message": "पूरी सूची लोड होने पर यह विज़िट सहेजी जाएगी।"
+  },
+  "periodVisit": {
+    "message": "पिछली विज़िट"
+  },
+  "periodMonth": {
+    "message": "30 दिन"
+  },
+  "periodYear": {
+    "message": "1 साल"
+  },
+  "chipNew": {
+    "message": "नया"
+  },
   "optHeading": {
     "message": "सेटिंग्स"
+  },
+  "navPapers": {
+    "message": "पेपर"
+  },
+  "navPanel": {
+    "message": "पैनल"
+  },
+  "navPage": {
+    "message": "Scholar पेज"
+  },
+  "navTools": {
+    "message": "टूल और डेटा"
   },
   "optPreviewTitle": {
     "message": "पूर्वावलोकन"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "कॉपी और निर्यात"
+  },
+  "optChangesTitle": {
+    "message": "नज़र रखी जा रही प्रोफ़ाइलों के बदलाव"
+  },
+  "optChangesHint": {
+    "message": "किसी प्रोफ़ाइल पर नज़र रखने के लिए पैनल की शीर्षक पट्टी का सितारा दबाएँ। किसी और दिन दोबारा आने पर पैनल दिखाता है कि क्या बदला।"
+  },
+  "optRowChanges": {
+    "message": "हर पेपर के बदलाव"
+  },
+  "optRowChangesHint": {
+    "message": "उद्धरण संख्या के नीचे +3, और नए पेपर पर “नया”।"
   },
   "optCopyHint": {
     "message": "चुनें कि कौन-से बटन दिखाए गए पेपर या सारांश को टेक्स्ट के रूप में कॉपी या सहेजते हैं। पैनल और टूलबार पॉपअप में वही बटन होते हैं; कोई भी चालू न हो, तो कॉपी की पंक्ति नहीं दिखती।"
@@ -466,6 +559,37 @@
   },
   "optDataTitle": {
     "message": "सहेजा गया डेटा"
+  },
+  "optTracked": {
+    "message": "नज़र रखी जा रही प्रोफ़ाइलें"
+  },
+  "optTrackedNone": {
+    "message": "अभी कोई नहीं। नज़र रखने के लिए किसी प्रोफ़ाइल पर सितारा दबाएँ।"
+  },
+  "optTrackedSeen": {
+    "message": "पिछली विज़िट: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "नज़र रखना बंद करें"
+  },
+  "optTrackedHint": {
+    "message": "ये रिकॉर्ड सिर्फ़ इसी डिवाइस पर हैं। बैकअप के लिए या किसी दूसरे कंप्यूटर पर ले जाने के लिए इन्हें फ़ाइल में निर्यात करें। फ़ाइल आयात करने पर यहाँ के रिकॉर्ड में जानकारी जुड़ती है और कुछ भी मिटाया नहीं जाता।"
+  },
+  "optTrackedImported": {
+    "message": "आयात की गई प्रोफ़ाइलें: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "इस फ़ाइल में नज़र रखी जा रही कोई प्रोफ़ाइल नहीं है।"
   },
   "optClearCache": {
     "message": "सहेजे गए पेपर विवरण साफ़ करें"
@@ -545,6 +669,9 @@
   },
   "exportCsv": {
     "message": "CSV निर्यात करें"
+  },
+  "copyMore": {
+    "message": "अन्य फ़ॉर्मैट"
   },
   "copyEmpty": {
     "message": "कॉपी करने को कुछ नहीं"
@@ -1003,6 +1130,64 @@
   "optChipsHint": {
     "message": "किसी पेपर के venue के बाद के छोटे टैग: उसकी रैंक, और पुरस्कार या टॉक।"
   },
+  "optResultsTitle": {
+    "message": "Scholar के अन्य पेज"
+  },
+  "optResultsHint": {
+    "message": "वही टैग प्रोफ़ाइल के बाहर: खोज, “द्वारा उल्लिखित”, “संबंधित लेख”, Scholar Metrics और किसी एक लेख का पेज।"
+  },
+  "optResultsShow": {
+    "message": "खोज परिणामों पर टैग"
+  },
+  "optResultsShowHint": {
+    "message": "ये लेखकों और venue वाली पंक्ति के बाद आते हैं। Scholar वहाँ अक्सर venue का नाम काट देता है। ऐसे परिणाम को रैंक तभी मिलती है जब पेपर के लिंक से venue पता चले।"
+  },
+  "optResultsAsk": {
+    "message": "जहाँ नाम कटा हो वहाँ “रैंक खोजें” बटन"
+  },
+  "optResultsAskHint": {
+    "message": "पूरा नाम Scholar के अपने उद्धरण से पढ़ता है (जो “उद्धरण दें” दिखाता है): हर बार दबाने पर Scholar को एक अनुरोध, बिना दबाए कोई नहीं।"
+  },
+  "optResultsPages": {
+    "message": "Scholar Metrics और लेख के पेज पर टैग"
+  },
+  "optResultsPagesHint": {
+    "message": "Scholar की h5-इंडेक्स वाली सूचियों में हर जर्नल और सम्मेलन के बाद, और किसी एक लेख के पेज पर जर्नल या सम्मेलन के बाद।"
+  },
+  "resultsAsk": {
+    "message": "रैंक खोजें"
+  },
+  "resultsAskTip": {
+    "message": "Scholar ने venue का नाम काट दिया है। यह पेपर के Scholar उद्धरण से पूरा नाम पढ़ता है।"
+  },
+  "resultsNoVenue": {
+    "message": "इस पेपर के Scholar उद्धरण में कोई venue नहीं है"
+  },
+  "resultsUnreadable": {
+    "message": "रुक गया: Scholar का उद्धरण पढ़ा नहीं जा सका। बाद में दोबारा कोशिश करें।"
+  },
+  "resultsReading": {
+    "message": "पढ़ रहे हैं… $N2$ में से $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "रैंक खोजें ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "इस पेज पर कटे हुए venue के पूरे नाम पढ़ता है, लगभग एक प्रति सेकंड।"
+  },
   "optPanelOrder": {
     "message": "भागों का क्रम"
   },
@@ -1014,6 +1199,9 @@
   },
   "optHeadSettings": {
     "message": "सेटिंग्स बटन"
+  },
+  "optHeadTrack": {
+    "message": "प्रोफ़ाइल पर नज़र रखने का सितारा"
   },
   "optHeadFold": {
     "message": "समेटने का बटन"
@@ -1300,6 +1488,17 @@
   },
   "ruleMine": {
     "message": "अपनी मैपिंग (सेटिंग्स → Venue जाँचें), सूची का नियम नहीं"
+  },
+  "ruleLink": {
+    "message": "पेपर के लिंक से मिलान"
+  },
+  "ruleCited": {
+    "message": "Scholar के उद्धरण से पूरा नाम: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "सूचीबद्ध venue से जोड़ें…"

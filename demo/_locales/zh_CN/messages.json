@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "在 Google Scholar 学者主页上显示主页作者在每篇论文中的角色，以及发表场所的 CCF 与 CORE 等级，并汇总成一张表。"
+    "message": "在 Google Scholar 学者主页和搜索结果上显示发表场所的 CCF 与 CORE 等级；在主页上还显示主页作者在每篇论文中的角色，并汇总成一张表。"
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ 篇有两位作者都可能是本人",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 篇有两位作者都可能是本人"
+  },
   "coverAbsentOne": {
     "message": "1 篇的作者列表里没找到本人姓名"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "设置"
   },
+  "trackOn": {
+    "message": "跟踪这个主页的变化"
+  },
+  "trackOff": {
+    "message": "停止跟踪这个主页"
+  },
+  "trackHint": {
+    "message": "在本机保存引用数，以后某天再来时显示有哪些变化。"
+  },
+  "trackStopped": {
+    "message": "已停止跟踪，记录已删除。"
+  },
+  "trackFailed": {
+    "message": "Chrome 没能保存这份记录。"
+  },
+  "undo": {
+    "message": "撤销"
+  },
+  "changesTitle": {
+    "message": "变化"
+  },
+  "changesNew": {
+    "message": "新论文"
+  },
+  "changesSince": {
+    "message": "与 $N1$ 相比",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "自 $N1$ 以来没有变化",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "今天已保存。以后某天再来，就能看到变化。"
+  },
+  "changesPartial": {
+    "message": "整个列表加载完后，才会保存这次访问。"
+  },
+  "periodVisit": {
+    "message": "上次访问"
+  },
+  "periodMonth": {
+    "message": "30 天"
+  },
+  "periodYear": {
+    "message": "1 年"
+  },
+  "chipNew": {
+    "message": "新"
+  },
   "optHeading": {
     "message": "设置"
+  },
+  "navPapers": {
+    "message": "论文"
+  },
+  "navPanel": {
+    "message": "面板"
+  },
+  "navPage": {
+    "message": "Scholar 页面"
+  },
+  "navTools": {
+    "message": "工具与数据"
   },
   "optPreviewTitle": {
     "message": "预览"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "复制与导出"
+  },
+  "optChangesTitle": {
+    "message": "跟踪主页的变化"
+  },
+  "optChangesHint": {
+    "message": "按下面板标题栏的星标即可跟踪一个主页。以后某天再来时，面板会显示有哪些变化。"
+  },
+  "optRowChanges": {
+    "message": "每篇论文的变化"
+  },
+  "optRowChangesHint": {
+    "message": "引用数下方显示 +3，新论文带“新”标签。"
   },
   "optCopyHint": {
     "message": "哪些按钮会把显示的论文或摘要以文本形式复制或保存。面板和工具栏弹窗提供的是同样的按钮；全部关闭时，就没有复制行。"
@@ -466,6 +559,37 @@
   },
   "optDataTitle": {
     "message": "已保存的数据"
+  },
+  "optTracked": {
+    "message": "跟踪的主页"
+  },
+  "optTrackedNone": {
+    "message": "还没有。在主页上按下星标即可跟踪。"
+  },
+  "optTrackedSeen": {
+    "message": "上次访问：$N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "停止跟踪"
+  },
+  "optTrackedHint": {
+    "message": "这些记录只保存在本机。可以导出为文件，用来备份或转移到另一台电脑。导入文件只会补充这里的记录，不会删除任何内容。"
+  },
+  "optTrackedImported": {
+    "message": "已导入主页：$N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "这个文件里没有跟踪的主页。"
   },
   "optClearCache": {
     "message": "清除已保存的论文详情"
@@ -545,6 +669,9 @@
   },
   "exportCsv": {
     "message": "导出 CSV"
+  },
+  "copyMore": {
+    "message": "其他格式"
   },
   "copyEmpty": {
     "message": "没有可复制的内容"
@@ -1003,6 +1130,64 @@
   "optChipsHint": {
     "message": "论文发表场所后的小标签：等级，以及获奖或报告形式。"
   },
+  "optResultsTitle": {
+    "message": "Scholar 的其他页面"
+  },
+  "optResultsHint": {
+    "message": "在个人主页以外也显示同样的标签：搜索、“被引用次数”、“相关文章”、统计指标（Scholar Metrics）和单篇论文的页面。"
+  },
+  "optResultsShow": {
+    "message": "在搜索结果上显示标签"
+  },
+  "optResultsShowHint": {
+    "message": "标签跟在作者和发表场所那一行之后。Scholar 常在这里截断发表场所的名称；这样的结果只有在论文链接能说明发表场所时才标等级。"
+  },
+  "optResultsAsk": {
+    "message": "名称被截断时显示“查等级”按钮"
+  },
+  "optResultsAskHint": {
+    "message": "从 Scholar 自己的引用信息（即“引用”显示的内容）读取完整名称：每按一次向 Scholar 请求一次，不按就不请求。"
+  },
+  "optResultsPages": {
+    "message": "在统计指标和论文页面上显示标签"
+  },
+  "optResultsPagesHint": {
+    "message": "在 Scholar 按 h5 指数排列的榜单里，标签跟在每个期刊或会议之后；在单篇论文的页面上，跟在所发表的期刊或会议之后。"
+  },
+  "resultsAsk": {
+    "message": "查等级"
+  },
+  "resultsAskTip": {
+    "message": "Scholar 截断了发表场所的名称。点击后从 Scholar 对这篇论文的引用信息中读取完整名称。"
+  },
+  "resultsNoVenue": {
+    "message": "Scholar 对这篇论文的引用信息没有写明发表场所"
+  },
+  "resultsUnreadable": {
+    "message": "已停止：无法读取 Scholar 的引用信息，请稍后再试。"
+  },
+  "resultsReading": {
+    "message": "正在读取… $N1$ / $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "查等级（$N1$）",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "读取本页被 Scholar 截断的发表场所完整名称，约每秒一篇。"
+  },
   "optPanelOrder": {
     "message": "各部分的顺序"
   },
@@ -1014,6 +1199,9 @@
   },
   "optHeadSettings": {
     "message": "设置按钮"
+  },
+  "optHeadTrack": {
+    "message": "跟踪主页的星标"
   },
   "optHeadFold": {
     "message": "收起按钮"
@@ -1300,6 +1488,17 @@
   },
   "ruleMine": {
     "message": "你自己设定的对应（设置 → 核对发表场所），而非名录的规则"
+  },
+  "ruleLink": {
+    "message": "按论文链接匹配"
+  },
+  "ruleCited": {
+    "message": "Scholar 引用信息中的完整名称：$N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "关联到名录中的发表场所…"

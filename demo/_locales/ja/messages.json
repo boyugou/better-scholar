@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "Google Scholar の著者プロフィール：プロフィール本人の著者順と、論文ごとの掲載先の CCF / CORE ランクを 1つの表に集計します。"
+    "message": "Google Scholar の著者プロフィールと検索結果に、掲載先の CCF / CORE ランクを表示。プロフィールでは本人の著者順も 1つの表に集計します。"
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ 件は本人の可能性がある著者が 2 人います",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 件は本人の可能性がある著者が 2 人います"
+  },
   "coverAbsentOne": {
     "message": "1 件は著者リストにプロフィール本人の名前がありません"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "設定"
   },
+  "trackOn": {
+    "message": "このプロフィールの変化を記録"
+  },
+  "trackOff": {
+    "message": "このプロフィールの記録をやめる"
+  },
+  "trackHint": {
+    "message": "被引用数をこの端末に保存し、後日また開いたときに変化を表示します。"
+  },
+  "trackStopped": {
+    "message": "記録をやめ、保存した記録を削除しました。"
+  },
+  "trackFailed": {
+    "message": "Chrome が記録を保存できませんでした。"
+  },
+  "undo": {
+    "message": "元に戻す"
+  },
+  "changesTitle": {
+    "message": "変化"
+  },
+  "changesNew": {
+    "message": "新しい論文"
+  },
+  "changesSince": {
+    "message": "$N1$ との比較",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "$N1$ から変化はありません",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "今日の分を保存しました。後日また開くと変化が表示されます。"
+  },
+  "changesPartial": {
+    "message": "リスト全体を読み込むと、今回の訪問が保存されます。"
+  },
+  "periodVisit": {
+    "message": "前回"
+  },
+  "periodMonth": {
+    "message": "30 日"
+  },
+  "periodYear": {
+    "message": "1 年"
+  },
+  "chipNew": {
+    "message": "新規"
+  },
   "optHeading": {
     "message": "設定"
+  },
+  "navPapers": {
+    "message": "論文"
+  },
+  "navPanel": {
+    "message": "パネル"
+  },
+  "navPage": {
+    "message": "Scholar のページ"
+  },
+  "navTools": {
+    "message": "ツールとデータ"
   },
   "optPreviewTitle": {
     "message": "プレビュー"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "コピーと出力"
+  },
+  "optChangesTitle": {
+    "message": "記録中のプロフィールの変化"
+  },
+  "optChangesHint": {
+    "message": "パネルのタイトルバーの星を押すと、プロフィールを記録します。後日また開くと、パネルに変化が表示されます。"
+  },
+  "optRowChanges": {
+    "message": "各論文の変化"
+  },
+  "optRowChangesHint": {
+    "message": "被引用数の下に +3、新しい論文に「新規」と表示します。"
   },
   "optCopyHint": {
     "message": "表示中の論文、または集計を、テキストとしてコピーまたは保存するボタンを選びます。パネルとツールバーのポップアップにも同じボタンがあります。すべてオフのときは、コピーの行は表示されません。"
@@ -466,6 +559,37 @@
   },
   "optDataTitle": {
     "message": "保存データ"
+  },
+  "optTracked": {
+    "message": "記録中のプロフィール"
+  },
+  "optTrackedNone": {
+    "message": "まだありません。プロフィールで星を押すと記録します。"
+  },
+  "optTrackedSeen": {
+    "message": "前回：$N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "記録をやめる"
+  },
+  "optTrackedHint": {
+    "message": "記録はこの端末にのみ保存されています。バックアップや別のパソコンへの移行には、ファイルにエクスポートしてください。ファイルを読み込むと、ここにある記録に追加され、何も削除されません。"
+  },
+  "optTrackedImported": {
+    "message": "読み込んだプロフィール：$N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "このファイルには記録中のプロフィールがありません。"
   },
   "optClearCache": {
     "message": "保存した論文詳細を消去"
@@ -545,6 +669,9 @@
   },
   "exportCsv": {
     "message": "CSV をエクスポート"
+  },
+  "copyMore": {
+    "message": "その他の形式"
   },
   "copyEmpty": {
     "message": "コピー対象なし"
@@ -1003,6 +1130,64 @@
   "optChipsHint": {
     "message": "論文の掲載先の後ろに付く小さなラベル：そのランク、および受賞と発表形式。"
   },
+  "optResultsTitle": {
+    "message": "Scholar のその他のページ"
+  },
+  "optResultsHint": {
+    "message": "プロフィール以外のページ（検索、「引用元」、「関連記事」、Scholar Metrics、論文のページ）にも同じラベルを付けます。"
+  },
+  "optResultsShow": {
+    "message": "検索結果にラベルを表示"
+  },
+  "optResultsShowHint": {
+    "message": "著者と掲載先の行の後ろに付きます。Scholar はここで掲載先の名前をよく省略します。その場合は、論文のリンクから掲載先が分かるときだけランクが付きます。"
+  },
+  "optResultsAsk": {
+    "message": "名前が省略されているとき「ランクを調べる」ボタンを表示"
+  },
+  "optResultsAskHint": {
+    "message": "Scholar 自身の引用情報（「引用」で表示される内容）から完全な名前を読み取ります。1 回押すごとに Scholar へのリクエストは 1 件で、押さなければ何も送りません。"
+  },
+  "optResultsPages": {
+    "message": "Scholar Metrics と論文のページにラベルを表示"
+  },
+  "optResultsPagesHint": {
+    "message": "Scholar の h5 指標のランキングでは各ジャーナルや会議の後に、論文のページではその掲載誌や会議の後に付きます。"
+  },
+  "resultsAsk": {
+    "message": "ランクを調べる"
+  },
+  "resultsAskTip": {
+    "message": "Scholar が掲載先の名前を省略しています。この論文の Scholar の引用情報から完全な名前を読み取ります。"
+  },
+  "resultsNoVenue": {
+    "message": "この論文の Scholar の引用情報には掲載先がありません"
+  },
+  "resultsUnreadable": {
+    "message": "中止しました。Scholar の引用情報を読み込めませんでした。しばらくしてから、もう一度お試しください。"
+  },
+  "resultsReading": {
+    "message": "読み込み中… $N1$ / $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "ランクを調べる（$N1$）",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "このページで省略されている掲載先の完全な名前を、1 秒に約 1 件ずつ読み取ります。"
+  },
   "optPanelOrder": {
     "message": "各部分の順序"
   },
@@ -1014,6 +1199,9 @@
   },
   "optHeadSettings": {
     "message": "設定ボタン"
+  },
+  "optHeadTrack": {
+    "message": "プロフィールを記録する星"
   },
   "optHeadFold": {
     "message": "折りたたみボタン"
@@ -1300,6 +1488,17 @@
   },
   "ruleMine": {
     "message": "自分の割り当て（設定 → 掲載先を確認）。リストのルールではありません"
+  },
+  "ruleLink": {
+    "message": "論文のリンクで一致"
+  },
+  "ruleCited": {
+    "message": "Scholar の引用情報にある完全な名前：$N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "リストの掲載先に割り当てる…"

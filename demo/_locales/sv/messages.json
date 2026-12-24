@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "På Google Scholar-profiler: profilägarens författarroll och CCF- och CORE-rank för varje artikels publiceringsställe, i en tabell."
+    "message": "CCF- och CORE-rank på Google Scholar-profiler och i sökresultat; på en profil även ägarens författarroll, i en tabell."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ artiklar där två författare kan vara profilägaren",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 artikel där två författare kan vara profilägaren"
+  },
   "coverAbsentOne": {
     "message": "1 artikel där profilägarens namn inte finns i författarlistan"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Inställningar"
   },
+  "trackOn": {
+    "message": "Följ ändringar i den här profilen"
+  },
+  "trackOff": {
+    "message": "Sluta följa den här profilen"
+  },
+  "trackHint": {
+    "message": "Sparar antalet citeringar på den här enheten och visar vad som har ändrats när du kommer tillbaka en senare dag."
+  },
+  "trackStopped": {
+    "message": "Följs inte längre. De sparade uppgifterna är borttagna."
+  },
+  "trackFailed": {
+    "message": "Chrome kunde inte spara uppgifterna."
+  },
+  "undo": {
+    "message": "Ångra"
+  },
+  "changesTitle": {
+    "message": "Ändringar"
+  },
+  "changesNew": {
+    "message": "Nya artiklar"
+  },
+  "changesSince": {
+    "message": "Jämfört med $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Inga ändringar sedan $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Sparat i dag. Kom tillbaka en senare dag för att se vad som har ändrats."
+  },
+  "changesPartial": {
+    "message": "Det här besöket sparas när hela listan har lästs in."
+  },
+  "periodVisit": {
+    "message": "Senaste besöket"
+  },
+  "periodMonth": {
+    "message": "30 dagar"
+  },
+  "periodYear": {
+    "message": "1 år"
+  },
+  "chipNew": {
+    "message": "Ny"
+  },
   "optHeading": {
     "message": "Inställningar"
+  },
+  "navPapers": {
+    "message": "Artiklar"
+  },
+  "navPanel": {
+    "message": "Panel"
+  },
+  "navPage": {
+    "message": "Scholar-sidan"
+  },
+  "navTools": {
+    "message": "Verktyg och data"
   },
   "optPreviewTitle": {
     "message": "Förhandsvisning"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Kopiera och exportera"
+  },
+  "optChangesTitle": {
+    "message": "Ändringar i profiler du följer"
+  },
+  "optChangesHint": {
+    "message": "Tryck på stjärnan i panelens namnlist för att följa en profil. När du kommer tillbaka en senare dag visar panelen vad som har ändrats."
+  },
+  "optRowChanges": {
+    "message": "Ändringar på varje artikel"
+  },
+  "optRowChangesHint": {
+    "message": "+3 under antalet citeringar och ”Ny” på en ny artikel."
   },
   "optCopyHint": {
     "message": "Vilka knappar som kopierar eller sparar de visade artiklarna, eller sammanfattningen, som text. Panelen och verktygsfältets popup-ruta har samma knappar; om ingen är påslagen finns ingen kopieringsrad."
@@ -466,6 +559,37 @@
   },
   "optDataTitle": {
     "message": "Sparad data"
+  },
+  "optTracked": {
+    "message": "Profiler du följer"
+  },
+  "optTrackedNone": {
+    "message": "Inga ännu. Tryck på stjärnan i en profil för att följa den."
+  },
+  "optTrackedSeen": {
+    "message": "Senaste besöket: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Sluta följa"
+  },
+  "optTrackedHint": {
+    "message": "Uppgifterna finns bara på den här enheten. Exportera dem till en fil som säkerhetskopia eller för att flytta dem till en annan dator. Att importera en fil lägger till uppgifter här och tar inte bort något."
+  },
+  "optTrackedImported": {
+    "message": "Importerade profiler: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Den här filen innehåller inga profiler du följer."
   },
   "optClearCache": {
     "message": "Rensa sparade artikeluppgifter"
@@ -545,6 +669,9 @@
   },
   "exportCsv": {
     "message": "Exportera CSV"
+  },
+  "copyMore": {
+    "message": "Andra format"
   },
   "copyEmpty": {
     "message": "Inget att kopiera"
@@ -1003,6 +1130,64 @@
   "optChipsHint": {
     "message": "De små etiketterna efter publiceringsstället: artikelns rank, samt priser eller presentationer."
   },
+  "optResultsTitle": {
+    "message": "Andra sidor på Scholar"
+  },
+  "optResultsHint": {
+    "message": "Samma etiketter utanför en profil: en sökning, ”Citerat av”, ”Relaterade artiklar”, Scholar Metrics och en artikels egen sida."
+  },
+  "optResultsShow": {
+    "message": "Etiketter på sökresultat"
+  },
+  "optResultsShowHint": {
+    "message": "De följer raden med författarna och publiceringsstället. Scholar kapar ofta namnet där. Ett sådant resultat får en rank bara när artikelns länk visar publiceringsstället."
+  },
+  "optResultsAsk": {
+    "message": "Knappen ”Hitta rank” där namnet är kapat"
+  },
+  "optResultsAskHint": {
+    "message": "Läser hela namnet i Scholars egen källhänvisning till artikeln (det som ”Citera” visar): en förfrågan till Scholar per klick, ingen utan klick."
+  },
+  "optResultsPages": {
+    "message": "Etiketter i Scholar Metrics och på en artikels sida"
+  },
+  "optResultsPagesHint": {
+    "message": "Efter varje tidskrift och konferens i Scholars rankningar efter h5-index och efter tidskriften eller konferensen på en artikels egen sida."
+  },
+  "resultsAsk": {
+    "message": "Hitta rank"
+  },
+  "resultsAskTip": {
+    "message": "Scholar kapade publiceringsställets namn. Läser hela namnet i Scholars källhänvisning till artikeln."
+  },
+  "resultsNoVenue": {
+    "message": "Scholars källhänvisning till artikeln anger inget publiceringsställe"
+  },
+  "resultsUnreadable": {
+    "message": "Stoppat: Scholars källhänvisning gick inte att läsa. Försök igen senare."
+  },
+  "resultsReading": {
+    "message": "Läser… $N1$ av $N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Hitta ranker ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Läser de fullständiga namn som Scholar kapade på sidan, ungefär ett i sekunden."
+  },
   "optPanelOrder": {
     "message": "Ordning på delarna"
   },
@@ -1014,6 +1199,9 @@
   },
   "optHeadSettings": {
     "message": "Inställningsknapp"
+  },
+  "optHeadTrack": {
+    "message": "Stjärna för att följa en profil"
   },
   "optHeadFold": {
     "message": "Ihopfällningsknapp"
@@ -1300,6 +1488,17 @@
   },
   "ruleMine": {
     "message": "Din egen koppling (inställningar → Kontrollera ett publiceringsställe), inte listans regel"
+  },
+  "ruleLink": {
+    "message": "Matchad via artikelns länk"
+  },
+  "ruleCited": {
+    "message": "Hela namnet enligt Scholars källhänvisning: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Koppla till ett listat publiceringsställe…"

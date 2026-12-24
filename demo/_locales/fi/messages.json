@@ -3,7 +3,7 @@
     "message": "Better Scholar"
   },
   "extDescription": {
-    "message": "Google Scholar -profiileissa: omistajan kirjoittajarooli ja artikkelin foorumin CCF- ja CORE-luokka, laskettuna yhteen taulukkoon."
+    "message": "CCF- ja CORE-luokat Google Scholar -profiileissa ja hakutuloksissa; profiilissa myös omistajan kirjoittajarooli taulukkona."
   },
   "extShortName": {
     "message": "Better Scholar"
@@ -205,6 +205,17 @@
       }
     }
   },
+  "coverAmbiguous": {
+    "message": "$N1$ artikkelia, joissa kaksi kirjoittajaa voi olla profiilin omistaja",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "coverAmbiguousOne": {
+    "message": "1 artikkeli, jossa kaksi kirjoittajaa voi olla profiilin omistaja"
+  },
   "coverAbsentOne": {
     "message": "1 artikkeli, jossa profiilin omistajan nimeä ei ole kirjoittajaluettelossa"
   },
@@ -365,8 +376,78 @@
   "settingsOpen": {
     "message": "Asetukset"
   },
+  "trackOn": {
+    "message": "Seuraa tämän profiilin muutoksia"
+  },
+  "trackOff": {
+    "message": "Lopeta tämän profiilin seuraaminen"
+  },
+  "trackHint": {
+    "message": "Tallentaa viittausmäärät tälle laitteelle ja näyttää, mikä on muuttunut, kun palaat jonain myöhempänä päivänä."
+  },
+  "trackStopped": {
+    "message": "Ei enää seurannassa. Tallennetut tiedot on poistettu."
+  },
+  "trackFailed": {
+    "message": "Chrome ei voinut tallentaa tietoja."
+  },
+  "undo": {
+    "message": "Kumoa"
+  },
+  "changesTitle": {
+    "message": "Muutokset"
+  },
+  "changesNew": {
+    "message": "Uudet artikkelit"
+  },
+  "changesSince": {
+    "message": "Vertailupäivä: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesNone": {
+    "message": "Ei muutoksia, vertailupäivä: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesFirst": {
+    "message": "Tallennettu tänään. Palaa jonain myöhempänä päivänä, niin näet muutokset."
+  },
+  "changesPartial": {
+    "message": "Tämä käynti tallennetaan, kun koko luettelo on ladattu."
+  },
+  "periodVisit": {
+    "message": "Edellinen käynti"
+  },
+  "periodMonth": {
+    "message": "30 päivää"
+  },
+  "periodYear": {
+    "message": "1 vuosi"
+  },
+  "chipNew": {
+    "message": "Uusi"
+  },
   "optHeading": {
     "message": "Asetukset"
+  },
+  "navPapers": {
+    "message": "Artikkelit"
+  },
+  "navPanel": {
+    "message": "Paneeli"
+  },
+  "navPage": {
+    "message": "Scholarin sivu"
+  },
+  "navTools": {
+    "message": "Työkalut ja tiedot"
   },
   "optPreviewTitle": {
     "message": "Esikatselu"
@@ -406,6 +487,18 @@
   },
   "optCopyTitle": {
     "message": "Kopiointi ja vienti"
+  },
+  "optChangesTitle": {
+    "message": "Seurattujen profiilien muutokset"
+  },
+  "optChangesHint": {
+    "message": "Seuraa profiilia painamalla paneelin otsikkorivin tähteä. Kun palaat jonain myöhempänä päivänä, paneeli näyttää, mikä on muuttunut."
+  },
+  "optRowChanges": {
+    "message": "Muutokset jokaisessa artikkelissa"
+  },
+  "optRowChangesHint": {
+    "message": "+3 viittausmäärän alla ja ”Uusi” uudessa artikkelissa."
   },
   "optCopyHint": {
     "message": "Painikkeet, jotka kopioivat tai tallentavat näytetyt artikkelit tai yhteenvedon tekstinä. Paneeli ja työkalupalkin ponnahdusikkuna tarjoavat samat; jos mitään ei ole päällä, kopiointirivi puuttuu."
@@ -466,6 +559,37 @@
   },
   "optDataTitle": {
     "message": "Tallennetut tiedot"
+  },
+  "optTracked": {
+    "message": "Seuratut profiilit"
+  },
+  "optTrackedNone": {
+    "message": "Ei vielä yhtään. Seuraa profiilia painamalla sen tähteä."
+  },
+  "optTrackedSeen": {
+    "message": "Edellinen käynti: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedStop": {
+    "message": "Lopeta seuraaminen"
+  },
+  "optTrackedHint": {
+    "message": "Tiedot ovat vain tällä laitteella. Vie ne tiedostoon varmuuskopioksi tai siirtääksesi ne toiselle tietokoneelle. Tiedoston tuonti täydentää täällä olevia tietoja eikä poista mitään."
+  },
+  "optTrackedImported": {
+    "message": "Tuotuja profiileja: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTrackedBadFile": {
+    "message": "Tässä tiedostossa ei ole seurattuja profiileja."
   },
   "optClearCache": {
     "message": "Tyhjennä tallennetut artikkelitiedot"
@@ -545,6 +669,9 @@
   },
   "exportCsv": {
     "message": "Vie CSV"
+  },
+  "copyMore": {
+    "message": "Muut muodot"
   },
   "copyEmpty": {
     "message": "Ei kopioitavaa"
@@ -1003,6 +1130,64 @@
   "optChipsHint": {
     "message": "Pienet tunnisteet artikkelin julkaisufoorumin jälkeen: sen luokat sekä palkinnot tai esitykset."
   },
+  "optResultsTitle": {
+    "message": "Muut Scholarin sivut"
+  },
+  "optResultsHint": {
+    "message": "Samat tunnisteet profiilin ulkopuolella: haku, ”Viittaukset”, ”Aiheeseen liittyviä artikkeleita”, Scholar Metrics ja yksittäisen artikkelin sivu."
+  },
+  "optResultsShow": {
+    "message": "Tunnisteet hakutuloksissa"
+  },
+  "optResultsShowHint": {
+    "message": "Ne tulevat tekijät ja julkaisufoorumin sisältävän rivin jälkeen. Scholar katkaisee foorumin nimen siinä usein. Tällainen tulos saa luokan vain, kun artikkelin linkki kertoo foorumin."
+  },
+  "optResultsAsk": {
+    "message": "”Etsi luokka” -painike, kun nimi on katkaistu"
+  },
+  "optResultsAskHint": {
+    "message": "Lukee koko nimen Scholarin omasta lähdeviitteestä (jonka ”Viittaa” näyttää): yksi pyyntö Scholarille painallusta kohti, ilman painallusta ei yhtään."
+  },
+  "optResultsPages": {
+    "message": "Tunnisteet Scholar Metricsissä ja artikkelin sivulla"
+  },
+  "optResultsPagesHint": {
+    "message": "Jokaisen lehden ja konferenssin perässä Scholarin h5-indeksin mukaisissa listoissa sekä lehden tai konferenssin perässä yksittäisen artikkelin sivulla."
+  },
+  "resultsAsk": {
+    "message": "Etsi luokka"
+  },
+  "resultsAskTip": {
+    "message": "Scholar katkaisi julkaisufoorumin nimen. Lukee koko nimen Scholarin lähdeviitteestä."
+  },
+  "resultsNoVenue": {
+    "message": "Scholarin lähdeviite ei nimeä julkaisufoorumia"
+  },
+  "resultsUnreadable": {
+    "message": "Pysäytetty: Scholarin lähdeviitettä ei voitu lukea. Yritä myöhemmin uudelleen."
+  },
+  "resultsReading": {
+    "message": "Luetaan… $N1$/$N2$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      },
+      "n2": {
+        "content": "$2"
+      }
+    }
+  },
+  "resultsAskAll": {
+    "message": "Etsi luokat ($N1$)",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultsAskAllTip": {
+    "message": "Lukee tällä sivulla katkaistut julkaisufoorumien nimet kokonaan, noin yhden sekunnissa."
+  },
   "optPanelOrder": {
     "message": "Osien järjestys"
   },
@@ -1014,6 +1199,9 @@
   },
   "optHeadSettings": {
     "message": "Asetuspainike"
+  },
+  "optHeadTrack": {
+    "message": "Tähti profiilin seuraamiseen"
   },
   "optHeadFold": {
     "message": "Tiivistyspainike"
@@ -1300,6 +1488,17 @@
   },
   "ruleMine": {
     "message": "Oma kohdistus (Asetukset → Tarkista julkaisufoorumi), ei luettelon sääntö"
+  },
+  "ruleLink": {
+    "message": "Täsmäsi artikkelin linkin perusteella"
+  },
+  "ruleCited": {
+    "message": "Koko nimi Scholarin lähdeviitteestä: $N1$",
+    "placeholders": {
+      "n1": {
+        "content": "$1"
+      }
+    }
   },
   "optMineAssign": {
     "message": "Kohdista luetteloidulle julkaisufoorumille…"
