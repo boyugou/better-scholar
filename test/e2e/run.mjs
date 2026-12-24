@@ -3516,9 +3516,15 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
       }, [scope, skip, lang]);
       // (the open profile reloads itself when the language setting changes: a reload of ours may meet that one half way, so it is asked again)
       const reloadSafe = async () => { for (let i = 0; i < 4; i++) { try { await page.waitForLoadState("load"); await page.reload(); return; } catch (e) { await page.waitForTimeout(300); } } await page.reload(); };
+      // (and the profile's own reload is waited for: when one of ours met it, CI's Chromium now and then loaded nothing any more, 2026-11-12 and 2026-12-24)
+      const setLanguage = async (language) => {
+        const loaded = page.waitForEvent("load", { timeout: 15000 }).catch(() => {});
+        const changed = await opts.evaluate(async (l) => { const { prefs } = await chrome.storage.sync.get("prefs"); await chrome.storage.sync.set({ prefs: { ...prefs, language: l } }); return ((prefs || {}).language || "auto") !== l; }, language);
+        if (changed) await loaded;
+      };
       const bad = [];
       for (const lang of langs) {
-        await opts.evaluate(async (l) => { const r = await chrome.storage.sync.get("prefs"); await chrome.storage.sync.set({ prefs: { ...r.prefs, language: l } }); }, lang);
+        await setLanguage(lang);
         for (const [w, mode] of [[1360, "sidebar"], [760, "wide"]]) {
           await page.setViewportSize({ width: w, height: 900 });
           await reloadSafe();
@@ -3585,7 +3591,7 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
       // the settings page and the popup too: nothing makes the page wider than the window, in a narrow window as well
       const settingsUrl = opts.url();
       for (const lang of langs) {
-        await opts.evaluate(async (l) => { const r = await chrome.storage.sync.get("prefs"); await chrome.storage.sync.set({ prefs: { ...r.prefs, language: l } }); }, lang);
+        await setLanguage(lang);
         for (const w of [1360, 940, 420]) {
           await opts.setViewportSize({ width: w, height: 900 });
           await opts.goto(settingsUrl, { waitUntil: "domcontentloaded" });          // (ninety loads in a row on a busy machine: one "load" event took more than 30 s; the page is drawn by then)
@@ -3602,7 +3608,7 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
           if (cut.length) bad.push(`${lang}/settings ${w}px: cut or outside its card: ${cut.join(", ")}`);
         }
       }
-      await opts.evaluate(async () => { const r = await chrome.storage.sync.get("prefs"); await chrome.storage.sync.set({ prefs: { ...r.prefs, language: "auto" } }); });
+      await setLanguage("auto");
       await reloadSafe(); await page.waitForSelector('#rr-panel button[data-src="ccf"]');          // (the profile reloads itself on a change of language: a click that meets that reload waits for a page that is gone — on CI, 30 s)
       await page.click('button[data-src="ccf"]');                       // (the loop ended on the CORE tab, which is remembered: the pictures show the usual one)
       // every part of the panel on, as a picture (light, dark, and the wide layout)
