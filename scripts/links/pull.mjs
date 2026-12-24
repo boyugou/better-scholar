@@ -4,13 +4,11 @@
 //   acm        every proceedings volume of the ACM: its number (10.1145/<number>) and its title
 //   acm-journals  every issue of the ACM's journals: its number and the journal's name
 //   springer   every volume of the book series that carry conference proceedings: its DOI (10.1007/<ISBN>) and its title
-//   ieee       every proceedings volume of the IEEE: its DOI and its title
+//   ieee       every paper of the IEEE: its number (ieeexplore.ieee.org/document/<number>) under the title of its volume or its journal, a file for each month in which Crossref got them
 //   conferences  what Springer calls the conference of each of those volumes, in the records of their chapters since about 2017 ("International Conference on Graph Transformation", ICGT):
 //              the words Scholar prints for a chapter. For scripts/links/names.mjs, not for the table
 //   journals   each journal of the CCF list: ISSNs, DOIs and landing addresses of articles Crossref finds under its official name
 //   acm-papers  each paper of the ACM's journals that has a number of its own: its journal, volume and issue, and how often it is cited
-//   ieee-papers  each IEEE volume of a ranked venue: the numbers of its papers (ieeexplore.ieee.org/document/<number>) and how often each is cited
-//   ieee-journals  each paper of the IEEE's ranked journals: its number there, its year and how often it is cited
 //   siam       every proceedings volume of SIAM: its ISBN (a paper is 10.1137/1.<ISBN>.<number>) and its title
 //   papers     the papers of the ranked journals whose DOI says nothing of the journal: Springer's and Kluwer's until 2004, SIAM's (lib/links.js, paperIn)
 //   sample     random papers with their address and venue, never used to build the table: what scripts/links/check.mjs measures it on
@@ -19,7 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { IEEE_MEANT } from "./meant.mjs";
+import { writeRows } from "./rows.mjs";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const require = createRequire(import.meta.url);
@@ -92,7 +90,6 @@ const resolverOf = () => {
 
 const SOURCES = {
   acm: () => all("acm", "prefix:10.1145,type:proceedings", "DOI,title", (w) => [w.DOI, first(w.title)]),
-  ieee: () => all("ieee", "prefix:10.1109,type:proceedings", "DOI,title", (w) => [w.DOI, first(w.title)]),
   // (one row for each issue, from its first paper that comes by)
   "acm-journals": () => all("acm-journals", "prefix:10.1145,type:journal-article", "DOI,container-title", (w) => { const id = (/^10\.1145\/(\d+)\.\d/.exec(w.DOI) || [])[1], t = first(w["container-title"]); return id && t ? [+id, t] : null; }),
   // (since about 2017 a paper of the ACM's journals has a number of its own instead of its issue's: 10.1145/3447582. The issue of the Proceedings of the ACM on … names the conference)
@@ -147,72 +144,45 @@ const SOURCES = {
     }
     console.error("journals", Object.keys(out).length);
   },
-  async "ieee-papers"() {
-    const out = load("ieee-papers", {}), resolver = resolverOf();
-    const titles = [...new Set(load("ieee", { rows: [] }).rows.filter((r) => /^10\.1109\//.test(r[0])).map((r) => r[1]))].filter((t) => { const m = resolver.resolve(IEEE_MEANT[t] || t); return m.ccf || m.core; });
-    // Several volumes in one question (Crossref takes some seconds for each, however much it holds), page after page until all the papers it counts are there: a walk that ends short is asked again,
-    // volume by volume the second time. The newest volumes first: they are what a search shows most.
-    // A title with a comma cannot be asked for that way (the comma ends the filter): it is searched for, the papers of that very title come first, and the first page without one is the end.
-    const year = (t) => Math.max(0, ...(t.match(/\b(?:19|20)\d{2}\b/g) || []).map(Number));
-    const left = titles.filter((t) => !out[t]).sort((a, b) => year(b) - year(a)), again = [];
-    const number = (w) => [+(/document\/(\d+)/.exec(address(w)) || [])[1], w["is-referenced-by-count"] || 0], sorted = (d) => [...new Map(d.filter(([n]) => n))].sort((a, b) => a[0] - b[0]);
-    const read = async (set) => {
-      const docs = new Map(set.map((t) => [t, []])), names = set.map((t) => `container-title:${encodeURIComponent(t)}`).join(",");
-      let cursor = "*", got = 0, total = 0;
-      do {
-        const m = await get(`works?filter=prefix:10.1109,type:proceedings-article,${names}&rows=1000&select=DOI,resource,container-title,is-referenced-by-count&cursor=${encodeURIComponent(cursor)}`);
-        if (!m) return false;
-        total = m["total-results"];
-        if (!m.items.length) break;
-        for (const w of m.items) { const d = docs.get(first(w["container-title"])); if (d) d.push(number(w)); }
-        got += m.items.length; cursor = m["next-cursor"];
-        await sleep(1000);
-      } while (got < total);
-      if (got < total * WHOLE) return false;
-      for (const [t, d] of docs) out[t] = sorted(d);
-      return true;
-    };
-    const search = async (t) => {
-      const docs = [], y = year(t), dates = y ? `,from-pub-date:${y - 1},until-pub-date:${y + 1}` : "";
-      for (let offset = 0; offset < 10000; offset += 1000) {
-        const m = await get(`works?filter=prefix:10.1109,type:proceedings-article${dates}&query.container-title=${encodeURIComponent(t)}&rows=1000&offset=${offset}&select=DOI,resource,container-title,is-referenced-by-count`);
-        if (!m) return false;
-        const own = m.items.filter((w) => first(w["container-title"]) === t);
-        docs.push(...own.map(number));
-        await sleep(1000);
-        if (!own.length || m.items.length < 1000 || first(m.items.at(-1)["container-title"]) !== t) break;
+  // All of them, not only the listed venues': Crossref's records of whole volumes lack some (ISCAS 2005, 2007 and 2009, ICPR 2004), a title with a comma cannot stand in a filter, and a number is
+  // known to be on neither list only if its paper was read. A walk now and then ends some papers short; one in two hundred may be lacking, since a number that was not read says nothing. Months that are over do not change any more, so that a
+  // later run reads the new ones alone. Not here: volumes the IEEE's site has too, but whose DOIs are the ACM's (some years of ICSE, DAC, SC and MICRO).
+  async ieee() {
+    const DAY = 864e5, day = (t) => new Date(t).toISOString().slice(0, 10), today = day(Date.now());
+    fs.mkdirSync(path.join(dir, "ieee"), { recursive: true });
+    // (two values of one kind: either. 10.23919 is the IEEE's prefix for volumes whose rights are another's: DATE, the Chinese and the American Control Conference)
+    const filter = "prefix:10.1109,prefix:10.23919,type:proceedings-article,type:journal-article,type:book-chapter";
+    // the papers of some days, by DOI; null if too few came
+    const walk = async (from, until) => {
+      for (let round = 0; round < 2; round++) {
+        const papers = new Map();
+        let cursor = "*", total = Infinity;
+        while (papers.size < total) {
+          const m = await get(`works?filter=${filter},from-created-date:${day(from)},until-created-date:${day(until)}&rows=1000&select=DOI,resource,container-title&cursor=${encodeURIComponent(cursor)}`);
+          await sleep(1000);
+          if (!m) break;
+          const before = papers.size;
+          total = m["total-results"]; cursor = m["next-cursor"];
+          for (const w of m.items) papers.set(w.DOI, [first(w["container-title"]), +(/(?:document\/|arnumber=)(\d+)/.exec(address(w)) || [])[1] || 0]);
+          if (papers.size === before) break;
+        }
+        if (papers.size < total) console.error("ieee short", day(from), day(until), papers.size, "of", total);
+        if (papers.size >= total * 0.995) return papers;
       }
-      out[t] = sorted(docs);
-      return true;
+      if (from >= until) return null;
+      const middle = from + Math.floor((until - from) / DAY / 2) * DAY, a = await walk(from, middle), b = a && await walk(middle + DAY, until);
+      return b && new Map([...a, ...b]);
     };
-    const told = () => { save("ieee-papers", out); console.error("ieee-papers", Object.keys(out).length, "of", titles.length); };
-    const plain = left.filter((t) => !t.includes(",")), commas = left.filter((t) => t.includes(","));
-    for (const [i, t] of commas.entries()) { if (!await search(t)) console.error("skip", t); if (i % 10 === 9) told(); }
-    for (let i = 0; i < plain.length; i += 10) { if (!await read(plain.slice(i, i + 10))) again.push(...plain.slice(i, i + 10)); told(); }
-    for (const t of again) if (!await read([t])) console.error("skip", t);
-    told();
-  },
-  // (by the ISSNs that data/links-2026.json has for them, a whole journal at a time)
-  async "ieee-journals"() {
-    const out = load("ieee-journals", {}), issns = new Map();
-    for (const [issn, t] of Object.entries(JSON.parse(fs.readFileSync(path.join(root, "data/links-2026.json"), "utf8")).issn)) if (/\bIEEE\b/.test(t)) issns.set(t, [...(issns.get(t) || []), issn]);
-    for (const [t, own] of issns) {
-      if (out[t]) continue;
-      const papers = new Map();
-      let cursor = "*", got = 0, total = 0;
-      do {
-        const m = await get(`works?filter=prefix:10.1109,type:journal-article,${own.map((x) => "issn:" + x).join(",")}&rows=1000&select=DOI,resource,published,is-referenced-by-count&cursor=${encodeURIComponent(cursor)}`);
-        if (!m) { total = Infinity; break; }
-        total = m["total-results"];
-        if (!m.items.length) break;
-        for (const w of m.items) { const d = +(/document\/(\d+)/.exec(address(w)) || [])[1]; if (d) papers.set(d, [d, (((w.published || {})["date-parts"] || [])[0] || [])[0] || 0, w["is-referenced-by-count"] || 0]); }
-        got += m.items.length; cursor = m["next-cursor"];
-        await sleep(1000);
-      } while (got < total);
-      if (got < total * WHOLE) { console.error("skip", t, got, "of", total); continue; }
-      out[t] = [...papers.values()].sort((a, b) => a[0] - b[0]);
-      save("ieee-journals", out);
-      console.error("ieee-journals", Object.keys(out).length, "of", issns.size, "·", t, out[t].length);
+    // (the newest first; Crossref got nothing of the IEEE's before the April of 2002)
+    for (let y = +today.slice(0, 4), m = +today.slice(5, 7) - 1; y >= 2002; m ? m-- : (m = 11, y--)) {
+      const from = Date.UTC(y, m, 1), until = Date.UTC(y, m + 1, 0), file = path.join("ieee", day(from).slice(0, 7)), had = load(file, null);
+      if (had && had.read > day(until + DAY)) continue;          // (read when the month was over)
+      const papers = await walk(from, until), by = new Map();
+      if (!papers) { console.error("ieee skip", file); continue; }
+      let without = 0;
+      for (const [title, n] of papers.values()) if (!n) without++; else if (by.has(title)) by.get(title).push(n); else by.set(title, [n]);
+      save(file, { read: today, papers: papers.size, without, titles: Object.fromEntries([...by].map(([t, numbers]) => [t, writeRows(numbers)])) });
+      console.error(file, papers.size, "papers,", by.size, "titles", without ? `(${without} without a number)` : "");
     }
   },
   // (one row for each volume, from the first paper that comes by: Crossref has the papers of SODA and SDM since 2018 as chapters of a book, the older ones as papers of proceedings)

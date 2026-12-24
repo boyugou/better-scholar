@@ -2,7 +2,7 @@
 
 An ordered checklist, from building the zip to after publishing. Brought up to date on 2026-10-15 for version 2.41.0
 (commit `f1cd4f1`), and again on 2026-10-28 for `src/` as of commit `8a21ae41` (still 2.41.0; the commits that update this kit
-change no file under `src/`). For 2.42.0 (2026-12-22) the listing, its claims, the images and the package record were brought up to date; the
+change no file under `src/`). For 2.43.0 (2026-12-24) the listing, its claims, the images and the package record were brought up to date; the
 rest of this checklist, with what it says of the store's own pages, is as read in October. Nothing has been submitted.
 
 **[Owner]** marks what only the owner can do: the Google account, the fee, the identity checks, the declarations, the
@@ -20,8 +20,8 @@ repository or on the project site before you submit. Nothing in this kit ticks a
 | `chrome/screenshots-plan.md` | How the images are made (`npm run store:images`), what each shows, what to do when the interface changes, and the wording that is still open. |
 | `chrome/images/` | The five screenshots, two promo tiles and the icon, with a README written by the generator. |
 
-The images are made by `npm run store:images` (`scripts/store-images.mjs`) from the real extension. They were regenerated at
-2.42.0 (2026-12-22); make them again if the interface changes before you submit.
+The images are made by `npm run store:images` (`scripts/store-images.mjs`) from the real extension. They were regenerated for
+2.43.0; make them again if the interface changes before you submit.
 
 ## Decisions only the owner can make
 

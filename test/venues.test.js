@@ -594,6 +594,14 @@ test("names the lists lack: SIGCOMM's proceedings title in ACM's plural, GPCE's 
   assert.match(brief("Proceedings of the 2015 ACM SIGPLAN International Conference on Generative Programming: Concepts and Experiences"), /^CORE B GPCE/);
 });
 
+test("the IEEE's SoutheastCon, the Volume Visualization symposia and the InfoVis proceedings are not SECON, IEEE VIS and CORE's InfVis (aliases.js `shadow`, 2026-12-24)", () => {
+  assert.equal(brief("Proceedings IEEE SoutheastCon 2002 (Cat No 02CH37283) SECON-02"), "");
+  assert.equal(brief("IEEE SECON, 1-9, 2010"), "CCF B SECON · CORE B SECON");
+  assert.equal(brief("2000 IEEE Symposium on Volume Visualization (VV 2000), 11-18, 2000"), "");
+  assert.equal(brief("IEEE Visualization, Volume 2, 2003"), "CCF A IEEE VIS · CORE A IEEE VIS");
+  assert.equal(brief("Proceedings IEEE Symposium on Information Visualization (Cat No 98TB100258) INFVIS-98"), "");
+});
+
 test("a cut line that begins a listed name with an edition that venue cannot have held that year is another venue's (aliases.js `edition`, 2026-11-04)", () => {
   // (real titles of test/fixtures/real-titles.txt, cut where Scholar cuts a line: scripts/measure-cut-lines.mjs)
   assert.equal(brief("Proceedings of the 2018 10th International Conference on Machine Learning and …, 2018"), "", "ICMLC, not ICML's 35th");

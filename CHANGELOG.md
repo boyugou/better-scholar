@@ -1,15 +1,15 @@
 # Changelog
 
-## Unreleased
+## 2.43.0 — 2026-12-24
 
 ### Ranks on more pages of Scholar
 
 - **Search results.** The rank and award chips now follow the source line of each result of a search, of *Cited by* and of *Related articles*. Scholar cuts most venue names there, and a cut name alone
   gives no rank, because it is often the start of another venue's name too. The paper's link tells the venue of many of these results: the extension has the numbers of the ranked volumes of the ACM, Springer,
-  the ACL Anthology and PMLR, of the issues of the ACM's journals, of every paper of the IEEE's listed journals and of most papers of the IEEE's listed conferences (94 of 100 in a random sample), and it knows the other listed
-  journals by the ISSN or the letters in their papers' addresses. It opens no link.
+  the ACL Anthology and PMLR, of the issues of the ACM's journals and of the papers of the IEEE's listed journals and conferences (of 1,220 papers of listed conferences in a random sample, 1,219 get their rank from the link), and it knows
+  the other listed journals by the ISSN or the letters in their papers' addresses. It opens no link.
 - **Find rank.** Where the link does not tell the venue, a button reads the full name from Scholar's own citation of the paper (what *Cite* shows), and **Find ranks** over the list reads all of them, about one a
-  second. Nothing is read without a press. There is no button where it could only say "Not ranked": at a journal on neither list and at a publisher without a listed journal (Nature, Science, PNAS, most of
+  second. Nothing is read without a press. There is no button where it could only say "Not ranked": at a journal on neither list, at a paper of the IEEE's that is of no listed venue, and at a publisher without a listed journal (Nature, Science, PNAS, most of
   medicine, physics and chemistry).
 - **A search for a paper's whole title**, which Scholar answers with that paper alone, has the whole venue on the page: its rank needs neither the link nor a request.
 - **A paper in the volume of a forum, a challenge or the workshops** is printed by Scholar under the conference's own name, but its address says which volume it is in. More than 200 such volumes of BPM, CAiSE, ER,
@@ -20,7 +20,7 @@
 
 ### Venue matching
 
-Checked against 75,000 lines of real profiles, the names of 166,000 journals, the 66,000 volume titles of Springer, the IEEE and the ACM, and the 2,264 conference names that Springer prints with its papers.
+Checked against 75,000 lines of real profiles, the names of 166,000 journals, the 71,000 volume titles of Springer, the IEEE and the ACM, and the 2,264 conference names that Springer prints with its papers.
 
 Wrong ranks that are gone:
 
@@ -30,6 +30,7 @@ Wrong ranks that are gone:
   generation challenges, and SIGGRAPH's programs other than its papers.
 - **Another event with a listed venue's letters.** The acronym in the parenthesis now says when an event is not the listed one: "International Conference on Virtual Reality (ICVR)" is not the IEEE's VR, "International
   Conference on Data Mining (DMIN)" is not ICDM. FPGA World, PaCT, IntelliSys, the Computer Vision Conference, the services federation's CLOUD, ICWS and ICBC and many more have no rank by their letters alone.
+  The IEEE's SoutheastCon is not SECON, and the symposia on Volume Visualization are not IEEE VIS.
 - **A name that goes on is another name**: after a comma, or as the *Forum* or *Colloquium* of a conference. "International Conference on AI and Software Engineering" is not ICSE. A book of proceedings is the event it
   names, not the subject of its title.
 - Names that several conferences share, such as "International Conference on Cloud Computing", give no rank without an acronym.

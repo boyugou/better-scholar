@@ -12,7 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { writeRows } from "./rows.mjs";
+import { readRows, writeRanges, writeRows } from "./rows.mjs";
 import { IEEE_MEANT } from "./meant.mjs";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -22,7 +22,7 @@ const need = (name) => { const v = read(name); if (!v || v.done === false) { con
 const venues = require(path.join(root, "src/lib/venues.js")), links = require(path.join(root, "src/lib/links.js"));
 const ccf = require(path.join(root, "src/data/ccf.js")).venues, core = require(path.join(root, "src/data/core.js")).venues;
 const resolver = venues.createResolver({ ccf, core, aliases: require(path.join(root, "src/data/aliases.js")) });
-const text = (s) => String(s || "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;|&rsquo;/g, "'").replace(/&ndash;/g, "–").replace(/\s+/g, " ").trim();
+const text = (s) => String(s || "").replace(/<[^>]+>/g, "").replace(/&(?:amp;)+/g, "&").replace(/&#39;|&rsquo;/g, "'").replace(/&ndash;/g, "–").replace(/\s+/g, " ").trim();
 const ranked = (t) => { const m = resolver.resolve(t); return !!(m.ccf || m.core); };
 const journal = (t) => { const m = resolver.resolve(t); return !!(m.ccf && m.ccf.kind === "J"); };
 const beside = (t) => { const m = resolver.resolve(t); return !!(m.refused || m.secondary); };
@@ -203,8 +203,39 @@ for (const p of pages) {
     for (const [n, line] of of) if (!twice.has(n)) { if (!by.has(line)) by.set(line, []); by.get(line).push(n); }
     out[kind] = Object.fromEntries([...by].map(([line, numbers]) => [line, writeRows(numbers)]));
     console.error(kind, by.size, "volumes", of.size - twice.size, "papers;", twice.size, "claimed twice");
+    return twice;
   };
-  papers("ieee", ["ieee-papers", "ieee-journals"].flatMap((source) => Object.entries(read(source) || {}).map(([t, rows]) => [IEEE_MEANT[t] || text(t), rows.map((r) => r[0])])).filter(([t]) => !/^ACE '90/.test(t)));          // (the annual convention of the IEEE in India, 1990)
+  // The IEEE's, every paper of it (a file for each month, scripts/links/pull.mjs): the listed venues' with their venue, and those of workshops and companions. The others, four of five, are not written down,
+  // but the numbers that were not read are: such a number says nothing, since it may be of a volume under another publisher's DOIs (some years of ICSE, DAC, SC and MICRO). So a number that is in no row was
+  // read and is of no listed venue. A few numbers are lacking everywhere (front matter, withdrawn papers): a hole too small for a volume, between two papers of no listed venue, counts as read.
+  const HOLE = 5, titles = new Map(), kinds = new Map();
+  for (const f of fs.readdirSync(path.join(root, ".cache", "links", "ieee")).filter((x) => x.endsWith(".json")).sort())
+    for (const [t, rows] of Object.entries(read("ieee/" + f.slice(0, -5)).titles)) titles.set(t, [...(titles.get(t) || []), ...readRows(rows)]);
+  const each = (rows, f) => { for (const [from, to] of rows) for (let n = from; n <= to; n++) f(n); };
+  const volumes = [];
+  // (some records before 2005 have the IEEE's own code of the event behind the title: "… Symposium on Security and Privacy SECPRI-02". It is no part of the name, and with these codes the papers are another
+  // event's than the title says, so that nothing is known of them)
+  const CODE = /^(.+) ([A-Z][A-Z0-9]{1,6})-\d{1,2}$/, ASTRAY = new Set(["ICDCSW", "CACSD", "BMAS", "ISAPM", "SPI", "CIBCB", "MEMSYS"]);
+  // (the annual convention of the IEEE in India, 1990, and two books with a journal's title)
+  const NOT_LISTED = /^(?:ACE '90.*|Evolutionary Computation|Computational Intelligence)$/;
+  for (const [t, rows] of titles) {
+    const [, name, code] = CODE.exec(text(t)) || [], line = IEEE_MEANT[t] || name || text(t), kind = ranked(line) && !NOT_LISTED.test(t) ? 2 : beside(line) ? 1 : 0;
+    if (kind && ASTRAY.has(code)) continue;
+    if (kind === 2) { const numbers = []; each(rows, (n) => numbers.push(n)); volumes.push([line, numbers]); }
+    each(rows, (n) => kinds.set(n, Math.max(kind, kinds.get(n) || 0)));
+  }
+  for (const n of papers("ieee", volumes)) kinds.delete(n);          // (claimed twice: as if not read)
+  const aside = [], unread = [];
+  let last = -1, before = -1;
+  for (const n of [...kinds.keys()].sort((a, b) => a - b)) {
+    const kind = kinds.get(n), small = before === kind && kind < 2 && n - last <= HOLE + 1;
+    if (n > last + 1 && !small) unread.push([last + 1, n - 1]);
+    if (kind === 1) { if (small) aside.at(-1)[1] = n; else aside.push([n, n]); }
+    last = n; before = kind;
+  }
+  unread.push([last + 1, 1e9]);          // (and every number to come)
+  out.ieeeBeside = writeRanges(aside); out.ieeeUnread = writeRanges(unread);
+  console.error("ieee beside", aside.length, "rows, not read", unread.length, "rows; read", kinds.size, "papers up to", last);
   // (the issue of the Proceedings of the ACM on … says which conference a paper is of: "Proceedings of the ACM on Programming Languages 5 (POPL)")
   const lines = new Map();
   for (const [n, t, volume, issue] of (read("acm-papers") || { rows: [] }).rows) {
@@ -231,6 +262,6 @@ if (process.argv.includes("--odd")) {
 const sorted = (o) => Object.fromEntries(Object.entries(o).sort((a, b) => a[0].localeCompare(b[0], "en", { numeric: true })));
 for (const k of ["acm", "books", "springerJournals", "issn", "pmlr", "codes", "ieee", "acmPapers", "papers"]) out[k] = sorted(out[k]);
 // (one volume a line, so that a change can be read)
-const body = Object.entries(out).map(([k, v]) => `${JSON.stringify(k)}: ` + (["meta", "acmBeside", "acmOther", "acmPapersOther"].includes(k) ? JSON.stringify(v) : Array.isArray(v) ? `[\n${v.map((r) => JSON.stringify(r)).join(",\n")}\n]` : `{\n${Object.entries(v).map(([a, b]) => `${JSON.stringify(a)}: ${JSON.stringify(b)}`).join(",\n")}\n}`)).join(",\n");
+const body = Object.entries(out).map(([k, v]) => `${JSON.stringify(k)}: ` + (["meta", "acmBeside", "acmOther", "acmPapersOther", "ieeeBeside", "ieeeUnread"].includes(k) ? JSON.stringify(v) : Array.isArray(v) ? `[\n${v.map((r) => JSON.stringify(r)).join(",\n")}\n]` : `{\n${Object.entries(v).map(([a, b]) => `${JSON.stringify(a)}: ${JSON.stringify(b)}`).join(",\n")}\n}`)).join(",\n");
 fs.writeFileSync(path.join(root, "data", "links-2026.json"), `{\n${body}\n}\n`);
 console.log(Object.fromEntries(Object.entries(out).filter(([k]) => k !== "meta").map(([k, v]) => [k, Array.isArray(v) ? v.length : Object.keys(v).length])));

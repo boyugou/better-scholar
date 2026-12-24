@@ -200,20 +200,21 @@
       if (i === undefined) return null;
       if (i === 0) return { track: true };
       const [ccf, core] = data.venues[i - 1];
+      if (ccf < -1) return null;          // (known to be unknown)
       if (ccf < 0 && core < 0) return { unlisted: true };
       const a = ccf < 0 ? null : lists.ccf[ccf], b = core < 0 ? null : lists.core[core];
       return resolver.rows(a && a.name, b && b.name, "link", a && a.kind);
     };
     // a paper by its own number at the IEEE's site, or in a DOI of the ACM's
     const rows = {};
-    const paperAt = (kind, n) => {
+    const paperAt = (kind, n, none = null) => {
       const r = rows[kind] || (rows[kind] = unpackRows(data && data[kind]));
       let lo = 0, hi = r.from.length - 1;
       while (lo <= hi) {
         const mid = (lo + hi) >> 1;
         if (n < r.from[mid]) hi = mid - 1; else if (n > r.to[mid]) lo = mid + 1; else return venueAt(r.venue[mid]);
       }
-      return null;
+      return none;
     };
     // (Springer's journals, and those of the publishers whose addresses have the ISSN, are all in the table where a list has them, so one that is not there is on neither: `unlisted`)
     const journalAt = (kind, n) => venueAt(table(kind).get(n)) || (data && data[kind] ? { unlisted: true } : null);
@@ -254,7 +255,7 @@
         return named(line);
       }
       let m;
-      if (host === "ieeexplore.ieee.org" && (m = /\/document\/(\d+)/.exec(path))) return paperAt("ieee", +m[1]);          // (a number that is not there says nothing: the site has volumes under other publishers' DOIs too)
+      if (host === "ieeexplore.ieee.org" && (m = /\/document\/(\d+)/.exec(path))) return paperAt("ieee", +m[1], data && data.ieee ? { unlisted: true } : null);          // (all its papers were read, and the numbers that were not are in the table as unknown)
       if (host === "aclanthology.org" && (m = /^\/(?:anthology\/)?(?:(\d{4}\.[a-z0-9]+-[a-z0-9]+)\.\d+|(W\d{2}-\d{2})\d{2}|([A-Z]\d{2}-\d)\d{3})/.exec(path))) return code("acl:" + (m[1] || m[2] || m[3]));          // (the old numbers of workshops, W14-5001, have two digits for the volume)
       if (host === "proceedings.mlr.press" && (m = /^\/v(\d+)\//.exec(path))) return venueAt(table("pmlr").get(+m[1]));
       if (/(?:^|\.)(?:sciencedirect|elsevier)\.com$/.test(host) && (m = /\/pii\/S?(\d{7}[\dX])\d/i.exec(path))) return isIssn(m[1]) ? journalAt("issn", issnNumber(m[1])) : null;

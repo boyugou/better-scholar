@@ -79,9 +79,13 @@ test("the packed table: numbers with their venue, rows of numbers, and the numbe
   assert.deepEqual(links.unpackRows(""), { from: [], to: [], venue: [] });
   assert.throws(() => links.packRows([[5, 9, 1], [9, 12, 2]]), /out of order/);
   // (a paper's own number says its venue, the numbers beside it say nothing)
-  const place = (abbr) => table.venues.findIndex(([a]) => a >= 0 && ccf[a].abbr === abbr) + 1, small = links.createIndex({ ...table, ieee: links.packRows([[100, 104, place("SIGMOD")], [106, 106, place("AI")]]), acmPapers: links.packRows([[3447582, 3447582, place("AI")]]) }, resolver, { ccf, core });
-  const say = (u) => { const m = small.find(u); return m && ranks(m); };
-  assert.deepEqual([99, 100, 104, 105, 106, 107].map((n) => say(`https://ieeexplore.ieee.org/abstract/document/${n}/`)), [null, "CCF A SIGMOD · CORE A* SIGMOD", "CCF A SIGMOD · CORE A* SIGMOD", null, "CCF A AI", null]);
+  const place = (abbr) => table.venues.findIndex(([a]) => a >= 0 && ccf[a].abbr === abbr) + 1, unknown = table.venues.findIndex(([a]) => a === -2) + 1, small = links.createIndex({ ...table, ieee: links.packRows([[0, 99, unknown], [100, 104, place("SIGMOD")], [106, 106, place("AI")], [107, 110, 0], [120, 1e9, unknown]]), acmPapers: links.packRows([[3447582, 3447582, place("AI")]]) }, resolver, { ccf, core });
+  const say = (u) => { const m = small.find(u); return m && (m.unlisted ? "unlisted" : m.track ? "track" : ranks(m)); };
+  assert.deepEqual([99, 100, 104, 105, 106, 107, 119, 120, 12000000].map((n) => say(`https://ieeexplore.ieee.org/abstract/document/${n}/`)), [null, "CCF A SIGMOD · CORE A* SIGMOD", "CCF A SIGMOD · CORE A* SIGMOD", "unlisted", "CCF A AI", "track", "unlisted", null, null],
+    "all the IEEE's papers were read: a number in no row is of no listed venue, and of the numbers that were not read nothing is known");
+  assert.equal(links.createIndex({ ...table, ieee: "" }, resolver, { ccf, core }).find("https://ieeexplore.ieee.org/document/100/"), null, "without the table nothing is known");
+  // (volumes that the IEEE's site has too, under the ACM's DOIs: ICSE 2016 and 2018, ASE, SC and DAC 2016)
+  assert.deepEqual([8453172, 7886905, 7582770, 7877082, 7544250].map((n) => at(`https://ieeexplore.ieee.org/document/${n}/`)), [null, null, null, null, null], "the button stays");
   assert.deepEqual([say("https://dl.acm.org/doi/abs/10.1145/3447582"), say("https://dl.acm.org/doi/abs/10.1145/3447583")], ["CCF A AI", null]);
   assert.equal(links.bookNumber("978-3-030-58452-8"), 9783030584528);
   assert.equal(links.bookNumber("11681878"), 11681878);
@@ -203,8 +207,8 @@ test("a paper of a volume beside a conference is not the conference's, though Sc
 });
 
 test("every venue of the table is a row of a list, and every site of lib/links.js names a venue the matcher ranks", () => {
-  let nowhere = 0;          // (one row for the ACM's volumes of no listed venue)
-  for (const [a, b] of table.venues) { assert.ok(a >= 0 || b >= 0 || (a === -1 && b === -1 && nowhere++ === 0)); assert.ok(a < ccf.length && b < core.length && a >= -1 && b >= -1); }
+  let nowhere = 0, unknown = 0;          // (one row for volumes of no listed venue, one for numbers of which nothing is known)
+  for (const [a, b] of table.venues) { assert.ok(a >= 0 || b >= 0 || (a === -1 && b === -1 && nowhere++ === 0) || (a === -2 && b === -2 && unknown++ === 0)); assert.ok(a < ccf.length && b < core.length); }
   const src = fs.readFileSync(path.join(__dirname, "..", "src", "lib", "links.js"), "utf8"), block = src.slice(src.indexOf("const NEURIPS"), src.indexOf("const lower"));
   const names = [...block.matchAll(/(?:: |= )"([^"]{12,})"/g)].map((m) => m[1]);
   assert.ok(names.length > 30, "the scan finds the names: " + names.length);

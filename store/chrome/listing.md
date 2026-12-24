@@ -1,4 +1,4 @@
-# Chrome Web Store 填写手册：Better Scholar 2.42.0
+# Chrome Web Store 填写手册：Better Scholar 2.43.0
 
 **用法：** 控制台左侧有 5 个页签：Package → Store listing → Privacy → Distribution → Test instructions。
 下面按这个顺序，**每个小标题就是页面上的字段名**，标题下面的代码块是要粘贴的内容（原样复制，不要改）。
@@ -11,7 +11,7 @@
 
 ## 页签 1：Package
 
-- 点 **Add new item**，上传 `dist/better-scholar-chrome-2.42.0.zip`。
+- 点 **Add new item**，上传 `dist/better-scholar-chrome-2.43.0.zip`。
 - 标题（Better Scholar）、摘要、版本都来自安装包，页面上是只读的，不用填。
 - 摘要（只读，供核对，128 字符，上限 132）：
 

@@ -3,6 +3,9 @@
 export function writeRows(numbers) {
   const rows = [];
   for (const n of [...new Set(numbers)].sort((a, b) => a - b)) { const r = rows.at(-1); if (r && n === r[1] + 1) r[1] = n; else rows.push([n, n]); }
+  return writeRanges(rows);
+}
+export function writeRanges(rows) {
   let last = 0;
   return rows.map(([from, to]) => { const s = from - last + (to > from ? ":" + (to - from) : ""); last = to; return s; }).join(",");
 }

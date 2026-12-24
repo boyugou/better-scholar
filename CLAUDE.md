@@ -39,7 +39,7 @@ Chrome-first change breaks it, that is acceptable: note it, don't contort the Ch
 
 - `src/` is the extension. No build step, no dependencies. Load it via `chrome://extensions` →
   Developer mode → Load unpacked → `src/`.
-- Work gathers on the branch `next`, with an entry under `## Unreleased` in `CHANGELOG.md`; no version for a single fix (CONTRIBUTING.md, "Working on it for a long time").
+- Work is done on the branch `next` with an entry under `## Unreleased` in `CHANGELOG.md`, and goes to `main` when it is finished and `npm run check:all` passes; no version for a single fix (CONTRIBUTING.md, "Working on it for a long time").
 - `npm run check` — the checks that the changes touch, side by side as far as the machine has room; `npm run check:all` before a push.
 - `npm test` — unit tests (`node --test`, no dependencies).
 - `npm run test:e2e` — loads the extension in Chromium (Playwright's bundled build; branded Chrome

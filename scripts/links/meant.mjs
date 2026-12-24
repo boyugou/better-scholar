@@ -1,5 +1,5 @@
 // Volumes of the IEEE whose title, as Crossref has it, does not say which venue it is: a slip of the pen, a motto in front of the name, or a name that is another event's in another
-// year. Each was read by hand, with its year and its numbering; on the right is the line that the matcher reads. Used by pull.mjs (which volumes to read) and build.mjs (whose they are).
+// year. Each was read by hand, with its year and its numbering; on the right is the line that the matcher reads. Used by build.mjs.
 export const IEEE_MEANT = {
   "[1992] Proceedings Eighth Annual Computer Security Application Conference": "Annual Computer Security Applications Conference",
   "Proceedings. The 5th Annual IEEE Symposium on Field-Programmable Custom Computing Machines Cat. No.97TB100186)": "IEEE Symposium on Field-Programmable Custom Computing Machines",
@@ -58,5 +58,14 @@ export const IEEE_MEANT = {
   "2010 International Conference on High Performance Computing": "International Conference on High Performance Computing, Data, and Analytics (HiPC)",
   "2011 18th International Conference on High Performance Computing": "International Conference on High Performance Computing, Data, and Analytics (HiPC)",
   "2012 19th International Conference on High Performance Computing": "International Conference on High Performance Computing, Data, and Analytics (HiPC)",
-  "20th Annual International Conference on High Performance Computing": "International Conference on High Performance Computing, Data, and Analytics (HiPC)"
+  "20th Annual International Conference on High Performance Computing": "International Conference on High Performance Computing, Data, and Analytics (HiPC)",
+  "ISCAS'99. Proceedings of the 1999 IEEE International Symposium on Circuits and Systems VLSI (Cat. No.99CH36349)": "IEEE International Symposium on Circuits and Systems",
+  "IEEE/RSJ International Conference on Intelligent Robots and System": "IEEE/RSJ International Conference on Intelligent Robots and Systems",
+  "1994 IEEE GLOBECOM. Communications: The Global Bridge": "IEEE Global Telecommunications Conference",
+  "IEEE Global Telecommunications Conference, 1989, and Exhibition. 'Communications Technology for the 1990s and Beyond": "IEEE Global Telecommunications Conference",
+  "2007 37th annual frontiers in education conference - global engineering: knowledge without borders, opportunities without passports": "Frontiers in Education Conference",
+  "IIEEE International Conference on Acoustics Speech and Signal Processing": "IEEE International Conference on Acoustics, Speech and Signal Processing",
+  "2007 IEEE Internatonal Conference on Mobile Adhoc and Sensor Systems": "IEEE International Conference on Mobile Ad Hoc and Sensor Systems",
+  "2006 IEEE International Conference on Mobile Ad Hoc and Sensor Sysetems": "IEEE International Conference on Mobile Ad Hoc and Sensor Systems",
+  "Proceedings of Joint 4th International Computer Science Conference and 4th Asia Pacific Software Engineering Conference": "Asia-Pacific Software Engineering Conference"
 };

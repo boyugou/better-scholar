@@ -32,8 +32,9 @@ npm run check:claims                  # every quote in store/chrome/claims.md st
 
 Several people or sessions may work on this repository at once, on one machine, for months. These habits keep that cheap:
 
-- **Changes gather on the branch `next`.** A change gets an entry under `## Unreleased` at the top of `CHANGELOG.md`. The version, the zip and `store/chrome/package-check.md`
-  change only when a release is made, never for a single fix.
+- **Finished work goes to `main`.** A piece of work is done on the branch `next` (or on a branch of its own), and once the checks below pass it is pushed and `main` moves to it: nothing stays on one
+  machine for weeks. A push to `main` runs CI and publishes nothing. A change gets an entry under `## Unreleased` at the top of `CHANGELOG.md`. The version, the zip and
+  `store/chrome/package-check.md` change only when a release is made, never for a single fix.
 - **A second session works in its own worktree** (`git worktree add ../better-scholar-<subject> -b <subject> next`), so that two never write the same files, and merges into
   `next` when its work is done. `dist/`, `.cache/` and the test copies of the extension belong to one worktree.
 - **`npm run check` runs what a change touches and no more.** It compares the working tree with `origin/main`; `npm run check -- --list` says which checks it would run and
@@ -223,7 +224,7 @@ pushes `gh-pages` (no CI involved). Its build reads this repository (`EXT_DIR`, 
 `data/links-2026.json` says which volume a paper's address names, so that a search result whose venue Scholar cut still gets its rank without a request
 ([Search results](docs/ARCHITECTURE.md#search-results)). To renew it (once a year is enough: a volume that is not in it only means a *Find rank* button):
 
-1. `node scripts/journal-names.mjs pull` reads Crossref's list of journals (their ISSNs), then `node scripts/links/pull.mjs` reads the volumes from Crossref's public API into the git-ignored `.cache/links/`: one request at a time, no key and no address of yours, a few hours in all (the numbers of the IEEE's papers take most of it).
+1. `node scripts/journal-names.mjs pull` reads Crossref's list of journals (their ISSNs), then `node scripts/links/pull.mjs` reads the volumes from Crossref's public API into the git-ignored `.cache/links/`: one request at a time, no key and no address of yours. The seven million papers of the IEEE take about eleven hours the first time; later only the months since the last run are read.
    It goes on where it was stopped, and it counts every year of a source against Crossref's own total: a line that says `SHORT` means *run it again*. The ACL Anthology's venue pages and PMLR's front page are read with `node scripts/page-cache.mjs <address>`.
 2. `node scripts/links/build.mjs --odd` lists the titles that say more than their venue's name. Read them: a companion volume that does not say so goes into `NOT` in that file, a
    word that marks one into `SECONDARY` in `src/lib/venues.js`.
