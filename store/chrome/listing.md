@@ -224,6 +224,8 @@ Note: Google Scholar sometimes answers automated or data-center traffic with a C
   - 选 Trader 要填法定姓名、电话（短信验证）、地址，并且电话会显示在商店页上，还需要 Google Payments 资料。
   - 如果不声明，欧盟地区的上架会受影响（Regions 页提示过）。
   - 声明后想改，要重新走验证流程。
+- **Address（实体地址）：留空。** 填了就会公开显示在商店页面上，Non-Trader 也一样（2026-12-27 发现）。只有提供付费内容的扩展才必须填。
+  已经填了的话：点 Delete，再滚到页面最底部保存，刷新后确认那一栏仍是空的。
 - **注册费：** 首次一次性 5 美元。
 
 ### Distribution 页（官方文档确认的选项）

@@ -97,7 +97,8 @@ guide and the images are fixed; what is open is in `chrome/claims.md`, section 4
    - **Contact email**: Add email, then open the verification link the store sends. "Verifying your contact email address
      is required when you set up a new developer account."
    - Physical address: not needed ("Only items that offer functionality to purchase items, additional features, or
-     subscriptions must include a physical address").
+     subscriptions must include a physical address"). **Leave it empty: whatever is entered is shown on the public listing, for a
+     non-trader too** (seen on 2026-12-27). To take one out, press Delete, then save at the bottom of the page.
    - Turn on email notifications "to get an email when your item is published or staged".
 5. **Trader / non-trader declaration** (decision 1). "All developers on the Chrome Web Store are required to declare if they
    are a Trader or Non-Trader." A trader's details are verified and shown to users of the store.
