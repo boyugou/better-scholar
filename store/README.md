@@ -3,7 +3,12 @@
 An ordered checklist, from building the zip to after publishing. Brought up to date on 2026-10-15 for version 2.41.0
 (commit `f1cd4f1`), and again on 2026-10-28 for `src/` as of commit `8a21ae41` (still 2.41.0; the commits that update this kit
 change no file under `src/`). For 2.43.0 (2026-12-24) the listing, its claims, the images and the package record were brought up to date; the
-rest of this checklist, with what it says of the store's own pages, is as read in October. Nothing has been submitted.
+rest of this checklist, with what it says of the store's own pages, is as read in October.
+
+**Where it stands (2026-12-26).** The developer account exists. Version 2.41.0 was submitted and rejected on 2026-11-11 for keyword spam in the
+description (*Yellow Argon*: the list of seven copy formats); nothing was said against the code, the permission or the privacy answers. The
+description is new since 2026-12-26, and `chrome/check-claims.mjs` now holds it to Google's two limits: five names in a list, five times the same
+keyword. Next: upload 2.43.0 into the same item (not a new one), paste every field of `chrome/listing.md` again, and submit.
 
 **[Owner]** marks what only the owner can do: the Google account, the fee, the identity checks, the declarations, the
 upload and the Submit button. **[Ready]** marks what is prepared in this repository. **[Fix]** marks what must change in the
@@ -77,7 +82,7 @@ guide and the images are fixed; what is open is in `chrome/claims.md`, section 4
 4. Smoke test: unzip it to a folder, load it with chrome://extensions → Developer mode → Load unpacked, and open the test
    profile from `listing.md` §5.
 
-## C. Developer account **[Owner]**
+## C. Developer account **[Owner]** (done: the account exists since November 2026)
 
 1. Pick the Google account that will own the item. "After an account is created, you cannot change its email address."
    Use an address you read often.
@@ -98,7 +103,8 @@ guide and the images are fixed; what is open is in `chrome/claims.md`, section 4
 
 ## D. Create the item **[Owner]**, with `chrome/listing.md` open
 
-1. **Add new item** → Choose file → the zip from step B → Upload.
+1. The item is there since 2.41.0: **Items** → **Better Scholar** → **Package** → **Upload new package** → the zip from step B. (Only a first submission begins
+   with **New item**.)
 2. **Store listing** tab: description, category, language, icon, screenshots, promo tiles, homepage and support URLs.
    The title and summary come from the package and cannot be edited here.
 3. **Privacy** tab: single purpose, the `storage` justification, the host justification (if asked), remote code "No", the

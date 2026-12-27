@@ -92,6 +92,23 @@ for (let n = 0; n < lines.length; n++) {
     if (m[3].length > limit) problems.push(`listing.md, ${m[1]}: ${m[3].length} characters, the box takes ${limit}`);
   }
 }
+// The description again: 2.41.0 was rejected for keyword spam (Yellow Argon) over a list of seven copy formats. Google: no more than five names in one list, no more than five
+// times the same keyword ("Unnatural repetition of the same keyword more than 5 times"). A list here is a run of short items between commas, "and" and "or".
+{
+  const listing = fs.readFileSync(path.join(root, "store/chrome/listing.md"), "utf8").replace(/\r\n/g, "\n");
+  const text = (/^### Description[^\n]*\n(?:(?!^#)[^\n]*\n)*?```text\n([^]*?)\n```/m.exec(listing) || [])[1] || "";
+  if (!text) problems.push("listing.md: no description found");
+  for (const sentence of text.split(/[.:;()\n]+/)) {
+    let list = [];
+    for (const item of [...sentence.split(/,\s*(?:and\s+|or\s+)?|\s+(?:and|or)\s+/), "a last item that is far too long to be one of a list"]) {
+      if (item.trim().split(/\s+/).length <= 3) { list.push(item.trim()); continue; }
+      if (list.length > 4) problems.push(`listing.md, Description: a list of ${list.length} names in one sentence (keyword spam): ${list.join(", ")}`);
+      list = [];
+    }
+  }
+  for (const [word, re] of Object.entries({ Scholar: /\bscholar\b/gi, CCF: /\bCCF\b/g, CORE: /\bI?CORE\b/g, rank: /\brank(?:s|ed|ing|ings)?\b/gi, venue: /\bvenues?\b/gi, conference: /\bconferences?\b/gi, journal: /\bjournals?\b/gi, citation: /\bcitations?\b/gi, author: /\bauthor(?:s|ship)?\b/gi, Google: /\bgoogle\b/gi, profile: /\bprofiles?\b/gi }))
+    if ((text.match(re) || []).length > 5) problems.push(`listing.md, Description: "${word}" ${text.match(re).length} times, more than 5 (keyword spam)`);
+}
 console.log(`${path.relative(root, claims)}: ${quotes} quotes in ${rows} rows checked, ${problems.length} problem(s)`);
 if (unquoted.length) console.log(`rows with no quote (read, not checked): ${unquoted.join("; ")}`);
 for (const p of problems) console.log("  " + p);

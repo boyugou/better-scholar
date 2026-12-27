@@ -11,7 +11,9 @@
 
 ## 页签 1：Package
 
-- 点 **Add new item**，上传 `dist/better-scholar-chrome-2.43.0.zip`。
+- 不要新建条目。在 **Items** 里点开已有的 **Better Scholar**（2.41.0，Rejected），进 **Package**，点 **Upload new package**，
+  上传 `better-scholar-chrome-2.43.0.zip`（GitHub Releases 页的 v2.43.0，或 `dist/` 里的同一份）。
+- 2.41.0 之后各字段的文字和图片都改过，所以下面**每一个有代码块的字段都要重新粘贴**，5 张截图和 2 张宣传图也要换成新的。
 - 标题（Better Scholar）、摘要、版本都来自安装包，页面上是只读的，不用填。
 - 摘要（只读，供核对，128 字符，上限 132）：
 
@@ -23,31 +25,37 @@ CCF and CORE venue ranks on Google Scholar profiles and search results; on a pro
 
 ## 页签 2：Store listing
 
-### Description（必填，3902 字符，纯文本，原样粘贴）
+### Description（必填，2204 字符，纯文本，原样粘贴）
+
+**先把后台里的旧描述全部删掉，再粘贴这一段。** 2.41.0 就是因为旧描述被拒的（见文末“被拒记录”）。改写时守住两条：
+一处列举不超过 5 项，同一个关键词不超过 5 次（`check-claims.mjs` 会检查）。
 
 ```text
-Better Scholar adds two things to Google Scholar profile pages: the profile owner's authorship role in each paper, and the rank of the venue it appeared in. A panel counts them in one table.
+Better Scholar helps you read a Google Scholar profile. It shows where the profile's owner stands in the author list of each paper, and how the conference or journal is ranked. A panel beside the list counts both in one table.
 
-• Roles: rows where the owner is first, co-first, second or last author are tinted in that role's colour, and the owner's name is marked.
-• Ranks: venues on the China Computer Federation list (7th edition, 2026) or the ICORE 2026 conference ranking get a rank chip whose tooltip says how it was matched. Venues it cannot match get no chip, and the panel lists them (preprints and secondary tracks aside); you can tie such a venue to a listed one yourself, and its chip then says it is your own mapping.
-• Summary: a role × rank table (click a cell to list those papers), citation totals and h-index of the highlighted papers, and a chart by year.
-• Awards and talks: chips for awards on a bundled list (11,875 paper awards, nearly all at major conferences) and for the Oral, Spotlight and Highlight labels authors write in the title or venue.
-• Search results: the same rank and award chips on Scholar's result pages. Scholar cuts most venue names there; the extension then takes the venue from the paper's link, or offers "Find rank", which reads the full name from Scholar's own citation, only when you press it.
-• Scholar Metrics and a paper's own page: the same chips after each venue in Scholar's h5-index rankings, and after the journal or conference of one paper.
-• Changes: press the star on a profile to track it, and on a later day see the citations gained and the papers added since. The counts stay on your device.
-• Search: press / and type, for example role:first ccf:a cites:>100; up to three searches of your own can be buttons under the box.
-• Copy and export: the summary or the papers shown, as plain text, a table, APA, BibTeX, Markdown, JSON or CSV, and, when switched on, IEEE, ACM, GB/T 7714 or the table as a picture; the table and the papers also paste into Word or Docs as a real table, APA, IEEE and ACM with real italics, and the papers, APA, IEEE, ACM and GB/T 7714 with the profile owner's name in bold. The toolbar button and page events for scripts or AI agents give the same data.
-• Settings: a switch for each role and for every part of the panel and every thing in it, in any order, with your own names for titles and buttons; the look and colours of the chips; a live preview that you edit by hovering it (hide, move, rename); a box that checks a venue against the lists; merging duplicate entries, hiding parts of the profile page, 30 languages, and reopening search and profile pages in a chosen language.
+On a profile
+• Rows where the owner is first, co-first, second or last author get a colour, and the owner's name is marked.
+• A small label gives the CCF or CORE rank of the conference or journal. Point at it to see how the name was recognised. A name that is on neither list, or that is unclear, gets no label.
+• Click a number in the table to see those papers. A search box and a chart by year narrow the list further.
+• Work known to have won a best paper or test of time award is marked. The list of awards is part of the extension.
+• Press the star to track a profile. On a later day the panel shows what is new since your last visit.
 
-The ranks come from today's CCF and CORE lists, not the rank a venue had when the paper was published. CCF states that its list is not a basis for academic evaluation.
+In search results
+The same labels appear beside the results. The site shortens most conference and journal names there. When the link of a result does not settle the name either, a "Find rank" button reads it in full, only when you press it.
 
-• By default it presses the page's own "Show more" button about once a second, only while the tab is in front, until the whole list is loaded. It stops if no more rows arrive; a setting turns it off.
-• When a long author list is cut off, "Read full lists" reads each paper's own page on the same site, only when you click it, about once a second, and stops at the first CAPTCHA. "Find rank" on a search result works the same way.
-• An option, off by default, asks Semantic Scholar's public API for those lists first. Each request's only content is the paper's title (and your API key, if you add one); no cookies are sent.
+Taking the results with you
+Copy the table, or the papers you filtered, into a document, a spreadsheet or a reference manager.
 
-Everything else runs in your browser: no account, no analytics, no ads. Settings, and the name spellings and venue mappings you add, are kept in Chrome's storage; author lists it has read stay on this device for 90 days, and the counts of the profiles you track until you stop. Its one permission is storage, and it runs only on Scholar's pages.
+Good to know
+• The labels follow today's lists (CCF 2026 and ICORE 2026), not the lists of the year a paper came out. CCF states that its list is not a basis for academic evaluation.
+• To count everything, the extension presses the page's own "Show more" button for you, about once a second. A setting turns this off.
+• When a long author list is cut off, the extension can read all of it from the paper's own page, only when you ask, and it stops at the first CAPTCHA.
+• You choose what is shown, in which colours and in which of 30 languages.
 
-Free and open source (Apache 2.0). Better Scholar is an independent project and is not affiliated with or endorsed by Google.
+Privacy
+There is no account, no analytics and no advertising. Your settings are kept in Chrome's storage, and the profiles you track stay on your device. An optional lookup of author lists at Semantic Scholar is off until you switch it on. It sends the title of a paper, and your own API key if you add one.
+
+Free and open source (Apache 2.0). This is an independent project, not affiliated with or endorsed by Google.
 ```
 
 ### Category
@@ -239,6 +247,15 @@ Note: Google Scholar sometimes answers automated or data-center traffic with a C
 - **Store listing 的本地化（可选）：** 页面左上有语言下拉，对应安装包里的 30 种语言（`_locales`）。商店会自动显示各语言自己的标题和摘要，详细描述需要逐个语言另填，**可以先不做**。
 - **Official URL（可选）：** 只列出在 Google Search Console 里验证过的网站。不验证的话，页面上显示的是你的发布者名称，不影响上架。
 - **试用版：** 如果以后想并行发布测试版，名称末尾要加 “BETA”，描述里说明，否则两个版本可能因重复内容被下架。
+
+## 被拒记录
+
+| 版本 | 日期 | 代号 | 原因 | 处理 |
+|---|---|---|---|---|
+| 2.41.0 | 2026-11-11 | Yellow Argon（关键词堆砌） | 描述里的 “plain text, a table, APA, BibTeX, Markdown, JSON or CSV” | 2026-12-26 重写整篇描述。代码、权限和隐私项没有被指出问题 |
+
+Google 的说明：[Spam FAQ](https://developer.chrome.com/docs/webstore/program-policies/spam-faq)（同一关键词最好少于 5 次，网站或品牌一次不超过 5 个）、
+[Troubleshooting](https://developer.chrome.com/docs/webstore/troubleshooting)（各代号的含义）。这次是描述写得不合规，改完重新提交即可，不需要申诉。
 
 ## 提交前
 

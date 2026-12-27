@@ -24,7 +24,7 @@ What has been built is in [`CHANGELOG.md`](CHANGELOG.md).
   rules, from real strings only; user-defined weighting of ranks; an MCP server
   (it would need the `nativeMessaging` permission and a program installed outside the browser); end-to-end pictures
   at other display scalings, in Chromium.
-- **A store listing**: optional; the kit is ready in `store/` ([details](docs/ROADMAP.md#distribution)).
+- **A store listing**: optional; the Chrome Web Store rejected 2.41.0 for the wording of its description, which is new; the kit is ready in `store/` ([details](docs/ROADMAP.md#distribution)).
 
 ## Set aside
 
