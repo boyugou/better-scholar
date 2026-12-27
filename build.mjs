@@ -16,6 +16,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const SITE_URL = (process.env.SITE_URL || "https://boyugou.github.io/better-scholar").replace(/\/$/, "");
+// (the extension's page in the Chrome Web Store; its item id never changes)
+const STORE_URL = "https://chromewebstore.google.com/detail/better-scholar/dpfjckphhckbfonimeabheibjebhfjoe";
 const REPO_URL = (process.env.REPO_URL || "https://github.com/boyugou/better-scholar").replace(/\/$/, "");
 const EXT_DIR = resolve(process.env.EXT_DIR || join(root, "..", "google-scholar-highlighter"));
 const out = join(root, "_site");
@@ -245,7 +247,7 @@ ${languages.map((l) => `<link rel="alternate" hreflang="${l.code}" href="${SITE_
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../assets/styles.css">
 <meta name="theme-color" content="#161d33">
-<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Better Scholar", applicationCategory: "BrowserApplication", operatingSystem: "Chrome, Chromium browsers", description: strings[lang.code]["meta.description"] ?? strings.en["meta.description"], inLanguage: lang.code, url, image: `${SITE_URL}/assets/og.png`, license: "https://www.apache.org/licenses/LICENSE-2.0", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } }).replace(/</g, "\\u003c")}</script>
+<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Better Scholar", applicationCategory: "BrowserApplication", operatingSystem: "Chrome, Chromium browsers", description: strings[lang.code]["meta.description"] ?? strings.en["meta.description"], inLanguage: lang.code, url, installUrl: STORE_URL, image: `${SITE_URL}/assets/og.png`, license: "https://www.apache.org/licenses/LICENSE-2.0", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } }).replace(/</g, "\\u003c")}</script>
 </head>
 <body>
 <header class="top">
@@ -264,7 +266,7 @@ ${languages.map((l) => `<link rel="alternate" hreflang="${l.code}" href="${SITE_
       <div class="stripes" aria-hidden="true">${COLOURS.map((c) => `<i style="--c:${c}"></i>`).join("")}</div>
       <h1>${t("hero.title")}</h1>
       <p class="lead">${t("hero.sub")}</p>
-      <p class="cta"><a class="btn" href="#install">${t("hero.install")}</a> <a class="btn ghost" href="${REPO_URL}">${t("hero.github")}</a></p>
+      <p class="cta"><a class="btn" href="${STORE_URL}">${t("hero.install")}</a> <a class="btn ghost" href="${REPO_URL}">${t("hero.github")}</a></p>
       <p class="note">${t("hero.note")}</p>
     </div>
   </section>
@@ -349,12 +351,17 @@ ${STATS.map(([id, text], i) => `        <div class="num" style="--c:${COLOURS[i 
   <section id="install" class="install">
     <div class="wrap">
       <h2>${t("install.title")}</h2>
-      <ol>
-        <li>${t("install.step1")}</li>
-        <li>${t("install.step2")}</li>
-        <li>${t("install.step3")}</li>
-      </ol>
+      <p class="cta"><a class="btn" href="${STORE_URL}">${t("install.store")}</a></p>
+      <p class="then">${t("install.then")}</p>
       <p class="note">${t("install.note")}</p>
+      <details class="by-hand">
+        <summary>${t("install.manual")}</summary>
+        <ol>
+          <li>${t("install.step1")}</li>
+          <li>${t("install.step2")}</li>
+          <li>${t("install.step3")}</li>
+        </ol>
+      </details>
     </div>
   </section>
 
@@ -520,7 +527,8 @@ Better Scholar can be set up and read by an AI assistant: the agent guide lists 
 ## Try it
 
 - [The real settings page, running in the browser](${SITE_URL}/demo/): change a setting and the preview changes; nothing leaves the browser
-- [Source code and install steps](${REPO_URL})
+- [Install from the Chrome Web Store](${STORE_URL})
+- [Source code, and how to install it by hand](${REPO_URL})
 `);
 writeFileSync(join(out, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
