@@ -6,7 +6,7 @@
 //   node scripts/check.mjs <name> …  those checks only (names as --list prints them)
 //     --list                         say what would run and why, and run nothing
 //     --since <commit>               compare with another commit than origin/main
-//     --ci-browser                   run the browser checks on the Playwright that CI pins in .github/workflows/test.yml (its Chromium is older than the one
+//     --ci-browser                   run the browser checks on the Playwright that CI pins for the end-to-end parts in .github/workflows/test.yml (its Chromium is another than the one
 //                                    npx brings), installed under the git-ignored .cache/ the first time
 //
 // Made for a machine that several sessions and worktrees share. Checks that need a browser take a slot in a folder all of them see, so that together they never run

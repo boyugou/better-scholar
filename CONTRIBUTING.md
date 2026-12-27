@@ -41,7 +41,7 @@ Several people or sessions may work on this repository at once, on one machine, 
   why, `node scripts/check.mjs <name>` runs one. Checks that open a browser take one of a few places that every worktree and session on the machine shares: four on a quiet machine, two on
   a busy one, one on an overloaded one, all at a low priority. A browser that is starved of time misses its limits, so a failure under load says so: run that
   check again alone before looking for a bug.
-- **Before a push, `npm run check:all -- --ci-browser`.** CI pins an older Playwright, whose Chromium behaves differently in places (all four end-to-end parts once failed there and passed
+- **Before a push, `npm run check:all -- --ci-browser`.** CI pins its Playwright (the end-to-end parts run on a Chromium of 2026, the audits, the demo and the result pages on 131), and another Chromium than yours behaves differently in places (all four end-to-end parts once failed there and passed
   here). The option installs that version under `.cache/` the first time and runs the browser checks on it.
 
 ## The one principle: precision over recall

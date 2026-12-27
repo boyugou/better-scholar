@@ -24,6 +24,7 @@ jobs:
   # the end-to-end checks in four independent parts, side by side (E2E_PART=1: the long profile; 3: its settings-page sections S7–S8, from a setup
   # of their own; 2 and 4: the sections with profiles of their own, 17–25 and 26 on)
   e2e:
+    timeout-minutes: 15          # (a part takes three)
     runs-on: ubuntu-24.04          # (pinned: a new Ubuntu under "latest" can break playwright install --with-deps; move on deliberately)
     strategy:
       fail-fast: false
@@ -34,8 +35,10 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      # the extension itself has no dependencies; only the end-to-end test needs a browser driver
-      - run: npm install --no-save --no-package-lock playwright@1.49.1
+      # the extension itself has no dependencies; only the end-to-end test needs a browser driver. (A Chromium of today, as people have. Until 2026-12-27 it was 131, which
+      # now and then never showed a tab again that reloads itself in the background, as a profile does on a change of language: 8 of 18 machines that did it over and over,
+      # none of 6 with Chrome 161. The jobs below stay with 131, a look at an older browser.)
+      - run: npm install --no-save --no-package-lock playwright@1.66.1
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
         env:
@@ -45,6 +48,7 @@ jobs:
   # nothing runs out of its box, no word is cut in two (both build the demo into dist/demo, so they run one after the other); then axe-core over
   # the panel, the settings page and the popup (half a minute)
   demo:
+    timeout-minutes: 20
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7

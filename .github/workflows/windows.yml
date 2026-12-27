@@ -10,6 +10,7 @@ on:
 
 jobs:
   audits:
+    timeout-minutes: 30
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -27,13 +28,15 @@ jobs:
       - run: npm run test:demo
 
   panel:
+    timeout-minutes: 20
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: npm install --no-save --no-package-lock playwright@1.49.1
+      # (a Chromium of today, as in test.yml's end-to-end parts; the audits above stay with 131)
+      - run: npm install --no-save --no-package-lock playwright@1.66.1
       - run: npx playwright install chromium
       - run: npm run test:e2e
         env:

@@ -3516,7 +3516,7 @@ const eventually = async (page, fn, arg) => { await page.bringToFront(); try { r
       }, [scope, skip, lang]);
       // (the open profile reloads itself when the language setting changes: a reload of ours may meet that one half way, so it is asked again)
       const reloadSafe = async () => { for (let i = 0; i < 4; i++) { try { await page.waitForLoadState("load"); await page.reload(); return; } catch (e) { await page.waitForTimeout(300); } } await page.reload(); };
-      // (and the profile's own reload is waited for: when one of ours met it, CI's Chromium now and then loaded nothing any more, 2026-11-12 and 2026-12-24)
+      // (and the profile's own reload is waited for. Chromium 131 now and then never showed the tab again after one in the background: CI runs these parts on a newer one since 2026-12-27)
       const setLanguage = async (language) => {
         const loaded = page.waitForEvent("load", { timeout: 15000 }).catch(() => {});
         const changed = await opts.evaluate(async (l) => { const { prefs } = await chrome.storage.sync.get("prefs"); await chrome.storage.sync.set({ prefs: { ...prefs, language: l } }); return ((prefs || {}).language || "auto") !== l; }, language);
