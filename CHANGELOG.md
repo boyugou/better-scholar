@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **On the Chrome Web Store.** Better Scholar 2.43.0 can be installed from the [Chrome Web Store](https://chromewebstore.google.com/detail/better-scholar/dpfjckphhckbfonimeabheibjebhfjoe), which keeps it up to date. The README and
+  the website link to it and say how to take the settings and the tracked profiles along from a copy that was installed by hand.
+
 ## 2.43.0 — 2026-12-24
 
 ### Ranks on more pages of Scholar

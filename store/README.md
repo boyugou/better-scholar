@@ -5,10 +5,11 @@ An ordered checklist, from building the zip to after publishing. Brought up to d
 change no file under `src/`). For 2.43.0 (2026-12-24) the listing, its claims, the images and the package record were brought up to date; the
 rest of this checklist, with what it says of the store's own pages, is as read in October.
 
-**Where it stands (2026-12-26).** The developer account exists. Version 2.41.0 was submitted and rejected on 2026-11-11 for keyword spam in the
-description (*Yellow Argon*: the list of seven copy formats); nothing was said against the code, the permission or the privacy answers. The
-description is new since 2026-12-26, and `chrome/check-claims.mjs` now holds it to Google's two limits: five names in a list, five times the same
-keyword. Next: upload 2.43.0 into the same item (not a new one), paste every field of `chrome/listing.md` again, and submit.
+**Where it stands (2026-12-27).** Published: version 2.43.0 is public at
+https://chromewebstore.google.com/detail/better-scholar/dpfjckphhckbfonimeabheibjebhfjoe
+(item ID `dpfjckphhckbfonimeabheibjebhfjoe`). Version 2.41.0 had been rejected on 2026-11-11 for keyword spam in the description (*Yellow Argon*: the list of
+seven copy formats); nothing was said against the code, the permission or the privacy answers. The description is new since 2026-12-26, and
+`chrome/check-claims.mjs` holds it to Google's two limits: five names in a list, five times the same keyword. From here on, section H is the one to follow.
 
 **[Owner]** marks what only the owner can do: the Google account, the fee, the identity checks, the declarations, the
 upload and the Submit button. **[Ready]** marks what is prepared in this repository. **[Fix]** marks what must change in the
@@ -62,8 +63,8 @@ guide and the images are fixed; what is open is in `chrome/claims.md`, section 4
    builds https://boyugou.github.io/better-scholar/privacy/ from PRIVACY.md itself, so after a change to PRIVACY.md deploy
    the site (`scripts/deploy.sh` in its repository) and the two say the same.
 2. **The homepage.** **[Ready]**: the badge says "Runs in your browser", and the search-operator cards show only operators
-   the search reads (the site's `scripts/verify.mjs` checks it). Its sentence "A Chrome Web Store version may come later"
-   becomes the store link after publishing (step G2).
+   the search reads (the site's `scripts/verify.mjs` checks it). It links to the store since
+   2026-12-27 (step G2).
 3. **The images**: **[Ready]**, made again on 2026-10-28 from that day's `main` (`chrome/screenshots-plan.md`). Run
    `npm run store:images` again if the interface changes before you submit.
 4. **The READMEs, the agent guide and the settings footer**: **[Ready]**; the findings of the first check are fixed
@@ -160,10 +161,10 @@ and a privacy policy that matches the code.
 
 ## G. After publishing
 
-1. **[Owner]** Note the item ID and store URL. Install from the store in a fresh Chrome profile, open the test profile,
-   check the panel, the popup and the settings page.
-2. **[Fix]** Put the store link on the homepage ("A Chrome Web Store version may come later" becomes the link), in README.md
-   and README.zh-CN.md (Install), and in the site's language versions.
+1. **[Owner]** Install from the store in a fresh Chrome profile, open the test profile, check the panel, the popup and the
+   settings page. (The item ID and the address are at the top of this file.)
+2. Done on 2026-12-27: the store link is on the homepage in all 30 languages, in README.md and README.zh-CN.md (Install) and over the
+   text of each release (`scripts/release-notes.mjs`). `npm test` checks that the repository's own places name the same address.
 3. **[Owner]** Watch the support URL (GitHub issues) and the store's reviews.
 4. Whenever the data handling changes, change PRIVACY.md, the site copy and the Privacy tab together.
 
@@ -173,7 +174,7 @@ and a privacy policy that matches the code.
    from there. "Each new version must have a larger version number than the previous version", e.g. 2.41.0 → 2.41.1. Then
    `npm run agents:doc` (the title of `AGENTS.md` carries the version, and `npm test` fails while it is stale) and add a
    `CHANGELOG.md` entry.
-2. `npm test`, `bash scripts/package-chrome.sh`, then in the dashboard: the item → Package → upload the new zip, update the
+2. `npm test`, `bash scripts/package-chrome.sh`, then **[Owner]** in the dashboard: the item → Package → upload the new zip, update the
    listing or the Privacy tab if behaviour changed, Submit for review. "When you submit an update for review, it doesn't
    yet affect your published item."
 3. Updates are reviewed like the first submission. A new permission or site makes Chrome ask existing users to accept it
@@ -252,7 +253,7 @@ Project pages checked on 2026-10-28 (the test profile on 2026-10-15; the kit doe
   site keeps no copy); it has the Limited Use statement, the clipboard section with *Copy as image*, the venue mappings,
   and no stray asterisk (`chrome/claims.md` 4.2)
 - https://boyugou.github.io/better-scholar/en/ (downloaded with `curl`): the badge says "Runs in your browser"; the search
-  cards show only operators the search reads (`chrome/claims.md` 4.3); "A Chrome Web Store version may come later."
+  cards show only operators the search reads (`chrome/claims.md` 4.3); it said then that a store version may come later
 - https://www.google.com/supported_domains (downloaded with `curl`): 187 domains, the same as the manifest's (again on 2026-10-28)
 - https://scholar.google.com/citations?user=JicYPdAAAAAJ&hl=en (the reviewer's test profile; reachable, 20 papers on the
   first page for a signed-out visit; the five example rows of `listing.md` are numbers 1 to 5)

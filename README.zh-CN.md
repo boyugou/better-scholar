@@ -7,7 +7,7 @@
 **在谷歌学术学者主页的每篇论文上，显示你的作者角色与发表场所等级。**
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square)](LICENSE)
-[![Chrome MV3](https://img.shields.io/badge/Chrome-MV3-4285F4?style=flat-square&logo=googlechrome&logoColor=white)](https://github.com/boyugou/better-scholar)
+[![Chrome 应用商店](https://img.shields.io/badge/Chrome%20Web%20Store-install-4285F4?style=flat-square&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/better-scholar/dpfjckphhckbfonimeabheibjebhfjoe)
 [![Tests](https://img.shields.io/github/actions/workflow/status/boyugou/better-scholar/test.yml?branch=main&style=flat-square&label=tests&logo=githubactions&logoColor=white)](https://github.com/boyugou/better-scholar/actions)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-success?style=flat-square)](package.json)
 [![Languages](https://img.shields.io/badge/languages-30%20locales-6B57D2?style=flat-square)](src/_locales)
@@ -64,16 +64,34 @@ Better Scholar 是一款免费的 Chrome 扩展，用于 [Google Scholar](https:
 
 ## 安装使用
 
+**[从 Chrome 应用商店安装 Better Scholar](https://chromewebstore.google.com/detail/better-scholar/dpfjckphhckbfonimeabheibjebhfjoe)**，然后打开一个 Google Scholar 学者主页（`scholar.google.com/citations?user=…`）。安装前已经打开的 Scholar 页面需要刷新一次。之后 Chrome 会自动更新扩展。
+
+Edge、Brave 等 Chromium 内核浏览器从同一个页面安装；Edge 可能会先请你允许来自其他应用商店的扩展。Safari 的支持尽力而为，见 [`contrib/safari/`](contrib/safari/README.md)。
+
+<details>
+<summary>从 GitHub 手动安装（无法访问应用商店，或想运行本仓库的代码时）</summary>
+
 1. 下载本仓库（**Code → Download ZIP**）并解压，或者克隆它。
 2. 打开 `chrome://extensions`。
 3. 打开右上角的 **开发者模式**（Developer mode）。
 4. 点击 **加载已解压的扩展程序**（Load unpacked），然后选择 [`src/`](src/) 文件夹。
-5. 打开一个 Google Scholar 学者主页（`scholar.google.com/citations?user=…`）。
 
-Edge、Brave、Arc、Opera 等 Chromium 内核浏览器使用同样的步骤。Safari 的支持尽力而为，见 [`contrib/safari/`](contrib/safari/README.md)。
+请在同一个文件夹里更新（`git pull`，或替换其中的文件）：Chrome 按文件夹的位置保存你的设置和你跟踪的主页。然后在 `chrome://extensions` 中点击 Better Scholar 卡片上的刷新图标，再刷新已打开的 Scholar 标签页。
 
-> [!TIP]
-> 请在同一个文件夹里更新（`git pull`，或替换其中的文件）：Chrome 按文件夹的位置保存你的设置和你跟踪的主页。然后在 `chrome://extensions` 中点击 Better Scholar 卡片上的刷新图标，再刷新已打开的 Scholar 标签页。
+</details>
+
+<details>
+<summary>从手动安装的版本换到应用商店版</summary>
+
+Chrome 把两者当成不同的扩展：同时启用时，主页上会出现两个面板，而且商店版从默认设置开始。要把设置带过去：
+
+1. 在旧版的设置页里，点击“配置与预设”下的 **导出文件**，再点击“已保存的数据 → 跟踪的主页”下的 **导出文件**。
+2. 从应用商店安装。在新版的设置页里，在同样的两处点击 **导入文件**。
+3. 在 `chrome://extensions` 中移除旧版。这会删除它保存的内容，所以放在最后做。
+
+你自己设定的发表场所对应不在这两个文件里：请在移除旧版之前，在新版里重新设定。
+
+</details>
 
 ## 工作原理
 

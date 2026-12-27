@@ -7,7 +7,7 @@
 **Your author role and the venue rank, on every paper of a Google Scholar profile.**
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square)](LICENSE)
-[![Chrome MV3](https://img.shields.io/badge/Chrome-MV3-4285F4?style=flat-square&logo=googlechrome&logoColor=white)](https://github.com/boyugou/better-scholar)
+[![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-install-4285F4?style=flat-square&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/better-scholar/dpfjckphhckbfonimeabheibjebhfjoe)
 [![Tests](https://img.shields.io/github/actions/workflow/status/boyugou/better-scholar/test.yml?branch=main&style=flat-square&label=tests&logo=githubactions&logoColor=white)](https://github.com/boyugou/better-scholar/actions)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-success?style=flat-square)](package.json)
 [![Languages](https://img.shields.io/badge/languages-30%20locales-6B57D2?style=flat-square)](src/_locales)
@@ -64,16 +64,34 @@ A panel beside the list counts your papers by role and by rank. It also shows ci
 
 ## Install
 
+**[Install Better Scholar from the Chrome Web Store](https://chromewebstore.google.com/detail/better-scholar/dpfjckphhckbfonimeabheibjebhfjoe)**, then open a Google Scholar profile (`scholar.google.com/citations?user=…`). Reload the Scholar pages that were open before. Chrome keeps the extension up to date.
+
+Edge, Brave and other Chromium browsers install it from the same page; Edge may first ask you to allow extensions from other stores. Safari support is best effort: see [`contrib/safari/`](contrib/safari/README.md).
+
+<details>
+<summary>Install by hand from GitHub (where the store cannot be reached, or to run the code of this repository)</summary>
+
 1. Download this repository (**Code → Download ZIP**) and unzip it, or clone it.
 2. Open `chrome://extensions`.
 3. Turn on **Developer mode** (top right).
 4. Click **Load unpacked** and select the [`src/`](src/) folder.
-5. Open a Google Scholar profile (`scholar.google.com/citations?user=…`).
 
-Edge, Brave, Arc, Opera and other Chromium browsers use the same steps. Safari support is best effort: see [`contrib/safari/`](contrib/safari/README.md).
+Update in the same folder (`git pull`, or replace its files): Chrome ties your settings and the profiles you track to the place of the folder. Then click the reload icon on the Better Scholar card at `chrome://extensions`, and reload the open Scholar tabs.
 
-> [!TIP]
-> Update in the same folder (`git pull`, or replace its files): Chrome ties your settings and the profiles you track to the place of the folder. Then click the reload icon on the Better Scholar card at `chrome://extensions`, and reload the open Scholar tabs.
+</details>
+
+<details>
+<summary>Change from a copy installed by hand to the store's</summary>
+
+Chrome takes the two for different extensions: with both of them on, a profile has two panels, and the store's copy starts with the default settings. To take your settings along:
+
+1. In the settings of the old copy, press **Export file** under *Configuration & presets*, and **Export file** under *Saved data → Tracked profiles*.
+2. Install from the store. In the settings of the new copy, press **Import file** in the same two places.
+3. Remove the old copy at `chrome://extensions`. This deletes what it had saved, so do it last.
+
+Venue mappings of your own are in neither file: make them again in the new copy before you remove the old one.
+
+</details>
 
 ## How it works
 

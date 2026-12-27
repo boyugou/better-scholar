@@ -286,10 +286,10 @@ So that they are not rediscovered from scratch:
 A pushed version tag builds the zip and attaches it to a draft release on GitHub (`.github/workflows/release.yml`; the steps are in
 [`CONTRIBUTING.md`](../CONTRIBUTING.md), *Releasing*). 2.43.0 is the first one published there.
 
-Stores are a nice-to-have, not a requirement; GitHub plus *Load unpacked* is the primary route. The Chrome Web Store
-rejected 2.41.0 on 2026-11-11 for the wording of its description (a list of seven copy formats, *keyword spam*); the description is new, and the next
-submission is the owner's step. The listing kit is ready in [`store/README.md`](../store/README.md): the description,
-1280×800 screenshots, promo tiles and the answers to the privacy form; the privacy policy is the website's copy of
-`PRIVACY.md`, and the permission set is already minimal (`storage`). What remains is the per-store listing itself
-(Edge's policy asks that listings not mention other browsers). The Edge Add-ons store is the more reachable one
+The [Chrome Web Store](https://chromewebstore.google.com/detail/better-scholar/dpfjckphhckbfonimeabheibjebhfjoe) is the primary route since 2026-12-27, with 2.43.0. It had rejected 2.41.0 on 2026-11-11 for the wording of
+its description (a list of seven copy formats, *keyword spam*). A new version reaches the people who installed it there only after the owner has uploaded the package
+and Google has reviewed it; the listing kit and the steps are in [`store/README.md`](../store/README.md). GitHub plus *Load unpacked* stays for those who cannot reach
+the store or want the code of the day.
+
+Not done: the Edge Add-ons store. The same package works; its policy asks that listings not mention other browsers. It is the more reachable one
 from mainland China; the Chrome Web Store is blocked there without a proxy.

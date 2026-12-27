@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The text of a release: the entry of CHANGELOG.md for the version, with the steps to install the zip above it.
+// The text of a release: the entry of CHANGELOG.md for the version, with the store's address and the steps to install the zip above it.
 //
 //   node scripts/release-notes.mjs v2.42.0
 //
@@ -8,6 +8,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+
+export const STORE = "https://chromewebstore.google.com/detail/better-scholar/dpfjckphhckbfonimeabheibjebhfjoe";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -24,7 +26,7 @@ export function notes(tag, { manifest, changelog }) {
   if (tag !== "v" + version) throw new Error(`the tag is ${tag}, the version in src/manifest.json is ${version}`);
   const text = entry(changelog, version);
   if (!text) throw new Error(`CHANGELOG.md has no entry for ${version}`);
-  return `**Install or update:** download \`better-scholar-chrome-${version}.zip\` below and unzip it into a folder that you keep. Open \`chrome://extensions\`, turn on *Developer mode*, press *Load unpacked* and choose the folder. To update, replace the files in that same folder (Chrome keeps the settings of an unpacked extension by its folder's place), press the reload icon on the Better Scholar card, and reload the open Scholar tabs.\n\n${text}\n`;
+  return `**Install:** from the [Chrome Web Store](${STORE}), which also keeps it up to date (a new version is there once Google has reviewed it).\n\n**By hand:** download \`better-scholar-chrome-${version}.zip\` below and unzip it into a folder that you keep. Open \`chrome://extensions\`, turn on *Developer mode*, press *Load unpacked* and choose the folder. To update, replace the files in that same folder (Chrome keeps the settings of an unpacked extension by its folder's place), press the reload icon on the Better Scholar card, and reload the open Scholar tabs.\n\n${text}\n`;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

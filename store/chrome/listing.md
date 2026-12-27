@@ -27,7 +27,7 @@ CCF and CORE venue ranks on Google Scholar profiles and search results; on a pro
 
 ### Description（必填，2204 字符，纯文本，原样粘贴）
 
-**先把后台里的旧描述全部删掉，再粘贴这一段。** 2.41.0 就是因为旧描述被拒的（见文末“被拒记录”）。改写时守住两条：
+**先把后台里的旧描述全部删掉，再粘贴这一段。** 2.41.0 就是因为旧描述被拒的（见文末“审核记录”）。改写时守住两条：
 一处列举不超过 5 项，同一个关键词不超过 5 次（`check-claims.mjs` 会检查）。
 
 ```text
@@ -248,14 +248,15 @@ Note: Google Scholar sometimes answers automated or data-center traffic with a C
 - **Official URL（可选）：** 只列出在 Google Search Console 里验证过的网站。不验证的话，页面上显示的是你的发布者名称，不影响上架。
 - **试用版：** 如果以后想并行发布测试版，名称末尾要加 “BETA”，描述里说明，否则两个版本可能因重复内容被下架。
 
-## 被拒记录
+## 审核记录
 
 | 版本 | 日期 | 代号 | 原因 | 处理 |
 |---|---|---|---|---|
+| 2.43.0 | 2026-12-27 | 无 | 通过，已公开 | 用的是 2026-12-26 重写的描述 |
 | 2.41.0 | 2026-11-11 | Yellow Argon（关键词堆砌） | 描述里的 “plain text, a table, APA, BibTeX, Markdown, JSON or CSV” | 2026-12-26 重写整篇描述。代码、权限和隐私项没有被指出问题 |
 
 Google 的说明：[Spam FAQ](https://developer.chrome.com/docs/webstore/program-policies/spam-faq)（同一关键词最好少于 5 次，网站或品牌一次不超过 5 个）、
-[Troubleshooting](https://developer.chrome.com/docs/webstore/troubleshooting)（各代号的含义）。这次是描述写得不合规，改完重新提交即可，不需要申诉。
+[Troubleshooting](https://developer.chrome.com/docs/webstore/troubleshooting)（各代号的含义）。那次是描述写得不合规，改完重新提交就通过了，没有申诉。
 
 ## 提交前
 

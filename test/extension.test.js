@@ -35,7 +35,7 @@ test("scripts/check-data-fresh.mjs is valid and reads the addresses and checksum
 });
 
 test("scripts/release-notes.mjs: the changelog's entry of the tagged version; a tag of another version, or a version with no entry, is refused", async () => {
-  const { entry, notes } = await import("../scripts/release-notes.mjs");
+  const { entry, notes, STORE } = await import("../scripts/release-notes.mjs");
   const changelog = "# Changelog\n\n## 2.10.0 — 2026-01-02\n\n- Ten.\n\n### More\n\n- Eleven.\n\n## 2.1.0 — 2026-01-01\n\n- One.\n";
   assert.equal(entry(changelog, "2.10.0"), "- Ten.\n\n### More\n\n- Eleven.");
   assert.equal(entry(changelog, "2.1.0"), "- One.", "the last entry; 2.1.0 is not 2.10.0");
@@ -44,6 +44,11 @@ test("scripts/release-notes.mjs: the changelog's entry of the tagged version; a 
   assert.throws(() => notes("v2.1.0", { manifest: { version: "2.10.0" }, changelog }), /the tag is v2\.1\.0/);
   assert.throws(() => notes("v3.0.0", { manifest: { version: "3.0.0" }, changelog }), /no entry for 3\.0\.0/);
   assert.ok(entry(fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8"), manifest.version), "the changelog has an entry for the version of the manifest");
+  assert.ok(notes("v2.1.0", { manifest: { version: "2.1.0" }, changelog }).includes(STORE));
+  for (const file of ["README.md", "README.zh-CN.md", "docs/ROADMAP.md", "store/README.md"]) {
+    const items = fs.readFileSync(path.join(root, file), "utf8").match(/https:\/\/chromewebstore\.google\.com\/detail\/[\w/-]+/g) || [];
+    assert.ok(items.length && items.every((u) => u === STORE), file + " links to the extension's page in the Chrome Web Store, and to no other");
+  }
   const release = fs.readFileSync(path.join(root, ".github", "workflows", "release.yml"), "utf8");
   assert.ok(release.includes("scripts/release-notes.mjs") && release.includes("--draft"), "a pushed tag makes a draft: publishing is the owner's click");
 });

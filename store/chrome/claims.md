@@ -16,7 +16,7 @@ profiles), the quotes of L5, L15 and "Read full lists" follow the code, and the 
 rows were checked by the script only.
 
 On 2026-12-26 the description was written again, shorter and without lists of names, after version 2.41.0 was rejected for keyword spam
-(*Yellow Argon*; `listing.md`, 被拒记录). It words the same facts more plainly ("label" for a chip, "conference or journal" for a venue) and leaves
+(*Yellow Argon*; `listing.md`, 审核记录). It words the same facts more plainly ("label" for a chip, "conference or journal" for a venue) and leaves
 many out. The rows below stay: they are the evidence for the other fields, the images and the test instructions too.
 
 ## 1. Store listing claims
@@ -210,7 +210,7 @@ authors or venue: `summary` in `content/main.js`).
 | Sev. | Quote | What is true |
 |---|---|---|
 | Fixed (was Should fix) | The search section's operator cards on every language page: `>100 >=50 <10`, `role:first role:last r:cofirst`, `>2020 year:>=2021` (live `/en/` fetched with `curl`; the source is `OPERATORS` in `build.mjs` on the `site` branch) | The search reads only the explicit operators `cites:`, `year:`, `ccf:`, `core:`, `role:`, `type:` and `has:` (`src/lib/query.js`; the bare comparisons and the short names went in 2.39.0, `type:` came in 2.41.0). A bare `>100` or `>2020` is searched as text, and `r:` is not an operator. Use `cites:>100 cites:>=50 cites:<10`, `role:cofirst`, `year:>2020`. |
-| Minor | "A Chrome Web Store listing may follow." | Replace it with the store link after publishing (step G2 of the kit's README). |
+| Fixed (was Minor) | "A Chrome Web Store listing may follow." | The page links to the store since 2026-12-27. |
 
 The badge now says "Runs in your browser" (live `/en/`, 2026-10-15); "100% Offline & Private" is gone. Checked 2026-10-28: the
 operator cards show only operators the search reads (`role:first`, `type:journal`, `cites:>100` …; `verify.mjs` on the `site`
