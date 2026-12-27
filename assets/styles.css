@@ -429,7 +429,13 @@ article p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
 .limits { max-width: 62ch; margin: 0 auto; padding: 0; list-style: none; display: grid; gap: 10px; }
 .limits li { position: relative; padding-inline-start: 22px; color: var(--muted); font-size: 16px; line-height: 1.6; }
 .limits li::before { content: ""; position: absolute; inset-inline-start: 4px; top: 0.62em; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); opacity: 0.6; }
-.install .note { text-align: center; margin-top: 20px; }
+.install .note, .install .then { text-align: center; max-width: 62ch; margin-inline: auto; }
+.install .cta { margin: 24px 0 16px; }
+.install .cta .btn { white-space: normal; text-align: center; }
+.install .then { margin-block: 0; font-size: 16px; }
+.by-hand { max-width: 68ch; margin: 28px auto 0; }
+.by-hand > summary { width: fit-content; margin-inline: auto; padding: 6px 10px; color: var(--muted); font-size: 15px; cursor: pointer; }
+.by-hand > summary:hover, .by-hand[open] > summary { color: var(--text); }
 
 /* Footer */
 footer { padding: 36px 0 54px; color: var(--muted); font-size: 14.5px; border-top: 1px solid var(--line); }

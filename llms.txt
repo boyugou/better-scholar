@@ -13,4 +13,5 @@ Better Scholar can be set up and read by an AI assistant: the agent guide lists 
 ## Try it
 
 - [The real settings page, running in the browser](https://boyugou.github.io/better-scholar/demo/): change a setting and the preview changes; nothing leaves the browser
-- [Source code and install steps](https://github.com/boyugou/better-scholar)
+- [Install from the Chrome Web Store](https://chromewebstore.google.com/detail/better-scholar/dpfjckphhckbfonimeabheibjebhfjoe)
+- [Source code, and how to install it by hand](https://github.com/boyugou/better-scholar)
