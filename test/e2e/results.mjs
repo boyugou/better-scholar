@@ -61,6 +61,10 @@ const ALONE = [["htap", "HTAP databases: What is new and what is next", "G Li, C
   ["cot", "Chain-of-thought prompting elicits reasoning in large language models", `J Wei, X Wang, D Schuurmans${E}`, `Advances in neural${E}, 2022 - example.edu`, "https://example.edu/cot.pdf", null, "Advances in neural information processing systems, 2022"],
   ["wacv", "A paper of a conference that one list has", `A Author, B Writer${E}`, `Proceedings of the IEEE${E}, 2021 - example.edu`, "https://example.edu/papers/wacv.pdf",
     ['Author, Ann, and B. Writer. "A paper of a conference that one list has." ', "Proceedings of the IEEE/CVF winter conference on applications of computer vision", ". 2021."]]];
+// Entries without Scholar's id, as a paper that the person added to My library by hand may be: nothing can be asked about them
+const NO_ID = [["", "A paper whose venue is cut", `A Author, B Writer${E}`, `Proceedings of the${E}, 2020 - example.edu`, "https://example.edu/papers/cut.pdf", null],
+  ["", "A paper whose address tells the venue", `A Author, B Writer${E}`, `Proceedings of the${E}, 2020 - dl.acm.org`, "https://dl.acm.org/doi/abs/10.1145/3318464.9990002", null],
+  ["", "A paper with its whole venue", "A Author, B Writer", "NDSS, 2020 - example.edu", "https://example.edu/papers/whole.pdf", null]];
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const row = ([id, title, authors, rest, url, , whole]) => `<div class="gs_r gs_or gs_scl${whole ? " gs_fmar" : ""}" data-cid="${id}" data-did="${id}" data-lid="" data-aid="${id}" data-rp="0"><div class="gs_ri">
 <h3 class="gs_rt" ontouchstart="">${url ? `<a id="${id}" href="${esc(url)}">${esc(title)}</a>` : `<span class="gs_ctu"><span class="gs_ct1">[BOOK]</span><span class="gs_ct2">[B]</span></span> <span id="${id}">${esc(title)}</span>`}</h3>
@@ -107,7 +111,7 @@ const server = http.createServer((req, res) => {
   }
   if (u.pathname !== "/scholar") return send(404, "");
   const info = /^info:([^:]+):scholar\.google\.com\/$/.exec(u.searchParams.get("q") || "");
-  if (!info) return send(200, page(u.searchParams.get("q") === "none" ? [] : u.searchParams.get("q") === "twins" ? TWINS : u.searchParams.get("q") === "alone" ? ALONE : picture ? PICTURE : RESULTS));
+  if (!info) return send(200, page(u.searchParams.get("q") === "none" ? [] : u.searchParams.get("q") === "twins" ? TWINS : u.searchParams.get("q") === "no id" ? NO_ID : u.searchParams.get("q") === "alone" ? ALONE : picture ? PICTURE : RESULTS));
   asked.push(info[1]);
   if (answer === "captcha") return send(429, "<form id=captcha-form></form>");
   if (answer === "error") return send(200, "<p>nothing here</p>");
@@ -130,6 +134,7 @@ let step = 0;
 const ok = (msg) => console.log(`  ✓ ${String(++step).padStart(2)}  ${msg}`);
 const ctx = await pw.chromium.launchPersistentContext(path.join(tmp, "profile"), {
   executablePath: chromiumPath, headless: !process.env.E2E_HEADED, viewport: picture ? { width: 720, height: 560 } : { width: 1100, height: 900 }, deviceScaleFactor: picture ? 2 : parseFloat(process.env.E2E_SCALE || "1"), ...inEnglish,
+  ignoreDefaultArgs: ["--disable-back-forward-cache"],          // (as in a person's Chrome: Back brings a page to life again. Playwright switches that off)
   args: [`--disable-extensions-except=${extDir}`, `--load-extension=${extDir}`, "--no-first-run", ...ENGLISH_ARGS, ...(process.env.CI ? ["--no-sandbox"] : [])]
 });
 let failed = false;
@@ -305,12 +310,25 @@ checks: try {
   await setPrefs({}); await until("wacv", ["CORE A"]); await open();
   ok("no list left to draw: the reading stops; a paper that only the list switched off ranks says Not ranked");
 
-  // a page that Back brought to life again keeps what was read on the pages after it
-  await p.evaluate(() => sessionStorage.setItem("rr-cited", JSON.stringify({ later: "NDSS, 2020" })));
+  // Back brings the page to life again as it was left (the browser's own cache of pages): it has the settings of now, and keeps what was read on the page after it
+  await p.evaluate(() => addEventListener("pageshow", (e) => { globalThis.cameBack = e.persisted; }));
+  await open("twins"); await at("twin2").locator("button.rr-ask").click(); await until("twin2", ["CCF A"]);
+  await setPrefs({ rows: { prefer: "both" } });
+  await p.evaluate(() => { setTimeout(() => history.back(), 0); });
+  await p.waitForFunction(() => globalThis.cameBack === true);
+  await until("sigmod", ["CCF A", "CORE A*"]); await setPrefs({}); await until("sigmod", ["CCF A"]);
   await at("tidb").locator("button.rr-ask").click(); await until("tidb", ["CCF A"]);
-  assert.deepEqual(await p.evaluate(() => Object.keys(JSON.parse(sessionStorage.getItem("rr-cited"))).sort()), ["later", "tidb", "wacv"]);
-  await p.evaluate(() => sessionStorage.clear()); await open();
-  ok("what was read on another page of the tab is kept");
+  assert.deepEqual(await p.evaluate(() => Object.keys(JSON.parse(sessionStorage.getItem("rr-cited"))).sort()), ["tidb", "twin2", "wacv"]);
+  await p.evaluate(() => sessionStorage.clear());
+  ok("a page that Back brings to life again has the settings of now and keeps what was read on the page after it");
+
+  asked.length = 0; await open("no id"); await p.locator(".rr-chip").first().waitFor();
+  const noId = () => p.locator(".gs_or").evaluateAll((els) => els.map((el) => [...el.querySelectorAll(".rr-chips > *")].map((c) => c.textContent)));
+  assert.deepEqual(await noId(), [[], ["CCF A"], ["CCF A"]]);
+  await p.locator(".gs_or_cit").first().click(); await p.waitForTimeout(300);
+  assert.deepEqual([await noId(), asked, await p.locator(".rr-results-bar").count(), await p.evaluate(() => sessionStorage.getItem("rr-cited"))], [[[], ["CCF A"], ["CCF A"]], [], 0, null]);
+  await open();
+  ok("a paper without Scholar's id has the rank its line or its address tells, no button, and nothing is asked or kept for it");
 
   // the settings, live
   await setPrefs({ results: { ask: false } }); await until("tidb", []);

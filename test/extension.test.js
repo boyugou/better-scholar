@@ -29,6 +29,9 @@ test("scripts/check-data-fresh.mjs is valid and reads the addresses and checksum
   assert.match(meta("ccf-2026.json").pdfSha256, /^[0-9a-f]{64}$/);
   assert.match(meta("core-2026.json").csvSha256, /^[0-9a-f]{64}$/);
   assert.ok(fs.readFileSync(path.join(root, ".github", "workflows", "data-fresh.yml"), "utf8").includes("scripts/check-data-fresh.mjs"), "the weekly workflow runs it");
+  // (the day the CCF's catalogue was last seen: a real day that is not in the future, or the run would never ask for a look)
+  const seen = /const CCF_SEEN = "(\d{4}-\d\d-\d\d)", GRACE = 120;/.exec(fs.readFileSync(path.join(root, "scripts", "check-data-fresh.mjs"), "utf8"));
+  assert.ok(seen && new Date(seen[1]).toISOString().startsWith(seen[1]) && Date.parse(seen[1]) <= Date.now(), "CCF_SEEN");
 });
 
 test("scripts/release-notes.mjs: the changelog's entry of the tagged version; a tag of another version, or a version with no entry, is refused", async () => {

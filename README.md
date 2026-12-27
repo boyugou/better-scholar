@@ -399,7 +399,7 @@ What the extension is made of, counted from its code and its data. Nothing here 
 | **CORE conference ranks** | ICORE 2026 | Conferences, ranks A*, A, B and C | [portal.core.edu.au](https://portal.core.edu.au/conf-ranks/), the official export |
 | **Paper awards** | 2026-10, curated | Best paper and other paper awards | Official award pages: the [ACL Anthology](https://aclanthology.org), the Computer Vision Foundation, the conferences and their societies (ACM SIGs, IEEE technical committees …). Each entry keeps its page and a quoted snippet. |
 
-The ranks are today's lists, not the rank that a venue had when a paper was published. Every Monday a GitHub workflow checks that the bundled CCF and ICORE files are still what the official sources publish (`.github/workflows/data-fresh.yml`). The ranking lists belong to their creators and are included for reference: see [`NOTICE`](NOTICE).
+The ranks are today's lists, not the rank that a venue had when a paper was published. Every Monday a GitHub workflow compares the bundled ICORE file with the official one (`.github/workflows/data-fresh.yml`). It does the same for the CCF catalogue when the CCF's site lets it; since November 2026 the site refuses automated requests, so the workflow asks for a look by hand every 120 days. The ranking lists belong to their creators and are included for reference: see [`NOTICE`](NOTICE).
 
 ## Development
 

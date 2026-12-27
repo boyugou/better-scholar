@@ -68,7 +68,7 @@ Not done: a rank filter or a sorting of the table (the order is Scholar's own ra
 
 **Built.** `.github/workflows/data-fresh.yml` runs `scripts/check-data-fresh.mjs` every Monday: the run fails when
 the official CCF file or the ICORE export changed, is gone, or a newer edition is offered, and when a source cannot
-be reached (no verdict). Regenerating the data stays a manual, reviewed step (`data/README.md`): a new CCF PDF needs
+be reached (no verdict; the CCF's site, which refuses automated requests since 2026-11-23, only when nobody has looked at it for 120 days). Regenerating the data stays a manual, reviewed step (`data/README.md`): a new CCF PDF needs
 its extraction checked, as the 2022 layout showed (see *Tier at publication time* under *Considered and set aside*).
 
 ## Awards and talk kinds
@@ -181,7 +181,7 @@ of HotStorage, and the year written with a hyphen or jammed onto a mixed-case wo
 
 ## Waiting on time (2026-11-05)
 
-- **The awards of the conferences of late 2026.** NeurIPS, SC and SIGGRAPH Asia are in (read on 2026-12-22). That day these had no list of winners to read: CCS's site has no awards page, CoRL's (`corl.org/program/awards`) arrives empty without its scripts, Asiacrypt's says "not yet available", IEEE VIS's and CIKM's addresses of last year's form lead nowhere, ICDM's series page ends at 2025, RTSS, ACM MM, ISSRE and ICASSP answer 404 at last year's address, and ICRA 2026's page lists the finalists only (a finalist is not a winner).
+- **The awards of the conferences of late 2026.** NeurIPS, SC and SIGGRAPH Asia are in (read on 2026-12-22). That day these had no list of winners to read: CCS's site has no awards page, CoRL's (`corl.org/program/awards`) arrives empty without its scripts, Asiacrypt's says "not yet available", IEEE VIS's and CIKM's addresses of last year's form lead nowhere, ICDM's series page ends at 2025, RTSS, ACM MM, ISSRE and ICASSP answer 404 at last year's address, and ICRA 2026's page lists the finalists only (a finalist is not a winner). Looked at again on 2026-12-26: none of CCS, CoRL, Asiacrypt, FOCS, Middleware, ACM MM and IEEE VIS names a winner on the page that was read, the IACR's list ends at 2025, and ICDM's and CIKM's sites did not answer.
   Still to read: these, Middleware, FOCS and the others of late autumn — each from its own page once its winners are there, as in
   data/README.md (`scripts/awards/`, `merge-raw.mjs`). IJCAI-ECAI 2026 and MICRO 2026 had no paper awards on their pages on 2026-11-03.
   Held, but no winners on an official page on 2026-11-05 (finalists or nominees only, or nothing yet): ICRA and CASE 2026 (the RAS

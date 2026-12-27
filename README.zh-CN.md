@@ -399,7 +399,7 @@ const { ok, result, error } = await answer;   // result.text is the BibTeX
 | **CORE 会议等级** | ICORE 2026 | 会议，等级为 A*、A、B 和 C | [portal.core.edu.au](https://portal.core.edu.au/conf-ranks/)，官方导出 |
 | **论文奖项** | 2026-10，人工整理 | 最佳论文及其他论文奖项 | 官方获奖页面：[ACL Anthology](https://aclanthology.org)、计算机视觉基金会（CVF），以及各会议及其学会（ACM 各 SIG、IEEE 各技术委员会 …）。每一条都保留其页面和一段引文。 |
 
-等级取自当前的名录，而不是论文发表时该场所的等级。每周一，一个 GitHub 工作流会检查内置的 CCF 和 ICORE 文件，是否仍与官方发布的内容一致（`.github/workflows/data-fresh.yml`）。这些排名名录归其制作方所有，收录于此仅供参考：见 [`NOTICE`](NOTICE)。
+等级取自当前的名录，而不是论文发表时该场所的等级。每周一，一个 GitHub 工作流会把内置的 ICORE 文件与官方文件比对（`.github/workflows/data-fresh.yml`）。CCF 目录在其网站允许时也会比对；自 2026 年 11 月起，该网站拒绝自动访问，因此工作流每 120 天提醒人工核对一次。这些排名名录归其制作方所有，收录于此仅供参考：见 [`NOTICE`](NOTICE)。
 
 ## 开发与测试
 

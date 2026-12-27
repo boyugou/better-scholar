@@ -188,7 +188,8 @@ that contains the title (`scripts/awards/merge-raw.mjs` checks this).
 Rank data is checked against its official sources every Monday (`.github/workflows/data-fresh.yml`, which runs
 `node scripts/check-data-fresh.mjs`). The run fails with exit 1 when the CCF catalogue or the ICORE export changed,
 is gone, or a newer edition is offered — then regenerate the data as `data/README.md` describes — and with exit 2
-when a source could not be reached or refused the check (no verdict: look again later, or by hand).
+when a source could not be reached or refused the check (no verdict: look again later, or by hand). The CCF's site refuses
+automated requests: the run warns, and fails when nobody has looked at its page for 120 days (`data/README.md`).
 
 ### Look at the screens
 

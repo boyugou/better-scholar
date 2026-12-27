@@ -2,7 +2,8 @@ name: data-fresh
 
 # Are the bundled CCF and ICORE files still what the official sources publish? Checked every Monday (and on demand).
 # A failed run (GitHub mails it) means a changed file or a newer edition (exit 1: see "Regenerate" in data/README.md), or that a source could not be
-# reached or refused the check (exit 2, "no verdict": the data may be stale, and a check that stays silent for weeks is no check).
+# reached or refused the check (exit 2, "no verdict": the data may be stale, and a check that stays silent for weeks is no check). The CCF's site refuses
+# every automated request: a warning, and a failure only when nobody has looked at its page for 120 days (CCF_SEEN in the script).
 on:
   schedule:
     - cron: "23 5 * * 1"

@@ -308,7 +308,8 @@ export (`scripts/core/build-core.mjs`; 800 ranked conferences). `scripts/build-d
 `data/awards-2026.json` (11,875 entries), into `src/data/*.js`; a test fails if they are stale.
 `.github/workflows/data-fresh.yml` runs `scripts/check-data-fresh.mjs` every Monday: it fails when the
 official CCF file or ICORE export no longer matches the checksum the data was built from, is gone, or a newer
-edition is offered (exit 1), and when a source cannot be reached or refuses the check (exit 2, no verdict).
+edition is offered (exit 1), and when a source cannot be reached or refuses the check (exit 2, no verdict). The CCF's site
+refuses every automated request since 2026-11-23: that is a warning until 120 days after somebody last saw its catalogue (`CCF_SEEN`).
 
 `data/links-2026.json` holds the volumes that addresses of papers name, by the publishers' own titles: the ACM's proceedings and journal issues, Springer's conference series, the IEEE's volumes and the journals of
 the CCF list from Crossref's public records, the ACL Anthology's and PMLR's from their own pages (`scripts/links/`). `scripts/build-data.mjs` reads each title with the matcher and packs the result into
@@ -688,7 +689,7 @@ Six buttons put a second flavour on the clipboard: *Copy as table* (`summaryHtml
 | `test/e2e/run.mjs` | the real extension in Chromium against a local Scholar stand-in: placement, matrix = library result, filters, search, the h-index and i10 buttons, the whole list loading by itself, *Load all*, *Read full lists*, Semantic Scholar, clipboard and downloads, persistence, popup, settings page (every setting has its control), presets and the configuration editor, the agent guide, the page events, i18n |
 | `test/pages.test.js` | a paper's own page and Scholar Metrics: the order of the fields, publishers, and the 1,017 names of `test/fixtures/metrics.json` with their reviewed readings |
 | `test/results.test.js` | result pages: source lines, citations, addresses, and real results of nine searches (`test/fixtures/results.json`) with their reviewed readings |
-| `test/e2e/results.mjs` | the real extension in Chromium on a page of search results: chips by line, address and citation, one request for each press, the queue, a CAPTCHA, Scholar's own *Cite* window, the settings |
+| `test/e2e/results.mjs` | the real extension in Chromium on a page of search results: chips by line, address and citation, one request for each press, the queue, a CAPTCHA, Scholar's own *Cite* window, a page that Back brings to life again, a paper without an id, the settings |
 | `test/e2e/demo.mjs` | the web demo (`scripts/build-demo.mjs`) in a plain Chromium page, no extension: the build's contents, the cards and the real panel, in a same-origin frame as on the website, a switch changes the preview and survives a reload, a second tab follows, presets, the configuration editor, the clipboard, a download and a dialog, `?lang=` (hyphen and underscore forms, right to left), no `localStorage`, no console error and no request to another origin |
 | `scripts/check-saved-profile.mjs` | not part of `npm test`: the same real extension on a *real saved* Scholar profile page (offline) — selector contract plus tints / chips / marks against the libraries. Run it when Scholar's markup may have changed. |
 | `scripts/axe-audit.mjs` | in CI (Linux and Windows) and `scripts/check.mjs`: axe-core 4.10's default rules over the panel (light, dark system, filtered, every part on, narrow window, four languages), the settings page (light, dark) and the popup without a profile; exit 1 on any violation |
